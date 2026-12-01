@@ -54,26 +54,26 @@ pnpm add @visulima/disposable-email-domains
 
 | Repository | Domains | Success | Performance |
 |------------|---------|---------|-------------|
-| disposable/disposable-email-domains | 110,454 | ✅ | 0.63s (1.7 MB) |
-| willwhite/freemail | 88,162 | ✅ | 0.63s (1.3 MB) |
-| FGRibreau/mailchecker | 57,703 | ✅ | 0.18s (864.3 KB) |
-| wesbos/burner-email-providers | 27,277 | ✅ | 0.07s (388.0 KB) |
-| groundcat/disposable-email-domain-list | 22,849 | ✅ | 0.08s (408.3 KB) |
-| 7c/fakefilter | 10,658 | ✅ | 0.03s (145.9 KB) |
-| sublime-security/static-files | 10,524 | ✅ | 0.40s (144.0 KB) |
-| disposable-email-domains/disposable-email-domains | 10,455 | ✅ | 0.16s (148.2 KB) |
-| eser/sanitizer-svc | 3,855 | ✅ | 0.17s (48.9 KB) |
-| unkn0w/disposable-email-domain-list | 3,616 | ✅ | 0.01s (45.7 KB) |
-| MattKetmo/EmailChecker | 2,515 | ✅ | 0.10s (32.4 KB) |
-| GeroldSetz/emailondeck.com-domains | 1,121 | ✅ | 0.15s (15.4 KB) |
-| castle/disposable-email-domains | 1,000 | ✅ | 0.23s (12.2 KB) |
-| jespernissen/disposable-maildomain-list | 969 | ✅ | 0.12s (12.4 KB) |
-| TheDahoom/disposable-email | 18 | ✅ | 0.15s (234 B) |
+| disposable/disposable-email-domains | 110,451 | ✅ | 0.74s (1.7 MB) |
+| willwhite/freemail | 88,162 | ✅ | 0.64s (1.3 MB) |
+| FGRibreau/mailchecker | 57,703 | ✅ | 0.15s (864.3 KB) |
+| wesbos/burner-email-providers | 27,277 | ✅ | 0.06s (388.0 KB) |
+| groundcat/disposable-email-domain-list | 23,131 | ✅ | 0.07s (412.7 KB) |
+| 7c/fakefilter | 10,642 | ✅ | 0.04s (145.6 KB) |
+| sublime-security/static-files | 10,524 | ✅ | 0.17s (144.0 KB) |
+| disposable-email-domains/disposable-email-domains | 10,487 | ✅ | 0.18s (148.7 KB) |
+| eser/sanitizer-svc | 3,855 | ✅ | 0.21s (48.9 KB) |
+| unkn0w/disposable-email-domain-list | 3,616 | ✅ | 0.03s (45.7 KB) |
+| MattKetmo/EmailChecker | 2,515 | ✅ | 0.13s (32.4 KB) |
+| GeroldSetz/emailondeck.com-domains | 1,121 | ✅ | 0.19s (15.4 KB) |
+| castle/disposable-email-domains | 1,000 | ✅ | 0.02s (12.1 KB) |
+| jespernissen/disposable-maildomain-list | 969 | ✅ | 0.14s (12.4 KB) |
+| TheDahoom/disposable-email | 18 | ✅ | 0.19s (234 B) |
 
 <!-- END_PLACEHOLDER_CONTRIBUTING -->
 <!-- START_PLACEHOLDER_LAST_UPDATED -->
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 <!-- END_PLACEHOLDER_LAST_UPDATED -->
 
