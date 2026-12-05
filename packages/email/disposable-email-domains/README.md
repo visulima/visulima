@@ -54,26 +54,26 @@ pnpm add @visulima/disposable-email-domains
 
 | Repository | Domains | Success | Performance |
 |------------|---------|---------|-------------|
-| disposable/disposable-email-domains | 110,255 | ✅ | 0.52s (1.7 MB) |
-| willwhite/freemail | 88,162 | ✅ | 0.56s (1.3 MB) |
-| FGRibreau/mailchecker | 57,702 | ✅ | 0.45s (864.3 KB) |
-| wesbos/burner-email-providers | 27,277 | ✅ | 0.07s (388.0 KB) |
-| groundcat/disposable-email-domain-list | 23,131 | ✅ | 0.12s (412.7 KB) |
-| 7c/fakefilter | 10,626 | ✅ | 0.03s (145.3 KB) |
-| sublime-security/static-files | 10,524 | ✅ | 0.28s (144.0 KB) |
-| disposable-email-domains/disposable-email-domains | 10,520 | ✅ | 0.13s (149.2 KB) |
-| eser/sanitizer-svc | 3,855 | ✅ | 0.15s (48.9 KB) |
+| disposable/disposable-email-domains | 110,255 | ✅ | 0.42s (1.7 MB) |
+| willwhite/freemail | 88,162 | ✅ | 0.55s (1.3 MB) |
+| FGRibreau/mailchecker | 57,702 | ✅ | 0.44s (864.3 KB) |
+| wesbos/burner-email-providers | 27,277 | ✅ | 0.35s (388.0 KB) |
+| groundcat/disposable-email-domain-list | 23,131 | ✅ | 0.08s (412.7 KB) |
+| 7c/fakefilter | 10,622 | ✅ | 0.02s (145.3 KB) |
+| sublime-security/static-files | 10,524 | ✅ | 0.12s (144.0 KB) |
+| disposable-email-domains/disposable-email-domains | 10,520 | ✅ | 0.14s (149.2 KB) |
+| eser/sanitizer-svc | 3,855 | ✅ | 0.19s (48.9 KB) |
 | unkn0w/disposable-email-domain-list | 3,616 | ✅ | 0.02s (45.8 KB) |
-| MattKetmo/EmailChecker | 2,515 | ✅ | 0.13s (32.4 KB) |
+| MattKetmo/EmailChecker | 2,515 | ✅ | 0.09s (32.4 KB) |
 | GeroldSetz/emailondeck.com-domains | 1,121 | ✅ | 0.17s (15.4 KB) |
 | castle/disposable-email-domains | 1,000 | ✅ | 0.01s (12.3 KB) |
-| jespernissen/disposable-maildomain-list | 971 | ✅ | 0.18s (12.5 KB) |
-| TheDahoom/disposable-email | 18 | ✅ | 0.13s (234 B) |
+| jespernissen/disposable-maildomain-list | 971 | ✅ | 0.12s (12.5 KB) |
+| TheDahoom/disposable-email | 18 | ✅ | 0.17s (234 B) |
 
 <!-- END_PLACEHOLDER_CONTRIBUTING -->
 <!-- START_PLACEHOLDER_LAST_UPDATED -->
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 <!-- END_PLACEHOLDER_LAST_UPDATED -->
 
