@@ -1,3 +1,10 @@
+## @visulima/email-verifier [1.0.91](https://github.com/visulima/visulima/compare/@visulima/email-verifier@1.0.90...@visulima/email-verifier@1.0.91) (2026-12-06)
+
+
+### Dependencies
+
+* **@visulima/disposable-email-domains:** upgraded to 2.0.47
+
 ## @visulima/email-verifier [1.0.90](https://github.com/visulima/visulima/compare/@visulima/email-verifier@1.0.89...@visulima/email-verifier@1.0.90) (2026-12-05)
 
 
