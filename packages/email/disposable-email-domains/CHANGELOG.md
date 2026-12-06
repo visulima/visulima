@@ -1,3 +1,9 @@
+## @visulima/disposable-email-domains [2.0.47](https://github.com/visulima/visulima/compare/@visulima/disposable-email-domains@2.0.46...@visulima/disposable-email-domains@2.0.47) (2026-12-06)
+
+### Bug Fixes
+
+* sync data sources (disposable email domains) ([980a9b7](https://github.com/visulima/visulima/commit/980a9b76475e07bbf6157beac5e227e1abfabea8))
+
 ## @visulima/disposable-email-domains [2.0.46](https://github.com/visulima/visulima/compare/@visulima/disposable-email-domains@2.0.45...@visulima/disposable-email-domains@2.0.46) (2026-12-05)
 
 ### Bug Fixes
