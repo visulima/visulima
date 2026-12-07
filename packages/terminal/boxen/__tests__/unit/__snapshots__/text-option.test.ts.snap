@@ -11,60 +11,60 @@ exports[`text option > footerText + width option > width 3 1`] = `
 │f│
 │o│
 │o│
-└ very long title ┘"
+└─┘"
 `;
 
 exports[`text option > footerText + width option > width 5 1`] = `
 "┌───┐
 │foo│
-└ very long title ┘"
+└  v  ┘"
 `;
 
 exports[`text option > footerText + width option > width 20 1`] = `
 "┌──────────────────┐
 │foo               │
-└─ very long title ┘"
+└  very long title  ┘"
 `;
 
 exports[`text option > footerText align center 1`] = `
 "┌───────────────┐
 │foo bar foo bar│
-└─────title─────┘"
+└──── title ────┘"
 `;
 
 exports[`text option > footerText align center with odd remaining border width 1`] = `
 "┌────────┐
 │aaaaaaaa│
-└─title──┘"
+└ title ─┘"
 `;
 
 exports[`text option > footerText align left 1`] = `
 "┌───────────────┐
 │foo bar foo bar│
-└title──────────┘"
+└ title ────────┘"
 `;
 
 exports[`text option > footerText align right 1`] = `
 "┌───────────────┐
 │foo bar foo bar│
-└──────── title ┘"
+└──────  title  ┘"
 `;
 
 exports[`text option > footerText option with border style (none) 1`] = `
-"foo
+"foo  
  title "
 `;
 
 exports[`text option > footerText option works 1`] = `
-"┌───┐
-│foo│
-└ title ┘"
+"┌───────┐
+│foo    │
+└  title  ┘"
 `;
 
 exports[`text option > footerTextColor option 1`] = `
-"┌───┐
-│foo│
-└ [41mFooter Text[49m ┘"
+"┌─────────────┐
+│foo          │
+└ [41m Footer Text [49m ┘"
 `;
 
 exports[`text option > headerText + width option > width 3 1`] = `
@@ -129,9 +129,9 @@ exports[`text option > headerTextColor option 1`] = `
 `;
 
 exports[`text option > long footerText expands box 1`] = `
-"┌───┐
-│foo│
-└ very long title ┘"
+"┌─────────────────┐
+│foo              │
+└  very long title  ┘"
 `;
 
 exports[`text option > long headerText expands box 1`] = `

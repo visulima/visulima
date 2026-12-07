@@ -503,6 +503,34 @@ const determineDimensions = (text: string, columnsWidth: number, options: Dimens
         }
     }
 
+    // If footer and width are provided, footer adheres to fixed width
+    if (options.footerText && widthOverride) {
+        // eslint-disable-next-line no-param-reassign
+        options.footerText = slice(options.footerText, 0, Math.max(0, (options.width as number) - 2));
+
+        if (options.footerText) {
+            // eslint-disable-next-line no-param-reassign
+            options.footerText = formatTitle(options.footerText, options.borderStyle);
+        }
+    } else if (options.footerText) {
+        // eslint-disable-next-line no-param-reassign
+        options.footerText = slice(options.footerText, 0, Math.max(0, maxWidth - 2));
+
+        // Recheck if footer isn't empty now
+        if (options.footerText) {
+            // eslint-disable-next-line no-param-reassign
+            options.footerText = formatTitle(options.footerText, options.borderStyle);
+
+            const currentWidth = options.width ?? widest;
+
+            // If the footer is larger than content/title, box adheres to footer width
+            if (getStringWidth(options.footerText) > currentWidth) {
+                // eslint-disable-next-line no-param-reassign
+                options.width = getStringWidth(options.footerText);
+            }
+        }
+    }
+
     // If fixed width is provided, use it or content width as reference
     // eslint-disable-next-line no-param-reassign
     options.width = options.width ?? widest;
