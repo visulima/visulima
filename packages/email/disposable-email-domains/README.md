@@ -54,26 +54,26 @@ pnpm add @visulima/disposable-email-domains
 
 | Repository | Domains | Success | Performance |
 |------------|---------|---------|-------------|
-| disposable/disposable-email-domains | 110,526 | ✅ | 0.36s (1.7 MB) |
-| willwhite/freemail | 88,162 | ✅ | 0.26s (1.3 MB) |
-| FGRibreau/mailchecker | 57,702 | ✅ | 0.50s (864.3 KB) |
-| wesbos/burner-email-providers | 27,277 | ✅ | 0.25s (388.0 KB) |
+| disposable/disposable-email-domains | 110,645 | ✅ | 0.51s (1.7 MB) |
+| willwhite/freemail | 88,162 | ✅ | 0.38s (1.3 MB) |
+| FGRibreau/mailchecker | 57,702 | ✅ | 0.10s (864.3 KB) |
+| wesbos/burner-email-providers | 27,277 | ✅ | 0.05s (388.0 KB) |
 | groundcat/disposable-email-domain-list | 23,131 | ✅ | 0.04s (412.7 KB) |
-| 7c/fakefilter | 10,617 | ✅ | 0.02s (145.2 KB) |
-| sublime-security/static-files | 10,524 | ✅ | 0.21s (144.0 KB) |
-| disposable-email-domains/disposable-email-domains | 10,520 | ✅ | 0.14s (149.2 KB) |
-| eser/sanitizer-svc | 3,855 | ✅ | 0.19s (48.9 KB) |
+| 7c/fakefilter | 10,602 | ✅ | 0.02s (145.0 KB) |
+| sublime-security/static-files | 10,524 | ✅ | 0.13s (144.0 KB) |
+| disposable-email-domains/disposable-email-domains | 10,520 | ✅ | 0.13s (149.2 KB) |
+| eser/sanitizer-svc | 3,855 | ✅ | 0.23s (48.9 KB) |
 | unkn0w/disposable-email-domain-list | 3,616 | ✅ | 0.01s (45.8 KB) |
-| MattKetmo/EmailChecker | 2,515 | ✅ | 0.13s (32.4 KB) |
+| MattKetmo/EmailChecker | 2,515 | ✅ | 0.10s (32.4 KB) |
 | GeroldSetz/emailondeck.com-domains | 1,121 | ✅ | 0.13s (15.4 KB) |
 | castle/disposable-email-domains | 1,000 | ✅ | 0.02s (12.4 KB) |
-| jespernissen/disposable-maildomain-list | 971 | ✅ | 0.13s (12.5 KB) |
-| TheDahoom/disposable-email | 18 | ✅ | 0.19s (234 B) |
+| jespernissen/disposable-maildomain-list | 971 | ✅ | 0.09s (12.5 KB) |
+| TheDahoom/disposable-email | 18 | ✅ | 0.22s (234 B) |
 
 <!-- END_PLACEHOLDER_CONTRIBUTING -->
 <!-- START_PLACEHOLDER_LAST_UPDATED -->
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-07_
 
 <!-- END_PLACEHOLDER_LAST_UPDATED -->
 
