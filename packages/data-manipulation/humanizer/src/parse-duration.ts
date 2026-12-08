@@ -20,7 +20,9 @@ const UNIT_REGEX_CACHE = new WeakMap<DurationUnitMeasures | Record<string, strin
 
 interface SeparatorRegexes {
     decimalRewrite: RegExp | undefined;
-    groupStrip: RegExp | undefined;
+    groupedNumber: RegExp | undefined;
+    groupSeparator: RegExp | undefined;
+    placeholderStrip: RegExp | undefined;
 }
 
 // The two separator-normalization regexes depend only on the effective
@@ -46,24 +48,24 @@ const getSeparatorRegexes = (decimalSeparator: string, groupSeparator: string, p
         // (en groups with "," and `decimal: ","` makes it the decimal mark);
         // the decimal mark wins and is never stripped as grouping.
         const escape = (separator: string): string => separator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
-        const groupAlternatives: string[] = [];
-
-        if (placeholderSeparator !== "" && placeholderSeparator !== decimalSeparator) {
-            groupAlternatives.push(String.raw`${escape(placeholderSeparator)}(?=\d)`);
-        }
-
-        // A group mark only groups when exactly three digits follow it, so
-        // "1.5" in a language grouping with "." (de) is not read as 15.
-        if (groupSeparator !== "" && groupSeparator !== decimalSeparator) {
-            groupAlternatives.push(String.raw`${escape(groupSeparator)}(?=\d{3}(?!\d))`);
-        }
+        const hasPlaceholder = placeholderSeparator !== "" && placeholderSeparator !== decimalSeparator;
+        const hasGroup = groupSeparator !== "" && groupSeparator !== decimalSeparator;
+        const group = escape(groupSeparator);
 
         regexes = {
             // An empty decimal mark cannot be told apart from adjacent digits;
             // rewriting it would turn "15 hours" into 1.5 hours.
             decimalRewrite:
                 decimalSeparator === "." || decimalSeparator === "" ? undefined : new RegExp(String.raw`(\d)${escape(decimalSeparator)}(\d)`, "g"),
-            groupStrip: groupAlternatives.length === 0 ? undefined : new RegExp(String.raw`(\d)(?:${groupAlternatives.join("|")})`, "g"),
+            // A group mark is stripped only from a number that is grouped as a
+            // whole: the last group has three digits and earlier ones two or
+            // three, so Indian "1,00,000" and de "1.500.000" strip while de
+            // "1.5" is left alone instead of being read as 15.
+            groupedNumber: hasGroup
+                ? new RegExp(String.raw`(?<!\d)\d{1,3}(?:${group}\d{2,3})*${group}\d{3}(?!\d|${group}\d)`, "g")
+                : undefined,
+            groupSeparator: hasGroup ? new RegExp(group, "g") : undefined,
+            placeholderStrip: hasPlaceholder ? new RegExp(String.raw`(\d)${escape(placeholderSeparator)}(?=\d)`, "g") : undefined,
         };
 
         SEPARATOR_REGEX_CACHE.set(cacheKey, regexes);
@@ -91,7 +93,7 @@ const ISO_FORMAT = new RegExp(
 //
 // A comma here can never be a decimal or grouping mark: the gap always begins
 // after a unit word and ends before the next number, and in-number separators
-// have already been rewritten by `decimalRewrite`/`groupStrip` (which only fire
+// have already been rewritten by `decimalRewrite`/`groupedNumber`/`placeholderStrip` (which only fire
 // between two digits) before this check runs. Anything else in the gap still
 // invalidates the whole input.
 const PIECE_DELIMITER_REGEX = /^(?:\s*,)?\s*$/;
@@ -174,13 +176,17 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
 
     validateDurationLanguage(language);
 
-    const { decimalRewrite, groupStrip } = getSeparatorRegexes(decimal ?? language.decimal ?? ".", language.groupSeparator ?? ",", language.placeholderSeparator ?? "_");
+    const { decimalRewrite, groupedNumber, groupSeparator, placeholderStrip } = getSeparatorRegexes(decimal ?? language.decimal ?? ".", language.groupSeparator ?? ",", language.placeholderSeparator ?? "_");
 
     const currentUnitMap = language.unitMap ?? englishUnitMap; // Fallback needed if englishUnitMap is not guaranteed
 
     const foldedValue = foldDottedCapitalI(value);
 
-    let processedValue = groupStrip === undefined ? foldedValue : foldedValue.replaceAll(groupStrip, "$1");
+    let processedValue = placeholderStrip === undefined ? foldedValue : foldedValue.replaceAll(placeholderStrip, "$1");
+
+    if (groupedNumber !== undefined && groupSeparator !== undefined) {
+        processedValue = processedValue.replaceAll(groupedNumber, (token) => token.replaceAll(groupSeparator, ""));
+    }
 
     if (decimalRewrite !== undefined) {
         // Replace EVERY decimal separator that sits between two digits — using a

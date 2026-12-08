@@ -15,6 +15,7 @@ import { durationLanguage as koDurationLanguage } from "../../src/language/ko";
 import { durationLanguage as kuDurationLanguage } from "../../src/language/ku";
 import { durationLanguage as ruDurationLanguage } from "../../src/language/ru";
 import { durationLanguage as slDurationLanguage } from "../../src/language/sl";
+import { durationLanguage as hiDurationLanguage } from "../../src/language/hi";
 import { durationLanguage as huDurationLanguage } from "../../src/language/hu";
 import { durationLanguage as jaDurationLanguage } from "../../src/language/ja";
 import { durationLanguage as srLatnDurationLanguage } from "../../src/language/sr_Latn";
@@ -460,6 +461,12 @@ describe(duration, () => {
         expect(duration(11_833_857_000 - 1, options)).toBe("4 months");
         expect(duration(11_833_857_000, options)).toBe("5 months");
         expect(duration(11_833_857_000 + 1, options)).toBe("5 months");
+    it("should not lose a decimal step to float noise when collapsing pieces with \"largest\" (regression)", () => {
+        expect.assertions(2);
+
+        // 1 h 34 min 12 s summed as 1 + 34/60 + 12/3600 lands one ulp below 1.57.
+        expect(duration(5_652_000, { largest: 1, maxDecimalPoints: 2, round: false, units: ["h", "m", "s"] })).toBe("1.57 hours");
+        expect(duration(5_652_000, { largest: 1, maxDecimalPoints: 1, round: false, units: ["h", "m", "s"] })).toBe("1.5 hours");
     });
 });
 
@@ -654,6 +661,18 @@ describe(parseDuration, () => {
         // treated as inter-match noise (and silently dropped instead of summed).
         expect(parseDuration("1,5 stunden 2,5 minuten", { language: deDurationLanguage })).toBe(1.5 * 3_600_000 + 2.5 * 60_000);
         expect(parseDuration("0,5 tage 0,25 stunden", { language: deDurationLanguage })).toBe(0.5 * 86_400_000 + 0.25 * 3_600_000);
+    });
+
+    it("should strip group separators only from a validly grouped number (regression)", () => {
+        expect.assertions(5);
+
+        // Indian grouping: the last group has three digits, earlier ones two.
+        expect(parseDuration("1,00,000 सेकंड", { language: hiDurationLanguage })).toBe(100_000 * 1000);
+        expect(parseDuration("1,23,456 सेकंड", { language: hiDurationLanguage })).toBe(123_456 * 1000);
+        expect(parseDuration("1.500.000 Sekunden", { language: deDurationLanguage })).toBe(1_500_000 * 1000);
+        expect(parseDuration("1.500,5 Sekunden", { language: deDurationLanguage })).toBe(1500.5 * 1000);
+        // "1.5" is not a grouped number in de, so it is never read as 15.
+        expect(parseDuration("1.5 Stunden", { language: deDurationLanguage })).not.toBe(15 * 3_600_000);
     });
 
     it("should round-trip Serbian-Latin unit names via its unitMap (regression)", () => {

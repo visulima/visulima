@@ -32,6 +32,16 @@ const toFixed = (number_: number, fixed: number): number => {
     const text = String(number_);
 
     if (!text.includes("e")) {
+        // A sum of converted pieces (1 + 34/60 + 12/3600) can land one ulp off
+        // an exact count (1.5699999999999998), whose string cut would drop a
+        // whole step; snap to the nearest value at this precision first. The
+        // one-ulp bound keeps large counts (9999999999999.996) unsnapped.
+        const nearest = Number(number_.toFixed(fixed));
+
+        if (Math.abs(number_ - nearest) <= Math.abs(number_) * Number.EPSILON) {
+            return nearest;
+        }
+
         const [integerPart = "", fractionPart = ""] = text.split(".");
 
         return Number(fixed === 0 ? integerPart : `${integerPart}.${fractionPart.slice(0, fixed)}`);
