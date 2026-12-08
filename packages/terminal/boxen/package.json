@@ -1,6 +1,6 @@
 {
     "name": "@visulima/boxen",
-    "version": "6.0.0",
+    "version": "6.0.1",
     "description": "Create beautiful boxes in the terminal with customizable borders, padding, and alignment.",
     "keywords": [
         "anolilab",
@@ -98,7 +98,7 @@
         "@visulima/colorize": "3.0.0",
         "@visulima/packem": "catalog:dev",
         "@visulima/path": "5.0.0",
-        "@visulima/string": "3.1.1",
+        "@visulima/string": "3.1.4",
         "@vitest/coverage-v8": "catalog:test",
         "@vitest/ui": "catalog:test",
         "boxen": "catalog:dev",

@@ -1,3 +1,22 @@
+## @visulima/boxen [6.0.1](https://github.com/visulima/visulima/compare/@visulima/boxen@6.0.0...@visulima/boxen@6.0.1) (2026-12-08)
+
+### Bug Fixes
+
+* **boxen:** size box to fit long footer text ([#1018](https://github.com/visulima/visulima/issues/1018)) ([0d92773](https://github.com/visulima/visulima/commit/0d927739a21e5f1a176cf2a456b81d2c29c2c71a))
+
+### Miscellaneous Chores
+
+* improve npm search metadata ([#979](https://github.com/visulima/visulima/issues/979)) ([3f4ed10](https://github.com/visulima/visulima/commit/3f4ed1087286a57b5abbccbb481e352e8a9d4f58))
+
+### Tests
+
+* **bench:** use vitest 5 test-context bench ([424a875](https://github.com/visulima/visulima/commit/424a87567a935ae96d1b7d5c8af9f16e2b854fdc))
+
+
+### Dependencies
+
+* **@visulima/string:** upgraded to 3.1.4
+
 ## @visulima/boxen [6.0.0](https://github.com/visulima/visulima/compare/@visulima/boxen@5.0.0...@visulima/boxen@6.0.0) (2026-10-15)
 
 ### ⚠ BREAKING CHANGES
