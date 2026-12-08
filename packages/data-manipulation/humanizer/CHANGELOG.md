@@ -1,3 +1,9 @@
+## @visulima/humanizer [4.0.2](https://github.com/visulima/visulima/compare/@visulima/humanizer@4.0.1...@visulima/humanizer@4.0.2) (2026-12-08)
+
+### Bug Fixes
+
+* **humanizer:** parsing and byte formatting bugs ([#1024](https://github.com/visulima/visulima/issues/1024)) ([f5dc09c](https://github.com/visulima/visulima/commit/f5dc09cb63dd146f0c8b5b2721fe153b692a0b55))
+
 ## @visulima/humanizer [4.0.1](https://github.com/visulima/visulima/compare/@visulima/humanizer@4.0.0...@visulima/humanizer@4.0.1) (2026-12-08)
 
 ### Bug Fixes
