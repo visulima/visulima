@@ -1,3 +1,14 @@
+## @visulima/tsconfig [4.0.0](https://github.com/visulima/visulima/compare/@visulima/tsconfig@3.2.40...@visulima/tsconfig@4.0.0) (2026-12-08)
+
+### ⚠ BREAKING CHANGES
+
+* **tsconfig:** readTsConfig returns rootDirs and typeRoots entries relative to the tsconfig
+directory (for example "./" or ".."), so consumers must resolve them against dirname(tsconfig path)
+
+### Bug Fixes
+
+* **tsconfig:** relativize absolute rootDirs like tsc ([#1026](https://github.com/visulima/visulima/issues/1026)) ([44b8901](https://github.com/visulima/visulima/commit/44b8901fccc5fb69744e1ee26aeb522c9b956393)), closes [visulima/packem#484](https://github.com/visulima/packem/issues/484)
+
 ## @visulima/tsconfig [3.2.40](https://github.com/visulima/visulima/compare/@visulima/tsconfig@3.2.39...@visulima/tsconfig@3.2.40) (2026-12-08)
 
 ### Bug Fixes
