@@ -399,6 +399,14 @@ describe(formatBytes, () => {
         expect(formatBytes(1536, { decimals: 2, maximumFractionDigits: 1 })).toBe("1.5 KB");
     });
 
+    it("should not print a negative zero", () => {
+        expect.assertions(3);
+
+        expect(formatBytes(-0.4)).toBe("0 Bytes");
+        expect(formatBytes(-0.0001, { decimals: 2 })).toBe("0.00 Bytes");
+        expect(formatBytes(-0.4, { signed: true })).toBe("0 Bytes");
+    });
+
     it("should return consistent results across repeated calls (cached formatters/separators)", () => {
         expect.assertions(1);
 

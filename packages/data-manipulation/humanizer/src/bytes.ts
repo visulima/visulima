@@ -447,7 +447,9 @@ export const formatBytes = (bytes: number, options?: FormatBytesOptions<ByteSize
     const requestedUnitIndex = resolveRequestedUnitIndex(requestedUnit, referenceTable, units, bits);
 
     const fractionDigits = decimals < 0 ? undefined : decimals;
-    const signDisplay: Intl.NumberFormatOptions = signed ? { signDisplay: "exceptZero" } : {};
+    // "negative" rather than Intl's default "auto", which prints "-0" for a small
+    // negative value that rounds to zero.
+    const signDisplay: Intl.NumberFormatOptions = { signDisplay: signed ? "exceptZero" : "negative" };
 
     if (valueToFormat === 0) {
         const level = requestedUnitIndex === -1 ? 0 : Math.min(requestedUnitIndex, referenceTable.length - 1);
