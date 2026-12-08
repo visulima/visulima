@@ -77,7 +77,7 @@ const resolveExtendsPath = (requestedPath: string, directoryPath: string, cache?
         if (!filePath.endsWith(".json")) {
             const jsonPath = `${filePath}.json`;
 
-            if (isAccessibleSync(jsonPath)) {
+            if (isAccessibleSync(jsonPath) && statSync(jsonPath).isFile()) {
                 return jsonPath;
             }
         }

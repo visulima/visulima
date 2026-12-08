@@ -199,6 +199,18 @@ describe("relative path", () => {
         expect(tsconfig).toStrictEqual(expectedTsconfig);
     });
 
+    it("does not read a directory named like the implicit .json", async () => {
+        expect.assertions(1);
+
+        writeJsonSync(join(distribution, "base", "tsconfig.json"), {});
+        writeJsonSync(join(distribution, "base.json", "tsconfig.json"), {});
+        writeJsonSync(join(distribution, "tsconfig.json"), {
+            extends: "./base",
+        });
+
+        expect(() => readTsConfig(join(distribution, "tsconfig.json"))).toThrow("No such file or directory, for './base' found.");
+    });
+
     it("prefers implicit .json over directory", async () => {
         expect.assertions(1);
 
