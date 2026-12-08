@@ -168,9 +168,9 @@ const getDualRegex = (language: DurationLanguage): RegExp => {
             .map((word) => word.replaceAll(ESCAPE_REGEX, String.raw`\$&`))
             .join("|");
 
-        // Only a word that no number precedes; "2 ימים" already carries its count. The gap is bounded,
-        // because an unbounded \s* in a lookbehind rescans a long whitespace run at every position.
-        regex = new RegExp(String.raw`(?<![\d.]\s{0,8})(?:${duals})`, "g");
+        // A word that a number precedes ("2 ימים") already carries its count; the replacer leaves it alone.
+        // A capture, not a lookbehind, because a \s* in a lookbehind rescans a whitespace run at every position.
+        regex = new RegExp(String.raw`([\d.]\s*)?(?:${duals})`, "g");
 
         DUAL_REGEX_CACHE.set(language, regex);
     }
@@ -339,7 +339,7 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
 
     // eslint-disable-next-line no-underscore-dangle
     if (language._hideCountIf2) {
-        processedValue = processedValue.replaceAll(getDualRegex(language), "2 $&");
+        processedValue = processedValue.replaceAll(getDualRegex(language), (word: string, counted?: string) => `${counted === undefined ? "2 " : ""}${word}`);
     }
 
     const pieceDelimiterRegex = getPieceDelimiterRegex(conjunction);

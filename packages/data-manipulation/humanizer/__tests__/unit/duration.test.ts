@@ -724,7 +724,7 @@ describe(parseDuration, () => {
     });
 
     it("should read a dual that stands without its count", () => {
-        expect.assertions(4);
+        expect.assertions(5);
 
         const options = { language: heDurationLanguage };
 
@@ -732,6 +732,7 @@ describe(parseDuration, () => {
         expect(parseDuration("שתי דקות", options)).toBe(120_000);
         expect(parseDuration("שעתיים, 3 דקות", options)).toBe(7_380_000);
         expect(parseDuration("2 ימים", options)).toBe(172_800_000);
+        expect(parseDuration(`2${" ".repeat(12)}יומיים`, options)).toBe(172_800_000);
     });
 
     it("should read the conventional Turkish unit abbreviations", () => {
