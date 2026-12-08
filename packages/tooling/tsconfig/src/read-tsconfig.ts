@@ -33,6 +33,18 @@ const getPathRoot = (path: string): string => (PATH_ROOT_RE.exec(slash(path))?.[
 const isOnOtherRoot = (directoryPath: string, filePath: string): boolean => isAbsolute(filePath) && getPathRoot(filePath) !== getPathRoot(directoryPath);
 
 /**
+ * Writes a path computed by relative() the way tsc prints it: "./" for the directory itself, and a
+ * "./" prefix on a first segment that looks like a drive ("C:"), so it is not read as absolute.
+ */
+const toRelativeForm = (relativePath: string): string => {
+    if (relativePath === "") {
+        return "./";
+    }
+
+    return isAbsolute(relativePath) ? `./${relativePath}` : relativePath;
+};
+
+/**
  * Expresses a path relative to the config directory. An absolute path keeps its location
  * instead of being treated as a path inside the config directory.
  */
@@ -41,7 +53,7 @@ const relativizeToConfig = (directoryPath: string, filePath: string): string => 
         return slash(filePath);
     }
 
-    return normalizePath(isAbsolute(filePath) ? relative(directoryPath, filePath) : filePath);
+    return isAbsolute(filePath) ? normalizePath(toRelativeForm(relative(directoryPath, filePath))) : normalizePath(filePath);
 };
 
 const filesProperties = ["files", "include", "exclude"] as const;
@@ -67,9 +79,13 @@ const resolveAndRelativize = (fromDirectoryPath: string, extendsDirectoryPath: s
     }
 
     const absolutePath = resolve(extendsDirectoryPath, filePath);
-    const relativePath = relative(fromDirectoryPath, absolutePath);
 
-    return normalize(relativePath) || "./";
+    // A relative entry in a config on another drive resolves onto that drive, so it stays absolute too
+    if (isOnOtherRoot(fromDirectoryPath, absolutePath)) {
+        return slash(absolutePath);
+    }
+
+    return toRelativeForm(relative(fromDirectoryPath, absolutePath));
 };
 
 /**
@@ -114,9 +130,9 @@ const rebaseInheritedPaths = (
 
         if (value) {
             rebased[property] = value.map((directory) => {
-                // Absolute entries stay absolute, see `readTsConfig`
+                // An absolute entry is written out by readTsConfig, which knows the targeted tsc version
                 // eslint-disable-next-line @typescript-eslint/no-use-before-define
-                if (isAbsolute(directory) || directory.startsWith(configDirectoryPlaceholder)) {
+                if (directory.startsWith(configDirectoryPlaceholder) || isAbsolute(directory)) {
                     return directory;
                 }
 
@@ -821,20 +837,21 @@ export const readTsConfig = (tsconfigPath: string, options?: Options): TsConfigJ
             }
         }
 
+        // tsc 5.4 --showConfig prints every rootDirs and typeRoots entry as an absolute path; 5.5 made them relative
+        const absoluteRoots = options?.tscCompatible === "5.4";
+
         for (const property of ["rootDirs", "typeRoots"] as const) {
             const value = compilerOptions[property];
 
             if (value) {
                 compilerOptions[property] = value.map((directory) => {
-                    const interpolatedDirectory = interpolateConfigDirectory(directory, configDirectory);
+                    const resolvedDirectory = interpolateConfigDirectory(directory, configDirectory) ?? directory;
 
-                    if (interpolatedDirectory) {
-                        return relativizeToConfig(configDirectory, interpolatedDirectory);
+                    if (absoluteRoots) {
+                        return slash(isAbsolute(resolvedDirectory) ? resolvedDirectory : resolve(configDirectory, resolvedDirectory));
                     }
 
-                    // tsc --showConfig relativizes absolute entries, but consumers resolve them as-is
-                    // and may reject the bare `./` or `..` an entry for the config directory becomes
-                    return isAbsolute(directory) ? directory : normalizePath(directory);
+                    return relativizeToConfig(configDirectory, resolvedDirectory);
                 });
             }
         }
