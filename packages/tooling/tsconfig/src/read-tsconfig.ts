@@ -80,6 +80,11 @@ const resolveAndRelativize = (fromDirectoryPath: string, extendsDirectoryPath: s
 
     const absolutePath = resolve(extendsDirectoryPath, filePath);
 
+    // A relative entry in a config on another drive resolves onto that drive, so it stays absolute too
+    if (isOnOtherRoot(fromDirectoryPath, absolutePath)) {
+        return slash(absolutePath);
+    }
+
     return toRelativeForm(relative(fromDirectoryPath, absolutePath));
 };
 
@@ -125,8 +130,9 @@ const rebaseInheritedPaths = (
 
         if (value) {
             rebased[property] = value.map((directory) => {
+                // An absolute entry is written out by readTsConfig, which knows the targeted tsc version
                 // eslint-disable-next-line @typescript-eslint/no-use-before-define
-                if (directory.startsWith(configDirectoryPlaceholder)) {
+                if (directory.startsWith(configDirectoryPlaceholder) || isAbsolute(directory)) {
                     return directory;
                 }
 
@@ -831,12 +837,18 @@ export const readTsConfig = (tsconfigPath: string, options?: Options): TsConfigJ
             }
         }
 
+        // tsc 5.4 --showConfig prints absolute rootDirs and typeRoots entries as they are; 5.5 made them relative
+        const keepAbsoluteRoots = options?.tscCompatible === "5.4";
+
         for (const property of ["rootDirs", "typeRoots"] as const) {
             const value = compilerOptions[property];
 
             if (value) {
-                compilerOptions[property] = value.map((directory) =>
-                    relativizeToConfig(configDirectory, interpolateConfigDirectory(directory, configDirectory) ?? directory));
+                compilerOptions[property] = value.map((directory) => {
+                    const resolvedDirectory = interpolateConfigDirectory(directory, configDirectory) ?? directory;
+
+                    return keepAbsoluteRoots && isAbsolute(resolvedDirectory) ? slash(resolvedDirectory) : relativizeToConfig(configDirectory, resolvedDirectory);
+                });
             }
         }
 

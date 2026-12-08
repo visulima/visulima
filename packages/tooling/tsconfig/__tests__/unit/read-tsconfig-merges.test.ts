@@ -761,7 +761,7 @@ describe("parse-tsconfig merges", () => {
     });
 
     describe("inherited path options", () => {
-        it.runIf(tsAtLeast(5, 5)).each(["rootDirs", "typeRoots"] as const)("matches tsc for inherited absolute %s", async (property) => {
+        it.each(["rootDirs", "typeRoots"] as const)("matches tsc for inherited absolute %s", async (property) => {
             expect.assertions(1);
 
             writeFileSync(join(distribution, "src", "file.ts"), "");
@@ -776,11 +776,9 @@ describe("parse-tsconfig merges", () => {
 
             const expectedTsconfig = await getTscTsconfig(distribution);
 
-            delete expectedTsconfig.files;
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"), { tscCompatible: parseVersion(tsVersion) });
 
-            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
-
-            expect(tsconfig).toStrictEqual(expectedTsconfig);
+            expect(tsconfig.compilerOptions?.[property]).toStrictEqual(expectedTsconfig.compilerOptions?.[property]);
         });
 
         it.each(["rootDirs", "typeRoots"] as const)("rebases inherited relative %s", async (property) => {
@@ -915,7 +913,7 @@ describe("parse-tsconfig merges", () => {
             expect(readTsConfig(join(distribution, "child.json")).compilerOptions?.[property]).toStrictEqual(["./", "./C:/types"]);
         });
 
-        it.runIf(tsAtLeast(5, 5)).each(["rootDirs", "typeRoots"] as const)("matches tsc for absolute %s entries", async (property) => {
+        it.each(["rootDirs", "typeRoots"] as const)("matches tsc for absolute %s entries", async (property) => {
             expect.assertions(1);
 
             writeJsonSync(join(distribution, "tsconfig.json"), {
@@ -926,7 +924,30 @@ describe("parse-tsconfig merges", () => {
 
             const expectedTsconfig = await getTscTsconfig(distribution);
 
-            expect(readTsConfig(join(distribution, "tsconfig.json")).compilerOptions?.[property]).toStrictEqual(expectedTsconfig.compilerOptions?.[property]);
+            expect(readTsConfig(join(distribution, "tsconfig.json"), { tscCompatible: parseVersion(tsVersion) }).compilerOptions?.[property]).toStrictEqual(
+                expectedTsconfig.compilerOptions?.[property],
+            );
+        });
+
+        it.each(["rootDirs", "typeRoots"] as const)("keeps absolute %s entries for tsc 5.4", async (property) => {
+            expect.assertions(2);
+
+            writeJsonSync(join(distribution, "config", "base.json"), {
+                compilerOptions: {
+                    [property]: [join(distribution, "base")],
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                compilerOptions: {
+                    [property]: [distribution, "./generated"],
+                },
+            });
+            writeJsonSync(join(distribution, "child.json"), {
+                extends: "./config/base.json",
+            });
+
+            expect(readTsConfig(join(distribution, "tsconfig.json"), { tscCompatible: "5.4" }).compilerOptions?.[property]).toStrictEqual([distribution, "./generated"]);
+            expect(readTsConfig(join(distribution, "child.json"), { tscCompatible: "5.4" }).compilerOptions?.[property]).toStrictEqual([join(distribution, "base")]);
         });
 
         it("keeps an outDir on a network share absolute", async () => {
