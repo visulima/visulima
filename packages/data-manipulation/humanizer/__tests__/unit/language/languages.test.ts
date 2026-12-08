@@ -9,6 +9,7 @@ import duration from "../../../src/duration";
 import { durationLanguage as af } from "../../../src/language/af";
 import { durationLanguage as am } from "../../../src/language/am";
 import { durationLanguage as ar } from "../../../src/language/ar";
+import { durationLanguage as az } from "../../../src/language/az";
 import { durationLanguage as bg } from "../../../src/language/bg";
 import { durationLanguage as bn } from "../../../src/language/bn";
 import { durationLanguage as ca } from "../../../src/language/ca";
@@ -63,6 +64,7 @@ import { durationLanguage as sv } from "../../../src/language/sv";
 import { durationLanguage as sw } from "../../../src/language/sw";
 import { durationLanguage as ta } from "../../../src/language/ta";
 import { durationLanguage as te } from "../../../src/language/te";
+import { durationLanguage as tg } from "../../../src/language/tg";
 import { durationLanguage as th } from "../../../src/language/th";
 import { durationLanguage as tr } from "../../../src/language/tr";
 import { durationLanguage as uk } from "../../../src/language/uk";
@@ -79,6 +81,7 @@ const importedLanguages = {
     af,
     am,
     ar,
+    az,
     bg,
     bn,
     ca,
@@ -132,6 +135,7 @@ const importedLanguages = {
     sw,
     ta,
     te,
+    tg,
     th,
     tr,
     uk,
@@ -186,7 +190,7 @@ describe("localized duration", () => {
     });
 
     it("humanizes all languages correctly with the top-level function", () => {
-        expect.assertions(3429);
+        expect.assertions(3510);
 
         for (const [language, pairs] of languages) {
             for (const [milliseconds, expectedResult] of pairs) {
