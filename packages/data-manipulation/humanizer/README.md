@@ -1104,16 +1104,27 @@ h.parseDuration(h.duration(22141000));
 
 ##### decimal
 
-The decimal separator the string was formatted with, overriding the language's own. Pass the same value you gave [`duration`'s `decimal` option](#decimal) so its output parses back. The separator is then never treated as a grouping mark: English groups with `","`, so without it `"1,5 hours"` reads as 15 hours.
+The decimal separator the string was formatted with, overriding the language's own. Pass the same value you gave [`duration`'s `decimal` option](#decimal) so its output parses back. The separator is then never treated as a grouping mark: English groups with `","`, so without it `"1,5 hours"` is not a number at all.
+
+When the decimal separator is anything but `"."`, a `"."` between two digits must be valid grouping (`"1.500"`, `"1.500.000"` in German); any other dot is the wrong decimal mark and the input is rejected. ISO 8601 strings (`"PT1.5S"`) accept either mark in every language.
 
 Default: the language's decimal separator, or `"."`.
 
 ```ts
 parseDuration("1,5 hours");
-// => 54000000 ("," is English grouping)
+// => undefined ("," is English grouping, and "1,5" is not a grouped number)
 
 parseDuration("1,5 hours", { decimal: "," });
 // => 5400000
+
+parseDuration("1,5 Stunden", { language: de });
+// => 5400000
+
+parseDuration("1.5 Stunden", { language: de });
+// => undefined (German writes the decimal mark as ",")
+
+parseDuration("1.500,5 Sekunden", { language: de });
+// => 1500500
 ```
 
 ##### unitMeasures

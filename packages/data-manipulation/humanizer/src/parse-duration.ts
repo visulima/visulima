@@ -148,6 +148,7 @@ const getPieceDelimiterRegex = (conjunction: string | undefined): RegExp => {
 };
 
 const COLON_FORMAT = /^(?:(\d+):)?(?:(\d+):)?(\d+)$/;
+const DOT_BETWEEN_DIGITS_REGEX = /\d\.\d/;
 const NUMERIC_STRING_REGEX = /^[+-]?\d+(?:\.\d+)?$/;
 const SIGN_PREFIX_REGEX = /^[-+]/;
 
@@ -176,7 +177,8 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
 
     validateDurationLanguage(language);
 
-    const { decimalRewrite, groupedNumber, groupSeparator, placeholderStrip } = getSeparatorRegexes(decimal ?? language.decimal ?? ".", language.groupSeparator ?? ",", language.placeholderSeparator ?? "_");
+    const decimalSeparator = decimal ?? language.decimal ?? ".";
+    const { decimalRewrite, groupedNumber, groupSeparator, placeholderStrip } = getSeparatorRegexes(decimalSeparator, language.groupSeparator ?? ",", language.placeholderSeparator ?? "_");
 
     const currentUnitMap = language.unitMap ?? englishUnitMap; // Fallback needed if englishUnitMap is not guaranteed
 
@@ -186,6 +188,13 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
 
     if (groupedNumber !== undefined && groupSeparator !== undefined) {
         processedValue = processedValue.replaceAll(groupedNumber, (token) => token.replaceAll(groupSeparator, ""));
+    }
+
+    // With valid grouping stripped, a dot left between digits is a decimal
+    // mark the language does not use: de "1.5 Stunden" is a typo or English
+    // input, not 1.5 hours. ISO 8601 accepts either mark in every language.
+    if (decimalSeparator !== "." && DOT_BETWEEN_DIGITS_REGEX.test(processedValue) && !ISO_FORMAT.test(value)) {
+        return undefined;
     }
 
     if (decimalRewrite !== undefined) {

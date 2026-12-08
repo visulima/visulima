@@ -672,7 +672,7 @@ describe(parseDuration, () => {
         expect(parseDuration("1.500.000 Sekunden", { language: deDurationLanguage })).toBe(1_500_000 * 1000);
         expect(parseDuration("1.500,5 Sekunden", { language: deDurationLanguage })).toBe(1500.5 * 1000);
         // "1.5" is not a grouped number in de, so it is never read as 15.
-        expect(parseDuration("1.5 Stunden", { language: deDurationLanguage })).not.toBe(15 * 3_600_000);
+        expect(parseDuration("1.5 Stunden", { language: deDurationLanguage })).toBeUndefined();
     });
 
     it("should round-trip Serbian-Latin unit names via its unitMap (regression)", () => {
@@ -930,10 +930,41 @@ describe(parseDuration, () => {
         expect.assertions(4);
 
         // de groups with "." and uses "," as the decimal mark.
-        expect(parseDuration("1.5 Stunden", { language: deDurationLanguage })).toBe(5_400_000);
         expect(parseDuration("1.500 Sekunden", { language: deDurationLanguage })).toBe(1_500_000);
         expect(parseDuration("1.500.000 Sekunden", { language: deDurationLanguage })).toBe(1_500_000_000);
+        expect(parseDuration("1.500,5 Sekunden", { language: deDurationLanguage })).toBe(1_500_500);
         expect(parseDuration("1,5 Stunden", { language: deDurationLanguage })).toBe(5_400_000);
+    });
+
+    it("should reject a dot decimal mark when the decimal mark is not a dot", () => {
+        expect.assertions(8);
+
+        // de writes 1.5 hours as "1,5 Stunden"; "1.5" is neither its decimal
+        // mark nor valid grouping, so the input is invalid.
+        expect(parseDuration("1.5 Stunden", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1.5", { defaultUnit: "h", language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1,5 Stunden 2.5 Minuten", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1.5000 Sekunden", { language: deDurationLanguage })).toBeUndefined();
+        // fr groups with a space, so any dot between digits is foreign.
+        expect(parseDuration("1.5 heures", { language: frDurationLanguage })).toBeUndefined();
+        // A decimal override applies the same rule.
+        expect(parseDuration("1.5 hours", { decimal: "," })).toBeUndefined();
+        // English keeps "." as its decimal mark.
+        expect(parseDuration("1.5 hours")).toBe(5_400_000);
+        // ISO 8601 allows either mark in every language.
+        expect(parseDuration("PT1.5S", { language: deDurationLanguage })).toBe(1500);
+    });
+
+    it("should parse exponent counts duration() renders with a comma decimal", () => {
+        expect.assertions(4);
+
+        const tiny = duration(1, { language: deDurationLanguage, units: ["h"] });
+        const huge = duration(1.5e25, { language: deDurationLanguage, units: ["ms"] });
+
+        expect(tiny).toBe("2,7777777777777776e-7 Stunden");
+        expect(parseDuration(tiny, { language: deDurationLanguage })).toBeCloseTo(1, 10);
+        expect(huge).toBe("1,5e+25 Millisekunden");
+        expect(parseDuration(huge, { language: deDurationLanguage })).toBe(1.5e25);
     });
 
     it("should not rewrite whole counts when the decimal mark is empty", () => {
