@@ -18,6 +18,34 @@ const gPO = (typeof Reflect === "function" ? Reflect.getPrototypeOf : Object.get
         : undefined);
 /* eslint-enable no-proto, no-restricted-properties */
 
+// Bounds the walk below: a `Proxy` `getPrototypeOf` trap can hand back a fresh object on
+// every call, so the chain is not guaranteed to end.
+const MAX_PROTOTYPE_WALK = 100;
+
+/**
+ * Whether to label `object` `[Object: null prototype]`, decided the way `util.inspect` does:
+ * by whether any object on its prototype chain carries its own `constructor` function.
+ *
+ * `object instanceof Object` asked a different question — whether *this realm's*
+ * `Object.prototype` is on the chain — so a plain object from another realm (a `vm`
+ * context, an iframe) and an instance whose prototype chain ends in `null` but still
+ * names its class (`Foo.prototype = { __proto__: null, constructor: Foo }`) were both
+ * mislabelled as having a null prototype.
+ */
+const hasNullPrototype = (object: object): boolean => {
+    let current: unknown = gPO(object);
+
+    for (let step = 0; step < MAX_PROTOTYPE_WALK && current !== null && typeof current === "object"; step += 1) {
+        if (typeof Object.getOwnPropertyDescriptor(current, "constructor")?.value === "function") {
+            return false;
+        }
+
+        current = gPO(current);
+    }
+
+    return current === null;
+};
+
 // eslint-disable-next-line sonarjs/cognitive-complexity
 const inspectObject: InspectType<object> = (object: object, options: Options, inspect: InternalInspect, indent: Indent | undefined): string => {
     if ("window" in globalThis && object === globalThis) {
@@ -70,7 +98,7 @@ const inspectObject: InspectType<object> = (object: object, options: Options, in
     try {
         const isPlainObject = gPO(object) === Object.prototype || object.constructor === Object;
 
-        const protoTag = object instanceof Object ? "" : "null prototype";
+        const protoTag = hasNullPrototype(object) ? "null prototype" : "";
 
         let stringTag: string;
 
