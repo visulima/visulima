@@ -16,6 +16,7 @@ const heUnitMap: Record<string, keyof DurationUnitMeasures> = {
     "מא'": "ms", // often stands for millisecond
     מילישניה: "ms",
     מילישניות: "ms",
+    מילישנייה: "ms",
     "ש'": "y",
     "שב'": "w", // Final attempt at order
     שבוע: "w",

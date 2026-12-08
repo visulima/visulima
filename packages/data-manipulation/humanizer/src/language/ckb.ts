@@ -8,6 +8,7 @@ const ckbUnitMap: Record<string, keyof DurationUnitMeasures> = {
     ڕۆژ: "d",
     ساڵ: "y",
     کاتژمێر: "h",
+    کاژێر: "h",
     مانگ: "mo",
     "میلی چرکە": "ms",
     هەفتە: "w",
@@ -22,8 +23,8 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "خولەک",
     "چرکە",
     "میلی چرکە",
-    "لە s%",
-    "پێش s%",
+    "لە %s",
+    "پێش %s",
     "٫", // decimal - Arabic uses U+066B
     ckbUnitMap,
     "٬", // groupSeparator - Arabic uses U+066C

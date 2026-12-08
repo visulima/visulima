@@ -8,6 +8,7 @@ const koUnitMap: Record<string, keyof DurationUnitMeasures> = {
     년: "y",
     달: "mo",
     밀리세컨드: "ms",
+    "밀리 초": "ms",
     밀리초: "ms",
     분: "m",
     분간: "m",
@@ -30,7 +31,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "시간",
     "분",
     "초",
-    "밀리 초",
+    "밀리초",
     "%s 후",
     "%s 전",
     ".", // decimal

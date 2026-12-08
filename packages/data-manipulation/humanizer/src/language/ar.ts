@@ -6,19 +6,31 @@ const arUnitMap: Record<string, keyof DurationUnitMeasures> = {
     "أجزاء من الثانية": "ms",
     أسابيع: "w",
     أسبوع: "w",
+    أسبوعين: "w",
+    أشهر: "mo",
     "أشهر طويلة": "mo",
     أعوام: "y",
     أيام: "d",
     ثانية: "s",
+    ثانيتان: "s",
     ثواني: "s",
     "جزء من الثانية": "ms",
+    "جزآن من الثانية": "ms",
     دقائق: "m",
     دقيقة: "m",
+    دقيقتان: "m",
     ساعات: "h",
     ساعة: "h",
+    ساعتين: "h",
+    سنة: "y",
+    سنتان: "y",
+    سنوات: "y",
+    شهر: "mo",
+    شهران: "mo",
     "شهر طويل": "mo",
     عام: "y",
     يوم: "d",
+    يومين: "d",
 };
 
 const getArabicForm = (counter: number): number => {
@@ -26,7 +38,10 @@ const getArabicForm = (counter: number): number => {
         return 1;
     }
 
-    if (counter > 2 && counter < 11) {
+    const lastTwoDigits = counter % 100;
+
+    // CLDR "few" covers integers only; a fraction such as 103.5 is "other"
+    if (Number.isInteger(counter) && lastTwoDigits > 2 && lastTwoDigits < 11) {
         return 2;
     }
 
@@ -45,11 +60,12 @@ export const durationLanguage: DurationLanguage = {
         (counter) => ["جزء من الثانية", "جزآن من الثانية", "أجزاء من الثانية"][getArabicForm(counter)] as string,
         "بعد %s",
         "منذ %s",
-        " ﻭ ",
+        "٫", // decimal - Arabic uses U+066B
         arUnitMap,
         "٬", // groupSeparator - Arabic uses U+066C
         "_", // placeholderSeparator
     ),
-    _digitReplacements: ["۰", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"],
+    _digitReplacements: ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"],
     _hideCountIf2: true,
+    delimiter: " ﻭ ",
 };

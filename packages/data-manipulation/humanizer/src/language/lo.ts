@@ -33,9 +33,9 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "ມິນລິວິນາທີ",
     "ອີກ %s",
     "%sຜ່ານມາ",
-    ".", // decimal separator
+    ",", // decimal separator
     loUnitMap,
-    ",", // group separator
+    ".", // group separator
     "_", // placeholder separator
 );
 

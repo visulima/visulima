@@ -333,13 +333,14 @@ describe("showHidden option", () => {
 });
 
 describe("complex keys with double quote style", () => {
-    it("escapes embedded double quotes when quoteStyle is `double`", () => {
-        expect.assertions(2);
+    it("wraps the key in double quotes and escapes only embedded double quotes", () => {
+        expect.assertions(3);
 
         const options: Partial<Options> = { quoteStyle: "double" };
 
-        expect(inspect({ "a-b": 1 }, options)).toBe(String.raw`{ \"a-b\": 1 }`);
-        expect(inspect({ "a\"b": 1 }, options)).toBe(String.raw`{ \"a\\"b\": 1 }`);
+        expect(inspect({ "a-b": 1 }, options)).toBe(String.raw`{ "a-b": 1 }`);
+        expect(inspect({ "a\"b": 1 }, options)).toBe(String.raw`{ "a\"b": 1 }`);
+        expect(inspect({ "a'b": 1 }, options)).toBe(`{ "a'b": 1 }`);
     });
 });
 

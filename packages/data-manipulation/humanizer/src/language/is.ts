@@ -32,15 +32,22 @@ const isUnitMap: Record<string, keyof DurationUnitMeasures> = {
     vikur: "w",
 } as const;
 
+// CLDR "one": counts whose integer digits, or fraction digits, end in 1 but not in 11 (1, 21, 31, 101; not 11, 111; 1,1 and 2,21; not 1,11)
+const isSingular = (counter: number): boolean => {
+    const digits = Number.isInteger(counter) ? counter : Number(String(counter).split(".")[1]);
+
+    return digits % 10 === 1 && digits % 100 !== 11;
+};
+
 export const durationLanguage: DurationLanguage = createDurationLanguage(
     "ár",
-    (counter) => `mánuð${counter === 1 ? "ur" : "ir"}`,
-    (counter) => `vik${counter === 1 ? "a" : "ur"}`,
-    (counter) => `dag${counter === 1 ? "ur" : "ar"}`,
-    (counter) => `klukkutím${counter === 1 ? "i" : "ar"}`,
-    (counter) => `mínút${counter === 1 ? "a" : "ur"}`,
-    (counter) => `sekúnd${counter === 1 ? "a" : "ur"}`,
-    (counter) => `millisekúnd${counter === 1 ? "a" : "ur"}`,
+    (counter) => `mánuð${isSingular(counter) ? "ur" : "ir"}`,
+    (counter) => `vik${isSingular(counter) ? "a" : "ur"}`,
+    (counter) => `dag${isSingular(counter) ? "ur" : "ar"}`,
+    (counter) => `klukkutím${isSingular(counter) ? "i" : "ar"}`,
+    (counter) => `mínút${isSingular(counter) ? "a" : "ur"}`,
+    (counter) => `sekúnd${isSingular(counter) ? "a" : "ur"}`,
+    (counter) => `millisekúnd${isSingular(counter) ? "a" : "ur"}`,
     "eftir %s",
     "fyrir %s síðan",
     ",", // decimal separator

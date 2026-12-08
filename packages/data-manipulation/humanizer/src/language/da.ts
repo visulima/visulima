@@ -38,7 +38,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     (counter) => `sekund${counter === 1 ? "" : "er"}`,
     (counter) => `millisekund${counter === 1 ? "" : "er"}`,
     "om %s",
-    "%s siden",
+    "for %s siden",
     ",",
     daUnitMap,
     ".",

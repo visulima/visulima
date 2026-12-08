@@ -8,6 +8,7 @@ const swUnitMap: Record<string, keyof DurationUnitMeasures> = {
     juma: "w", // another word for week
     majuma: "w",
     masaa: "h",
+    masiku: "d",
     miaka: "y",
     miezi: "mo",
     milisekunde: "ms",
@@ -33,8 +34,8 @@ export const durationLanguage: DurationLanguage = {
         (counter) => (counter === 1 ? "mwaka" : "miaka"),
         (counter) => (counter === 1 ? "mwezi" : "miezi"),
         "wiki",
-        (counter) => (counter === 1 ? "siku" : "masiku"),
-        (counter) => (counter === 1 ? "saa" : "masaa"),
+        "siku",
+        "saa",
         "dakika",
         "sekunde",
         "milisekunde",

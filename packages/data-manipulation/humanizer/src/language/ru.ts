@@ -29,6 +29,7 @@ const ruUnitMap: Record<string, keyof DurationUnitMeasures> = {
     недели: "w",
     недель: "w",
     неделя: "w",
+    с: "s",
     сек: "s",
     секунд: "s",
     секунда: "s",
