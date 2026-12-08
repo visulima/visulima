@@ -140,8 +140,9 @@ jobs:
                       sleep 30
                   done
 
-    # rebuilding cold. Holds no release secrets: dependency install scripts and
-    # package builds never run next to the npm or GitHub release credentials.
+    # Builds every package once and hands the dist folders to the release job.
+    # Holds no release secrets: dependency install scripts and package builds
+    # never run next to the npm or GitHub release credentials.
     build:
         name: "Build packages"
         if: "github.repository == 'visulima/visulima' && !contains(github.event.head_commit.message, '[skip release]')"
@@ -149,8 +150,6 @@ jobs:
         timeout-minutes: 45
         permissions:
             contents: "read"
-        outputs:
-            nx-cache-key: "${{ steps.nx-cache.outputs.cache-primary-key }}"
 
         steps:
             - name: "Harden Runner"
@@ -173,27 +172,18 @@ jobs:
                   run-signatures-audit: false
                   run-npm-audit: false
 
-            # Only release branches run this workflow, so only trusted refs ever
-            # write this cache. Falls back to the previous release run's entry, so
-            # packages unchanged since then are cache hits.
-            - name: "Restore Nx cache"
-              id: "nx-cache"
-              uses: "actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9" # v6.1.0
-              with:
-                  path: ".nx/cache"
-                  key: "nx-release-${{ runner.os }}-${{ github.ref_name }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
-                  restore-keys: |
-                      nx-release-${{ runner.os }}-${{ github.ref_name }}-
-
             - name: "Build Production"
               run: "pnpm run build:packages:prod"
 
-            - name: "Save Nx cache"
-              if: "${{ !cancelled() }}"
-              uses: "actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9" # v6.1.0
+            # Nx 20+ indexes its cache in a per-machine database, so a copied .nx/cache
+            # gives no hits on another runner. The build output itself is handed over.
+            - name: "Upload package builds"
+              uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" # v7.0.2
               with:
-                  path: ".nx/cache"
-                  key: "${{ steps.nx-cache.outputs.cache-primary-key }}"
+                  name: "package-dist"
+                  path: "packages/*/*/dist/"
+                  if-no-files-found: "error"
+                  retention-days: 1
 
     semantic-release:
         name: "Semantic Release"
@@ -242,20 +232,15 @@ jobs:
                   run-signatures-audit: false
                   run-npm-audit: false
 
-            - name: "Restore Nx cache"
-              uses: "actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9" # v6.1.0
-              with:
-                  path: ".nx/cache"
-                  key: "${{ needs.build.outputs.nx-cache-key }}"
-
-            # artifacts are laid out on purpose: a package whose freshly generated
-            # loader (index.js / index.d.ts) differs from the committed one gets a cache
-            # miss and is rebuilt against it, so its published types match the binaries.
+            # Built by the build job; the artifact's paths are relative to packages/.
             # No test step: Tests already passed on the PR that produced this commit
             # and runs again on this push (see IGNORE_WORKFLOWS above), and
             # coverage-baseline.yml runs the full suite for Codecov.
-            - name: "Build Production"
-              run: "pnpm run build:packages:prod"
+            - name: "Download package builds"
+              uses: "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333" # v8.0.2
+              with:
+                  name: "package-dist"
+                  path: "packages"
 
             - name: "Semantic Release"
               if: "success()"
