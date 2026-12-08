@@ -14,7 +14,7 @@ const uzCyrUnitMap: Record<string, keyof DurationUnitMeasures> = {
     мс: "ms",
     о: "mo",
     ой: "mo",
-    с: "h",
+    с: "s",
     сек: "s",
     секунд: "s",
     соат: "h",
@@ -32,7 +32,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "минут",
     "секунд",
     "миллисекунд",
-    "%s да",
+    "%sдан сўнг",
     "%s аввал", // "%s ago"
     ",", // decimal separator in Uzbek Cyrillic
     uzCyrUnitMap,

@@ -2,10 +2,26 @@ import ms from "ms";
 import { describe, expect, it } from "vitest";
 
 import duration from "../../src/duration";
+import { durationLanguage as bnDurationLanguage } from "../../src/language/bn";
+import { durationLanguage as caDurationLanguage } from "../../src/language/ca";
+import { durationLanguage as ckbDurationLanguage } from "../../src/language/ckb";
+import { durationLanguage as cyDurationLanguage } from "../../src/language/cy";
 import { durationLanguage as deDurationLanguage } from "../../src/language/de";
+import { durationLanguage as foDurationLanguage } from "../../src/language/fo";
 import { durationLanguage as frDurationLanguage } from "../../src/language/fr";
+import { durationLanguage as heDurationLanguage } from "../../src/language/he";
+import { durationLanguage as koDurationLanguage } from "../../src/language/ko";
+import { durationLanguage as kuDurationLanguage } from "../../src/language/ku";
+import { durationLanguage as ruDurationLanguage } from "../../src/language/ru";
+import { durationLanguage as slDurationLanguage } from "../../src/language/sl";
 import { durationLanguage as srLatnDurationLanguage } from "../../src/language/sr_Latn";
+import { durationLanguage as taDurationLanguage } from "../../src/language/ta";
+import { durationLanguage as teDurationLanguage } from "../../src/language/te";
 import { durationLanguage as trDurationLanguage } from "../../src/language/tr";
+import { durationLanguage as uzDurationLanguage } from "../../src/language/uz";
+import { durationLanguage as uzCyrDurationLanguage } from "../../src/language/uz_CYR";
+import { durationLanguage as zhCnDurationLanguage } from "../../src/language/zh_CN";
+import { durationLanguage as zhTwDurationLanguage } from "../../src/language/zh_TW";
 import parseDuration from "../../src/parse-duration";
 import type { DurationDigitReplacements, DurationLanguage, DurationOptions, DurationUnitName, ParseDurationOptions } from "../../src/types";
 
@@ -617,6 +633,47 @@ describe(parseDuration, () => {
         expect(parseDuration("2 sata", { language: srLatnDurationLanguage })).toBe(2 * 3_600_000);
         expect(parseDuration("3 dana", { language: srLatnDurationLanguage })).toBe(3 * 86_400_000);
         expect(parseDuration(duration(5 * 60_000, { language: srLatnDurationLanguage }), { language: srLatnDurationLanguage })).toBe(5 * 60_000);
+    });
+
+    it.each([
+        ["bn", bnDurationLanguage, "5 ঘণ্টা", 18_000_000],
+        ["bn", bnDurationLanguage, "5 ঘন্টা", 18_000_000],
+        ["ca", caDurationLanguage, "5 mil·lisegons", 5],
+        ["ca", caDurationLanguage, "5 milisegons", 5],
+        ["ckb", ckbDurationLanguage, "5 کاژێر", 18_000_000],
+        ["cy", cyDurationLanguage, "1 flwyddyn", 31_556_952_000],
+        ["cy", cyDurationLanguage, "5 blynedd", 157_784_760_000],
+        ["cy", cyDurationLanguage, "10 mlynedd", 315_569_520_000],
+        ["fo", foDurationLanguage, "5 sekundir", 5000],
+        ["fo", foDurationLanguage, "5 millisekundir", 5],
+        ["he", heDurationLanguage, "1 מילישנייה", 1],
+        ["ko", koDurationLanguage, "5 밀리초", 5],
+        ["ko", koDurationLanguage, "5 밀리 초", 5],
+        ["ku", kuDurationLanguage, "5 mîlîçirk", 5],
+        ["ru", ruDurationLanguage, "5 с", 5000],
+        ["ru", ruDurationLanguage, "5 c", 5000],
+        ["sl", slDurationLanguage, "2 dneva", 172_800_000],
+        ["ta", taDurationLanguage, "1 ஆண்டு", 31_556_952_000],
+        ["ta", taDurationLanguage, "1 வருடம்", 31_556_952_000],
+        ["ta", taDurationLanguage, "1 மணி", 3_600_000],
+        ["ta", taDurationLanguage, "5 மில்லிவிநாடிகள்", 5],
+        ["ta", taDurationLanguage, "5 மில்லி விநாடிகள்", 5],
+        ["te", teDurationLanguage, "5 సంవత్సరాలు", 157_784_760_000],
+        ["te", teDurationLanguage, "5 సంవత్సరాల", 157_784_760_000],
+        ["te", teDurationLanguage, "5 నెలలు", 13_148_730_000],
+        ["te", teDurationLanguage, "5 నెలల", 13_148_730_000],
+        ["te", teDurationLanguage, "1 మిల్లీసెకను", 1],
+        ["te", teDurationLanguage, "1 మిల్లీసెకన్", 1],
+        ["uz", uzDurationLanguage, "5 s", 5000],
+        ["uzCyr", uzCyrDurationLanguage, "5 с", 5000],
+        ["zhCn", zhCnDurationLanguage, "2 分钟", 120_000],
+        ["zhCn", zhCnDurationLanguage, "2 分", 120_000],
+        ["zhTw", zhTwDurationLanguage, "2 週", 1_209_600_000],
+        ["zhTw", zhTwDurationLanguage, "2 周", 1_209_600_000],
+    ] as [string, DurationLanguage, string, number][])("should parse current and former %s unit spellings (%s)", (_code, language, input, expected) => {
+        expect.assertions(1);
+
+        expect(parseDuration(input, { language })).toBe(expected);
     });
 
     it("should reject non-whitespace noise between two matched units", () => {
