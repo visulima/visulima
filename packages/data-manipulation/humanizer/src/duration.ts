@@ -309,8 +309,11 @@ const formatPieces = (allPieces: DurationPiece[], options: InternalOptions, ms: 
     }
 
     // Unit words take the case the template's preposition or postposition governs ("vor 2 Jahren"),
-    // so they only get the direction when a template actually wraps the output
-    const renderedPieces: string[] = pieces.map((piece) => renderPiece(piece, language, options, adverb ? timeAdverb : undefined));
+    // so they only get the direction when a template actually wraps the output. A bare "%s" template
+    // means the unit word carries the postposition itself ("2 दिवसांपूर्वी"), so only the last unit does.
+    const fused = adverb === "%s";
+    const renderedPieces: string[] = pieces.map((piece, index) =>
+        renderPiece(piece, language, options, adverb && (!fused || index === pieces.length - 1) ? timeAdverb : undefined));
 
     let result: string;
 

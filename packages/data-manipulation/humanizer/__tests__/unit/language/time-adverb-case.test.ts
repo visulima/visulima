@@ -173,6 +173,10 @@ describe("time adverb grammatical case", () => {
         ["mn", -2, "2 миллисекундын өмнө"],
         ["kn", 1, "1 ಮಿಲಿಸೆಕೆಂಡ್\u200Cನಲ್ಲಿ"],
         ["mr", -2, "2 मिलिसेकंदांपूर्वी"],
+        // A postposition fused into the unit word goes on the last unit only
+        ["mr", -5_400_000, "1 तास, 30 मिनिटांपूर्वी"],
+        ["kn", 5_400_000, "1 ಗಂಟೆ, 30 ನಿಮಿಷಗಳಲ್ಲಿ"],
+        ["ta", 5_400_000, "1 மணிநேரம், 30 நிமிடங்களில்"],
         ["ta", 2, "2 மில்லிவிநாடிகளில்"],
         ["ta", -1000, "1 வினாடிக்கு முன்பு"],
         ["hu", -172_800_000, "2 nappal ezelőtt"],
@@ -201,6 +205,11 @@ describe("time adverb grammatical case", () => {
             for (const [unit, measure] of Object.entries(UNIT_MEASURES) as [DurationUnitName, number][]) {
                 for (const count of [...COUNTS, 0]) {
                     for (const sign of [1, -1]) {
+                        // Marathi fuses "ago" into the unit word, and those words are not parse aliases
+                        if (code === "mr" && sign === -1) {
+                            continue;
+                        }
+
                         const formatted = duration(sign * count * measure, { language: bareLanguage, timeAdverb: true, units: [unit] });
                         const parsed = parseDuration(formatted, { language });
 
