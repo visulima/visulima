@@ -1,3 +1,17 @@
+## @visulima/humanizer [4.0.1](https://github.com/visulima/visulima/compare/@visulima/humanizer@4.0.0...@visulima/humanizer@4.0.1) (2026-12-08)
+
+### Bug Fixes
+
+* **humanizer:** sync with HumanizeDuration.js ([#1020](https://github.com/visulima/visulima/issues/1020)) ([59eb865](https://github.com/visulima/visulima/commit/59eb865117d405fa386ab74580947be0466b606c)), closes [#251](https://github.com/visulima/visulima/issues/251) [#252](https://github.com/visulima/visulima/issues/252)
+
+### Miscellaneous Chores
+
+* point every Discord link at the anolilab server ([#858](https://github.com/visulima/visulima/issues/858)) ([a1008ad](https://github.com/visulima/visulima/commit/a1008adea7b0be4a59ce545b143ee1cfb8b94ec9))
+
+### Tests
+
+* **bench:** use vitest 5 test-context bench ([424a875](https://github.com/visulima/visulima/commit/424a87567a935ae96d1b7d5c8af9f16e2b854fdc))
+
 ## @visulima/humanizer [4.0.0](https://github.com/visulima/visulima/compare/%40visulima%2Fhumanizer%403.1.0...%40visulima%2Fhumanizer%404.0.0) (2026-08-08)
 
 ## @visulima/humanizer [3.1.0](https://github.com/visulima/visulima/compare/%40visulima%2Fhumanizer%403.0.1...%40visulima%2Fhumanizer%403.1.0) (2026-08-02)

@@ -4645,8 +4645,8 @@ importers:
         specifier: catalog:types
         version: 26.6.6
       '@visulima/colorize':
-        specifier: 2.1.1
-        version: 2.1.1
+        specifier: 3.0.0
+        version: link:../../terminal/colorize
       '@visulima/packem':
         specifier: catalog:dev
         version: 4.0.6(04f3f65dd303a2b3c893c0ce459450ae)
@@ -4986,7 +4986,7 @@ importers:
         version: link:../../terminal/fmt
       '@visulima/inspector':
         specifier: 2.1.0
-        version: link:../inspector
+        version: 2.1.0
       '@visulima/packem':
         specifier: catalog:dev
         version: 4.0.6(907150831f1712405a30e0b2ddcd79e7)
@@ -6397,7 +6397,7 @@ importers:
         version: link:../../filesystem/fs
       '@visulima/humanizer':
         specifier: 4.0.0
-        version: link:../../data-manipulation/humanizer
+        version: 4.0.0
       '@visulima/packem':
         specifier: catalog:dev
         version: 4.0.6(3de91dbca4f98952a7ba72e93f806e0c)
@@ -17487,6 +17487,14 @@ packages:
         optional: true
       smol-toml:
         optional: true
+
+  '@visulima/humanizer@4.0.0':
+    resolution: {integrity: sha512-Dbhl014aZogk8EEgoeyf/T7avL+0mHFaak+Ts1oSkqNlcNqFnfuxKossoDOVN40IFMkQt4CaFFPAvkM4oEFC2A==}
+    engines: {node: ^22.14.0 || >=24.10.0}
+
+  '@visulima/inspector@2.1.0':
+    resolution: {integrity: sha512-vKjg5qxTeTwZadhhZ/5pK1HeMDwvSPlHXb300+fwx/lg3BeLXCgpoUhDv53yPCekk92BPrrnITdyDHFKJPGO7Q==}
+    engines: {node: ^22.14.0 || >=24.10.0}
 
   '@visulima/interactive-manager@1.0.1':
     resolution: {integrity: sha512-a/FwmIoD4LTKokjCsAlYWrJuEdAnLowHNaRdtzIx83XOoCYE6vFnSPwz6zpxdZIsv6V6rcJgs67Z1ZdBhE5ZqA==}
@@ -40591,6 +40599,10 @@ snapshots:
       json5: 2.2.3
       jsonc-parser: 3.3.1
       smol-toml: 1.9.1
+
+  '@visulima/humanizer@4.0.0': {}
+
+  '@visulima/inspector@2.1.0': {}
 
   '@visulima/interactive-manager@1.0.1': {}
 
