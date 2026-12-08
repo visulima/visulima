@@ -249,7 +249,10 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
             .map((k) => k.replaceAll(ESCAPE_REGEX, String.raw`\$&`)) // escape meta chars
             .join("|");
 
-        durationRegex = new RegExp(String.raw`(-?\d*\.?\d+)\s*(${regexKeys})`, "gi");
+        // `duration()` renders very small or large counts in exponent notation
+        // ("2.7777777777777776e-7 hours"). The exponent needs at least one digit,
+        // so a bare "e" after a number stays available as a unit (eu "5e" = 5 days).
+        durationRegex = new RegExp(String.raw`(-?\d*\.?\d+(?:e[+-]?\d+)?)\s*(${regexKeys})`, "gi");
 
         UNIT_REGEX_CACHE.set(currentUnitMap, durationRegex);
     }

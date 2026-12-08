@@ -8,12 +8,14 @@ import { durationLanguage as ckbDurationLanguage } from "../../src/language/ckb"
 import { durationLanguage as cyDurationLanguage } from "../../src/language/cy";
 import { durationLanguage as deDurationLanguage } from "../../src/language/de";
 import { durationLanguage as foDurationLanguage } from "../../src/language/fo";
+import { durationLanguage as euDurationLanguage } from "../../src/language/eu";
 import { durationLanguage as frDurationLanguage } from "../../src/language/fr";
 import { durationLanguage as heDurationLanguage } from "../../src/language/he";
 import { durationLanguage as koDurationLanguage } from "../../src/language/ko";
 import { durationLanguage as kuDurationLanguage } from "../../src/language/ku";
 import { durationLanguage as ruDurationLanguage } from "../../src/language/ru";
 import { durationLanguage as slDurationLanguage } from "../../src/language/sl";
+import { durationLanguage as huDurationLanguage } from "../../src/language/hu";
 import { durationLanguage as jaDurationLanguage } from "../../src/language/ja";
 import { durationLanguage as srLatnDurationLanguage } from "../../src/language/sr_Latn";
 import { durationLanguage as taDurationLanguage } from "../../src/language/ta";
@@ -868,6 +870,20 @@ describe(parseDuration, () => {
         expect(parseDuration("2", { defaultUnit: "d", unitMeasures })).toBe(57_600_000);
         // ISO 8601 designators keep their standard meaning.
         expect(parseDuration("P1D", { unitMeasures })).toBe(86_400_000);
+    });
+
+    it("should parse counts duration() renders in exponent notation", () => {
+        expect.assertions(6);
+
+        const tiny = duration(1, { units: ["h"] });
+
+        expect(tiny).toBe("2.7777777777777776e-7 hours");
+        expect(parseDuration(tiny)).toBeCloseTo(1, 10);
+        expect(parseDuration("1.5e3 s")).toBe(1_500_000);
+        // eu uses "e" for days and hu for years; the exponent must not be read as a unit.
+        expect(parseDuration(duration(1, { language: euDurationLanguage, units: ["h"] }), { language: euDurationLanguage })).toBeCloseTo(1, 10);
+        expect(parseDuration(duration(1, { language: huDurationLanguage, units: ["h"] }), { language: huDurationLanguage })).toBeCloseTo(1, 10);
+        expect(parseDuration("5e", { language: euDurationLanguage })).toBe(432_000_000);
     });
 
     describe("round-trip with duration()", () => {
