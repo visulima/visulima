@@ -161,10 +161,12 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         const numberOnly = Number.parseFloat(processedValue.trim());
 
         if (!Number.isNaN(numberOnly)) {
-            const unitKey = currentUnitMap[defaultUnit];
+            // `defaultUnit` is already a canonical key ("h", "d", …); looking it up
+            // in the localized unitMap would treat it as a word of that language.
+            const unitMeasure = STANDARD_UNIT_MEASURES[defaultUnit];
 
-            if (unitKey !== undefined) {
-                return numberOnly * STANDARD_UNIT_MEASURES[unitKey];
+            if (unitMeasure !== undefined) {
+                return numberOnly * unitMeasure;
             }
         }
 

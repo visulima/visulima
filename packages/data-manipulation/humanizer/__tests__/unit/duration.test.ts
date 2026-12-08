@@ -14,6 +14,7 @@ import { durationLanguage as koDurationLanguage } from "../../src/language/ko";
 import { durationLanguage as kuDurationLanguage } from "../../src/language/ku";
 import { durationLanguage as ruDurationLanguage } from "../../src/language/ru";
 import { durationLanguage as slDurationLanguage } from "../../src/language/sl";
+import { durationLanguage as jaDurationLanguage } from "../../src/language/ja";
 import { durationLanguage as srLatnDurationLanguage } from "../../src/language/sr_Latn";
 import { durationLanguage as taDurationLanguage } from "../../src/language/ta";
 import { durationLanguage as teDurationLanguage } from "../../src/language/te";
@@ -839,6 +840,17 @@ describe(parseDuration, () => {
         expect(parseDuration("2 jours, 1 heure, et 1 000 secondes", { conjunction: " et ", language: frDurationLanguage })).toBe(
             2 * 86_400_000 + 3_600_000 + 1000 * 1000,
         );
+    });
+
+    it("should read defaultUnit as a canonical unit key regardless of the language", () => {
+        expect.assertions(4);
+
+        // The localized unitMap maps words to keys, not keys to keys: tr maps "d"
+        // (dakika) to minutes and ja has no "ms" alias at all.
+        expect(parseDuration("2", { language: jaDurationLanguage })).toBe(2);
+        expect(parseDuration("2", { defaultUnit: "d", language: trDurationLanguage })).toBe(172_800_000);
+        expect(parseDuration("2", { defaultUnit: "s", language: trDurationLanguage })).toBe(2000);
+        expect(parseDuration("2", { defaultUnit: "h", language: deDurationLanguage })).toBe(7_200_000);
     });
 
     describe("round-trip with duration()", () => {
