@@ -31,6 +31,8 @@ const DRIVE_ROOT_RE = /^([A-Z]:)\/$/i;
 const EXTNAME_RE = /[^/](\.[^./]+)$/;
 const PATH_ROOT_RE = /^[/\\]|^[a-z]:[/\\]/i;
 const TRAILING_SLASH_RE = /\/$/;
+const UNC_ROOT_RE = /^\/\/[^/]+(?:\/[^/]+)?/;
+const UNC_SHARE_ROOT_RE = /^\/\/[^/]+\/[^/]+$/;
 
 /**
  * The working directory used to anchor relative {@link resolve} calls.
@@ -331,8 +333,17 @@ export const extname: typeof path.extname = function (p) {
  * @returns the relative path from the source to the target.
  */
 export const relative: typeof path.relative = function (from: string, to: string): string {
-    const splitFrom = resolve(from).replace(ROOT_FOLDER_RE, "$1").replace(DRIVE_ROOT_RE, "$1").split("/");
-    const splitTo = resolve(to).replace(ROOT_FOLDER_RE, "$1").replace(DRIVE_ROOT_RE, "$1").split("/");
+    const resolvedFrom = resolve(from);
+    const resolvedTo = resolve(to);
+
+    // Like different drive letters, a path on another UNC share (or off UNC
+    // entirely) has no relative route, so the absolute target is returned.
+    if (UNC_ROOT_RE.exec(resolvedFrom)?.[0] !== UNC_ROOT_RE.exec(resolvedTo)?.[0]) {
+        return resolvedTo;
+    }
+
+    const splitFrom = resolvedFrom.replace(ROOT_FOLDER_RE, "$1").replace(DRIVE_ROOT_RE, "$1").split("/");
+    const splitTo = resolvedTo.replace(ROOT_FOLDER_RE, "$1").replace(DRIVE_ROOT_RE, "$1").split("/");
 
     // Different windows drive letters
     if ((splitTo[0] as string)[1] === ":" && (splitFrom[0] as string)[1] === ":" && splitFrom[0] !== splitTo[0]) {
@@ -363,6 +374,12 @@ export const relative: typeof path.relative = function (from: string, to: string
  */
 export const dirname: typeof path.dirname = (path: string) => {
     const normalized = normalizeWindowsPath(path).replace(TRAILING_SLASH_RE, "");
+
+    // "//server/share" is the root of a UNC path, so it is its own parent.
+    if (UNC_SHARE_ROOT_RE.test(normalized)) {
+        return normalized;
+    }
+
     const lastSlash = normalized.lastIndexOf("/");
 
     // No separator: the whole input is a single segment, so there is no

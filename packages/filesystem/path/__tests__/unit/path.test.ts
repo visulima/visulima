@@ -104,9 +104,14 @@ runTest("basename", basename, [
 runTest("dirname", dirname, {
     "./myfile.html": ".",
     ".\\myfile.html": ".",
+    // UNC: the share root is its own dirname.
+    "//server/share": "//server/share",
+    "//server/share/": "//server/share",
+    "//server/share/dist": "//server/share",
     "/temp/": "/",
     "/temp/myfile.html": "/temp",
 
+    "\\\\server\\share\\dist\\a.js": "//server/share/dist",
     "\\temp\\myfile.html": "/temp",
     "C:.\\temp\\": "C:.",
     "C:.\\temp\\bar\\": "C:./temp",
@@ -331,6 +336,16 @@ runTest("relative", relative, [
     ["C:/temp/..", "C:/foo", "foo"],
     [String.raw`C:\foo`, "C:\\", ".."],
     [String.raw`C:\foo`, String.raw`d:\bar`, "D:/bar"],
+    // UNC paths
+    ["//server/share/a", "//server/share/b/c", "../b/c"],
+    ["//server/share", "//server/share/a", "a"],
+    [String.raw`\\server\share\a`, "//server/share/b", "../b"],
+    // A different UNC root (or a local path) cannot be reached relatively.
+    ["//server/share/a", "//other/share/a", "//other/share/a"],
+    ["//server/share/a", "//server/other/a", "//server/other/a"],
+    ["//server/share/a", "/server/share/a", "/server/share/a"],
+    ["/server/share/a", "//server/share/a", "//server/share/a"],
+    ["//server/share/a", "C:/x", "C:/x"],
     [() => process.cwd().replaceAll("\\", "/"), "./dist/client/b-scroll.d.ts", "dist/client/b-scroll.d.ts"],
     [() => process.cwd(), "./dist/client/b-scroll.d.ts", "dist/client/b-scroll.d.ts"],
 ]);
