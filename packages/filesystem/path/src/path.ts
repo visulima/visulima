@@ -510,15 +510,17 @@ export const basename: typeof path.basename = (path: string, extension?: string)
  */
 export const parse: typeof path.parse = function (p: string): path.ParsedPath {
     // The root of the path such as '/' or 'c:\'
-    const uncRoot = splitUncRoot(normalizeWindowsPath(p))?.root;
-    const root = uncRoot === undefined ? PATH_ROOT_RE.exec(p)?.[0]?.replaceAll("\\", "/") ?? "" : `${uncRoot}/`;
+    const unc = splitUncRoot(normalizeWindowsPath(p));
+    // A UNC path is read in its canonical spelling, so "//server//share/a" keeps the share in dir
+    const path = unc === undefined ? p : unc.root + unc.rest;
+    const root = unc === undefined ? PATH_ROOT_RE.exec(p)?.[0]?.replaceAll("\\", "/") ?? "" : `${unc.root}/`;
     // A bare share root has no file part, as in node's win32 parse().
-    const base = uncRoot !== undefined && normalizeWindowsPath(p).replace(TRAILING_SLASH_RE, "") === uncRoot ? "" : basename(p);
+    const base = unc?.rest.replace(TRAILING_SLASH_RE, "") === "" ? "" : basename(path);
     const extension = extname(base);
 
     return {
         base,
-        dir: dirname(p),
+        dir: dirname(path),
         ext: extension,
         name: base.slice(0, base.length - extension.length),
         root,

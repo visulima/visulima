@@ -468,6 +468,12 @@ describe("parse a UNC share root", () => {
         expect(format(parsed)).toBe("//server/share/");
     });
 
+    it.each(["//server//share/", "//server/./share/"])("round-trips the spelling %s to the share root", (input) => {
+        expect.assertions(1);
+
+        expect(format(parse(input))).toBe("//server/share/");
+    });
+
     it("keeps the file part of a direct child", () => {
         expect.assertions(2);
 
