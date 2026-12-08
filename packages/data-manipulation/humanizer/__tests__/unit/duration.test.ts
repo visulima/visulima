@@ -687,6 +687,21 @@ describe(parseDuration, () => {
         expect(parseDuration("0,5 tage 0,25 stunden", { language: deDurationLanguage })).toBe(0.5 * 86_400_000 + 0.25 * 3_600_000);
     });
 
+    it("should read the conventional Turkish unit abbreviations", () => {
+        expect.assertions(8);
+
+        const options = { language: trDurationLanguage };
+
+        expect(parseDuration("5 s", options)).toBe(18_000_000);
+        expect(parseDuration("5 sn", options)).toBe(5000);
+        expect(parseDuration("2 sa", options)).toBe(7_200_000);
+        expect(parseDuration("3 dk", options)).toBe(180_000);
+        expect(parseDuration("1 h", options)).toBe(604_800_000);
+        expect(parseDuration("1 hf", options)).toBe(604_800_000);
+        expect(parseDuration("4 msn", options)).toBe(4);
+        expect(parseDuration("1 sa 30 dk 15 sn", options)).toBe(5_415_000);
+    });
+
     it("should round-trip Serbian-Latin unit names via its unitMap (regression)", () => {
         expect.assertions(3);
 
