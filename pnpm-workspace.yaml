@@ -85,6 +85,17 @@ auditConfig:
     # and none appears in a published package's runtime dependency tree.
     # Re-check when the tooling lines move to glob 14.
     - GHSA-3g3m-2fjr-6pw4
+    # glob absolute-ignore bypass when cwd contains braces (GHSA-c6wh-w8c3-cv3g,
+    # moderate). Fixed only in 14.0.6; the 11/13/14 lines are floored there in
+    # overrides. The remaining 6, 7 and 8 copies (nyc, commitizen, bunyan,
+    # textlint-rule-alex) use the callback API that glob 9 removed, so they
+    # cannot cross. All of them are dev tooling and glob repo-authored paths.
+    - GHSA-c6wh-w8c3-cv3g
+    # minimatch GHSA-c859-jr93-m5j4 (moderate) is fixed only in 11.0.8, and the
+    # 11 line is floored there. The 10.2.x copies stay because
+    # eslint-plugin-import-x needs the v10 makeRe export (see the
+    # 'eslint-plugin-import-x>minimatch' override); dev tooling only.
+    - GHSA-c859-jr93-m5j4
     # zod 3 advisory. The fix is in 4.6.6, a major above the 3.25 copy that
     # storybook and other dev tooling pull in. The zod 4 copies are on the
     # patched 4.6.6 floor, and no published package depends on zod 3 at runtime.
@@ -1100,7 +1111,7 @@ overrides:
   vite@>=6.0.0 <=6.4.1: '>=6.4.2'
   vite@>=7.0.0 <=7.3.1: '>=7.3.2'
   vite@>=7.1.0 <=7.1.4: '>=7.1.11'
-  ws@>=8.0.0 <8.20.1: ^8.20.1
+  ws@>=8.0.0 <8.20.1: ^8.23.0
   yaml@>=1.0.0 <1.10.3: '>=1.10.3'
   yaml@>=2.0.0 <2.8.3: '>=2.8.3'
   yauzl@<3.2.1: '>=3.2.1'
@@ -1158,15 +1169,15 @@ overrides:
   # 0.154.0 (2026-10-13) is the newest release older than a week.
   '@oxc-project/types': 0.154.0
   vite@>=8.0.0 <=8.0.15: ^8.0.16
-  ws@>=7.0.0 <7.5.11: ^7.5.11
-  ws@>=8.0.0 <8.21.0: ^8.21.0
+  ws@7: '>=7.5.14 <8'
+  ws@8: '>=8.23.0 <9'
   # Audit-gate floors (pnpm audit --audit-level=moderate). Major-line keys so a
   # patched floor is forced across every resolved copy in that major (bounded
   # ranges don't re-catch a spec an earlier override already rewrote), capped to
   # the same major so consumers aren't pushed onto a new major line. The tar fix
   # clears a critical (node-tar parse DoS); the @vitest/browser critical is
   # handled by the catalog bump to 4.1.11 above.
-  '@hono/node-server@2': '>=2.1.3 <3'
+  '@hono/node-server@2': '>=2.1.6 <3'
   '@nuxt/devtools@3': '>=3.3.1 <4'
   axios@1: '>=1.18.0 <2'
   body-parser@2: '>=2.4.0 <3'
@@ -1177,10 +1188,10 @@ overrides:
   # points and the same node >=16 engine, so both consumers resolve unchanged.
   deepmerge-ts@7: '>=8.0.1 <9'
   deepmerge-ts@8: '>=8.0.1 <9'
-  dompurify@3: '>=3.4.17 <4'
+  dompurify@3: '>=3.5.0 <4'
   fast-uri@3: '>=3.1.9 <4'
   fast-uri@4: '>=4.2.3 <5'
-  fast-xml-parser@5: '>=5.12.0 <6'
+  fast-xml-parser@5: '>=5.12.1 <6'
   find-my-way@9: '>=9.6.1 <10'
   hono@4: '>=4.13.7 <5'
   ip-address@10: '>=10.7.4 <11'
@@ -1198,14 +1209,19 @@ overrides:
   sharp@0.34: '>=0.35.0 <0.36'
   shell-quote@1: '>=1.11.0 <2'
   svgo@4: '>=4.0.2 <5'
-  tar@7: '>=7.5.21 <8'
+  # node-tar has no patched 7.x for the 2026-12 advisories (the fixes start at
+  # 8.0.0, 8.0.2 for GHSA-7c32-79xj-j3jp), so the 7-line floor crosses the major.
+  # The only 7.x consumers are nitropack and @mapbox/node-pre-gyp in the storage
+  # example apps; tar 8 keeps the CommonJS entry and the x/c/t API they call.
+  tar@7: '>=8.0.2 <9'
+  tar@8: '>=8.0.2 <9'
   undici@7: '>=7.30.1 <8'
   undici@8: '>=8.12.2 <9'
   valibot@1: '>=1.5.0 <2'
   # Nested-path pins for edges the major-line keys above can't re-catch (an
   # ancestor already rewrote the spec, so pnpm keeps the stale resolved copy).
   '@hono/node-server>hono': '>=4.13.7 <5'
-  '@modelcontextprotocol/sdk>@hono/node-server': '>=2.1.3 <3'
+  '@modelcontextprotocol/sdk>@hono/node-server': '>=2.1.6 <3'
   minimatch>brace-expansion: '>=5.0.12 <6'
   # eslint-plugin-import-x 4.16.2 declares minimatch ^9.0.3 || ^10.1.2, but the copy that
   # pairs with @typescript-eslint/utils 8.72.2 / eslint 10.14 linked minimatch 11, which has no
@@ -1223,9 +1239,12 @@ overrides:
   joi@18: '>=18.3.1 <19'
   joi@<18.3.1: '>=18.3.1'
   node-forge@1: '>=1.4.3 <2'
-  # glob 13.0.7 is a new transitive copy from the catalog refresh. Its advisory (GHSA-3g3m-2fjr-6pw4) is fixed only in 14,
-  # and dependency review cannot ignore it, so keep the tooling copies on 13.0.6, the version the base already had.
-  glob@>=13.0.7 <14: '13.0.6'
+  # glob 11, 13 and 14 share the promise/sync API, and the 2026-12 advisories
+  # (GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g) are fixed only in 14.0.6, so the
+  # 11 and 13 lines move onto it. The callback-API lines (6, 7, 8) stay; see auditConfig.
+  glob@11: '>=14.0.6 <15'
+  glob@13: '>=14.0.6 <15'
+  glob@14: '>=14.0.6 <15'
   zod@4: '>=4.6.6 <5'
   sanitize-html@2: '>=2.17.7 <3'
   nodemailer@10: '>=10.1.4 <11'
@@ -1240,8 +1259,8 @@ overrides:
   # major for get-uri's ^5.3.1 edge (puppeteer/box-sdk proxy-agent, dev-only).
   # 6.0's only break is refusing separate PASV transfer hosts by default (FTP
   # bounce hardening); get-uri's connect/size/download calls are unchanged.
-  basic-ftp@5: '>=6.2.1 <7'
-  basic-ftp@6: '>=6.2.1 <7'
+  basic-ftp@5: '>=6.2.4 <7'
+  basic-ftp@6: '>=6.2.4 <7'
   # Advisories from the 2026-10-07 audit sweep; same major-line floor
   # convention as the blocks above.
   '@modelcontextprotocol/client@2': '>=2.2.0 <3'
@@ -1274,6 +1293,27 @@ overrides:
   # critical in the same move.
   simple-git@3: '>=4.0.2 <5'
   source-map-js@1: '>=1.2.2 <2'
+  # Advisories from the 2026-12-08 audit sweep; same major-line floor
+  # convention as the blocks above.
+  cross-spawn@7: '>=7.1.1 <8'
+  minimatch@11: '>=11.0.8 <12'
+  terser@5: '>=5.51.3 <6'
+  # websocket-driver has no patched 0.7.x; faye-websocket (via
+  # @firebase/database-compat) accepts any driver >=0.5.1.
+  websocket-driver@0: '>=0.8.3 <0.9'
+  # The kit 2.x copy is only the auto-installed optional svelte peer of
+  # @visulima/packem; nothing imports it, and the fixes start at 3.1.1.
+  '@sveltejs/kit@2': '>=3.1.1 <4'
+  # Edges an earlier override already rewrote, so the major-line keys above
+  # don't re-catch them (see the nested-path pins block).
+  '@typescript-eslint/typescript-estree@~8.59.0>minimatch': '>=11.0.8 <12'
+  '@npmcli/map-workspaces>glob': '>=14.0.6 <15'
+  archiver-utils>glob: '>=14.0.6 <15'
+  js-beautify>glob: '>=14.0.6 <15'
+  # Scoped to the parents already on the glob 10+ API; rimraf 2/3 and
+  # test-exclude 6 still call glob 7 with callbacks.
+  rimraf@>=5>glob: '>=14.0.6 <15'
+  test-exclude@7>glob: '>=14.0.6 <15'
 patchedDependencies:
   # Keep these keys in lockstep with the picomatch/tinyglobby pins in `overrides` above.
   # pnpm applies patches strictly (no fuzz), so the key must name the exact version the
