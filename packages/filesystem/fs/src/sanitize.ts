@@ -21,6 +21,7 @@ const REPLACEMENT_CHARACTERS: Record<string, string> = {
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS_REGEX = /[\u0000-\u001F\u0080-\u009F]/g;
 const RELATIVE_PATHS_REGEX = /^(?:\.+[/\\]+)+|^\.+$/g;
+const DOT_ONLY_REGEX = /^\.+$/;
 const WINDOWS_SPECIAL_NAMES_REGEX = /^(?:con|prn|aux|nul|com\d|lpt\d)$/i;
 
 // Windows forbidden characters: < > : " / \ | ? *
@@ -357,6 +358,13 @@ export const sanitize = (name: string, options?: Partial<SanitizeOptions>): stri
         if (sanitized.length === 0) {
             return FALLBACK_NAME;
         }
+    }
+
+    // The relative-path removal above runs once, before trim() and truncation, so inputs like
+    // " ..", "../.." or "..abc" with a small maxLength can still end up as "." or "..".
+    // A dot-only name refers to the current or parent directory, so never return one.
+    if (DOT_ONLY_REGEX.test(sanitized)) {
+        return FALLBACK_NAME;
     }
 
     return sanitized;
