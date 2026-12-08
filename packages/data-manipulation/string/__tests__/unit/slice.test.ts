@@ -241,6 +241,14 @@ describe(slice, () => {
         ).toEqualAnsi("\u001B]8;;https://google.com\u0007Google\u001B]8;;\u0007 and a seco");
     });
 
+    it("closes a clipped hyperlink that uses the string terminator", () => {
+        expect.assertions(1);
+
+        expect(slice("\u001B]8;;https://google.com\u001B\\Google\u001B]8;;\u001B\\", 0, 3)).toEqualAnsi(
+            "\u001B]8;;https://google.com\u001B\\Goo\u001B]8;;\u001B\\",
+        );
+    });
+
     it("should handle invalid ANSI sequences correctly without breaking", () => {
         expect.assertions(4);
 

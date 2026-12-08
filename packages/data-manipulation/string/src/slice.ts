@@ -11,6 +11,11 @@ const defaultSegmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
 // eslint-disable-next-line no-control-regex
 const RE_ASCII_ONLY = /^[\u0000-\u007F]*$/;
 
+const HYPERLINK_CLOSE_BEL = "\u001B]8;;\u0007";
+const HYPERLINK_CLOSE_ST = "\u001B]8;;\u001B\\";
+
+const isHyperlinkClose = (ansi: string): boolean => ansi === HYPERLINK_CLOSE_BEL || ansi === HYPERLINK_CLOSE_ST;
+
 /** Represents a segment of text with its associated ANSI styling sequences. */
 type StyledSegment = {
     after: string; // ANSI sequences that close styling for this segment
@@ -161,7 +166,7 @@ const processIntoStyledSegments = (input: string, options: SliceOptions): Styled
 
     for (const ansi of matches) {
         // Fast checks for common patterns
-        if (ansi === "\u001B[0m" || ansi === "\u001B]8;;\u0007") {
+        if (ansi === "\u001B[0m" || isHyperlinkClose(ansi)) {
             closingSequences.push(ansi);
 
             continue;
@@ -191,7 +196,7 @@ const processIntoStyledSegments = (input: string, options: SliceOptions): Styled
             // Handle reset codes
             if (ansi === "\u001B[0m") {
                 activeStylesSet.clear();
-            } else if (ansi === "\u001B]8;;\u0007") {
+            } else if (isHyperlinkClose(ansi)) {
                 // Remove hyperlink style
                 for (const style of activeStylesSet) {
                     if (style.startsWith("\u001B]8;;") && !style.endsWith("\u001B]8;;\u0007")) {
@@ -314,8 +319,10 @@ const processIntoStyledSegments = (input: string, options: SliceOptions): Styled
                     }
                 }
 
-                if (needsHyperlinkClose && closingSequences.includes("\u001B]8;;\u0007")) {
-                    closingParts.push("\u001B]8;;\u0007");
+                const hyperlinkClose = needsHyperlinkClose ? closingSequences.find((sequence) => isHyperlinkClose(sequence)) : undefined;
+
+                if (hyperlinkClose) {
+                    closingParts.push(hyperlinkClose);
                 }
 
                 let needsForegroundClose = false;
