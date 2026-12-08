@@ -5,6 +5,7 @@ import createDurationLanguage from "./util/create-duration-language";
 const slUnitMap: Record<string, keyof DurationUnitMeasures> = {
     d: "d",
     dan: "d",
+    dneva: "d",
     dni: "d",
     l: "y",
     let: "y",
@@ -90,7 +91,17 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
 
         return "tednov";
     },
-    (counter) => (counter % 100 === 1 ? "dan" : "dni"),
+    (counter) => {
+        if (counter % 100 === 1) {
+            return "dan";
+        }
+
+        if (counter % 100 === 2) {
+            return "dneva";
+        }
+
+        return "dni";
+    },
     (counter) => {
         if (counter % 100 === 1) {
             return "ura";
