@@ -168,8 +168,9 @@ const getDualRegex = (language: DurationLanguage): RegExp => {
             .map((word) => word.replaceAll(ESCAPE_REGEX, String.raw`\$&`))
             .join("|");
 
-        // Only a word that no number precedes; "2 ימים" already carries its count
-        regex = new RegExp(String.raw`(?<![\d.]\s*)(?:${duals})`, "g");
+        // Only a word that no number precedes; "2 ימים" already carries its count. The gap is bounded,
+        // because an unbounded \s* in a lookbehind rescans a long whitespace run at every position.
+        regex = new RegExp(String.raw`(?<![\d.]\s{0,8})(?:${duals})`, "g");
 
         DUAL_REGEX_CACHE.set(language, regex);
     }
