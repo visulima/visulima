@@ -456,6 +456,35 @@ describe("table core functionality", () => {
         `);
     });
 
+    it("should render multiple header rows", () => {
+        expect.assertions(2);
+
+        const table = createTable();
+
+        table.setHeaders([[{ colSpan: 3, content: "Inventory", hAlign: "center" }], ["Item", "Stock", "Aisle"]]);
+        table.addRows(["Bolts", 12, "A2"], ["Nuts", 6, "B1"]);
+
+        expect(table.toString()).toMatchInlineSnapshot(`
+            "┌───────────────────────┐
+            │       Inventory       │
+            ├───────┬───────┬───────┤
+            │ Item  │ Stock │ Aisle │
+            ├───────┼───────┼───────┤
+            │ Bolts │ 12    │ A2    │
+            ├───────┼───────┼───────┤
+            │ Nuts  │ 6     │ B1    │
+            └───────┴───────┴───────┘"
+        `);
+
+        // A single-cell header row spans every column without an explicit colSpan.
+        const autoSpanTable = createTable();
+
+        autoSpanTable.setHeaders([[{ content: "Inventory", hAlign: "center" }], ["Item", "Stock", "Aisle"]]);
+        autoSpanTable.addRows(["Bolts", 12, "A2"], ["Nuts", 6, "B1"]);
+
+        expect(autoSpanTable.toString()).toBe(table.toString());
+    });
+
     it("should handle word wrapping with terminal width constraints", () => {
         expect.assertions(1);
 

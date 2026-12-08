@@ -119,6 +119,38 @@ Output:
 └──────────┴─────┴─────────────┘
 ```
 
+#### Multiple Header Rows
+
+Pass an array of rows to `setHeaders` to render more than one header row, for
+example a title above the column labels. A header row with a single cell spans
+every column on its own, so `colSpan` is only needed when the title should
+cover part of the table:
+
+```typescript
+import { createTable } from "@visulima/tabular";
+
+const table = createTable();
+
+table.setHeaders([[{ content: "Inventory", hAlign: "center" }], ["Item", "Stock", "Aisle"]]);
+table.addRows(["Bolts", 12, "A2"], ["Nuts", 6, "B1"]);
+
+console.log(table.toString());
+```
+
+Output:
+
+```
+┌───────────────────────┐
+│       Inventory       │
+├───────┬───────┬───────┤
+│ Item  │ Stock │ Aisle │
+├───────┼───────┼───────┤
+│ Bolts │ 12    │ A2    │
+├───────┼───────┼───────┤
+│ Nuts  │ 6     │ B1    │
+└───────┴───────┴───────┘
+```
+
 #### Balanced Column Widths
 
 When you want columns to be visually balanced regardless of content length, use `balancedWidths: true`:
