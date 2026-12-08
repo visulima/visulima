@@ -67,6 +67,14 @@ describe("strings", () => {
             expect(inspect("'", { quoteStyle: "double" })).toBe("\"'\"");
         });
 
+        it("escapes backslashes under double quotes so they cannot cancel a quote escape", () => {
+            expect.assertions(3);
+
+            expect(inspect(String.raw`a\"b`, { quoteStyle: "double" })).toBe(String.raw`"a\\\"b"`);
+            expect(inspect("a\\", { quoteStyle: "double" })).toBe(String.raw`"a\\"`);
+            expect(inspect("a\\", { quoteStyle: "single" })).toBe(String.raw`'a\'`);
+        });
+
         it("leaves backticks alone in either style", () => {
             expect.assertions(2);
 

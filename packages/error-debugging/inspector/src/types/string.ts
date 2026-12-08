@@ -9,7 +9,9 @@ const otherEscapeChars = String.raw`\u007f-\u009f\u00ad\u0600-\u0604\u070f\u17b4
 // Only the quote that wraps the output needs escaping: `'` under `quoteStyle: "single"`,
 // `"` under `"double"`. Escaping the other one too would be noise, and leaving the
 // wrapping one alone would make `"` print as an ambiguous `"""`.
-const quoteChars = { double: "\"", single: "'" } as const;
+// The double variant also escapes `\` like `util.inspect`, so a literal backslash before a
+// quote cannot cancel that quote's escape. The single variant keeps its historical output.
+const quoteChars = { double: String.raw`"\\`, single: "'" } as const;
 
 // `multilineStrings` keeps `\n` (`\u000a`) out of the class so it prints as a real line
 // break. Every other control character, `\r` included, is still escaped.

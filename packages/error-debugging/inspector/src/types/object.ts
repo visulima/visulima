@@ -35,7 +35,7 @@ const MAX_PROTOTYPE_WALK = 100;
 const hasNullPrototype = (object: object): boolean => {
     let current: unknown = gPO(object);
 
-    for (let step = 0; step < MAX_PROTOTYPE_WALK && current !== null && typeof current === "object"; step += 1) {
+    for (let step = 0; step < MAX_PROTOTYPE_WALK && (typeof current === "object" || typeof current === "function") && current !== null; step += 1) {
         if (typeof Object.getOwnPropertyDescriptor(current, "constructor")?.value === "function") {
             return false;
         }
@@ -98,7 +98,15 @@ const inspectObject: InspectType<object> = (object: object, options: Options, in
     try {
         const isPlainObject = gPO(object) === Object.prototype || object.constructor === Object;
 
-        const protoTag = hasNullPrototype(object) ? "null prototype" : "";
+        let protoTag = "";
+
+        // A prototype proxy may throw from its descriptor trap; that only leaves the
+        // null-prototype question unanswered and must not drop the `Symbol.toStringTag`.
+        try {
+            protoTag = hasNullPrototype(object) ? "null prototype" : "";
+        } catch {
+            // Unknown: leave the null-prototype tag off.
+        }
 
         let stringTag: string;
 
