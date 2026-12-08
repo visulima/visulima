@@ -1,6 +1,6 @@
 import { durationLanguage, englishUnitMap } from "./language/en";
 import validateDurationLanguage from "./language/util/validate-duration-language";
-import type { DurationLanguage, DurationUnitMeasures, ParseDurationOptions } from "./types";
+import type { DurationUnitMeasures, ParseDurationOptions } from "./types";
 
 // Standard unit measures used for default unit lookups
 const STANDARD_UNIT_MEASURES: DurationUnitMeasures = {
@@ -18,29 +18,45 @@ const ESCAPE_REGEX = /[-/\\^$*+?.()|[\]{}]/g;
 
 const UNIT_REGEX_CACHE = new WeakMap<DurationUnitMeasures | Record<string, string>, RegExp>();
 
-// The two separator-normalization regexes depend only on the language's
-// decimal/group/placeholder separators, so we compile them once per language
-// object (mirrors UNIT_REGEX_CACHE and VALIDATED_LANGUAGES).
-const SEPARATOR_REGEX_CACHE = new WeakMap<DurationLanguage, { decimalRewrite: RegExp | undefined; groupStrip: RegExp }>();
+interface SeparatorRegexes {
+    decimalRewrite: RegExp | undefined;
+    groupStrip: RegExp | undefined;
+}
 
-const getSeparatorRegexes = (language: DurationLanguage): { decimalRewrite: RegExp | undefined; groupStrip: RegExp } => {
-    let regexes = SEPARATOR_REGEX_CACHE.get(language);
+// The two separator-normalization regexes depend only on the effective
+// decimal/group/placeholder separators, so they are compiled once per
+// combination. Keyed on the separators rather than the language object because
+// the `decimal` option overrides the language's own. Bounded like the
+// conjunction cache, since `decimal` is caller input.
+const SEPARATOR_REGEX_CACHE = new Map<string, SeparatorRegexes>();
+
+const SEPARATOR_REGEX_CACHE_LIMIT = 64;
+
+const getSeparatorRegexes = (decimalSeparator: string, groupSeparator: string, placeholderSeparator: string): SeparatorRegexes => {
+    const cacheKey = `${decimalSeparator}\u0000${groupSeparator}\u0000${placeholderSeparator}`;
+
+    let regexes = SEPARATOR_REGEX_CACHE.get(cacheKey);
 
     if (regexes === undefined) {
-        const decimalSeparator = language.decimal ?? ".";
-        const groupSeparator = language.groupSeparator ?? ",";
-        const placeholderSeparator = language.placeholderSeparator ?? "_";
+        if (SEPARATOR_REGEX_CACHE.size >= SEPARATOR_REGEX_CACHE_LIMIT) {
+            SEPARATOR_REGEX_CACHE.clear();
+        }
 
+        // A decimal override can collide with the language's group separator
+        // (en groups with "," and `decimal: ","` makes it the decimal mark);
+        // the decimal mark wins and is never stripped as grouping.
+        const groupCharacters = [placeholderSeparator, groupSeparator]
+            .filter((separator) => separator !== decimalSeparator)
+            .map((separator) => separator.replaceAll(ESCAPE_REGEX, String.raw`\$&`))
+            .join("");
         const escapedDecimal = decimalSeparator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
-        const escapedGroup = groupSeparator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
-        const escapedPlaceholder = placeholderSeparator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
 
         regexes = {
             decimalRewrite: decimalSeparator === "." ? undefined : new RegExp(String.raw`(\d)${escapedDecimal}(\d)`, "g"),
-            groupStrip: new RegExp(String.raw`(\d)[${escapedPlaceholder}${escapedGroup}](\d)`, "g"),
+            groupStrip: groupCharacters.length === 0 ? undefined : new RegExp(String.raw`(\d)[${groupCharacters}](\d)`, "g"),
         };
 
-        SEPARATOR_REGEX_CACHE.set(language, regexes);
+        SEPARATOR_REGEX_CACHE.set(cacheKey, regexes);
     }
 
     return regexes;
@@ -137,15 +153,15 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         return undefined;
     }
 
-    const { conjunction, defaultUnit = "ms", language = durationLanguage } = options ?? {};
+    const { conjunction, decimal, defaultUnit = "ms", language = durationLanguage, unitMeasures = STANDARD_UNIT_MEASURES } = options ?? {};
 
     validateDurationLanguage(language);
 
-    const { decimalRewrite, groupStrip } = getSeparatorRegexes(language);
+    const { decimalRewrite, groupStrip } = getSeparatorRegexes(decimal ?? language.decimal ?? ".", language.groupSeparator ?? ",", language.placeholderSeparator ?? "_");
 
     const currentUnitMap = language.unitMap ?? englishUnitMap; // Fallback needed if englishUnitMap is not guaranteed
 
-    let processedValue = value.replaceAll(groupStrip, "$1$2");
+    let processedValue = groupStrip === undefined ? value : value.replaceAll(groupStrip, "$1$2");
 
     if (decimalRewrite !== undefined) {
         // Replace EVERY decimal separator that sits between two digits — using a
@@ -160,14 +176,11 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
     if (NUMERIC_STRING_REGEX.test(processedValue.trim())) {
         const numberOnly = Number.parseFloat(processedValue.trim());
 
-        if (!Number.isNaN(numberOnly)) {
-            // `defaultUnit` is already a canonical key ("h", "d", …); looking it up
-            // in the localized unitMap would treat it as a word of that language.
-            const unitMeasure = STANDARD_UNIT_MEASURES[defaultUnit];
-
-            if (unitMeasure !== undefined) {
-                return numberOnly * unitMeasure;
-            }
+        // `defaultUnit` is already a canonical key ("h", "d", …); looking it up
+        // in the localized unitMap would treat it as a word of that language.
+        // hasOwn keeps an unknown key from a JS caller returning NaN.
+        if (!Number.isNaN(numberOnly) && Object.hasOwn(unitMeasures, defaultUnit)) {
+            return numberOnly * unitMeasures[defaultUnit];
         }
 
         return undefined;
@@ -292,7 +305,7 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         unitsFound = true;
         lastMatchEndIndex = durationRegex.lastIndex;
 
-        const unitValue = STANDARD_UNIT_MEASURES[unitKey];
+        const unitValue = unitMeasures[unitKey];
 
         if (Number.isNaN(parsedNumber)) {
             // If any part is invalid, the whole string is invalid

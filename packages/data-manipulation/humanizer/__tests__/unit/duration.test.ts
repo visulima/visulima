@@ -853,6 +853,23 @@ describe(parseDuration, () => {
         expect(parseDuration("2", { defaultUnit: "h", language: deDurationLanguage })).toBe(7_200_000);
     });
 
+    it("should honour decimal and unitMeasures overrides", () => {
+        expect.assertions(7);
+
+        const unitMeasures = { d: 28_800_000, h: 3_600_000, m: 60_000, mo: 2_629_746_000, ms: 1, s: 1000, w: 604_800_000, y: 31_556_952_000 };
+
+        expect(parseDuration("1,5 hours", { decimal: "," })).toBe(5_400_000);
+        expect(parseDuration("1.5 Stunden", { decimal: ".", language: deDurationLanguage })).toBe(5_400_000);
+        // The override must not leak into calls without it (separator regexes are cached).
+        expect(parseDuration("1,000 hours")).toBe(3_600_000_000);
+        expect(parseDuration("1,5 Stunden", { language: deDurationLanguage })).toBe(5_400_000);
+
+        expect(parseDuration("2 days", { unitMeasures })).toBe(57_600_000);
+        expect(parseDuration("2", { defaultUnit: "d", unitMeasures })).toBe(57_600_000);
+        // ISO 8601 designators keep their standard meaning.
+        expect(parseDuration("P1D", { unitMeasures })).toBe(86_400_000);
+    });
+
     describe("round-trip with duration()", () => {
         const roundTripValues = [
             0,

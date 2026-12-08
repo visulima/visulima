@@ -1102,6 +1102,35 @@ h.parseDuration(h.duration(22141000));
 // => 22141000
 ```
 
+##### decimal
+
+The decimal separator the string was formatted with, overriding the language's own. Pass the same value you gave [`duration`'s `decimal` option](#decimal) so its output parses back. The separator is then never treated as a grouping mark: English groups with `","`, so without it `"1,5 hours"` reads as 15 hours.
+
+Default: the language's decimal separator, or `"."`.
+
+```ts
+parseDuration("1,5 hours");
+// => 54000000 ("," is English grouping)
+
+parseDuration("1,5 hours", { decimal: "," });
+// => 5400000
+```
+
+##### unitMeasures
+
+The length of each unit in milliseconds, as given to [`duration`'s `unitMeasures` option](#unitmeasures). Applies to unit words and plain numbers; ISO 8601 designators and colon time keep their standard lengths.
+
+Default: the standard measures.
+
+```ts
+const unitMeasures = { d: 28800000, h: 3600000, m: 60000, mo: 2629746000, ms: 1, s: 1000, w: 604800000, y: 31556952000 };
+
+parseDuration("1 day, 2 hours", { unitMeasures });
+// => 36000000 (an 8-hour day)
+```
+
+`humanizer()` forwards its `decimal` and `unitMeasures` too, so an instance configured with either parses its own output.
+
 ###### Supported languages
 
 `duration` and `parseDuration` (when provided with a language object containing a `unitMap`) support the following languages:
