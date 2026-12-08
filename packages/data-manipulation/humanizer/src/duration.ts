@@ -26,17 +26,32 @@ const toFixed = (number_: number, fixed: number): number => {
         return number_;
     }
 
-    // Arithmetic truncation instead of matching `Number.toString()` with a regex:
-    // for |n| < 1e-6 or >= 1e21 the string is exponential (e.g. "1e-10"), which
-    // the old regex truncated to the mantissa digit ("1"), corrupting the value
-    // by orders of magnitude. Counts below the printable precision collapse to 0.
-    // `toPrecision(15)` strips binary-fp noise from the scaled product so an
-    // already-truncated value such as 8.12 (stored as 8.11999…) is not
-    // re-truncated down to 8.11.
-    const factor = 10 ** fixed;
-    const scaled = Number((number_ * factor).toPrecision(15));
+    // Cut the shortest round-trip decimal string, which is exact: an
+    // already-truncated 8.12 (stored as 8.11999…) stays 8.12, and large counts
+    // keep every digit instead of being rounded up by float spacing near 1.
+    const text = String(number_);
 
-    return Math.trunc(scaled) / factor;
+    if (!text.includes("e")) {
+        const [integerPart = "", fractionPart = ""] = text.split(".");
+
+        return Number(fixed === 0 ? integerPart : `${integerPart}.${fractionPart.slice(0, fixed)}`);
+    }
+
+    // A non-integer prints in exponent notation only below 1e-6 ("1e-10"),
+    // where a string cut would keep the mantissa digit and corrupt the value
+    // by orders of magnitude; truncate arithmetically, snapping float noise.
+    const factor = 10 ** fixed;
+    const scaled = number_ * factor;
+
+    // Past ~324 digits the factor overflows; every double already fits.
+    if (!Number.isFinite(scaled)) {
+        return number_;
+    }
+
+    const nearest = Math.round(scaled);
+    const truncated = Math.abs(scaled - nearest) <= Math.abs(scaled) * 4 * Number.EPSILON ? nearest : Math.trunc(scaled);
+
+    return truncated / factor;
 };
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
@@ -113,13 +128,7 @@ const renderPiece = ({ unitCount, unitName }: DurationPiece, language: DurationL
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
 const getPieces = (ms: number, options: InternalOptions): DurationPiece[] => {
-    const { units } = options;
-
-    if (units.length === 0) {
-        return [];
-    }
-
-    const { unitMeasures } = options;
+    const { unitMeasures, units } = options;
     const largest = options.largest ?? Number.POSITIVE_INFINITY;
 
     // Get the counts for each unit. Doesn't round or truncate anything.
@@ -130,10 +139,15 @@ const getPieces = (ms: number, options: InternalOptions): DurationPiece[] => {
     let index: number;
     let unitCount: number;
     let msRemaining: number = ms;
+    // The milliseconds left when each unit is reached, so a collapsed count
+    // is one division instead of a float-noisy sum of converted pieces.
+    const msRemainingAt: Partial<Record<DurationUnitName, number>> = {};
 
     // eslint-disable-next-line no-plusplus
     for (index = 0; index < units.length; index++) {
         unitName = units[index] as DurationUnitName;
+
+        msRemainingAt[unitName] = msRemaining;
 
         const unitMs = unitMeasures[unitName];
         const isLast = index === units.length - 1;
@@ -237,19 +251,7 @@ const getPieces = (ms: number, options: InternalOptions): DurationPiece[] => {
         // If the result is not rounded, and `largest` option has been set, aggregate the rest and apply the
         // `maxDecimalPoints` to truncate the decimals
         if (unitCount && !options.round && result.length === largest - 1) {
-            // eslint-disable-next-line @typescript-eslint/naming-convention,no-underscore-dangle
-            let index_;
-            let remainder = 0;
-
-            // eslint-disable-next-line no-plusplus
-            for (index_ = index + 1, units.length; index_ < units.length; index_++) {
-                // eslint-disable-next-line no-underscore-dangle
-                const remainderUnitName = units[index_] as DurationUnitName;
-
-                remainder += (unitCounts[remainderUnitName] as number) * (options.unitMeasures[remainderUnitName] / options.unitMeasures[unitName]);
-            }
-
-            unitCount += remainder;
+            unitCount = (msRemainingAt[unitName] as number) / unitMeasures[unitName];
 
             if (options.maxDecimalPoints !== undefined) {
                 unitCount = toFixed(unitCount, options.maxDecimalPoints);
@@ -351,6 +353,10 @@ const duration = (milliseconds: number, options?: DurationOptions): string => {
         units: ["w", "d", "h", "m", "s"],
         ...options,
     };
+
+    if (config.units.length === 0) {
+        throw new TypeError("The `units` option must contain at least one unit.");
+    }
 
     validateDurationLanguage(config.language);
 
