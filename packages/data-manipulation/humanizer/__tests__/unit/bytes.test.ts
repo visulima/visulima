@@ -391,6 +391,50 @@ describe(formatBytes, () => {
         expect(formatBytes(1024 ** 2, { locale: "en-US", unit: "KB", useGrouping: false })).toBe("1024 KB");
     });
 
+    it("should not derive fraction digits from decimals when either is given explicitly", () => {
+        expect.assertions(3);
+
+        expect(formatBytes(1536, { minimumFractionDigits: 2 })).toBe("1.50 KB");
+        expect(formatBytes(1536, { maximumFractionDigits: 1 })).toBe("1.5 KB");
+        expect(formatBytes(1536, { decimals: 2, maximumFractionDigits: 1 })).toBe("1.5 KB");
+    });
+
+    it("should not print a negative zero", () => {
+        expect.assertions(3);
+
+        expect(formatBytes(-0.4)).toBe("0 Bytes");
+        expect(formatBytes(-0.0001, { decimals: 2 })).toBe("0.00 Bytes");
+        expect(formatBytes(-0.4, { signed: true })).toBe("0 Bytes");
+    });
+
+    it("should move to the next unit when rounding reaches the base", () => {
+        expect.assertions(6);
+
+        expect(formatBytes(1_048_575)).toBe("1 MB");
+        expect(formatBytes(-1_048_575)).toBe("-1 MB");
+        expect(formatBytes(999_999, { base: 10 })).toBe("1 MB");
+        expect(formatBytes(1_048_575 / 8, { bits: true })).toBe("1 Mbit");
+        // Enough decimals to keep the value below the base: no rollover.
+        expect(formatBytes(1_048_575, { decimals: 3 })).toBe("1,023.999 KB");
+        // A pinned unit is never changed.
+        expect(formatBytes(1_048_575, { unit: "KB" })).toBe("1,024 KB");
+    });
+
+    it("should decide the rollover of a negative size with its own rounding direction", () => {
+        expect.assertions(2);
+
+        // -1023.999 KB: ceil rounds toward zero (-1,023), floor away from it (-1,024).
+        expect(formatBytes(-1_048_575, { roundingMode: "ceil" })).toBe("-1,023 KB");
+        expect(formatBytes(-1_048_575, { roundingMode: "floor" })).toBe("-1 MB");
+    });
+
+    it("should read the exponent when deciding the rollover in scientific notation", () => {
+        expect.assertions(2);
+
+        expect(formatBytes(999_999, { base: 10, notation: "scientific" })).toBe("1E0 MB");
+        expect(formatBytes(999_999, { base: 10, notation: "engineering" })).toBe("1E0 MB");
+    });
+
     it("should return consistent results across repeated calls (cached formatters/separators)", () => {
         expect.assertions(1);
 
@@ -525,6 +569,13 @@ describe(parseBytes, () => {
         const formatted = formatBytes(1536, { decimals: 1, locale: "de-DE" });
 
         expect(parseBytes(formatted, { locale: "de-DE" })).toBe(1536);
+    });
+
+    it("should parse hyphenated long unit names", () => {
+        expect.assertions(2);
+
+        expect(parseBytes("2 Kilo-octets")).toBe(2048);
+        expect(parseBytes(formatBytes(3 * 1024 ** 2, { long: true, units: "metric_octet" }), { units: "metric_octet" })).toBe(3 * 1024 ** 2);
     });
 
     describe("iec units", () => {

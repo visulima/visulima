@@ -4,8 +4,9 @@ import type { FormatBytesOptions, ParseByteOptions } from "./types";
 // digit runs: "." "," apostrophe variants and any Unicode space separator
 // (\p{Zs} covers the regular space plus the U+00A0/U+202F no-break spaces that
 // fr-FR/sv-SE emit). parseLocalizedNumber strips them back out per locale.
+// The type group allows one hyphen for the long metric_octet names ("Kilo-octets").
 // eslint-disable-next-line sonarjs/unused-named-groups -- named groups are used via match.groups
-const PARSE_BYTES_REGEX = /^(?<value>-?\d+(?:[\p{Zs}'’.,]\d+)*)\p{Zs}*(?<type>[a-z]+)?$/iu;
+const PARSE_BYTES_REGEX = /^(?<value>-?\d+(?:[\p{Zs}'’.,]\d+)*)\p{Zs}*(?<type>[a-z]+(?:-[a-z]+)?)?$/iu;
 
 const BYTE_SIZES = {
     iec: [
@@ -266,6 +267,45 @@ const getNumberFormat = (locale: string, options: Intl.NumberFormatOptions): Int
     return formatter;
 };
 
+/**
+ * Whether `value` rounds to at least `base` under `options`, i.e. whether the
+ * formatted number would read "1,024 KB" where "1 MB" belongs. Read from the
+ * formatted parts so it follows Intl's own rounding (fraction digits,
+ * significant digits, rounding mode); Latin digits keep the parts parseable.
+ */
+const roundsToBase = (locale: string, options: Intl.NumberFormatOptions, value: number, base: number): boolean => {
+    // Format the signed value: directional rounding modes (ceil/floor) round
+    // -1023.9 differently from 1023.9, and the display formats the signed value.
+    // Scientific/engineering notation keep their scale in the exponent parts;
+    // a compact suffix carries no parseable scale and is ignored.
+    const digits = getNumberFormat(locale, { ...options, numberingSystem: "latn" })
+        .formatToParts(value)
+        .map((part) => {
+            switch (part.type) {
+                case "decimal": {
+                    return ".";
+                }
+                case "exponentInteger":
+                case "fraction":
+                case "integer": {
+                    return part.value;
+                }
+                case "exponentMinusSign": {
+                    return "-";
+                }
+                case "exponentSeparator": {
+                    return "e";
+                }
+                default: {
+                    return "";
+                }
+            }
+        })
+        .join("");
+
+    return Number(digits) >= base;
+};
+
 const fromBase = (base: 2 | 10): number => {
     switch (base) {
         case 2: {
@@ -286,12 +326,19 @@ const fromBase = (base: 2 | 10): number => {
  * Merge the `decimals`-derived fraction digits with caller-supplied
  * `Intl.NumberFormat` options. The caller's explicit min/max fraction digits
  * win (so `decimals` is ignored when they are set), as documented on the option.
+ * Either one drops both derived values: keeping the other would pair e.g. the
+ * caller's minimum of 2 with a derived maximum of 0, which Intl rejects with a
+ * RangeError.
  */
 const buildNumberFormatOptions = (
     fractionDigits: number | undefined,
     signDisplay: Intl.NumberFormatOptions,
     l10nOptions: Intl.NumberFormatOptions,
 ): Intl.NumberFormatOptions => {
+    if (l10nOptions.minimumFractionDigits !== undefined || l10nOptions.maximumFractionDigits !== undefined) {
+        return { ...signDisplay, ...l10nOptions };
+    }
+
     return {
         maximumFractionDigits: fractionDigits,
         minimumFractionDigits: fractionDigits,
@@ -439,7 +486,9 @@ export const formatBytes = (bytes: number, options?: FormatBytesOptions<ByteSize
     const requestedUnitIndex = resolveRequestedUnitIndex(requestedUnit, referenceTable, units, bits);
 
     const fractionDigits = decimals < 0 ? undefined : decimals;
-    const signDisplay: Intl.NumberFormatOptions = signed ? { signDisplay: "exceptZero" } : {};
+    // "negative" rather than Intl's default "auto", which prints "-0" for a small
+    // negative value that rounds to zero.
+    const signDisplay: Intl.NumberFormatOptions = { signDisplay: signed ? "exceptZero" : "negative" };
 
     if (valueToFormat === 0) {
         const level = requestedUnitIndex === -1 ? 0 : Math.min(requestedUnitIndex, referenceTable.length - 1);
@@ -452,11 +501,23 @@ export const formatBytes = (bytes: number, options?: FormatBytesOptions<ByteSize
     // the log is negative, so without clamping `referenceTable[-1]` would be
     // undefined and the unit lookup would throw a TypeError.
     const computedLevel = Math.max(0, Math.min(Math.floor(Math.log(absoluteBytes) / Math.log(base)), referenceTable.length - 1));
-    const level = requestedUnitIndex === -1 ? computedLevel : requestedUnitIndex;
-    const unit = (referenceTable[level] as { long: string; short: string })[long ? "long" : "short"];
+    let level = requestedUnitIndex === -1 ? computedLevel : requestedUnitIndex;
 
-    const value = valueToFormat / base ** level;
-    const formattedValue = getNumberFormat(locale, buildNumberFormatOptions(fractionDigits, signDisplay, l10nOptions)).format(value);
+    const numberFormatOptions = buildNumberFormatOptions(fractionDigits, signDisplay, l10nOptions);
+
+    // The level is picked from the unrounded value, so rounding can carry it up
+    // to a full `base` (1048575 bytes -> "1,024 KB"). Move to the next unit
+    // unless the caller pinned one.
+    if (
+        requestedUnitIndex === -1
+        && level < referenceTable.length - 1
+        && roundsToBase(locale, numberFormatOptions, valueToFormat / base ** level, base)
+    ) {
+        level += 1;
+    }
+
+    const unit = (referenceTable[level] as { long: string; short: string })[long ? "long" : "short"];
+    const formattedValue = getNumberFormat(locale, numberFormatOptions).format(valueToFormat / base ** level);
 
     return formattedValue + space + unit;
 };
