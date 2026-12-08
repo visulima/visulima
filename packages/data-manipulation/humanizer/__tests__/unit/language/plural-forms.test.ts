@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import duration from "../../../src/duration";
 import { durationLanguage as ar } from "../../../src/language/ar";
 import { durationLanguage as bg } from "../../../src/language/bg";
+import { durationLanguage as cy } from "../../../src/language/cy";
+import { durationLanguage as he } from "../../../src/language/he";
 import { durationLanguage as hr } from "../../../src/language/hr";
 import { durationLanguage as is } from "../../../src/language/is";
 import { durationLanguage as lt } from "../../../src/language/lt";
@@ -250,5 +253,53 @@ describe("fractional counts follow the cldr category of their fraction digits", 
         expect.assertions(1);
 
         expect(word(language, unit, counter)).toBe(expected);
+    });
+});
+
+describe("hebrew dual forms", () => {
+    it.each([
+        [172_800_000, "יומיים"],
+        [1_209_600_000, "שבועיים"],
+        [5_259_492_000, "חודשיים"],
+        [63_113_904_000, "שנתיים"],
+        [7_200_000, "שעתיים"],
+        [120_000, "שתי דקות"],
+        [2000, "שתי שניות"],
+        [2, "שתי מילישניות"],
+        [7_200_000 + 180_000, "שעתיים, 3 דקות"],
+        [86_400_000, "1 יום"],
+        [259_200_000, "3 ימים"],
+    ] as [number, string][])("should render %d ms as %s", (milliseconds, expected) => {
+        expect.assertions(1);
+
+        expect(duration(milliseconds, { language: he, units: ["y", "mo", "w", "d", "h", "m", "s", "ms"] })).toBe(expected);
+    });
+
+    it("should hide the count of a dual inside a time adverb", () => {
+        expect.assertions(2);
+
+        expect(duration(-172_800_000, { language: he, timeAdverb: true })).toBe("לפני יומיים");
+        expect(duration(7_200_000, { language: he, timeAdverb: true })).toBe("בעוד שעתיים");
+    });
+
+    it.each(["month", "week", "day", "hour", "minute", "second"] as const)("should match CLDR for 2 %s", (intlUnit) => {
+        expect.assertions(1);
+
+        const unit = ({ day: "d", hour: "h", minute: "m", month: "mo", second: "s", week: "w" } as const)[intlUnit];
+
+        expect(word(he, unit, 2)).toBe(new Intl.NumberFormat("he", { style: "unit", unit: intlUnit, unitDisplay: "long" }).format(2));
+    });
+});
+
+describe("welsh mutations after numerals", () => {
+    it.each(["year", "month", "week", "day", "hour", "minute", "second", "millisecond"] as const)("should match CLDR for %s", (intlUnit) => {
+        expect.hasAssertions();
+
+        const unit = ({ day: "d", hour: "h", millisecond: "ms", minute: "m", month: "mo", second: "s", week: "w", year: "y" } as const)[intlUnit];
+        const format = new Intl.NumberFormat("cy", { style: "unit", unit: intlUnit, unitDisplay: "long" });
+
+        for (const count of [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 20, 1.5]) {
+            expect(`${String(count)} ${word(cy, unit, count)}`).toBe(format.format(count));
+        }
     });
 });

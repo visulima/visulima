@@ -687,6 +687,17 @@ describe(parseDuration, () => {
         expect(parseDuration("0,5 tage 0,25 stunden", { language: deDurationLanguage })).toBe(0.5 * 86_400_000 + 0.25 * 3_600_000);
     });
 
+    it("should read a dual that stands without its count", () => {
+        expect.assertions(4);
+
+        const options = { language: heDurationLanguage };
+
+        expect(parseDuration("יומיים", options)).toBe(172_800_000);
+        expect(parseDuration("שתי דקות", options)).toBe(120_000);
+        expect(parseDuration("שעתיים, 3 דקות", options)).toBe(7_380_000);
+        expect(parseDuration("2 ימים", options)).toBe(172_800_000);
+    });
+
     it("should read the conventional Turkish unit abbreviations", () => {
         expect.assertions(8);
 

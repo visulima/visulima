@@ -57,6 +57,7 @@ const LANGUAGES: Record<string, CldrComparison> = {
     // CLDR uses "वर्ष", "माह" and "सप्ताह" where the language pack uses "साल", "महीना" and "हफ़्ता"
     hi: { skip: ["y", "mo", "w"] },
     hr: {},
+    hu: {},
     // "fyrir %s síðan" governs the dative like CLDR's "fyrir %s"; CLDR says "klukkustund" for the pack's "klukkutími"
     is: { cldrTemplates: { past: "fyrir %s" }, skip: ["h"] },
     kn: {},
@@ -174,6 +175,10 @@ describe("time adverb grammatical case", () => {
         ["mr", -2, "2 मिलिसेकंदांपूर्वी"],
         ["ta", 2, "2 மில்லிவிநாடிகளில்"],
         ["ta", -1000, "1 வினாடிக்கு முன்பு"],
+        ["hu", -172_800_000, "2 nappal ezelőtt"],
+        ["hu", 172_800_000, "2 nap múlva"],
+        ["hu", -2, "2 ezredmásodperccel ezelőtt"],
+        ["hu", -63_200_304_000, "2 évvel, 1 nappal ezelőtt"],
     ] as [string, number, string][])("should render %s %d as %s", async (code, milliseconds, expected) => {
         expect.assertions(1);
 
