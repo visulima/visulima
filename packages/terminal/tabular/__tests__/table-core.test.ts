@@ -506,7 +506,10 @@ describe("table core functionality", () => {
         // A partial-width title needs a second cell in the same header row.
         const multiCell = createTable();
 
-        multiCell.setHeaders([[{ colSpan: 2, content: "Inventory", hAlign: "center" }, "Location"], ["Item", "Stock", "Aisle"]]);
+        multiCell.setHeaders([
+            [{ colSpan: 2, content: "Inventory", hAlign: "center" }, "Location"],
+            ["Item", "Stock", "Aisle"],
+        ]);
         multiCell.addRows(["Bolts", 12, "A2"]);
 
         expect(multiCell.toString()).toMatchInlineSnapshot(`
@@ -517,6 +520,41 @@ describe("table core functionality", () => {
             ├───────┼───────┼──────────┤
             │ Bolts │ 12    │ A2       │
             └───────┴───────┴──────────┘"
+        `);
+    });
+
+    it("should keep multi-cell header rows apart only when they fill every column", () => {
+        expect.assertions(2);
+
+        const short = createTable();
+
+        short.setHeaders([
+            ["A", "B"],
+            ["C", "D", "E"],
+        ]);
+
+        // The short first row is not padded, so "C" moves up into it.
+        expect(short.toString()).toMatchInlineSnapshot(`
+            "┌───┬───┬───┐
+            │ A │ B │ C │
+            ├───┼───┼───┤
+            │ D │ E │   │
+            └───┴───┴───┘"
+        `);
+
+        const padded = createTable();
+
+        padded.setHeaders([
+            ["A", "B", ""],
+            ["C", "D", "E"],
+        ]);
+
+        expect(padded.toString()).toMatchInlineSnapshot(`
+            "┌───┬───┬───┐
+            │ A │ B │   │
+            ├───┼───┼───┤
+            │ C │ D │ E │
+            └───┴───┴───┘"
         `);
     });
 

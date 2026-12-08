@@ -27,6 +27,7 @@ table.setHeaders(["Name", { content: "Age", hAlign: "center" }, { content: "Scor
 
 // Multiple header rows: pass an array of rows.
 // A header row with a single cell spans every column.
+// Other header rows are not padded: fill every column, using "" for blank cells.
 table.setHeaders([[{ content: "Inventory", hAlign: "center" }], ["Item", "Stock", "Aisle"]]);
 ```
 
