@@ -1,6 +1,14 @@
 import { durationLanguage } from "./language/en";
 import validateDurationLanguage from "./language/util/validate-duration-language";
-import type { DurationDigitReplacements, DurationLanguage, DurationOptions, DurationPiece, DurationUnitMeasures, DurationUnitName } from "./types";
+import type {
+    DurationDigitReplacements,
+    DurationLanguage,
+    DurationOptions,
+    DurationPiece,
+    DurationTimeAdverb,
+    DurationUnitMeasures,
+    DurationUnitName,
+} from "./types";
 
 interface InternalOptions {
     conjunction: string;
@@ -55,7 +63,7 @@ const toFixed = (number_: number, fixed: number): number => {
 };
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
-const renderPiece = ({ unitCount, unitName }: DurationPiece, language: DurationLanguage, options: InternalOptions): string => {
+const renderPiece = ({ unitCount, unitName }: DurationPiece, language: DurationLanguage, options: InternalOptions, timeAdverb?: DurationTimeAdverb): string => {
     let { spacer } = options;
     const { maxDecimalPoints } = options;
 
@@ -109,7 +117,7 @@ const renderPiece = ({ unitCount, unitName }: DurationPiece, language: DurationL
     let word = languageWord as string;
 
     if (typeof languageWord === "function") {
-        word = languageWord(normalizedUnitCount);
+        word = languageWord(normalizedUnitCount, timeAdverb);
     }
 
     // Never add a spacer if the count is hidden
@@ -295,16 +303,19 @@ const formatPieces = (allPieces: DurationPiece[], options: InternalOptions, ms: 
 
     // timeAdverb part
     let adverb = "";
+    let timeAdverb: DurationTimeAdverb | undefined;
 
     if (options.timeAdverb && ms !== 0) {
-        adverb = language.future ?? "";
-
-        if (ms < 0) {
-            adverb = language.past ?? "";
-        }
+        timeAdverb = ms < 0 ? "past" : "future";
+        adverb = language[timeAdverb] ?? "";
     }
 
-    const renderedPieces: string[] = pieces.map((piece) => renderPiece(piece, language, options));
+    // Unit words take the case the template's preposition or postposition governs ("vor 2 Jahren"),
+    // so they only get the direction when a template actually wraps the output. A bare "%s" template
+    // means the unit word carries the postposition itself ("2 दिवसांपूर्वी"), so only the last unit does.
+    const fused = adverb === "%s";
+    const renderedPieces: string[] = pieces.map((piece, index) =>
+        renderPiece(piece, language, options, adverb && (!fused || index === pieces.length - 1) ? timeAdverb : undefined));
 
     let result: string;
 

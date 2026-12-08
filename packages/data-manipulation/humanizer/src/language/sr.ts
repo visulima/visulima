@@ -1,6 +1,7 @@
 import type { DurationLanguage, DurationUnitMeasures } from "../types";
 import createDurationLanguage from "./util/create-duration-language";
-import getSlavicForm from "./util/duration/get-slavic-form";
+import getCroatianOrSerbianForm from "./util/duration/get-croatian-or-serbian-form";
+import inflect from "./util/duration/inflect";
 
 // Map Serbian aliases (Cyrillic and Latin) to standard keys
 const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
@@ -18,6 +19,7 @@ const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
     milisekunda: "ms",
     milisekunde: "ms",
     milisekundi: "ms",
+    milisekundu: "ms",
     minut: "m",
     minuta: "m",
     ms: "ms",
@@ -31,6 +33,7 @@ const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
     sekunda: "s",
     sekunde: "s",
     sekundi: "s",
+    sekundu: "s",
     г: "y",
     // Cyrillic
     година: "y",
@@ -47,6 +50,7 @@ const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
     милисекунда: "ms",
     милисекунде: "ms",
     милисекунди: "ms",
+    милисекунду: "ms",
     мин: "m",
     минут: "m",
     минута: "m",
@@ -64,18 +68,29 @@ const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
     секунда: "s",
     секунде: "s",
     секунди: "s",
+    секунду: "s",
     ч: "h", // час
 } as const;
 
+type Forms = readonly [other: string, one: string, few: string];
+
+// "за" takes the accusative and "пре" the genitive; both differ from the nominative only in the singular:
+// "за 1 годину", "пре 1 године"
+const unit = (forms: Forms, accusativeSingular: string, genitiveSingular: string) =>
+    inflect((counter) => forms[getCroatianOrSerbianForm(counter)] as string, getCroatianOrSerbianForm, {
+        future: [forms[0], accusativeSingular, forms[2]],
+        past: [forms[0], genitiveSingular, forms[2]],
+    });
+
 export const durationLanguage: DurationLanguage = createDurationLanguage(
-    (counter) => ["година", "година", "године"][getSlavicForm(counter)] as string,
-    (counter) => ["месеци", "месец", "месеца"][getSlavicForm(counter)] as string,
-    (counter) => ["недеља", "недеља", "недеље"][getSlavicForm(counter)] as string,
-    (counter) => ["дана", "дан", "дана"][getSlavicForm(counter)] as string,
-    (counter) => ["сати", "сат", "сата"][getSlavicForm(counter)] as string,
-    (counter) => ["минута", "минут", "минута"][getSlavicForm(counter)] as string,
-    (counter) => ["секунди", "секунда", "секунде"][getSlavicForm(counter)] as string,
-    (counter) => ["милисекунди", "милисекунда", "милисекунде"][getSlavicForm(counter)] as string,
+    unit(["година", "година", "године"], "годину", "године"),
+    unit(["месеци", "месец", "месеца"], "месец", "месеца"),
+    unit(["недеља", "недеља", "недеље"], "недељу", "недеље"),
+    unit(["дана", "дан", "дана"], "дан", "дана"),
+    unit(["сати", "сат", "сата"], "сат", "сата"),
+    unit(["минута", "минут", "минута"], "минут", "минута"),
+    unit(["секунди", "секунда", "секунде"], "секунду", "секунде"),
+    unit(["милисекунди", "милисекунда", "милисекунде"], "милисекунду", "милисекунде"),
     "за %s",
     "пре %s",
     ",", // decimal separator

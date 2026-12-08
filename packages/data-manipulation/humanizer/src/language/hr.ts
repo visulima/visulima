@@ -1,6 +1,7 @@
 import type { DurationLanguage, DurationUnitMeasures } from "../types";
 import createDurationLanguage from "./util/create-duration-language";
-import getSlavicForm from "./util/duration/get-slavic-form";
+import getCroatianOrSerbianForm from "./util/duration/get-croatian-or-serbian-form";
+import inflect from "./util/duration/inflect";
 
 // Map Croatian aliases to standard keys
 const hrUnitMap: Record<string, keyof DurationUnitMeasures> = {
@@ -15,6 +16,7 @@ const hrUnitMap: Record<string, keyof DurationUnitMeasures> = {
     milisekunda: "ms",
     milisekunde: "ms",
     milisekundi: "ms",
+    milisekundu: "ms",
     min: "m",
     minuta: "m",
     minute: "m",
@@ -32,6 +34,7 @@ const hrUnitMap: Record<string, keyof DurationUnitMeasures> = {
     sekunda: "s",
     sekunde: "s",
     sekundi: "s",
+    sekundu: "s",
     tj: "w",
     tjedan: "w",
     tjedana: "w",
@@ -40,33 +43,24 @@ const hrUnitMap: Record<string, keyof DurationUnitMeasures> = {
 } as const;
 
 // CLDR picks the form of a fraction by its fraction digits: 1,1 is "one", 1,2 is "few", 1,5 is "other"
-const getCroatianForm = (counter: number): number => {
-    if (Number.isInteger(counter)) {
-        return getSlavicForm(counter);
-    }
+const unit = (forms: readonly [string, string, string]) => (counter: number) => forms[getCroatianOrSerbianForm(counter)] as string;
 
-    const fraction = Number(String(counter).split(".")[1]);
+// "za" and "prije" take the accusative, which differs from the nominative only for feminine singulars: "za 1 godinu"
+const feminine = (forms: readonly [string, string, string], accusativeSingular: string) => {
+    const accusative = [forms[0], accusativeSingular, forms[2]];
 
-    if (fraction % 10 === 1 && fraction % 100 !== 11) {
-        return 1;
-    }
-
-    if (fraction % 10 >= 2 && fraction % 10 <= 4 && (fraction % 100 < 12 || fraction % 100 > 14)) {
-        return 2;
-    }
-
-    return 0;
+    return inflect(unit(forms), getCroatianOrSerbianForm, { future: accusative, past: accusative });
 };
 
 export const durationLanguage: DurationLanguage = createDurationLanguage(
-    (counter) => ["godina", "godina", "godine"][getCroatianForm(counter)] as string,
-    (counter) => ["mjeseci", "mjesec", "mjeseca"][getCroatianForm(counter)] as string,
-    (counter) => ["tjedana", "tjedan", "tjedna"][getCroatianForm(counter)] as string,
-    (counter) => ["dana", "dan", "dana"][getCroatianForm(counter)] as string,
-    (counter) => ["sati", "sat", "sata"][getCroatianForm(counter)] as string,
-    (counter) => ["minuta", "minuta", "minute"][getCroatianForm(counter)] as string,
-    (counter) => ["sekundi", "sekunda", "sekunde"][getCroatianForm(counter)] as string,
-    (counter) => ["milisekundi", "milisekunda", "milisekunde"][getCroatianForm(counter)] as string,
+    feminine(["godina", "godina", "godine"], "godinu"),
+    unit(["mjeseci", "mjesec", "mjeseca"]),
+    unit(["tjedana", "tjedan", "tjedna"]),
+    unit(["dana", "dan", "dana"]),
+    unit(["sati", "sat", "sata"]),
+    feminine(["minuta", "minuta", "minute"], "minutu"),
+    feminine(["sekundi", "sekunda", "sekunde"], "sekundu"),
+    feminine(["milisekundi", "milisekunda", "milisekunde"], "milisekundu"),
     "za %s",
     "prije %s",
     ",", // decimal separator

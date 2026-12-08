@@ -1,4 +1,4 @@
-import type { DurationLanguage, DurationUnitMeasures } from "../types";
+import type { DurationLanguage, DurationUnit, DurationUnitMeasures } from "../types";
 import createDurationLanguage from "./util/create-duration-language";
 
 // Map German aliases to standard keys
@@ -6,6 +6,7 @@ const deUnitMap: Record<string, keyof DurationUnitMeasures> = {
     j: "y",
     jahr: "y",
     jahre: "y",
+    jahren: "y",
     millisekunde: "ms",
     millisekunden: "ms",
     min: "m",
@@ -14,6 +15,7 @@ const deUnitMap: Record<string, keyof DurationUnitMeasures> = {
     mon: "mo",
     monat: "mo",
     monate: "mo",
+    monaten: "mo",
     ms: "ms",
     s: "s",
     sek: "s",
@@ -25,20 +27,32 @@ const deUnitMap: Record<string, keyof DurationUnitMeasures> = {
     t: "d",
     tag: "d",
     tage: "d",
+    tagen: "d",
     wo: "w",
     woche: "w",
     wochen: "w",
 } as const;
 
+// "in" and "vor" govern the dative, which adds -n to plurals ending in -e: "vor 2 Jahren", "in 3 Tagen"
+const unit
+    = (singular: string, plural: string, dativePlural = plural): DurationUnit =>
+        (counter, timeAdverb) => {
+            if (counter === 1) {
+                return singular;
+            }
+
+            return timeAdverb === undefined ? plural : dativePlural;
+        };
+
 export const durationLanguage: DurationLanguage = createDurationLanguage(
-    (counter) => `Jahr${counter === 1 ? "" : "e"}`,
-    (counter) => `Monat${counter === 1 ? "" : "e"}`,
-    (counter) => `Woche${counter === 1 ? "" : "n"}`,
-    (counter) => `Tag${counter === 1 ? "" : "e"}`,
-    (counter) => `Stunde${counter === 1 ? "" : "n"}`,
-    (counter) => `Minute${counter === 1 ? "" : "n"}`,
-    (counter) => `Sekunde${counter === 1 ? "" : "n"}`,
-    (counter) => `Millisekunde${counter === 1 ? "" : "n"}`,
+    unit("Jahr", "Jahre", "Jahren"),
+    unit("Monat", "Monate", "Monaten"),
+    unit("Woche", "Wochen"),
+    unit("Tag", "Tage", "Tagen"),
+    unit("Stunde", "Stunden"),
+    unit("Minute", "Minuten"),
+    unit("Sekunde", "Sekunden"),
+    unit("Millisekunde", "Millisekunden"),
     "in %s",
     "vor %s",
     ",",

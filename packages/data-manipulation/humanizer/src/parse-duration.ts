@@ -1,6 +1,6 @@
 import { durationLanguage, englishUnitMap } from "./language/en";
 import validateDurationLanguage from "./language/util/validate-duration-language";
-import type { DurationUnitMeasures, ParseDurationOptions } from "./types";
+import type { DurationLanguage, DurationUnitMeasures, ParseDurationOptions } from "./types";
 
 // Standard unit measures used for default unit lookups
 const STANDARD_UNIT_MEASURES: DurationUnitMeasures = {
@@ -144,6 +144,35 @@ const getPieceDelimiterRegex = (conjunction: string | undefined): RegExp => {
         regex = new RegExp(String.raw`^(?:\s*,)?\s*(?:${escapedConjunction}\s*)?$`, "i");
 
         CONJUNCTION_DELIMITER_REGEX_CACHE.set(trimmedConjunction, regex);
+    }
+
+    return regex;
+};
+
+// A language with `_hideCountIf2` writes a count of 2 as the unit word alone (Hebrew "יומיים",
+// "two days"; Arabic "يومين"). Those words get their 2 back before the pieces are matched.
+const DUAL_REGEX_CACHE = new WeakMap<DurationLanguage, RegExp>();
+
+const DURATION_UNIT_NAMES = ["y", "mo", "w", "d", "h", "m", "s", "ms"] as const;
+
+const getDualRegex = (language: DurationLanguage): RegExp => {
+    let regex = DUAL_REGEX_CACHE.get(language);
+
+    if (regex === undefined) {
+        const duals = DURATION_UNIT_NAMES.map((unitName) => {
+            const word = language[unitName];
+
+            return typeof word === "function" ? word(2) : word;
+        })
+            .toSorted((a, b) => b.length - a.length)
+            .map((word) => word.replaceAll(ESCAPE_REGEX, String.raw`\$&`))
+            .join("|");
+
+        // A word that a number precedes ("2 ימים") already carries its count; the replacer leaves it alone.
+        // A capture, not a lookbehind, because a \s* in a lookbehind rescans a whitespace run at every position.
+        regex = new RegExp(String.raw`([\d.]\s*)?(?:${duals})`, "g");
+
+        DUAL_REGEX_CACHE.set(language, regex);
     }
 
     return regex;
@@ -306,6 +335,11 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         durationRegex = new RegExp(String.raw`(-?\d*\.?\d+(?:e(?:[+-]\d+|\d+(?=\s)))?)\s*(${regexKeys})`, "gi");
 
         UNIT_REGEX_CACHE.set(currentUnitMap, durationRegex);
+    }
+
+    // eslint-disable-next-line no-underscore-dangle
+    if (language._hideCountIf2) {
+        processedValue = processedValue.replaceAll(getDualRegex(language), (word: string, counted?: string) => `${counted === undefined ? "2 " : ""}${word}`);
     }
 
     const pieceDelimiterRegex = getPieceDelimiterRegex(conjunction);

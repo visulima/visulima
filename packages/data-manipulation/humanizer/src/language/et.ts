@@ -1,4 +1,4 @@
-import type { DurationLanguage, DurationUnitMeasures } from "../types";
+import type { DurationLanguage, DurationUnit, DurationUnitMeasures } from "../types";
 import createDurationLanguage from "./util/create-duration-language";
 
 // Map Estonian aliases to standard keys
@@ -10,13 +10,16 @@ const etUnitMap: Record<string, keyof DurationUnitMeasures> = {
     kuu: "mo",
     kuud: "mo",
     millisekund: "ms",
+    millisekundi: "ms",
     millisekundit: "ms",
     min: "m",
     minut: "m",
+    minuti: "m",
     minutit: "m",
     ms: "ms",
     näd: "w",
     nädal: "w",
+    nädala: "w",
     nädalat: "w",
     p: "d",
     päev: "d",
@@ -24,21 +27,34 @@ const etUnitMap: Record<string, keyof DurationUnitMeasures> = {
     s: "s",
     sek: "s",
     sekund: "s",
+    sekundi: "s",
     sekundit: "s",
     t: "h",
     tund: "h",
     tundi: "h",
+    tunni: "h",
 } as const;
 
+// "pärast" takes the genitive singular after any count ("2 päeva pärast"); "tagasi" keeps the plain partitive ("2 päeva tagasi")
+const unit
+    = (singular: string, partitive: string, genitive: string): DurationUnit =>
+        (counter, timeAdverb) => {
+            if (timeAdverb === "future") {
+                return genitive;
+            }
+
+            return counter === 1 ? singular : partitive;
+        };
+
 export const durationLanguage: DurationLanguage = createDurationLanguage(
-    (counter) => `aasta${counter === 1 ? "" : "t"}`,
-    (counter) => `kuu${counter === 1 ? "" : "d"}`,
-    (counter) => `nädal${counter === 1 ? "" : "at"}`,
-    (counter) => `päev${counter === 1 ? "" : "a"}`,
-    (counter) => `tund${counter === 1 ? "" : "i"}`,
-    (counter) => `minut${counter === 1 ? "" : "it"}`,
-    (counter) => `sekund${counter === 1 ? "" : "it"}`,
-    (counter) => `millisekund${counter === 1 ? "" : "it"}`,
+    unit("aasta", "aastat", "aasta"),
+    unit("kuu", "kuud", "kuu"),
+    unit("nädal", "nädalat", "nädala"),
+    unit("päev", "päeva", "päeva"),
+    unit("tund", "tundi", "tunni"),
+    unit("minut", "minutit", "minuti"),
+    unit("sekund", "sekundit", "sekundi"),
+    unit("millisekund", "millisekundit", "millisekundi"),
     "%s pärast",
     "%s tagasi",
     ",",

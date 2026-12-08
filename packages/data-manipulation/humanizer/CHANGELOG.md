@@ -1,3 +1,9 @@
+## @visulima/humanizer [4.0.3](https://github.com/visulima/visulima/compare/@visulima/humanizer@4.0.2...@visulima/humanizer@4.0.3) (2026-12-08)
+
+### Bug Fixes
+
+* **humanizer:** grammatical case and dual forms ([#1027](https://github.com/visulima/visulima/issues/1027)) ([791dcba](https://github.com/visulima/visulima/commit/791dcba138e5ae1a5db6d01b39075a60fbdd6ec1))
+
 ## @visulima/humanizer [4.0.2](https://github.com/visulima/visulima/compare/@visulima/humanizer@4.0.1...@visulima/humanizer@4.0.2) (2026-12-08)
 
 ### Bug Fixes

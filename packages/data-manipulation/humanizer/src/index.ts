@@ -9,6 +9,7 @@ export type {
     DurationLanguage,
     DurationOptions,
     DurationPiece,
+    DurationTimeAdverb,
     DurationUnit,
     DurationUnitMeasures,
     DurationUnitName,

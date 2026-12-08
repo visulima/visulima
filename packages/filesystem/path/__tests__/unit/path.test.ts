@@ -104,9 +104,14 @@ runTest("basename", basename, [
 runTest("dirname", dirname, {
     "./myfile.html": ".",
     ".\\myfile.html": ".",
+    // UNC: the share root is its own dirname and, like "C:/", keeps its slash.
+    "//server/share": "//server/share/",
+    "//server/share/": "//server/share/",
+    "//server/share/dist": "//server/share/",
     "/temp/": "/",
     "/temp/myfile.html": "/temp",
 
+    "\\\\server\\share\\dist\\a.js": "//server/share/dist",
     "\\temp\\myfile.html": "/temp",
     "C:.\\temp\\": "C:.",
     "C:.\\temp\\bar\\": "C:./temp",
@@ -191,6 +196,8 @@ runTest("join", join, [
     [String.raw`\\.\c:\temp\file`, String.raw`..\path`, "//./c:/temp/path"],
     [String.raw`\\server/share/file`, "../path", "//server/share/path"],
     [String.raw`//server/share/file`, "../path", "//server/share/path"],
+    ["//server/share/app", "../../dist", "//server/share/dist"],
+    ["//server/share", "..", "//server/share"],
 ]);
 
 runTest("normalize", normalize, {
@@ -203,6 +210,9 @@ runTest("normalize", normalize, {
     "./a/..": ".",
     "./a/../": "./",
     "/": "/",
+    "//server/share/../project": "//server/share/project",
+    "//server/share/a/../../..": "//server/share",
+    "//server/share/a/../../../": "//server/share/",
     "/a/..": "/",
     "/foo/bar//baz/asdf/quux/..": "/foo/bar/baz/asdf",
     "/windows\\unix/mixed": "/windows/unix/mixed",
@@ -331,6 +341,16 @@ runTest("relative", relative, [
     ["C:/temp/..", "C:/foo", "foo"],
     [String.raw`C:\foo`, "C:\\", ".."],
     [String.raw`C:\foo`, String.raw`d:\bar`, "D:/bar"],
+    // UNC paths
+    ["//server/share/a", "//server/share/b/c", "../b/c"],
+    ["//server/share", "//server/share/a", "a"],
+    [String.raw`\\server\share\a`, "//server/share/b", "../b"],
+    // A different UNC root (or a local path) cannot be reached relatively.
+    ["//server/share/a", "//other/share/a", "//other/share/a"],
+    ["//server/share/a", "//server/other/a", "//server/other/a"],
+    ["//server/share/a", "/server/share/a", "/server/share/a"],
+    ["/server/share/a", "//server/share/a", "//server/share/a"],
+    ["//server/share/a", "C:/x", "C:/x"],
     [() => process.cwd().replaceAll("\\", "/"), "./dist/client/b-scroll.d.ts", "dist/client/b-scroll.d.ts"],
     [() => process.cwd(), "./dist/client/b-scroll.d.ts", "dist/client/b-scroll.d.ts"],
 ]);
@@ -360,7 +380,150 @@ runTest("resolve", resolve, [
     [String.raw`C:\temp\..`, "C:/"],
     ["C:/temp/..", "C:/"],
     [String.raw`C:\temp`, "..", "C:/"],
+    // UNC paths keep their "//" prefix, like normalize() and node:path win32.
+    ["//server/share/dist", "//server/share/dist"],
+    ["/proj", "//server/share/dist", "//server/share/dist"],
+    [String.raw`\\server\share\dist`, "//server/share/dist"],
+    ["//server/share/dist", "../x", "//server/share/x"],
+    ["//server/share/a", "./b", "//server/share/a/b"],
+    ["//server/share/", "//server/share"],
+    // ".." cannot climb above the share root onto another share.
+    ["//server/share", "../other/file", "//server/share/other/file"],
+    ["//server/share/a/../../..", "//server/share"],
+    // Three or more leading slashes are a local root, not a UNC host.
+    ["///server/share/dist", "/server/share/dist"],
+    [String.raw`\\\server\share`, "/server/share"],
 ]);
+
+describe("dirname walk on a UNC path", () => {
+    it("reaches parse().root so upward searches terminate", () => {
+        expect.assertions(2);
+
+        const start = "//server/share/a/b";
+        const { root } = parse(start);
+        let directory = start;
+        let steps = 0;
+
+        while (directory !== root && steps < 10) {
+            directory = dirname(directory);
+            steps += 1;
+        }
+
+        expect(root).toBe("//server/share/");
+        expect(directory).toBe(root);
+    });
+});
+
+describe("dot segments after a UNC prefix", () => {
+    it("normalizes them instead of reading them as a server or share", () => {
+        expect.assertions(3);
+
+        expect(normalize("//server/./share/file")).toBe("//server/share/file");
+        expect(join("//server", ".", "share", "file")).toBe("//server/share/file");
+        expect(normalize("//server/share/./a/../file")).toBe("//server/share/file");
+    });
+
+    it("resolves them against the share", () => {
+        expect.assertions(1);
+
+        expect(resolve("//server/./share/file")).toBe("//server/share/file");
+    });
+});
+
+describe("dirname walk on a dotted UNC spelling", () => {
+    it("reaches parse().root", () => {
+        expect.assertions(2);
+
+        const start = "//server/./share/a";
+        const { root } = parse(start);
+        let directory = start;
+        let steps = 0;
+
+        while (directory !== root && steps < 10) {
+            directory = dirname(directory);
+            steps += 1;
+        }
+
+        expect(root).toBe("//server/share/");
+        expect(directory).toBe(root);
+    });
+});
+
+describe("separator runs inside a UNC root", () => {
+    it("keep the share root", () => {
+        expect.assertions(3);
+
+        expect(normalize("//server//share/../dist")).toBe("//server/share/dist");
+        expect(join("//server", String.raw`\share`, "..", "dist")).toBe("//server/share/dist");
+        expect(resolve("//server//share", "../dist")).toBe("//server/share/dist");
+    });
+});
+
+describe("windows device paths", () => {
+    it("keep the drive root slash", () => {
+        expect.assertions(2);
+
+        expect(normalize("//./C:/temp/..")).toBe("//./C:/");
+        expect(join("//./C:/temp", "..")).toBe("//./C:/");
+    });
+});
+
+describe("relative between spellings of one share", () => {
+    it("ignores the case of the server and share names", () => {
+        expect.assertions(2);
+
+        expect(relative("//server/share/a", "//SERVER/SHARE/b")).toBe("../b");
+        expect(relative("//server/share/a", "//server/other/b")).toBe("//server/other/b");
+    });
+});
+
+describe("parse a UNC share root", () => {
+    it.each(["//server/share", "//server/share/", String.raw`\\server\share`])("round-trips %s through format", (input) => {
+        expect.assertions(2);
+
+        const parsed = parse(input);
+
+        expect(parsed).toStrictEqual({ base: "", dir: "//server/share/", ext: "", name: "", root: "//server/share/" });
+        expect(format(parsed)).toBe("//server/share/");
+    });
+
+    it.each(["//server//share/", "//server/./share/"])("round-trips the spelling %s to the share root", (input) => {
+        expect.assertions(1);
+
+        expect(format(parse(input))).toBe("//server/share/");
+    });
+
+    it("keeps the file part of a direct child", () => {
+        expect.assertions(2);
+
+        const parsed = parse("//server/share/logo.svg");
+
+        expect(parsed).toStrictEqual({ base: "logo.svg", dir: "//server/share/", ext: ".svg", name: "logo", root: "//server/share/" });
+        expect(format(parsed)).toBe("//server/share/logo.svg");
+    });
+});
+
+describe("resolve with a UNC working directory", () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it("keeps the UNC prefix of process.cwd()", () => {
+        expect.assertions(1);
+
+        vi.spyOn(process, "cwd").mockReturnValue(String.raw`\\server\share\proj`);
+
+        expect(resolve("dist")).toBe("//server/share/proj/dist");
+    });
+
+    it("does not climb above the share root of process.cwd()", () => {
+        expect.assertions(1);
+
+        vi.spyOn(process, "cwd").mockReturnValue(String.raw`\\server\share`);
+
+        expect(resolve("../../other/file")).toBe("//server/share/other/file");
+    });
+});
 
 describe("resolve with catastrophic process.cwd() failure", () => {
     it("still works", () => {

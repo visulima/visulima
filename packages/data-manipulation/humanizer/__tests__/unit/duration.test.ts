@@ -299,6 +299,50 @@ describe(duration, () => {
         expect(duration(-363_000, { language: trDurationLanguage, timeAdverb: true })).toBe("6 dakika, 3 saniye önce");
     });
 
+    it("passes the time adverb to unit word functions so they can return the governed case", () => {
+        expect.assertions(4);
+
+        const calls: unknown[] = [];
+        const language: DurationLanguage = {
+            ...deDurationLanguage,
+            d: (counter, timeAdverb) => {
+                calls.push(timeAdverb);
+
+                return timeAdverb === undefined ? "day" : `day-${timeAdverb}`;
+            },
+        };
+
+        expect(duration(-172_800_000, { language, timeAdverb: true, units: ["d"] })).toBe("vor 2 day-past");
+        expect(duration(172_800_000, { language, timeAdverb: true, units: ["d"] })).toBe("in 2 day-future");
+        expect(duration(172_800_000, { language, units: ["d"] })).toBe("2 day");
+        expect(calls).toStrictEqual(["past", "future", undefined]);
+    });
+
+    it("renders the nominative when the language has no template for the direction", () => {
+        expect.assertions(1);
+
+        const language: DurationLanguage = { ...deDurationLanguage, past: undefined };
+
+        expect(duration(-172_800_000, { language, timeAdverb: true, units: ["d"] })).toBe("2 Tage");
+    });
+
+    it("keeps custom languages whose unit functions take only the count working", () => {
+        expect.assertions(1);
+
+        const language: DurationLanguage = {
+            ...deDurationLanguage,
+            d: (counter: number) => {
+                if (counter === 1) {
+                    return "dag";
+                }
+
+                return "dagen";
+            },
+        };
+
+        expect(duration(-172_800_000, { language, timeAdverb: true, units: ["d"] })).toBe("vor 2 dagen");
+    });
+
     it("should replace digits", () => {
         expect.assertions(1);
 
@@ -677,6 +721,33 @@ describe(parseDuration, () => {
         // treated as inter-match noise (and silently dropped instead of summed).
         expect(parseDuration("1,5 stunden 2,5 minuten", { language: deDurationLanguage })).toBe(1.5 * 3_600_000 + 2.5 * 60_000);
         expect(parseDuration("0,5 tage 0,25 stunden", { language: deDurationLanguage })).toBe(0.5 * 86_400_000 + 0.25 * 3_600_000);
+    });
+
+    it("should read a dual that stands without its count", () => {
+        expect.assertions(5);
+
+        const options = { language: heDurationLanguage };
+
+        expect(parseDuration("יומיים", options)).toBe(172_800_000);
+        expect(parseDuration("שתי דקות", options)).toBe(120_000);
+        expect(parseDuration("שעתיים, 3 דקות", options)).toBe(7_380_000);
+        expect(parseDuration("2 ימים", options)).toBe(172_800_000);
+        expect(parseDuration(`2${" ".repeat(12)}יומיים`, options)).toBe(172_800_000);
+    });
+
+    it("should read the conventional Turkish unit abbreviations", () => {
+        expect.assertions(8);
+
+        const options = { language: trDurationLanguage };
+
+        expect(parseDuration("5 s", options)).toBe(18_000_000);
+        expect(parseDuration("5 sn", options)).toBe(5000);
+        expect(parseDuration("2 sa", options)).toBe(7_200_000);
+        expect(parseDuration("3 dk", options)).toBe(180_000);
+        expect(parseDuration("1 h", options)).toBe(604_800_000);
+        expect(parseDuration("1 hf", options)).toBe(604_800_000);
+        expect(parseDuration("4 msn", options)).toBe(4);
+        expect(parseDuration("1 sa 30 dk 15 sn", options)).toBe(5_415_000);
     });
 
     it("should strip group separators only from a validly grouped number (regression)", () => {

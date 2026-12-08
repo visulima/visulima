@@ -1,6 +1,6 @@
 {
     "name": "@visulima/path",
-    "version": "5.0.0",
+    "version": "5.0.1",
     "description": "Drop-in replacement of the Node.js path module.",
     "keywords": [
         "cross-platform",
