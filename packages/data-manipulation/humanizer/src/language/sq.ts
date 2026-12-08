@@ -28,6 +28,7 @@ const sqUnitMap: Record<string, keyof DurationUnitMeasures> = {
     vit: "y",
     vite: "y",
     vitet: "y", // definite plural
+    vjet: "y",
 } as const;
 
 export const durationLanguage: DurationLanguage = createDurationLanguage(

@@ -32,6 +32,7 @@ const hiUnitMap: Record<string, keyof DurationUnitMeasures> = {
     सेकंड: "s",
     सेकेंड: "s",
     हफ्ता: "w",
+    हफ़्ता: "w",
     हफ्ते: "w",
 } as const;
 

@@ -35,6 +35,7 @@ const taUnitMap: Record<string, keyof DurationUnitMeasures> = {
     வாரம்: "w",
     வி: "s",
     வினாடி: "s",
+    வினாடிகள்: "s",
 } as const;
 
 export const durationLanguage: DurationLanguage = createDurationLanguage(
