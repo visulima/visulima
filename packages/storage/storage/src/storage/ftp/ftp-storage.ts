@@ -95,6 +95,8 @@ class FtpStorage extends BaseStorage<FtpFile> {
 
     private readonly connection: FtpStorageOptions["connection"];
 
+    private readonly allowSeparateTransferHost: boolean;
+
     private readonly rootFolderPath: string;
 
     /** An absolute `rootFolderPath` ("/srv/uploads") stays absolute; a relative one resolves against the login directory. */
@@ -104,6 +106,7 @@ class FtpStorage extends BaseStorage<FtpFile> {
         super(config);
 
         this.connection = config.connection;
+        this.allowSeparateTransferHost = config.allowSeparateTransferHost ?? false;
         this.absoluteRoot = config.rootFolderPath?.startsWith("/") ?? false;
         this.rootFolderPath = trimSlashes(config.rootFolderPath ?? "");
         this.meta = config.metaStorage ?? new FtpMetaStorage(config.metaStorageConfig);
@@ -461,7 +464,7 @@ class FtpStorage extends BaseStorage<FtpFile> {
      * any in-flight transfer. The rejection is normalized to an `AbortError`.
      */
     private async run<T>(signal: AbortSignal | undefined, function_: (client: Client) => Promise<T>): Promise<T> {
-        const client = new Client();
+        const client = new Client(undefined, { allowSeparateTransferHost: this.allowSeparateTransferHost });
 
         if (signal?.aborted) {
             throw toAbortError(signal.reason);

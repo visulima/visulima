@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { Writable } from "node:stream";
 import { Readable } from "node:stream";
 
+import type { ClientOptions } from "basic-ftp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import FtpStorage from "../../../src/storage/ftp/ftp-storage";
@@ -11,7 +12,10 @@ import type { FtpStorageOptions } from "../../../src/storage/ftp/types";
 import { metadata, storageOptions, testfile } from "../../__helpers__/config";
 
 const { control, store } = vi.hoisted(() => {
-    return { control: { renameThrows: false, sizeThrows: false, uploadFailures: 0, uploadThrows: false }, store: new Map<string, Buffer>() };
+    return {
+        control: { clientOptions: [] as unknown[], renameThrows: false, sizeThrows: false, uploadFailures: 0, uploadThrows: false },
+        store: new Map<string, Buffer>(),
+    };
 });
 
 vi.mock(import("basic-ftp"), () => {
@@ -28,6 +32,10 @@ vi.mock(import("basic-ftp"), () => {
     };
 
     class Client {
+        public constructor(_timeout?: number, options?: Partial<ClientOptions>) {
+            control.clientOptions.push(options);
+        }
+
         // eslint-disable-next-line class-methods-use-this
         public async access(): Promise<void> {}
 
@@ -153,6 +161,7 @@ describe(FtpStorage, () => {
         control.sizeThrows = false;
         control.uploadThrows = false;
         control.uploadFailures = 0;
+        control.clientOptions = [];
         metaDirectory = join(tmpdir(), `ftp-meta-${Math.random().toString(36).slice(2)}`);
         storage = makeStorage(metaDirectory);
     });
@@ -175,6 +184,27 @@ describe(FtpStorage, () => {
         const got = await storage.get({ id: created.id });
 
         expect(got.content.equals(testfile.asBuffer)).toBe(true);
+    });
+
+    it("refuses a separate transfer host unless the option enables it", async () => {
+        expect.assertions(2);
+
+        await storage.getCompletedFile("existing.bin").catch(() => undefined);
+
+        expect(control.clientOptions).toStrictEqual([{ allowSeparateTransferHost: false }]);
+
+        control.clientOptions = [];
+
+        const permissive = new FtpStorage({
+            ...(storageOptions as FtpStorageOptions),
+            allowSeparateTransferHost: true,
+            connection: { host: "localhost", password: "p", user: "u" },
+            metaStorageConfig: { directory: metaDirectory },
+        });
+
+        await permissive.getCompletedFile("existing.bin").catch(() => undefined);
+
+        expect(control.clientOptions).toStrictEqual([{ allowSeparateTransferHost: true }]);
     });
 
     it("reports existence and deletes a file", async () => {
