@@ -420,6 +420,21 @@ describe(formatBytes, () => {
         expect(formatBytes(1_048_575, { unit: "KB" })).toBe("1,024 KB");
     });
 
+    it("should decide the rollover of a negative size with its own rounding direction", () => {
+        expect.assertions(2);
+
+        // -1023.999 KB: ceil rounds toward zero (-1,023), floor away from it (-1,024).
+        expect(formatBytes(-1_048_575, { roundingMode: "ceil" })).toBe("-1,023 KB");
+        expect(formatBytes(-1_048_575, { roundingMode: "floor" })).toBe("-1 MB");
+    });
+
+    it("should read the exponent when deciding the rollover in scientific notation", () => {
+        expect.assertions(2);
+
+        expect(formatBytes(999_999, { base: 10, notation: "scientific" })).toBe("1E0 MB");
+        expect(formatBytes(999_999, { base: 10, notation: "engineering" })).toBe("1E0 MB");
+    });
+
     it("should return consistent results across repeated calls (cached formatters/separators)", () => {
         expect.assertions(1);
 

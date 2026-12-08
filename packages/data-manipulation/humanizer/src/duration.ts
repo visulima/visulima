@@ -26,15 +26,20 @@ const toFixed = (number_: number, fixed: number): number => {
         return number_;
     }
 
-    // Arithmetic truncation instead of matching `Number.toString()` with a regex:
-    // for |n| < 1e-6 or >= 1e21 the string is exponential (e.g. "1e-10"), which
-    // the old regex truncated to the mantissa digit ("1"), corrupting the value
-    // by orders of magnitude. Counts below the printable precision collapse to 0.
-    // A scaled product within float noise of an integer is snapped to it, so an
-    // already-truncated value such as 8.12 (stored as 8.11999…) is not
-    // re-truncated down to 8.11. Anything further away is a real fraction and
-    // is truncated; rounding to a fixed precision instead would round counts
-    // with more than 15 significant digits.
+    // Cut the shortest round-trip decimal string, which is exact: an
+    // already-truncated 8.12 (stored as 8.11999…) stays 8.12, and large counts
+    // keep every digit instead of being rounded up by float spacing near 1.
+    const text = String(number_);
+
+    if (!text.includes("e")) {
+        const [integerPart = "", fractionPart = ""] = text.split(".");
+
+        return Number(fixed === 0 ? integerPart : `${integerPart}.${fractionPart.slice(0, fixed)}`);
+    }
+
+    // A non-integer prints in exponent notation only below 1e-6 ("1e-10"),
+    // where a string cut would keep the mantissa digit and corrupt the value
+    // by orders of magnitude; truncate arithmetically, snapping float noise.
     const factor = 10 ** fixed;
     const scaled = number_ * factor;
     const nearest = Math.round(scaled);

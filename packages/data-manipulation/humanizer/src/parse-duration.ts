@@ -45,15 +45,25 @@ const getSeparatorRegexes = (decimalSeparator: string, groupSeparator: string, p
         // A decimal override can collide with the language's group separator
         // (en groups with "," and `decimal: ","` makes it the decimal mark);
         // the decimal mark wins and is never stripped as grouping.
-        const groupCharacters = [placeholderSeparator, groupSeparator]
-            .filter((separator) => separator !== decimalSeparator)
-            .map((separator) => separator.replaceAll(ESCAPE_REGEX, String.raw`\$&`))
-            .join("");
-        const escapedDecimal = decimalSeparator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
+        const escape = (separator: string): string => separator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
+        const groupAlternatives: string[] = [];
+
+        if (placeholderSeparator !== "" && placeholderSeparator !== decimalSeparator) {
+            groupAlternatives.push(String.raw`${escape(placeholderSeparator)}(?=\d)`);
+        }
+
+        // A group mark only groups when exactly three digits follow it, so
+        // "1.5" in a language grouping with "." (de) is not read as 15.
+        if (groupSeparator !== "" && groupSeparator !== decimalSeparator) {
+            groupAlternatives.push(String.raw`${escape(groupSeparator)}(?=\d{3}(?!\d))`);
+        }
 
         regexes = {
-            decimalRewrite: decimalSeparator === "." ? undefined : new RegExp(String.raw`(\d)${escapedDecimal}(\d)`, "g"),
-            groupStrip: groupCharacters.length === 0 ? undefined : new RegExp(String.raw`(\d)[${groupCharacters}](\d)`, "g"),
+            // An empty decimal mark cannot be told apart from adjacent digits;
+            // rewriting it would turn "15 hours" into 1.5 hours.
+            decimalRewrite:
+                decimalSeparator === "." || decimalSeparator === "" ? undefined : new RegExp(String.raw`(\d)${escape(decimalSeparator)}(\d)`, "g"),
+            groupStrip: groupAlternatives.length === 0 ? undefined : new RegExp(String.raw`(\d)(?:${groupAlternatives.join("|")})`, "g"),
         };
 
         SEPARATOR_REGEX_CACHE.set(cacheKey, regexes);
@@ -98,6 +108,13 @@ const PIECE_DELIMITER_REGEX = /^(?:\s*,)?\s*$/;
 // `\s*` on either side, so " and ", "and " and "and" all describe the same gap.
 // Everything else in the gap still invalidates the input: passing a conjunction
 // widens the grammar by exactly one known word, never by "any word".
+// The case-insensitive unit regex never equates "İ" (U+0130) with "i", and
+// toLowerCase() turns it into "i" + U+0307, so Turkish units written in
+// capitals ("DAKİKA") never matched their unitMap key.
+// Compose a decomposed I + U+0307 first, then fold the letter to plain "i".
+// The conjunction gets the same folding so " İLE " still matches the input.
+const foldDottedCapitalI = (text: string): string => text.normalize("NFC").replaceAll("\u0130", "i");
+
 const CONJUNCTION_DELIMITER_REGEX_CACHE = new Map<string, RegExp>();
 
 // The cache key is caller input, so it is bounded rather than unbounded; real
@@ -118,7 +135,7 @@ const getPieceDelimiterRegex = (conjunction: string | undefined): RegExp => {
             CONJUNCTION_DELIMITER_REGEX_CACHE.clear();
         }
 
-        const escapedConjunction = trimmedConjunction.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
+        const escapedConjunction = foldDottedCapitalI(trimmedConjunction).replaceAll(ESCAPE_REGEX, String.raw`\$&`);
 
         regex = new RegExp(String.raw`^(?:\s*,)?\s*(?:${escapedConjunction}\s*)?$`, "i");
 
@@ -161,13 +178,9 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
 
     const currentUnitMap = language.unitMap ?? englishUnitMap; // Fallback needed if englishUnitMap is not guaranteed
 
-    // The case-insensitive unit regex never equates "İ" (U+0130) with "i", and
-    // toLowerCase() turns it into "i" + U+0307, so Turkish units written in
-    // capitals ("DAKİKA") never matched their unitMap key.
-    // Compose a decomposed I + U+0307 first, then fold the letter to plain "i".
-    const foldedValue = value.normalize("NFC").replaceAll("\u0130", "i");
+    const foldedValue = foldDottedCapitalI(value);
 
-    let processedValue = groupStrip === undefined ? foldedValue : foldedValue.replaceAll(groupStrip, "$1$2");
+    let processedValue = groupStrip === undefined ? foldedValue : foldedValue.replaceAll(groupStrip, "$1");
 
     if (decimalRewrite !== undefined) {
         // Replace EVERY decimal separator that sits between two digits — using a
@@ -258,7 +271,9 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         // `duration()` renders very small or large counts in exponent notation
         // ("2.7777777777777776e-7 hours"). The exponent needs at least one digit,
         // so a bare "e" after a number stays available as a unit (eu "5e" = 5 days).
-        durationRegex = new RegExp(String.raw`(-?\d*\.?\d+(?:e[+-]?\d+)?)\s*(${regexKeys})`, "gi");
+        // An unsigned exponent must be followed by whitespace: eu "5e2h" is
+        // 5 days and 2 months, not 500 months. duration() always signs it.
+        durationRegex = new RegExp(String.raw`(-?\d*\.?\d+(?:e(?:[+-]\d+|\d+(?=\s)))?)\s*(${regexKeys})`, "gi");
 
         UNIT_REGEX_CACHE.set(currentUnitMap, durationRegex);
     }

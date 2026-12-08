@@ -199,7 +199,11 @@ describe(duration, () => {
     });
 
     it("should keep every digit of large counts when truncating decimals", () => {
-        expect.assertions(2);
+        expect.assertions(4);
+
+        // Float spacing near 1 must not round these up.
+        expect(duration(9_999_999_999_999_996, { maxDecimalPoints: 2, units: ["s"] })).toBe("9999999999999.99 seconds");
+        expect(duration(90_000_000_000_000.94, { maxDecimalPoints: 0, units: ["ms"] })).toBe("90000000000000 milliseconds");
 
         expect(duration(1_234_567_890_123_456, { maxDecimalPoints: 3, units: ["s"] })).toBe("1234567890123.456 seconds");
         expect(duration(1_234_567_890_123_456, { maxDecimalPoints: 2, units: ["s"] })).toBe("1234567890123.45 seconds");
@@ -892,6 +896,34 @@ describe(parseDuration, () => {
         expect(parseDuration("5e", { language: euDurationLanguage })).toBe(432_000_000);
     });
 
+    it("should read an unsigned exponent glued to the next piece as two pieces", () => {
+        expect.assertions(4);
+
+        // eu: "e" = days, "h" = months; hu: "e" = years, "h" = months.
+        expect(parseDuration("5e2h", { language: euDurationLanguage })).toBe(5 * 86_400_000 + 2 * 2_629_746_000);
+        expect(parseDuration("5e2h", { language: huDurationLanguage })).toBe(5 * 31_556_952_000 + 2 * 2_629_746_000);
+        // A signed exponent is unambiguous, since a later piece cannot carry a sign.
+        expect(parseDuration("5e-2h", { language: euDurationLanguage })).toBeCloseTo(0.05 * 2_629_746_000, 5);
+        expect(parseDuration("5e2 s")).toBe(500_000);
+    });
+
+    it("should only treat a group separator followed by three digits as grouping", () => {
+        expect.assertions(4);
+
+        // de groups with "." and uses "," as the decimal mark.
+        expect(parseDuration("1.5 Stunden", { language: deDurationLanguage })).toBe(5_400_000);
+        expect(parseDuration("1.500 Sekunden", { language: deDurationLanguage })).toBe(1_500_000);
+        expect(parseDuration("1.500.000 Sekunden", { language: deDurationLanguage })).toBe(1_500_000_000);
+        expect(parseDuration("1,5 Stunden", { language: deDurationLanguage })).toBe(5_400_000);
+    });
+
+    it("should not rewrite whole counts when the decimal mark is empty", () => {
+        expect.assertions(2);
+
+        expect(parseDuration("15 hours", { decimal: "" })).toBe(54_000_000);
+        expect(parseDuration("15", { decimal: "", defaultUnit: "h" })).toBe(54_000_000);
+    });
+
     it("should apply a leading minus sign to the whole duration", () => {
         expect.assertions(3);
 
@@ -914,6 +946,15 @@ describe(parseDuration, () => {
         // The same letter as I + U+0307 COMBINING DOT ABOVE.
         expect(parseDuration("1 DAKI\u0307KA", { language: trDurationLanguage })).toBe(60_000);
         expect(parseDuration("2 SAAT", { language: trDurationLanguage })).toBe(7_200_000);
+    });
+
+    it("should fold an uppercase dotted İ in the conjunction like the input", () => {
+        expect.assertions(2);
+
+        const formatted = duration(3_660_000, { conjunction: " İLE ", language: trDurationLanguage });
+
+        expect(formatted).toBe("1 saat İLE 1 dakika");
+        expect(parseDuration(formatted, { conjunction: " İLE ", language: trDurationLanguage })).toBe(3_660_000);
     });
 
     describe("round-trip with duration()", () => {

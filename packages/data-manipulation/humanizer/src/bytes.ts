@@ -274,14 +274,32 @@ const getNumberFormat = (locale: string, options: Intl.NumberFormatOptions): Int
  * significant digits, rounding mode); Latin digits keep the parts parseable.
  */
 const roundsToBase = (locale: string, options: Intl.NumberFormatOptions, value: number, base: number): boolean => {
+    // Format the signed value: directional rounding modes (ceil/floor) round
+    // -1023.9 differently from 1023.9, and the display formats the signed value.
+    // Scientific/engineering notation keep their scale in the exponent parts;
+    // a compact suffix carries no parseable scale and is ignored.
     const digits = getNumberFormat(locale, { ...options, numberingSystem: "latn" })
-        .formatToParts(Math.abs(value))
+        .formatToParts(value)
         .map((part) => {
-            if (part.type === "integer" || part.type === "fraction") {
-                return part.value;
+            switch (part.type) {
+                case "decimal": {
+                    return ".";
+                }
+                case "exponentInteger":
+                case "fraction":
+                case "integer": {
+                    return part.value;
+                }
+                case "exponentMinusSign": {
+                    return "-";
+                }
+                case "exponentSeparator": {
+                    return "e";
+                }
+                default: {
+                    return "";
+                }
             }
-
-            return part.type === "decimal" ? "." : "";
         })
         .join("");
 

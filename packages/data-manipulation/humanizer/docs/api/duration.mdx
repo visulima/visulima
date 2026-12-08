@@ -38,7 +38,7 @@ Must be a valid number. NaN will throw a TypeError.
 
 - **Type:** `DurationUnitName[]`
 - **Default:** `["w", "d", "h", "m", "s"]`
-- **Description:** Array of units to use in output, in descending order
+- **Description:** Array of units to use in output, in descending order. Must contain at least one unit.
 
 Valid units: `"y"`, `"mo"`, `"w"`, `"d"`, `"h"`, `"m"`, `"s"`, `"ms"`
 
@@ -205,6 +205,7 @@ duration(2629800000, {
 
 - **TypeError:** If `milliseconds` is NaN
 - **TypeError:** If `milliseconds` is not a number
+- **TypeError:** If `units` is an empty array
 
 ### Examples
 
@@ -328,6 +329,35 @@ parseDuration("6 hours, 9 minutes, and 1 second", { conjunction: " and " });
 // A conjunction option does not make any word a delimiter.
 parseDuration("6 hours or 9 minutes", { conjunction: " and " });
 // => undefined
+```
+
+#### decimal
+
+- **Type:** `string`
+- **Default:** the language's `decimal`, or `"."`
+- **Description:** The decimal separator the string was formatted with
+
+Pass the same value you gave `duration`'s [`decimal`](#decimal) option so its output parses back. The decimal mark is never treated as a grouping mark, and a group separator only groups when exactly three digits follow it.
+
+```typescript
+parseDuration("1,5 hours", { decimal: "," });
+// => 5400000
+```
+
+#### unitMeasures
+
+- **Type:** `DurationUnitMeasures`
+- **Default:** standard measures (`d` = 86400000, …)
+- **Description:** The length of each unit in milliseconds, as passed to `duration`'s `unitMeasures` option
+
+Applies to unit words and plain numbers. ISO 8601 durations and colon time keep their standard lengths.
+
+```typescript
+// 8-hour working days
+const unitMeasures = { d: 28_800_000, h: 3_600_000, m: 60_000, mo: 2_629_746_000, ms: 1, s: 1000, w: 604_800_000, y: 31_556_952_000 };
+
+parseDuration("2 days", { unitMeasures });
+// => 57600000
 ```
 
 ### Returns
@@ -470,6 +500,13 @@ interface ParseDurationOptions {
     conjunction?: string;
 
     /**
+     * The decimal separator the string was formatted with, overriding the
+     * language's own `decimal`. Pass the same value you gave `duration()`.
+     * @default the language's `decimal`, or "."
+     */
+    decimal?: string;
+
+    /**
      * Default unit for numeric-only input
      * @default "ms"
      */
@@ -479,6 +516,13 @@ interface ParseDurationOptions {
      * Language object with unitMap for localized parsing
      */
     language?: DurationLanguage;
+
+    /**
+     * The length of each unit in milliseconds, as passed to `duration()`.
+     * Applies to unit words and plain numbers; ISO 8601 durations and colon
+     * time keep the standard lengths.
+     */
+    unitMeasures?: DurationUnitMeasures;
 }
 ```
 
