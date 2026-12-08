@@ -267,6 +267,27 @@ const getNumberFormat = (locale: string, options: Intl.NumberFormatOptions): Int
     return formatter;
 };
 
+/**
+ * Whether `value` rounds to at least `base` under `options`, i.e. whether the
+ * formatted number would read "1,024 KB" where "1 MB" belongs. Read from the
+ * formatted parts so it follows Intl's own rounding (fraction digits,
+ * significant digits, rounding mode); Latin digits keep the parts parseable.
+ */
+const roundsToBase = (locale: string, options: Intl.NumberFormatOptions, value: number, base: number): boolean => {
+    const digits = getNumberFormat(locale, { ...options, numberingSystem: "latn" })
+        .formatToParts(Math.abs(value))
+        .map((part) => {
+            if (part.type === "integer" || part.type === "fraction") {
+                return part.value;
+            }
+
+            return part.type === "decimal" ? "." : "";
+        })
+        .join("");
+
+    return Number(digits) >= base;
+};
+
 const fromBase = (base: 2 | 10): number => {
     switch (base) {
         case 2: {
@@ -462,11 +483,23 @@ export const formatBytes = (bytes: number, options?: FormatBytesOptions<ByteSize
     // the log is negative, so without clamping `referenceTable[-1]` would be
     // undefined and the unit lookup would throw a TypeError.
     const computedLevel = Math.max(0, Math.min(Math.floor(Math.log(absoluteBytes) / Math.log(base)), referenceTable.length - 1));
-    const level = requestedUnitIndex === -1 ? computedLevel : requestedUnitIndex;
-    const unit = (referenceTable[level] as { long: string; short: string })[long ? "long" : "short"];
+    let level = requestedUnitIndex === -1 ? computedLevel : requestedUnitIndex;
 
-    const value = valueToFormat / base ** level;
-    const formattedValue = getNumberFormat(locale, buildNumberFormatOptions(fractionDigits, signDisplay, l10nOptions)).format(value);
+    const numberFormatOptions = buildNumberFormatOptions(fractionDigits, signDisplay, l10nOptions);
+
+    // The level is picked from the unrounded value, so rounding can carry it up
+    // to a full `base` (1048575 bytes -> "1,024 KB"). Move to the next unit
+    // unless the caller pinned one.
+    if (
+        requestedUnitIndex === -1
+        && level < referenceTable.length - 1
+        && roundsToBase(locale, numberFormatOptions, valueToFormat / base ** level, base)
+    ) {
+        level += 1;
+    }
+
+    const unit = (referenceTable[level] as { long: string; short: string })[long ? "long" : "short"];
+    const formattedValue = getNumberFormat(locale, numberFormatOptions).format(valueToFormat / base ** level);
 
     return formattedValue + space + unit;
 };

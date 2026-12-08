@@ -407,6 +407,19 @@ describe(formatBytes, () => {
         expect(formatBytes(-0.4, { signed: true })).toBe("0 Bytes");
     });
 
+    it("should move to the next unit when rounding reaches the base", () => {
+        expect.assertions(6);
+
+        expect(formatBytes(1_048_575)).toBe("1 MB");
+        expect(formatBytes(-1_048_575)).toBe("-1 MB");
+        expect(formatBytes(999_999, { base: 10 })).toBe("1 MB");
+        expect(formatBytes(1_048_575 / 8, { bits: true })).toBe("1 Mbit");
+        // Enough decimals to keep the value below the base: no rollover.
+        expect(formatBytes(1_048_575, { decimals: 3 })).toBe("1,023.999 KB");
+        // A pinned unit is never changed.
+        expect(formatBytes(1_048_575, { unit: "KB" })).toBe("1,024 KB");
+    });
+
     it("should return consistent results across repeated calls (cached formatters/separators)", () => {
         expect.assertions(1);
 
