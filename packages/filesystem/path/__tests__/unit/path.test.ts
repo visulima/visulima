@@ -430,6 +430,25 @@ describe("dot segments after a UNC prefix", () => {
     });
 });
 
+describe("dirname walk on a dotted UNC spelling", () => {
+    it("reaches parse().root", () => {
+        expect.assertions(2);
+
+        const start = "//server/./share/a";
+        const { root } = parse(start);
+        let directory = start;
+        let steps = 0;
+
+        while (directory !== root && steps < 10) {
+            directory = dirname(directory);
+            steps += 1;
+        }
+
+        expect(root).toBe("//server/share/");
+        expect(directory).toBe(root);
+    });
+});
+
 describe("separator runs inside a UNC root", () => {
     it("keep the share root", () => {
         expect.assertions(3);

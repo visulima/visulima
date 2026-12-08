@@ -429,7 +429,10 @@ export const relative: typeof path.relative = function (from: string, to: string
  * @returns the directory portion of the path.
  */
 export const dirname: typeof path.dirname = (path: string) => {
-    const normalized = normalizeWindowsPath(path).replace(TRAILING_SLASH_RE, "");
+    const stripped = normalizeWindowsPath(path).replace(TRAILING_SLASH_RE, "");
+    const unc = splitUncRoot(stripped);
+    // The canonical UNC spelling, so the walk up reaches parse().root
+    const normalized = unc === undefined ? stripped : unc.root + unc.rest;
 
     // "//server/share/" is the root of a UNC path, so it is its own parent.
     // Like "C:/", it keeps its trailing slash so it equals parse().root.
