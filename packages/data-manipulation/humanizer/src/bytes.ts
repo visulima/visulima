@@ -4,8 +4,9 @@ import type { FormatBytesOptions, ParseByteOptions } from "./types";
 // digit runs: "." "," apostrophe variants and any Unicode space separator
 // (\p{Zs} covers the regular space plus the U+00A0/U+202F no-break spaces that
 // fr-FR/sv-SE emit). parseLocalizedNumber strips them back out per locale.
+// The type group allows one hyphen for the long metric_octet names ("Kilo-octets").
 // eslint-disable-next-line sonarjs/unused-named-groups -- named groups are used via match.groups
-const PARSE_BYTES_REGEX = /^(?<value>-?\d+(?:[\p{Zs}'’.,]\d+)*)\p{Zs}*(?<type>[a-z]+)?$/iu;
+const PARSE_BYTES_REGEX = /^(?<value>-?\d+(?:[\p{Zs}'’.,]\d+)*)\p{Zs}*(?<type>[a-z]+(?:-[a-z]+)?)?$/iu;
 
 const BYTE_SIZES = {
     iec: [

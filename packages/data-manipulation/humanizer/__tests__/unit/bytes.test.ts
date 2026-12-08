@@ -535,6 +535,13 @@ describe(parseBytes, () => {
         expect(parseBytes(formatted, { locale: "de-DE" })).toBe(1536);
     });
 
+    it("should parse hyphenated long unit names", () => {
+        expect.assertions(2);
+
+        expect(parseBytes("2 Kilo-octets")).toBe(2048);
+        expect(parseBytes(formatBytes(3 * 1024 ** 2, { long: true, units: "metric_octet" }), { units: "metric_octet" })).toBe(3 * 1024 ** 2);
+    });
+
     describe("iec units", () => {
         it("should parse an IEC suffix against the iec table", () => {
             expect.assertions(6);
