@@ -1,5 +1,6 @@
 import type { DurationLanguage, DurationUnitMeasures } from "../types";
 import createDurationLanguage from "./util/create-duration-language";
+import inflect from "./util/duration/inflect";
 
 const getPolishForm = (counter: number): number => {
     if (counter === 1) {
@@ -27,6 +28,7 @@ const plUnitMap: Record<string, keyof DurationUnitMeasures> = {
     godz: "h",
     godzin: "h",
     godzina: "h",
+    godzinę: "h",
     godziny: "h",
     lat: "y",
     lata: "y",
@@ -38,10 +40,12 @@ const plUnitMap: Record<string, keyof DurationUnitMeasures> = {
     miesięcy: "mo",
     milisekund: "ms",
     milisekunda: "ms",
+    milisekundę: "ms",
     milisekundy: "ms",
     min: "m",
     minut: "m",
     minuta: "m",
+    minutę: "m",
     minuty: "m",
     ms: "ms",
     r: "y",
@@ -51,6 +55,7 @@ const plUnitMap: Record<string, keyof DurationUnitMeasures> = {
     sek: "s",
     sekund: "s",
     sekunda: "s",
+    sekundę: "s",
     sekundy: "s",
     t: "w",
     tydzień: "w",
@@ -60,15 +65,22 @@ const plUnitMap: Record<string, keyof DurationUnitMeasures> = {
     tygodnie: "w",
 } as const;
 
+// "za" and "temu" take the accusative, which differs from the nominative only for feminine singulars: "za 1 minutę"
+const feminine = (forms: readonly [string, string, string, string], accusativeSingular: string) => {
+    const accusative = [accusativeSingular, forms[1], forms[2], forms[3]];
+
+    return inflect((counter) => forms[getPolishForm(counter)] as string, getPolishForm, { future: accusative, past: accusative });
+};
+
 export const durationLanguage: DurationLanguage = createDurationLanguage(
     (counter) => ["rok", "roku", "lata", "lat"][getPolishForm(counter)] as string,
     (counter) => ["miesiąc", "miesiąca", "miesiące", "miesięcy"][getPolishForm(counter)] as string,
     (counter) => ["tydzień", "tygodnia", "tygodnie", "tygodni"][getPolishForm(counter)] as string,
     (counter) => ["dzień", "dnia", "dni", "dni"][getPolishForm(counter)] as string,
-    (counter) => ["godzina", "godziny", "godziny", "godzin"][getPolishForm(counter)] as string,
-    (counter) => ["minuta", "minuty", "minuty", "minut"][getPolishForm(counter)] as string,
-    (counter) => ["sekunda", "sekundy", "sekundy", "sekund"][getPolishForm(counter)] as string,
-    (counter) => ["milisekunda", "milisekundy", "milisekundy", "milisekund"][getPolishForm(counter)] as string,
+    feminine(["godzina", "godziny", "godziny", "godzin"], "godzinę"),
+    feminine(["minuta", "minuty", "minuty", "minut"], "minutę"),
+    feminine(["sekunda", "sekundy", "sekundy", "sekund"], "sekundę"),
+    feminine(["milisekunda", "milisekundy", "milisekundy", "milisekund"], "milisekundę"),
     "za %s",
     "%s temu",
     ",", // decimal

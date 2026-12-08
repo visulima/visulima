@@ -512,6 +512,8 @@ const customLanguage: DurationLanguage = {
 };
 ```
 
+With `timeAdverb: true`, a unit function also gets a second argument, a `DurationTimeAdverb` (`"future"` or `"past"`), when the language's `future` or `past` template wraps the output. It can return the case that template governs, for example `(count, timeAdverb) => (timeAdverb === "past" ? "Jahren" : "Jahre")` for "vor 2 Jahren". Without a template the argument is `undefined`.
+
 ### Unit Measures Type
 
 ```typescript
