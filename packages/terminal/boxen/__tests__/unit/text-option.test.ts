@@ -1,3 +1,4 @@
+import { getStringWidth } from "@visulima/string";
 import { describe, expect, it, vi } from "vitest";
 
 import { boxen } from "../../src";
@@ -474,6 +475,34 @@ describe("text option", () => {
                 width: 20,
             }),
         ).toMatchSnapshot("width 20");
+    });
+
+    it.each([
+        ["footer, auto width", "foo bar", { footerText: "example" }],
+        ["footer, fixed width", "hi", { footerText: "a long footer", width: 8 }],
+        ["footer filling a fixed width", "foo", { footerText: "abcdef", width: 10 }],
+        ["footer aligned left", "foo", { footerAlignment: "left", footerText: "very long title" }],
+        ["footer aligned center", "foo", { footerAlignment: "center", footerText: "very long title" }],
+        ["header aligned right", "foo", { headerAlignment: "right", headerText: "title" }],
+    ] as const)("keeps every row the same width (%s)", (_, text, options) => {
+        expect.assertions(1);
+
+        const widths = new Set(boxen(text, options).split("\n").map((line) => getStringWidth(line)));
+
+        expect(widths.size).toBe(1);
+    });
+
+    it("borderless footer uses the full fixed width", () => {
+        expect.assertions(1);
+
+        const box = boxen("foo", {
+            borderStyle: "none",
+            footerAlignment: "left",
+            footerText: "abcdef",
+            width: 6,
+        });
+
+        expect(box.split("\n").at(-1)).toBe("abcdef");
     });
 
     it("footerText option with border style (none)", () => {

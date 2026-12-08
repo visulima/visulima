@@ -169,9 +169,9 @@ const wrapText = (
         }
 
         case "right": {
-            const seg = slice(horizontal, textWidth + 2);
+            const seg = slice(horizontal, textWidth);
 
-            title = `${colorizeBorder(seg, getStringWidth(seg))} ${text} `;
+            title = colorizeBorder(seg, getStringWidth(seg)) + text;
 
             break;
         }
@@ -503,10 +503,12 @@ const determineDimensions = (text: string, columnsWidth: number, options: Dimens
         }
     }
 
+    const footerPadding = options.borderStyle === NONE ? 0 : 2;
+
     // If footer and width are provided, footer adheres to fixed width
     if (options.footerText && widthOverride) {
         // eslint-disable-next-line no-param-reassign
-        options.footerText = slice(options.footerText, 0, Math.max(0, (options.width as number) - 2));
+        options.footerText = slice(options.footerText, 0, Math.max(0, (options.width as number) - footerPadding));
 
         if (options.footerText) {
             // eslint-disable-next-line no-param-reassign
@@ -514,7 +516,7 @@ const determineDimensions = (text: string, columnsWidth: number, options: Dimens
         }
     } else if (options.footerText) {
         // eslint-disable-next-line no-param-reassign
-        options.footerText = slice(options.footerText, 0, Math.max(0, maxWidth - 2));
+        options.footerText = slice(options.footerText, 0, Math.max(0, maxWidth - footerPadding));
 
         // Recheck if footer isn't empty now
         if (options.footerText) {
