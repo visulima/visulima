@@ -549,10 +549,8 @@ describe(parseDuration, () => {
     it("should parse negative durations", () => {
         expect.assertions(4);
 
-        // Note: Simple parser doesn't handle compound negatives correctly like -1hr 40min -> -(1hr + 40min)
-        // It parses -1hr and 40mins separately.
-        expect(parseDuration("-1hr 40mins")).toBe(-3_600_000 + 40 * 60_000); // -1_200_000 (Actual result of simple parser)
-        // expect(parseDuration("-1hr 40mins")).toBe(-(3_600_000 + 40 * 60_000)); // -6_000_000 (Desired result)
+        // A leading minus negates the whole compound duration.
+        expect(parseDuration("-1hr 40mins")).toBe(-(3_600_000 + 40 * 60_000));
         expect(parseDuration("-1h")).toBe(-3_600_000);
         expect(parseDuration("- 5 seconds")).toBeUndefined();
         expect(parseDuration("-1.5d")).toBe(-1.5 * 86_400_000); // -129_600_000
@@ -884,6 +882,21 @@ describe(parseDuration, () => {
         expect(parseDuration(duration(1, { language: euDurationLanguage, units: ["h"] }), { language: euDurationLanguage })).toBeCloseTo(1, 10);
         expect(parseDuration(duration(1, { language: huDurationLanguage, units: ["h"] }), { language: huDurationLanguage })).toBeCloseTo(1, 10);
         expect(parseDuration("5e", { language: euDurationLanguage })).toBe(432_000_000);
+    });
+
+    it("should apply a leading minus sign to the whole duration", () => {
+        expect.assertions(3);
+
+        expect(parseDuration("-1 hour, 30 minutes")).toBe(-5_400_000);
+        expect(parseDuration("-1h 30m")).toBe(-5_400_000);
+        expect(parseDuration("-2 days, 3 hours, 4 minutes")).toBe(-183_840_000);
+    });
+
+    it("should reject a sign on any piece but the first", () => {
+        expect.assertions(2);
+
+        expect(parseDuration("1h -30m")).toBeUndefined();
+        expect(parseDuration("-1h -30m")).toBeUndefined();
     });
 
     describe("round-trip with duration()", () => {

@@ -262,6 +262,7 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
     let totalMs = 0;
     let match;
     let unitsFound = false;
+    let isNegative = false;
     let firstMatchIndex = -1;
     let lastMatchEndIndex = 0;
 
@@ -278,9 +279,8 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
             continue;
         }
 
-        // Determine sign based on original string, trim whitespace
         const trimmedNumberString = numberString.trim();
-        const sign = trimmedNumberString.startsWith("-") ? -1 : 1;
+        const hasMinusSign = trimmedNumberString.startsWith("-");
         const absNumberString = trimmedNumberString.replace(SIGN_PREFIX_REGEX, ""); // Remove sign for parseFloat
 
         const parsedNumber = Number.parseFloat(absNumberString);
@@ -299,9 +299,13 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         // `duration()` emits, plus `options.conjunction` when one was given);
         // anything else (an unconverted decimal value such as "2,5" in another
         // locale, or garbage between units) invalidates the whole input.
+        //
+        // A leading minus negates the whole duration ("-1h 30m" is -90 minutes),
+        // so a sign on any later piece is ambiguous and rejected.
         if (!unitsFound) {
             firstMatchIndex = match.index;
-        } else if (!pieceDelimiterRegex.test(processedValue.slice(lastMatchEndIndex, match.index))) {
+            isNegative = hasMinusSign;
+        } else if (hasMinusSign || !pieceDelimiterRegex.test(processedValue.slice(lastMatchEndIndex, match.index))) {
             return undefined;
         }
 
@@ -315,7 +319,7 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
             return undefined;
         }
 
-        totalMs += sign * parsedNumber * unitValue;
+        totalMs += parsedNumber * unitValue;
     }
 
     // Check for leading/trailing noise
@@ -331,7 +335,8 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         return undefined;
     }
 
-    return totalMs;
+    // Skip negating a zero total so "-0ms" stays 0 rather than -0.
+    return isNegative && totalMs !== 0 ? -totalMs : totalMs;
 };
 
 export default parseDuration;
