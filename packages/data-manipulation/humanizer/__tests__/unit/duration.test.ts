@@ -907,6 +907,15 @@ describe(parseDuration, () => {
         expect(parseDuration("-1h -30m")).toBeUndefined();
     });
 
+    it("should match Turkish units written with an uppercase dotted İ", () => {
+        expect.assertions(3);
+
+        expect(parseDuration("1 DAKİKA", { language: trDurationLanguage })).toBe(60_000);
+        // The same letter as I + U+0307 COMBINING DOT ABOVE.
+        expect(parseDuration("1 DAKI\u0307KA", { language: trDurationLanguage })).toBe(60_000);
+        expect(parseDuration("2 SAAT", { language: trDurationLanguage })).toBe(7_200_000);
+    });
+
     describe("round-trip with duration()", () => {
         const roundTripValues = [
             0,

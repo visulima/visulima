@@ -161,7 +161,13 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
 
     const currentUnitMap = language.unitMap ?? englishUnitMap; // Fallback needed if englishUnitMap is not guaranteed
 
-    let processedValue = groupStrip === undefined ? value : value.replaceAll(groupStrip, "$1$2");
+    // The case-insensitive unit regex never equates "İ" (U+0130) with "i", and
+    // toLowerCase() turns it into "i" + U+0307, so Turkish units written in
+    // capitals ("DAKİKA") never matched their unitMap key.
+    // Compose a decomposed I + U+0307 first, then fold the letter to plain "i".
+    const foldedValue = value.normalize("NFC").replaceAll("\u0130", "i");
+
+    let processedValue = groupStrip === undefined ? foldedValue : foldedValue.replaceAll(groupStrip, "$1$2");
 
     if (decimalRewrite !== undefined) {
         // Replace EVERY decimal separator that sits between two digits — using a
