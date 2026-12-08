@@ -7,7 +7,8 @@ const getCzechOrSlovakForm = (counter: number): number => {
         return 1;
     }
 
-    if (counter % 10 >= 2 && counter % 10 <= 4 && counter % 100 < 10) {
+    // CLDR's "few" category is exactly 2, 3 and 4; 102 takes the genitive plural
+    if (counter >= 2 && counter <= 4) {
         return 2;
     }
 

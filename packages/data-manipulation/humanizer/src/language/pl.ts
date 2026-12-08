@@ -21,6 +21,7 @@ const getPolishForm = (counter: number): number => {
 const plUnitMap: Record<string, keyof DurationUnitMeasures> = {
     d: "d",
     dni: "d",
+    dnia: "d",
     dzień: "d",
     g: "h",
     godz: "h",
@@ -32,6 +33,7 @@ const plUnitMap: Record<string, keyof DurationUnitMeasures> = {
     m: "mo",
     mies: "mo",
     miesiąc: "mo",
+    miesiąca: "mo",
     miesiące: "mo",
     miesięcy: "mo",
     milisekund: "ms",
@@ -54,6 +56,7 @@ const plUnitMap: Record<string, keyof DurationUnitMeasures> = {
     tydzień: "w",
     tyg: "w",
     tygodni: "w",
+    tygodnia: "w",
     tygodnie: "w",
 } as const;
 

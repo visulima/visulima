@@ -18,6 +18,7 @@ const urUnitMap: Record<string, keyof DurationUnitMeasures> = {
     ماہ: "mo", // Alternative word
     مل: "ms", // Abbreviation
     ملی_سیکنڈ: "ms",
+    "ملی سیکنڈ": "ms",
     منٹ: "m",
     مہ: "mo", // Abbreviation
     مہینہ: "mo",

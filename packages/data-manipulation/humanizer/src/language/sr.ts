@@ -6,9 +6,11 @@ import getSlavicForm from "./util/duration/get-slavic-form";
 const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
     dan: "d",
     dana: "d",
+    dani: "d",
     // Latin equivalents
     godina: "y",
     godine: "y",
+    godini: "y",
     godinu: "y",
     mesec: "mo",
     meseca: "mo",
@@ -21,6 +23,7 @@ const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
     ms: "ms",
     nedelja: "w",
     nedelje: "w",
+    nedelji: "w",
     nedelju: "w",
     sat: "h",
     sata: "h",
@@ -32,10 +35,12 @@ const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
     // Cyrillic
     година: "y",
     године: "y",
+    години: "y",
     годину: "y",
     д: "d",
     дан: "d",
     дана: "d",
+    дани: "d",
     месец: "mo",
     месеца: "mo",
     месеци: "mo",
@@ -49,6 +54,7 @@ const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
     нед: "w", // Недеља
     недеља: "w",
     недеље: "w",
+    недељи: "w",
     недељу: "w",
     с: "s",
     сат: "h",
@@ -62,10 +68,10 @@ const srUnitMap: Record<string, keyof DurationUnitMeasures> = {
 } as const;
 
 export const durationLanguage: DurationLanguage = createDurationLanguage(
-    (counter) => ["години", "година", "године"][getSlavicForm(counter)] as string,
+    (counter) => ["година", "година", "године"][getSlavicForm(counter)] as string,
     (counter) => ["месеци", "месец", "месеца"][getSlavicForm(counter)] as string,
-    (counter) => ["недељи", "недеља", "недеље"][getSlavicForm(counter)] as string,
-    (counter) => ["дани", "дан", "дана"][getSlavicForm(counter)] as string,
+    (counter) => ["недеља", "недеља", "недеље"][getSlavicForm(counter)] as string,
+    (counter) => ["дана", "дан", "дана"][getSlavicForm(counter)] as string,
     (counter) => ["сати", "сат", "сата"][getSlavicForm(counter)] as string,
     (counter) => ["минута", "минут", "минута"][getSlavicForm(counter)] as string,
     (counter) => ["секунди", "секунда", "секунде"][getSlavicForm(counter)] as string,

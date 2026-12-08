@@ -6,6 +6,7 @@ const viUnitMap: Record<string, keyof DurationUnitMeasures> = {
     giây: "s",
     giờ: "h",
     mili: "ms",
+    "mili giây": "ms",
     miligiây: "ms",
     năm: "y",
     ngày: "d",

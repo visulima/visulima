@@ -22,8 +22,8 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "ደቂቃ",
     "ሰከንድ",
     "ሚሊሰከንድ",
-    "በአንድ %s",
-    "%s በፊት",
+    "በ%s ውስጥ",
+    "ከ%s በፊት",
     ".", // decimal
     amUnitMap,
     ",", // groupSeparator

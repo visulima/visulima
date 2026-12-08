@@ -32,7 +32,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "минут",
     "секунд",
     "миллисекунд",
-    "%s да",
+    "%sдан сўнг",
     "%s аввал", // "%s ago"
     ",", // decimal separator in Uzbek Cyrillic
     uzCyrUnitMap,

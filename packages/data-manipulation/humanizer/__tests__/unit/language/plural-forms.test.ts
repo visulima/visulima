@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { durationLanguage as ar } from "../../../src/language/ar";
+import { durationLanguage as bg } from "../../../src/language/bg";
+import { durationLanguage as hr } from "../../../src/language/hr";
+import { durationLanguage as is } from "../../../src/language/is";
 import { durationLanguage as lt } from "../../../src/language/lt";
+import { durationLanguage as mk } from "../../../src/language/mk";
 import { durationLanguage as pl } from "../../../src/language/pl";
+import { durationLanguage as sk } from "../../../src/language/sk";
 import { durationLanguage as sl } from "../../../src/language/sl";
+import { durationLanguage as sr } from "../../../src/language/sr";
+import { durationLanguage as srLatn } from "../../../src/language/sr_Latn";
+import { durationLanguage as uk } from "../../../src/language/uk";
 import type { DurationLanguage, DurationUnitName } from "../../../src/types";
 
 const word = (language: DurationLanguage, unit: DurationUnitName, counter: number): string => {
@@ -51,6 +60,49 @@ describe("slovenian plural forms", () => {
     });
 });
 
+describe("slovenian plural forms beyond the definitions file", () => {
+    // Weeks turn into months after 4 weeks with the default units, so these counts aren't in the fixtures.
+    it.each([
+        [5, "tednov"],
+        [11, "tednov"],
+        [12, "tednov"],
+        [13, "tednov"],
+        [21, "tednov"],
+        [22, "tednov"],
+        [23, "tednov"],
+        [101, "teden"],
+        [102, "tedna"],
+        [103, "tedne"],
+        [111, "tednov"],
+    ])("should select the week form for %d", (counter, expected) => {
+        expect.assertions(1);
+
+        expect(word(sl, "w", counter)).toBe(expected);
+    });
+});
+
+describe("croatian plural forms", () => {
+    // Weeks turn into months after 4 weeks with the default units, so these counts aren't in the fixtures.
+    it.each([
+        [5, "tjedana"],
+        [6, "tjedana"],
+        [10, "tjedana"],
+        [11, "tjedana"],
+        [12, "tjedana"],
+        [14, "tjedana"],
+        [20, "tjedana"],
+        [21, "tjedan"],
+        [22, "tjedna"],
+        [25, "tjedana"],
+        [111, "tjedana"],
+        [112, "tjedana"],
+    ])("should select the week form for %d", (counter, expected) => {
+        expect.assertions(1);
+
+        expect(word(hr, "w", counter)).toBe(expected);
+    });
+});
+
 describe("lithuanian plural forms", () => {
     it("should select the correct year form", () => {
         expect.assertions(3);
@@ -88,5 +140,115 @@ describe("polish plural forms", () => {
         expect(word(pl, "y", 1.5)).toBe("roku");
         expect(word(pl, "y", 2)).toBe("lata");
         expect(word(pl, "y", 12)).toBe("lat"); // counter % 100 between 11 and 19
+    });
+});
+
+describe("slovenian day dual", () => {
+    // Days turn into weeks after 6 days with the default units, so 102 isn't in the fixtures.
+    it.each([
+        [1, "dan"],
+        [2, "dneva"],
+        [3, "dni"],
+        [101, "dan"],
+        [102, "dneva"],
+        [1.5, "dni"],
+    ])("should select the day form for %d", (counter, expected) => {
+        expect.assertions(1);
+
+        expect(word(sl, "d", counter)).toBe(expected);
+    });
+});
+
+describe("bulgarian plural forms", () => {
+    it("should use the singular only for exactly one", () => {
+        expect.assertions(4);
+
+        expect(word(bg, "d", 1)).toBe("ден");
+        expect(word(bg, "d", 21)).toBe("дни");
+        expect(word(bg, "w", 121)).toBe("седмици");
+        expect(word(bg, "h", 1.5)).toBe("часа");
+    });
+});
+
+describe("macedonian and icelandic plural forms", () => {
+    it.each([
+        [1, true],
+        [11, false],
+        [21, true],
+        [31, true],
+        [101, true],
+        [111, false],
+        [1.5, false],
+    ])("should pick the singular for %d only when it ends in 1 but not 11", (counter, singular) => {
+        expect.assertions(2);
+
+        expect(word(mk, "w", counter)).toBe(singular ? "недела" : "недели");
+        expect(word(is, "d", counter)).toBe(singular ? "dagur" : "dagar");
+    });
+});
+
+describe("serbian genitive plural", () => {
+    it("should use the genitive plural for 0 and 5+ years, weeks and days", () => {
+        expect.assertions(6);
+
+        expect(word(sr, "y", 5)).toBe("година");
+        expect(word(sr, "w", 5)).toBe("недеља");
+        expect(word(sr, "d", 11)).toBe("дана");
+        expect(word(srLatn, "y", 5)).toBe("godina");
+        expect(word(srLatn, "w", 5)).toBe("nedelja");
+        expect(word(srLatn, "d", 11)).toBe("dana");
+    });
+});
+
+describe("genitive singular after a decimal count", () => {
+    it.each([
+        [uk, "y", "року"],
+        [uk, "mo", "місяця"],
+        [uk, "w", "тижня"],
+        [uk, "d", "дня"],
+        [uk, "h", "години"],
+        [sk, "y", "roka"],
+        [sk, "mo", "mesiaca"],
+        [sk, "w", "týždňa"],
+        [sk, "d", "dňa"],
+        [sk, "h", "hodiny"],
+    ] as [DurationLanguage, DurationUnitName, string][])("should render 1.5 %#", (language, unit, expected) => {
+        expect.assertions(1);
+
+        expect(word(language, unit, 1.5)).toBe(expected);
+    });
+
+    it("should keep the integer forms", () => {
+        expect.assertions(4);
+
+        expect(word(uk, "y", 2)).toBe("роки");
+        expect(word(uk, "d", 5)).toBe("днів");
+        expect(word(sk, "y", 2)).toBe("roky");
+        expect(word(sk, "d", 5)).toBe("dní");
+    });
+});
+
+describe("fractional counts follow the cldr category of their fraction digits", () => {
+    it.each([
+        [hr, "s", 1.1, "sekunda"],
+        [hr, "s", 2.21, "sekunda"],
+        [hr, "s", 1.2, "sekunde"],
+        [hr, "s", 1.5, "sekundi"],
+        [hr, "s", 1.11, "sekundi"],
+        [hr, "s", 1.13, "sekundi"],
+        [hr, "m", 1.5, "minuta"],
+        [is, "d", 1.1, "dagur"],
+        [is, "d", 1.11, "dagar"],
+        [is, "d", 1.5, "dagar"],
+        [mk, "d", 2.1, "ден"],
+        [mk, "d", 1.11, "дена"],
+        [mk, "d", 1.5, "дена"],
+        [ar, "s", 103.5, "ثانية"],
+        [ar, "s", 103, "ثواني"],
+        [ar, "s", 2, "ثانيتان"],
+    ] as [DurationLanguage, DurationUnitName, number, string][])("should render case %#", (language, unit, counter, expected) => {
+        expect.assertions(1);
+
+        expect(word(language, unit, counter)).toBe(expected);
     });
 });
