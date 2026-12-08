@@ -263,6 +263,7 @@ export const resolve: typeof path.resolve = function (...arguments_) {
 
     let resolvedPath = "";
     let resolvedAbsolute = false;
+    let resolvedUNC = false;
 
     // eslint-disable-next-line no-plusplus
     for (let index = arguments_.length - 1; index >= -1 && !resolvedAbsolute; index--) {
@@ -275,6 +276,7 @@ export const resolve: typeof path.resolve = function (...arguments_) {
 
         resolvedPath = `${path}/${resolvedPath}`;
         resolvedAbsolute = isAbsolute(path);
+        resolvedUNC = resolvedAbsolute && UNC_REGEX.test(path);
     }
 
     // At this point the path should be resolved to a full absolute path, but
@@ -282,6 +284,12 @@ export const resolve: typeof path.resolve = function (...arguments_) {
 
     // Normalize the path
     resolvedPath = normalizeString(resolvedPath, !resolvedAbsolute);
+
+    // A UNC path keeps its "//" prefix (mirrors normalize()), so
+    // resolve("//server/share/dist") does not turn into a local "/server/...".
+    if (resolvedUNC) {
+        return resolvedPath.length > 0 ? `//${resolvedPath}` : "/";
+    }
 
     // A path that collapses to a bare Windows drive is the drive root, e.g.
     // resolve("C:/temp/..") === "C:/" (mirrors normalize()), not "/C:".

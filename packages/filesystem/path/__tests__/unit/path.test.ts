@@ -360,7 +360,28 @@ runTest("resolve", resolve, [
     [String.raw`C:\temp\..`, "C:/"],
     ["C:/temp/..", "C:/"],
     [String.raw`C:\temp`, "..", "C:/"],
+    // UNC paths keep their "//" prefix, like normalize() and node:path win32.
+    ["//server/share/dist", "//server/share/dist"],
+    ["/proj", "//server/share/dist", "//server/share/dist"],
+    [String.raw`\\server\share\dist`, "//server/share/dist"],
+    ["//server/share/dist", "../x", "//server/share/x"],
+    ["//server/share/a", "./b", "//server/share/a/b"],
+    ["//server/share/", "//server/share"],
 ]);
+
+describe("resolve with a UNC working directory", () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it("keeps the UNC prefix of process.cwd()", () => {
+        expect.assertions(1);
+
+        vi.spyOn(process, "cwd").mockReturnValue(String.raw`\\server\share\proj`);
+
+        expect(resolve("dist")).toBe("//server/share/proj/dist");
+    });
+});
 
 describe("resolve with catastrophic process.cwd() failure", () => {
     it("still works", () => {
