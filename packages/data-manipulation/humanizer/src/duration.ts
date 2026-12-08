@@ -113,13 +113,7 @@ const renderPiece = ({ unitCount, unitName }: DurationPiece, language: DurationL
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
 const getPieces = (ms: number, options: InternalOptions): DurationPiece[] => {
-    const { units } = options;
-
-    if (units.length === 0) {
-        return [];
-    }
-
-    const { unitMeasures } = options;
+    const { unitMeasures, units } = options;
     const largest = options.largest ?? Number.POSITIVE_INFINITY;
 
     // Get the counts for each unit. Doesn't round or truncate anything.
@@ -351,6 +345,10 @@ const duration = (milliseconds: number, options?: DurationOptions): string => {
         units: ["w", "d", "h", "m", "s"],
         ...options,
     };
+
+    if (config.units.length === 0) {
+        throw new TypeError("The `units` option must contain at least one unit.");
+    }
 
     validateDurationLanguage(config.language);
 

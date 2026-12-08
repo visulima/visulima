@@ -816,7 +816,7 @@ Array of possible units to use. Units are `y`, `mo`, `w`, `d`, `h`, `m`, `s`, an
 
 Units are skipped if their count is zero. For example, if you pass a duration of `1000` and units `["h", "m", "s"]`, the output will be "1 second".
 
-Must be in descending order of unit size. For example, `["h", "m"]` is valid but `["m", "h"]` is not.
+Must be in descending order of unit size. For example, `["h", "m"]` is valid but `["m", "h"]` is not. An empty array throws a `TypeError`.
 
 Default: `["y", "mo", "w", "d", "h", "m", "s"]`
 

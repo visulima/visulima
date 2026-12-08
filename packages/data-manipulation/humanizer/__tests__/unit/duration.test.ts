@@ -103,10 +103,11 @@ describe(duration, () => {
         expect(duration(ms("7d"), options)).toBe("7 days");
     });
 
-    it("should return an empty piece using the smallest unit when units is an empty array", () => {
+    it("should throw a TypeError when units is an empty array", () => {
         expect.assertions(1);
 
-        expect(duration(1000, { units: [] as DurationUnitName[] })).toBe("0 undefined");
+        // Upstream humanize-duration renders "0 undefined" here; there is no unit to render.
+        expect(() => duration(1000, { units: [] as DurationUnitName[] })).toThrow(new TypeError("The `units` option must contain at least one unit."));
     });
 
     it("should not prefix a time adverb when the duration is zero", () => {
