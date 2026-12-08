@@ -929,7 +929,7 @@ describe("parse-tsconfig merges", () => {
             );
         });
 
-        it.each(["rootDirs", "typeRoots"] as const)("keeps absolute %s entries for tsc 5.4", async (property) => {
+        it.each(["rootDirs", "typeRoots"] as const)("writes %s entries as absolute paths for tsc 5.4", async (property) => {
             expect.assertions(2);
 
             writeJsonSync(join(distribution, "config", "base.json"), {
@@ -946,7 +946,10 @@ describe("parse-tsconfig merges", () => {
                 extends: "./config/base.json",
             });
 
-            expect(readTsConfig(join(distribution, "tsconfig.json"), { tscCompatible: "5.4" }).compilerOptions?.[property]).toStrictEqual([distribution, "./generated"]);
+            expect(readTsConfig(join(distribution, "tsconfig.json"), { tscCompatible: "5.4" }).compilerOptions?.[property]).toStrictEqual([
+                distribution,
+                join(distribution, "generated"),
+            ]);
             expect(readTsConfig(join(distribution, "child.json"), { tscCompatible: "5.4" }).compilerOptions?.[property]).toStrictEqual([join(distribution, "base")]);
         });
 

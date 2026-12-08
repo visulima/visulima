@@ -837,8 +837,8 @@ export const readTsConfig = (tsconfigPath: string, options?: Options): TsConfigJ
             }
         }
 
-        // tsc 5.4 --showConfig prints absolute rootDirs and typeRoots entries as they are; 5.5 made them relative
-        const keepAbsoluteRoots = options?.tscCompatible === "5.4";
+        // tsc 5.4 --showConfig prints every rootDirs and typeRoots entry as an absolute path; 5.5 made them relative
+        const absoluteRoots = options?.tscCompatible === "5.4";
 
         for (const property of ["rootDirs", "typeRoots"] as const) {
             const value = compilerOptions[property];
@@ -847,7 +847,7 @@ export const readTsConfig = (tsconfigPath: string, options?: Options): TsConfigJ
                 compilerOptions[property] = value.map((directory) => {
                     const resolvedDirectory = interpolateConfigDirectory(directory, configDirectory) ?? directory;
 
-                    return keepAbsoluteRoots && isAbsolute(resolvedDirectory) ? slash(resolvedDirectory) : relativizeToConfig(configDirectory, resolvedDirectory);
+                    return absoluteRoots ? slash(resolve(configDirectory, resolvedDirectory)) : relativizeToConfig(configDirectory, resolvedDirectory);
                 });
             }
         }
