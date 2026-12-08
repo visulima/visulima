@@ -894,6 +894,27 @@ describe("parse-tsconfig merges", () => {
             }
         });
 
+        it.each(["rootDirs", "typeRoots"] as const)("writes the config directory and drive-like folders of %s as relative paths", async (property) => {
+            expect.assertions(2);
+
+            writeJsonSync(join(distribution, "config", "base.json"), {
+                compilerOptions: {
+                    [property]: [distribution, join(distribution, "C:", "types")],
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                compilerOptions: {
+                    [property]: [distribution, join(distribution, "C:", "types")],
+                },
+            });
+            writeJsonSync(join(distribution, "child.json"), {
+                extends: "./config/base.json",
+            });
+
+            expect(readTsConfig(join(distribution, "tsconfig.json")).compilerOptions?.[property]).toStrictEqual(["./", "./C:/types"]);
+            expect(readTsConfig(join(distribution, "child.json")).compilerOptions?.[property]).toStrictEqual(["./", "./C:/types"]);
+        });
+
         it.runIf(tsAtLeast(5, 5)).each(["rootDirs", "typeRoots"] as const)("matches tsc for absolute %s entries", async (property) => {
             expect.assertions(1);
 

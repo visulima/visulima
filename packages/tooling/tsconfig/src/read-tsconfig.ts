@@ -33,6 +33,18 @@ const getPathRoot = (path: string): string => (PATH_ROOT_RE.exec(slash(path))?.[
 const isOnOtherRoot = (directoryPath: string, filePath: string): boolean => isAbsolute(filePath) && getPathRoot(filePath) !== getPathRoot(directoryPath);
 
 /**
+ * Writes a path computed by relative() the way tsc prints it: "./" for the directory itself, and a
+ * "./" prefix on a first segment that looks like a drive ("C:"), so it is not read as absolute.
+ */
+const toRelativeForm = (relativePath: string): string => {
+    if (relativePath === "") {
+        return "./";
+    }
+
+    return isAbsolute(relativePath) ? `./${relativePath}` : relativePath;
+};
+
+/**
  * Expresses a path relative to the config directory. An absolute path keeps its location
  * instead of being treated as a path inside the config directory.
  */
@@ -41,7 +53,7 @@ const relativizeToConfig = (directoryPath: string, filePath: string): string => 
         return slash(filePath);
     }
 
-    return normalizePath(isAbsolute(filePath) ? relative(directoryPath, filePath) : filePath);
+    return isAbsolute(filePath) ? normalizePath(toRelativeForm(relative(directoryPath, filePath))) : normalizePath(filePath);
 };
 
 const filesProperties = ["files", "include", "exclude"] as const;
@@ -67,9 +79,8 @@ const resolveAndRelativize = (fromDirectoryPath: string, extendsDirectoryPath: s
     }
 
     const absolutePath = resolve(extendsDirectoryPath, filePath);
-    const relativePath = relative(fromDirectoryPath, absolutePath);
 
-    return normalize(relativePath) || "./";
+    return toRelativeForm(relative(fromDirectoryPath, absolutePath));
 };
 
 /**
