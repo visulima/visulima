@@ -16,14 +16,34 @@ describe("strings", () => {
     });
 
     it("does not escape double quotes", () => {
-        expect.assertions(2);
+        expect.assertions(1);
 
         expect(inspect("ab\"c")).toBe("'ab\"c'");
-        expect(
-            inspect("ab\"c", {
-                quoteStyle: "double",
-            }),
-        ).toBe("\"ab\"c\"");
+    });
+
+    describe("quoteStyle", () => {
+        it("escapes only the quote character that wraps the string", () => {
+            expect.assertions(4);
+
+            expect(inspect("\"", { quoteStyle: "single" })).toBe("'\"'");
+            expect(inspect("\"", { quoteStyle: "double" })).toBe(String.raw`"\""`);
+            expect(inspect("'", { quoteStyle: "single" })).toBe(String.raw`'\''`);
+            expect(inspect("'", { quoteStyle: "double" })).toBe("\"'\"");
+        });
+
+        it("leaves backticks alone in either style", () => {
+            expect.assertions(2);
+
+            expect(inspect("`", { quoteStyle: "single" })).toBe("'`'");
+            expect(inspect("`", { quoteStyle: "double" })).toBe("\"`\"");
+        });
+
+        it("escapes the wrapping quote inside nested strings", () => {
+            expect.assertions(2);
+
+            expect(inspect(["ab\"c"], { quoteStyle: "double" })).toBe(String.raw`[ "ab\"c" ]`);
+            expect(inspect(new Map([["a\"b", "c'd"]]), { quoteStyle: "double" })).toBe(String.raw`Map (1) { "a\"b" => "c'd" }`);
+        });
     });
 
     it("escapes unicode characters", () => {
