@@ -286,12 +286,19 @@ const fromBase = (base: 2 | 10): number => {
  * Merge the `decimals`-derived fraction digits with caller-supplied
  * `Intl.NumberFormat` options. The caller's explicit min/max fraction digits
  * win (so `decimals` is ignored when they are set), as documented on the option.
+ * Either one drops both derived values: keeping the other would pair e.g. the
+ * caller's minimum of 2 with a derived maximum of 0, which Intl rejects with a
+ * RangeError.
  */
 const buildNumberFormatOptions = (
     fractionDigits: number | undefined,
     signDisplay: Intl.NumberFormatOptions,
     l10nOptions: Intl.NumberFormatOptions,
 ): Intl.NumberFormatOptions => {
+    if (l10nOptions.minimumFractionDigits !== undefined || l10nOptions.maximumFractionDigits !== undefined) {
+        return { ...signDisplay, ...l10nOptions };
+    }
+
     return {
         maximumFractionDigits: fractionDigits,
         minimumFractionDigits: fractionDigits,

@@ -391,6 +391,14 @@ describe(formatBytes, () => {
         expect(formatBytes(1024 ** 2, { locale: "en-US", unit: "KB", useGrouping: false })).toBe("1024 KB");
     });
 
+    it("should not derive fraction digits from decimals when either is given explicitly", () => {
+        expect.assertions(3);
+
+        expect(formatBytes(1536, { minimumFractionDigits: 2 })).toBe("1.50 KB");
+        expect(formatBytes(1536, { maximumFractionDigits: 1 })).toBe("1.5 KB");
+        expect(formatBytes(1536, { decimals: 2, maximumFractionDigits: 1 })).toBe("1.5 KB");
+    });
+
     it("should return consistent results across repeated calls (cached formatters/separators)", () => {
         expect.assertions(1);
 
