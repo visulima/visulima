@@ -39,15 +39,15 @@ jobs:
             COMPOSE_FILE: "packages/storage/storage/docker-compose.live.yml"
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43" # v2.22.3
+              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@1f3a7f7e561f7690fe19dea5d2ed225def53c908" # v26.0.6
+              uses: "anolilab/workflows/step/checkout-with-retry@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
 
             - name: "Setup resources and environment"
-              uses: "anolilab/workflows/step/node@1f3a7f7e561f7690fe19dea5d2ed225def53c908" # v26.0.6
+              uses: "anolilab/workflows/step/node@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
               with:
                   node-version: "24"
                   install-node-gyp: "true"
