@@ -1,3 +1,23 @@
+## @visulima/inspector [2.1.1](https://github.com/visulima/visulima/compare/@visulima/inspector@2.1.0...@visulima/inspector@2.1.1) (2026-12-08)
+
+### Bug Fixes
+
+* **inspector:** sync fixes from object-inspect ([#1022](https://github.com/visulima/visulima/issues/1022)) ([074b306](https://github.com/visulima/visulima/commit/074b3069a354c679b3de1a59198d9b54b860b1f0))
+
+### Miscellaneous Chores
+
+* point every Discord link at the anolilab server ([#858](https://github.com/visulima/visulima/issues/858)) ([a1008ad](https://github.com/visulima/visulima/commit/a1008adea7b0be4a59ce545b143ee1cfb8b94ec9))
+
+### Tests
+
+* **bench:** use vitest 5 test-context bench ([424a875](https://github.com/visulima/visulima/commit/424a87567a935ae96d1b7d5c8af9f16e2b854fdc))
+* fix colorized fn and shadowed Boolean tests ([#959](https://github.com/visulima/visulima/issues/959)) ([e969a7c](https://github.com/visulima/visulima/commit/e969a7c251c711481c5599448d7aab91b8608bef))
+* **inspector:** ignore whitespace in fn source ([#957](https://github.com/visulima/visulima/issues/957)) ([5bf5dc7](https://github.com/visulima/visulima/commit/5bf5dc7b3e13031489589bd9f404c26272bbde8c))
+
+### Build System
+
+* **deps:** refresh catalog and package manifests ([#832](https://github.com/visulima/visulima/issues/832)) ([842cbd0](https://github.com/visulima/visulima/commit/842cbd00adac37146664f28bec74c91aa12bb464))
+
 ## @visulima/inspector [2.1.0](https://github.com/visulima/visulima/compare/%40visulima%2Finspector%402.0.1...%40visulima%2Finspector%402.1.0) (2026-08-02)
 
 

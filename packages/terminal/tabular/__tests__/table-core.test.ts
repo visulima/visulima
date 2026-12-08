@@ -456,6 +456,108 @@ describe("table core functionality", () => {
         `);
     });
 
+    it("should render multiple header rows", () => {
+        expect.assertions(2);
+
+        const table = createTable();
+
+        table.setHeaders([[{ colSpan: 3, content: "Inventory", hAlign: "center" }], ["Item", "Stock", "Aisle"]]);
+        table.addRows(["Bolts", 12, "A2"], ["Nuts", 6, "B1"]);
+
+        expect(table.toString()).toMatchInlineSnapshot(`
+            "┌───────────────────────┐
+            │       Inventory       │
+            ├───────┬───────┬───────┤
+            │ Item  │ Stock │ Aisle │
+            ├───────┼───────┼───────┤
+            │ Bolts │ 12    │ A2    │
+            ├───────┼───────┼───────┤
+            │ Nuts  │ 6     │ B1    │
+            └───────┴───────┴───────┘"
+        `);
+
+        // A single-cell header row spans every column without an explicit colSpan.
+        const autoSpanTable = createTable();
+
+        autoSpanTable.setHeaders([[{ content: "Inventory", hAlign: "center" }], ["Item", "Stock", "Aisle"]]);
+        autoSpanTable.addRows(["Bolts", 12, "A2"], ["Nuts", 6, "B1"]);
+
+        expect(autoSpanTable.toString()).toBe(table.toString());
+    });
+
+    it("should widen a smaller colSpan on a single-cell header row to every column", () => {
+        expect.assertions(2);
+
+        const singleCell = createTable();
+
+        singleCell.setHeaders([[{ colSpan: 2, content: "Inventory", hAlign: "center" }], ["Item", "Stock", "Aisle"]]);
+        singleCell.addRows(["Bolts", 12, "A2"]);
+
+        expect(singleCell.toString()).toMatchInlineSnapshot(`
+            "┌───────────────────────┐
+            │       Inventory       │
+            ├───────┬───────┬───────┤
+            │ Item  │ Stock │ Aisle │
+            ├───────┼───────┼───────┤
+            │ Bolts │ 12    │ A2    │
+            └───────┴───────┴───────┘"
+        `);
+
+        // A partial-width title needs a second cell in the same header row.
+        const multiCell = createTable();
+
+        multiCell.setHeaders([
+            [{ colSpan: 2, content: "Inventory", hAlign: "center" }, "Location"],
+            ["Item", "Stock", "Aisle"],
+        ]);
+        multiCell.addRows(["Bolts", 12, "A2"]);
+
+        expect(multiCell.toString()).toMatchInlineSnapshot(`
+            "┌───────────────┬──────────┐
+            │   Inventory   │ Location │
+            ├───────┬───────┼──────────┤
+            │ Item  │ Stock │ Aisle    │
+            ├───────┼───────┼──────────┤
+            │ Bolts │ 12    │ A2       │
+            └───────┴───────┴──────────┘"
+        `);
+    });
+
+    it("should keep multi-cell header rows apart only when they fill every column", () => {
+        expect.assertions(2);
+
+        const short = createTable();
+
+        short.setHeaders([
+            ["A", "B"],
+            ["C", "D", "E"],
+        ]);
+
+        // The short first row is not padded, so "C" moves up into it.
+        expect(short.toString()).toMatchInlineSnapshot(`
+            "┌───┬───┬───┐
+            │ A │ B │ C │
+            ├───┼───┼───┤
+            │ D │ E │   │
+            └───┴───┴───┘"
+        `);
+
+        const padded = createTable();
+
+        padded.setHeaders([
+            ["A", "B", ""],
+            ["C", "D", "E"],
+        ]);
+
+        expect(padded.toString()).toMatchInlineSnapshot(`
+            "┌───┬───┬───┐
+            │ A │ B │   │
+            ├───┼───┼───┤
+            │ C │ D │ E │
+            └───┴───┴───┘"
+        `);
+    });
+
     it("should handle word wrapping with terminal width constraints", () => {
         expect.assertions(1);
 

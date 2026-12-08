@@ -12,8 +12,10 @@ const teUnitMap: Record<string, keyof DurationUnitMeasures> = {
     నిమిషాలు: "m",
     నె: "mo",
     నెల: "mo",
+    నెలల: "mo",
     నెలలు: "mo",
     మిల్లీసెకను: "ms",
+    మిల్లీసెకన్: "ms",
     మిల్లీసెకన్లు: "ms",
     మిసె: "ms",
     రో: "d",
@@ -24,6 +26,7 @@ const teUnitMap: Record<string, keyof DurationUnitMeasures> = {
     వారాలు: "w",
     సం: "y",
     సంవత్సరం: "y",
+    సంవత్సరాల: "y",
     సంవత్సరాలు: "y",
     సె: "s",
     సెకను: "s",
@@ -31,14 +34,14 @@ const teUnitMap: Record<string, keyof DurationUnitMeasures> = {
 } as const;
 
 export const durationLanguage: DurationLanguage = createDurationLanguage(
-    (counter) => `సంవత్స${counter === 1 ? "రం" : "రాల"}`,
-    (counter) => `నెల${counter === 1 ? "" : "ల"}`,
+    (counter) => (counter === 1 ? "సంవత్సరం" : "సంవత్సరాలు"),
+    (counter) => `నెల${counter === 1 ? "" : "లు"}`,
     (counter) => (counter === 1 ? "వారం" : "వారాలు"),
     (counter) => `రోజు${counter === 1 ? "" : "లు"}`,
     (counter) => `గంట${counter === 1 ? "" : "లు"}`,
     (counter) => (counter === 1 ? "నిమిషం" : "నిమిషాలు"),
     (counter) => (counter === 1 ? "సెకను" : "సెకన్లు"),
-    (counter) => (counter === 1 ? "మిల్లీసెకన్" : "మిల్లీసెకన్లు"),
+    (counter) => (counter === 1 ? "మిల్లీసెకను" : "మిల్లీసెకన్లు"),
     "%s లో",
     "%s క్రితం",
     ".", // decimal separator

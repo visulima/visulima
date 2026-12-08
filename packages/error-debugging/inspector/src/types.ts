@@ -44,6 +44,14 @@ export interface Options {
     maxArrayLength: number;
 
     /**
+     * When `true`, newlines (`\n`) in strings are printed as real line breaks inside
+     * the quotes instead of as `\n`. Every other control character, `\r` included,
+     * is still escaped.
+     * @default false
+     */
+    multilineStrings: boolean;
+
+    /**
      * When `true`, render large numbers and bigints with `_` digit-group
      * separators (e.g. `1_000_000`).
      * @default true

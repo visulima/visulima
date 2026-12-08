@@ -1,3 +1,9 @@
+## @visulima/tsconfig [3.2.40](https://github.com/visulima/visulima/compare/@visulima/tsconfig@3.2.39...@visulima/tsconfig@3.2.40) (2026-12-08)
+
+### Bug Fixes
+
+* **tsconfig:** sync path handling with get-tsconfig ([#1023](https://github.com/visulima/visulima/issues/1023)) ([84b8546](https://github.com/visulima/visulima/commit/84b8546f0dbe8286ca79b395da581a8d321fbbf9)), closes [privatenumber/get-tsconfig#152](https://github.com/privatenumber/get-tsconfig/issues/152) [privatenumber/get-tsconfig#136](https://github.com/privatenumber/get-tsconfig/issues/136) [privatenumber/get-tsconfig#138](https://github.com/privatenumber/get-tsconfig/issues/138) [privatenumber/get-tsconfig#144](https://github.com/privatenumber/get-tsconfig/issues/144) [privatenumber/get-tsconfig#145](https://github.com/privatenumber/get-tsconfig/issues/145) [privatenumber/get-tsconfig#146](https://github.com/privatenumber/get-tsconfig/issues/146)
+
 ## @visulima/tsconfig [3.2.39](https://github.com/visulima/visulima/compare/@visulima/tsconfig@3.2.38...@visulima/tsconfig@3.2.39) (2026-11-11)
 
 ### Miscellaneous Chores

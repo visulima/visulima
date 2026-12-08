@@ -32,6 +32,10 @@ const hiUnitMap: Record<string, keyof DurationUnitMeasures> = {
     सेकंड: "s",
     सेकेंड: "s",
     हफ्ता: "w",
+    हफ़्ता: "w",
+    // The NFC form of the key above (NFC decomposes U+095E); escaped so no editor normalizes it
+    // eslint-disable-next-line @stylistic/quote-props
+    "\u0939\u092B\u093C\u094D\u0924\u093E": "w",
     हफ्ते: "w",
 } as const;
 

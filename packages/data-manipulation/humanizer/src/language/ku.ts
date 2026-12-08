@@ -14,6 +14,7 @@ const kuUnitMap: Record<string, keyof DurationUnitMeasures> = {
     hefte: "w",
     m: "mo",
     meh: "mo",
+    mîlîçirk: "ms", // millisecond
     mîlîsanî: "ms", // millisecond
     ms: "ms",
     r: "d",
@@ -35,8 +36,8 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "deqe",
     "saniye",
     "mîlîçirk",
-    "له‌ %s",
-    "%s",
+    "piştî %s",
+    "berî %s",
     ",", // decimal separator
     kuUnitMap,
     ".", // group separator
