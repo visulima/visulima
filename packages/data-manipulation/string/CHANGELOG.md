@@ -1,3 +1,9 @@
+## @visulima/string [3.1.4](https://github.com/visulima/visulima/compare/@visulima/string@3.1.3...@visulima/string@3.1.4) (2026-12-08)
+
+### Bug Fixes
+
+* **boxen:** size box to fit long footer text ([#1018](https://github.com/visulima/visulima/issues/1018)) ([0d92773](https://github.com/visulima/visulima/commit/0d927739a21e5f1a176cf2a456b81d2c29c2c71a))
+
 ## @visulima/string [3.1.3](https://github.com/visulima/visulima/compare/@visulima/string@3.1.2...@visulima/string@3.1.3) (2026-11-11)
 
 ### Bug Fixes
