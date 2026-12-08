@@ -1,3 +1,11 @@
+## @visulima/cerebro [4.0.3](https://github.com/visulima/visulima/compare/@visulima/cerebro@4.0.2...@visulima/cerebro@4.0.3) (2026-12-08)
+
+
+### Dependencies
+
+* **@visulima/boxen:** upgraded to 6.0.1
+* **@visulima/string:** upgraded to 3.1.4
+
 ## @visulima/cerebro [4.0.2](https://github.com/visulima/visulima/compare/@visulima/cerebro@4.0.1...@visulima/cerebro@4.0.2) (2026-11-11)
 
 ### Tests
