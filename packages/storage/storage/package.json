@@ -402,7 +402,7 @@
         "ai": ">=5.0.0",
         "aws-crt": ">=1.27.3",
         "aws4fetch": ">=1.0.0",
-        "basic-ftp": ">=5.0.0",
+        "basic-ftp": ">=6.2.6",
         "box-typescript-sdk-gen": ">=1.19.0",
         "cloudinary": ">=2.0.0",
         "dropbox": ">=10.34.0",

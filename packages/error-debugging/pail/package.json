@@ -314,7 +314,7 @@
     },
     "peerDependencies": {
         "@opentelemetry/api": "catalog:peer",
-        "@sveltejs/kit": ">=2.0",
+        "@sveltejs/kit": ">=2.0.8",
         "@visulima/redact": "5.0.0",
         "elysia": ">=1.0",
         "express": ">=4.0",
