@@ -515,20 +515,16 @@ const determineDimensions = (text: string, columnsWidth: number, options: Dimens
             options.footerText = formatTitle(options.footerText, options.borderStyle);
         }
     } else if (options.footerText) {
-        // eslint-disable-next-line no-param-reassign
-        options.footerText = slice(options.footerText, 0, Math.max(0, maxWidth - footerPadding));
+        const footerSpace = Math.max(0, maxWidth - footerPadding);
 
-        // Recheck if footer isn't empty now
-        if (options.footerText) {
-            // eslint-disable-next-line no-param-reassign
-            options.footerText = formatTitle(options.footerText, options.borderStyle);
-
-            const currentWidth = options.width ?? widest;
+        // The footer is truncated once the margins are final (below); here it only widens the box
+        if (footerSpace > 0) {
+            const footerWidth = Math.min(getStringWidth(options.footerText), footerSpace) + footerPadding;
 
             // If the footer is larger than content/title, box adheres to footer width
-            if (getStringWidth(options.footerText) > currentWidth) {
+            if (footerWidth > (options.width ?? widest)) {
                 // eslint-disable-next-line no-param-reassign
-                options.width = getStringWidth(options.footerText);
+                options.width = footerWidth;
             }
         }
     }
@@ -556,6 +552,16 @@ const determineDimensions = (text: string, columnsWidth: number, options: Dimens
         // Re-cap width considering the margins after shrinking
         // eslint-disable-next-line no-param-reassign
         options.width = Math.min(options.width, columnsWidth - borderWidth - options.margin.left - options.margin.right);
+
+        if (options.footerText) {
+            // eslint-disable-next-line no-param-reassign
+            options.footerText = slice(options.footerText, 0, Math.max(0, options.width - footerPadding));
+
+            if (options.footerText) {
+                // eslint-disable-next-line no-param-reassign
+                options.footerText = formatTitle(options.footerText, options.borderStyle);
+            }
+        }
     }
 
     // Prevent padding overflow

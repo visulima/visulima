@@ -375,6 +375,22 @@ describe("text option", () => {
         expect(box).toMatchSnapshot();
     });
 
+    it("keeps footerText that fits once margins shrink", () => {
+        expect.assertions(1);
+
+        // maxWidth = 80 - 38 - 38 - 2 = 2, but the content shrinks both margins to 34,
+        // which leaves a 10 column interior for the 7 column " hello " footer.
+        const box = boxen("a".repeat(10), {
+            footerText: "hello",
+            margin: {
+                left: 38,
+                right: 38,
+            },
+        });
+
+        expect(box).toContain(" hello ");
+    });
+
     it("footerText align center with odd remaining border width", () => {
         expect.assertions(1);
 
