@@ -10,8 +10,10 @@ const quoteComplexKey = (key: string, options: Options): string => {
 
     const stringifiedKey = JSON.stringify(key);
 
+    // `JSON.stringify` already wraps the key in double quotes and escapes only the
+    // double quotes inside it, which is exactly the `quoteStyle: "double"` form.
     if (options.quoteStyle === "double") {
-        return stringifiedKey.replaceAll("\"", String.raw`\"`);
+        return stringifiedKey;
     }
 
     return stringifiedKey.replaceAll("'", String.raw`\'`).replaceAll(String.raw`\"`, "\"").replaceAll(quoteEdgesRegex, "'");

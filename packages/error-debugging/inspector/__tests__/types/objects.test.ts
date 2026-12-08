@@ -1,3 +1,5 @@
+import { runInNewContext } from "node:vm";
+
 import { describe, expect, it } from "vitest";
 
 import { inspect } from "../../src";
@@ -272,5 +274,86 @@ describe("object prototype", () => {
         const object = new (Foo as any)();
 
         expect(inspect(object)).toBe("Foo {}");
+    });
+});
+
+describe("null prototype tag", () => {
+    it("does not tag plain objects and instances from another realm", () => {
+        expect.assertions(3);
+
+        expect(inspect(runInNewContext("({ a: 1 })"))).toBe("Object { a: 1 }");
+        expect(inspect(runInNewContext("function Foo() { this.a = 1; } new Foo()"))).toBe("Foo { a: 1 }");
+        expect(inspect(runInNewContext("[1, { b: 2 }]"))).toBe("[ 1, Object { b: 2 } ]");
+    });
+
+    it("still tags a null-prototype object from another realm", () => {
+        expect.assertions(1);
+
+        expect(inspect(runInNewContext("({ __proto__: null, a: 1 })"))).toBe("[Object: null prototype] { a: 1 }");
+    });
+
+    it("does not tag an instance whose prototype chain ends in null but names its class", () => {
+        expect.assertions(1);
+
+        // eslint-disable-next-line func-style
+        function Foo() {}
+
+        Foo.prototype = Object.assign(Object.create(null) as object, { constructor: Foo });
+
+        // @ts-expect-error - a plain function used as a constructor
+        expect(inspect(new Foo())).toBe("Foo {}");
+    });
+
+    it("tags an object when no prototype on its chain has a constructor, like util.inspect", () => {
+        expect.assertions(1);
+
+        expect(inspect(Object.create(Object.create(null) as object) as object)).toBe("[Object: null prototype] {}");
+    });
+
+    it("does not hang on a proxy whose prototype chain never ends", () => {
+        expect.assertions(2);
+
+        // The trap gives up far above the production walk limit, so an unbounded walk
+        // fails the second assertion instead of blocking the worker.
+        const safetyLimit = 10_000;
+        let calls = 0;
+        const endless: object = new Proxy(
+            {},
+            {
+                getPrototypeOf: () => {
+                    calls += 1;
+
+                    return calls > safetyLimit ? null : endless;
+                },
+            },
+        );
+
+        expect(inspect(Object.create(endless) as object)).toBe("{}");
+        expect(calls).toBeLessThan(safetyLimit);
+    });
+
+    it("walks through function-valued prototype links", () => {
+        expect.assertions(1);
+
+        const callable = (): void => {};
+
+        Object.setPrototypeOf(callable, null);
+
+        expect(inspect(Object.create(callable) as object)).toBe("[Object: null prototype] {}");
+    });
+
+    it("keeps Symbol.toStringTag when a prototype throws from its descriptor trap", () => {
+        expect.assertions(1);
+
+        const hostile = new Proxy(Object.create(null) as object, {
+            getOwnPropertyDescriptor: () => {
+                throw new Error("nope");
+            },
+        });
+        const object = Object.create(hostile) as Record<PropertyKey, unknown>;
+
+        Object.defineProperty(object, Symbol.toStringTag, { value: "Tagged" });
+
+        expect(inspect(object)).toBe("[Tagged] {}");
     });
 });

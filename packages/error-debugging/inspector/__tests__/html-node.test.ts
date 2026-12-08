@@ -20,6 +20,7 @@ const createOptions = (overrides: Partial<Options> = {}): Options => {
         depth: 5,
         indent: undefined,
         maxArrayLength: Number.POSITIVE_INFINITY,
+        multilineStrings: false,
         numericSeparator: true,
         quoteStyle: "single",
         showHidden: false,

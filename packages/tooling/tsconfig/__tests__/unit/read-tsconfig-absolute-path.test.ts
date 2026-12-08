@@ -99,4 +99,30 @@ describe("parse-tsconfig - absolute path", () => {
 
         expect(tsconfig).toStrictEqual(expectedTsconfig);
     });
+
+    it("prefers implicit .json over directory", async () => {
+        expect.assertions(1);
+
+        writeJsonSync(join(distribution, "base.json"), {
+            compilerOptions: {
+                jsx: "react",
+            },
+        });
+        writeJsonSync(join(distribution, "base", "tsconfig.json"), {
+            compilerOptions: {
+                jsx: "preserve",
+            },
+        });
+        writeJsonSync(join(distribution, "tsconfig.json"), {
+            extends: join(distribution, "base"),
+        });
+
+        const expectedTsconfig = await getTscTsconfig(distribution);
+
+        delete expectedTsconfig.files;
+
+        const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+        expect(tsconfig).toStrictEqual(expectedTsconfig);
+    });
 });
