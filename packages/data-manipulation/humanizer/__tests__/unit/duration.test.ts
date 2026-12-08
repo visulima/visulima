@@ -198,6 +198,13 @@ describe(duration, () => {
         expect(duration(2_838_550, { largest: 3, round: true })).toBe("47 minutes, 19 seconds");
     });
 
+    it("should keep every digit of large counts when truncating decimals", () => {
+        expect.assertions(2);
+
+        expect(duration(1_234_567_890_123_456, { maxDecimalPoints: 3, units: ["s"] })).toBe("1234567890123.456 seconds");
+        expect(duration(1_234_567_890_123_456, { maxDecimalPoints: 2, units: ["s"] })).toBe("1234567890123.45 seconds");
+    });
+
     it("should do rounding with the \"maxDecimalPoints\" option", () => {
         expect.assertions(8);
 

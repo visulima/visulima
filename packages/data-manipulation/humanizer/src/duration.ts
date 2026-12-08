@@ -30,13 +30,17 @@ const toFixed = (number_: number, fixed: number): number => {
     // for |n| < 1e-6 or >= 1e21 the string is exponential (e.g. "1e-10"), which
     // the old regex truncated to the mantissa digit ("1"), corrupting the value
     // by orders of magnitude. Counts below the printable precision collapse to 0.
-    // `toPrecision(15)` strips binary-fp noise from the scaled product so an
+    // A scaled product within float noise of an integer is snapped to it, so an
     // already-truncated value such as 8.12 (stored as 8.11999…) is not
-    // re-truncated down to 8.11.
+    // re-truncated down to 8.11. Anything further away is a real fraction and
+    // is truncated; rounding to a fixed precision instead would round counts
+    // with more than 15 significant digits.
     const factor = 10 ** fixed;
-    const scaled = Number((number_ * factor).toPrecision(15));
+    const scaled = number_ * factor;
+    const nearest = Math.round(scaled);
+    const truncated = Math.abs(scaled - nearest) <= Math.abs(scaled) * 4 * Number.EPSILON ? nearest : Math.trunc(scaled);
 
-    return Math.trunc(scaled) / factor;
+    return truncated / factor;
 };
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
