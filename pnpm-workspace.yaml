@@ -92,9 +92,10 @@ auditConfig:
     # cannot cross. All of them are dev tooling and glob repo-authored paths.
     - GHSA-c6wh-w8c3-cv3g
     # minimatch GHSA-c859-jr93-m5j4 (moderate) is fixed only in 11.0.8, and the
-    # 11 line is floored there. The 10.2.x copies stay because
-    # eslint-plugin-import-x needs the v10 makeRe export (see the
-    # 'eslint-plugin-import-x>minimatch' override); dev tooling only.
+    # 11 line is floored there. Two 10.2.x copies stay: eslint-plugin-import-x
+    # needs the v10 makeRe export (see the 'eslint-plugin-import-x>minimatch'
+    # override), and nx pins minimatch 10.2.5 exactly. Dev tooling only;
+    # re-check when both move to minimatch 11.
     - GHSA-c859-jr93-m5j4
     # zod 3 advisory. The fix is in 4.6.6, a major above the 3.25 copy that
     # storybook and other dev tooling pull in. The zod 4 copies are on the
@@ -1211,8 +1212,11 @@ overrides:
   svgo@4: '>=4.0.2 <5'
   # node-tar has no patched 7.x for the 2026-12 advisories (the fixes start at
   # 8.0.0, 8.0.2 for GHSA-7c32-79xj-j3jp), so the 7-line floor crosses the major.
-  # The only 7.x consumers are nitropack and @mapbox/node-pre-gyp in the storage
-  # example apps; tar 8 keeps the CommonJS entry and the x/c/t API they call.
+  # The only 7.x consumer is @mapbox/node-pre-gyp, reached through @vercel/nft in
+  # the storage example apps' nitropack. tar 8's x() returns a promise where
+  # node-pre-gyp's install command pipes into a stream, but nft only loads the
+  # versioning helpers and the main entry, which never require install.js or tar;
+  # the install/package commands do not run anywhere in this workspace.
   tar@7: '>=8.0.2 <9'
   tar@8: '>=8.0.2 <9'
   undici@7: '>=7.30.1 <8'
