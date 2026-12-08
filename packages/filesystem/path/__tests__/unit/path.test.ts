@@ -196,6 +196,8 @@ runTest("join", join, [
     [String.raw`\\.\c:\temp\file`, String.raw`..\path`, "//./c:/temp/path"],
     [String.raw`\\server/share/file`, "../path", "//server/share/path"],
     [String.raw`//server/share/file`, "../path", "//server/share/path"],
+    ["//server/share/app", "../../dist", "//server/share/dist"],
+    ["//server/share", "..", "//server/share"],
 ]);
 
 runTest("normalize", normalize, {
@@ -208,6 +210,9 @@ runTest("normalize", normalize, {
     "./a/..": ".",
     "./a/../": "./",
     "/": "/",
+    "//server/share/../project": "//server/share/project",
+    "//server/share/a/../../..": "//server/share",
+    "//server/share/a/../../../": "//server/share/",
     "/a/..": "/",
     "/foo/bar//baz/asdf/quux/..": "/foo/bar/baz/asdf",
     "/windows\\unix/mixed": "/windows/unix/mixed",

@@ -174,6 +174,7 @@ export const isAbsolute: typeof path.isAbsolute = (path: string): boolean => IS_
  * @param path The path to normalise.
  * @returns the normalised path.
  */
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export const normalize: typeof path.normalize = function (path: string) {
     if (path.length === 0) {
         return ".";
@@ -186,6 +187,12 @@ export const normalize: typeof path.normalize = function (path: string) {
     const isUNCPath = UNC_REGEX.exec(path);
     const isPathAbsolute = isAbsolute(path);
     const trailingSeparator = path.at(-1) === "/";
+    const uncShareRoot = UNC_SHARE_PREFIX_RE.exec(path)?.[0];
+
+    // As in resolve(), ".." cannot climb above a UNC path's "//server/share" root.
+    if (uncShareRoot !== undefined) {
+        return [uncShareRoot, normalizeString(path.slice(uncShareRoot.length), false)].filter(Boolean).join("/") + (trailingSeparator ? "/" : "");
+    }
 
     // Normalize the path
     // eslint-disable-next-line no-param-reassign
