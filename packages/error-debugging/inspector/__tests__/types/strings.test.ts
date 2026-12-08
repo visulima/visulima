@@ -21,6 +21,42 @@ describe("strings", () => {
         expect(inspect("ab\"c")).toBe("'ab\"c'");
     });
 
+    describe("multilineStrings", () => {
+        const multiline = "line one\nline two\r\nline\tthree";
+
+        it("escapes newlines by default and when `false`", () => {
+            expect.assertions(2);
+
+            expect(inspect(multiline)).toBe(String.raw`'line one\nline two\r\nline\tthree'`);
+            expect(inspect(multiline, { multilineStrings: false })).toBe(String.raw`'line one\nline two\r\nline\tthree'`);
+        });
+
+        it("prints newlines as line breaks and still escapes other control characters", () => {
+            expect.assertions(1);
+
+            expect(inspect(multiline, { multilineStrings: true })).toBe("'line one\nline two\\r\nline\\tthree'");
+        });
+
+        it("works with `quoteStyle`", () => {
+            expect.assertions(1);
+
+            expect(inspect(multiline, { multilineStrings: true, quoteStyle: "double" })).toBe("\"line one\nline two\\r\nline\\tthree\"");
+        });
+
+        it("applies to nested strings", () => {
+            expect.assertions(2);
+
+            expect(inspect([multiline], { multilineStrings: true })).toBe("[ 'line one\nline two\\r\nline\\tthree' ]");
+            expect(inspect(new Map([["a\nb", "c\nd"]]), { multilineStrings: true })).toBe("Map (1) { 'a\nb' => 'c\nd' }");
+        });
+
+        it("works with `truncate`", () => {
+            expect.assertions(1);
+
+            expect(inspect("a\nbcdef", { multilineStrings: true, truncate: 6 })).toBe("'a\nb…'");
+        });
+    });
+
     describe("quoteStyle", () => {
         it("escapes only the quote character that wraps the string", () => {
             expect.assertions(4);

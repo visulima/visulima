@@ -11,11 +11,18 @@ const otherEscapeChars = String.raw`\u007f-\u009f\u00ad\u0600-\u0604\u070f\u17b4
 // wrapping one alone would make `"` print as an ambiguous `"""`.
 const quoteChars = { double: "\"", single: "'" } as const;
 
-const buildEscapeRegex = (quote: string): RegExp => new RegExp(String.raw`[${quote}\0-\u001f${otherEscapeChars}]`, "g");
+// `multilineStrings` keeps `\n` (`\u000a`) out of the class so it prints as a real line
+// break. Every other control character, `\r` included, is still escaped.
+const controlChars = String.raw`\0-\u001f`;
+const controlCharsExceptNewline = String.raw`\0-\u0009\u000b-\u001f`;
 
+const buildEscapeRegex = (quote: string, multiline: boolean): RegExp =>
+    new RegExp(String.raw`[${quote}${multiline ? controlCharsExceptNewline : controlChars}${otherEscapeChars}]`, "g");
+
+// Indexed by `Number(options.multilineStrings)`.
 const stringEscapeChars = {
-    double: buildEscapeRegex(quoteChars.double),
-    single: buildEscapeRegex(quoteChars.single),
+    double: [buildEscapeRegex(quoteChars.double, false), buildEscapeRegex(quoteChars.double, true)],
+    single: [buildEscapeRegex(quoteChars.single, false), buildEscapeRegex(quoteChars.single, true)],
 } as const;
 
 const escapeCharacters = {
@@ -37,7 +44,7 @@ const escape = (char: string): string =>
     escapeCharacters[char as keyof typeof escapeCharacters] || String.raw`\u${`0000${(char.codePointAt(0) as number).toString(hex)}`.slice(-unicodeLength)}`;
 
 const inspectString: InspectType<string> = (string_: string, options: Options): string => {
-    const escapeRegex = stringEscapeChars[options.quoteStyle === "double" ? "double" : "single"];
+    const escapeRegex = stringEscapeChars[options.quoteStyle === "double" ? "double" : "single"][options.multilineStrings ? 1 : 0];
 
     if (escapeRegex.test(string_)) {
         // eslint-disable-next-line no-param-reassign
