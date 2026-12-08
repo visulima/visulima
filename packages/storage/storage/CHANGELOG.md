@@ -1,3 +1,14 @@
+## @visulima/storage [3.1.0](https://github.com/visulima/visulima/compare/@visulima/storage@3.0.1...@visulima/storage@3.1.0) (2026-12-08)
+
+### Features
+
+* **storage:** let FtpStorage allow a separate transfer host ([96d3072](https://github.com/visulima/visulima/commit/96d3072697f0820d24ac0f89e51870131dec2e55))
+
+### Miscellaneous Chores
+
+* **deps:** fold in the open renovate security bumps ([5ea4d15](https://github.com/visulima/visulima/commit/5ea4d1536847236c7b5221ff386ab713da9f28a0)), closes [994-#1002](https://github.com/visulima/994-/issues/1002)
+* **deps:** tighten the basic-ftp peer and audit notes ([63717eb](https://github.com/visulima/visulima/commit/63717eb9762670f2fc77ac5cd9d0a35a58cf2a5e))
+
 ## @visulima/storage [3.0.1](https://github.com/visulima/visulima/compare/@visulima/storage@3.0.0...@visulima/storage@3.0.1) (2026-11-11)
 
 ### Miscellaneous Chores
