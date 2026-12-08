@@ -124,6 +124,34 @@ describe(sanitize, () => {
             expect(sanitize("../foobar")).toBe("foobar");
             expect(sanitize("../../foobar")).toBe("foobar");
         });
+
+        it.each([" ..", ".. ", "\t..", "\u{A0}..", "\u{FEFF}..", " .", ". ", "./..", "../..", "../ ..", String.raw`.\..`, "... "])(
+            "should never return a dot-only name for %j",
+            (input) => {
+                expect.assertions(3);
+
+                expect(sanitize(input, { filesystem: "unix" })).toBe("unnamed");
+                expect(sanitize(input, { filesystem: "win32" })).toBe("unnamed");
+                expect(sanitize(input, { filesystem: "fat32" })).toBe("unnamed");
+            },
+        );
+
+        it("should not return a dot-only name after truncation", () => {
+            expect.assertions(2);
+
+            expect(sanitize("..abc", { filesystem: "unix", maxLength: 2 })).toBe("unnamed");
+            expect(sanitize(".x", { filesystem: "unix", maxLength: 1 })).toBe("unnamed");
+        });
+
+        it("should keep names that only start or end with dots", () => {
+            expect.assertions(5);
+
+            expect(sanitize(".hidden", { filesystem: "unix" })).toBe(".hidden");
+            expect(sanitize("..foo", { filesystem: "unix" })).toBe("..foo");
+            expect(sanitize("mr..", { filesystem: "unix" })).toBe("mr..");
+            expect(sanitize(" .env ", { filesystem: "unix" })).toBe(".env");
+            expect(sanitize("a.", { filesystem: "unix" })).toBe("a.");
+        });
     });
 
     describe("windows reserved filenames", () => {
