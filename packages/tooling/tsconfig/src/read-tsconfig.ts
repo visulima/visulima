@@ -114,9 +114,8 @@ const rebaseInheritedPaths = (
 
         if (value) {
             rebased[property] = value.map((directory) => {
-                // Absolute entries stay absolute, see `readTsConfig`
                 // eslint-disable-next-line @typescript-eslint/no-use-before-define
-                if (isAbsolute(directory) || directory.startsWith(configDirectoryPlaceholder)) {
+                if (directory.startsWith(configDirectoryPlaceholder)) {
                     return directory;
                 }
 
@@ -825,17 +824,8 @@ export const readTsConfig = (tsconfigPath: string, options?: Options): TsConfigJ
             const value = compilerOptions[property];
 
             if (value) {
-                compilerOptions[property] = value.map((directory) => {
-                    const interpolatedDirectory = interpolateConfigDirectory(directory, configDirectory);
-
-                    if (interpolatedDirectory) {
-                        return relativizeToConfig(configDirectory, interpolatedDirectory);
-                    }
-
-                    // tsc --showConfig relativizes absolute entries, but consumers resolve them as-is
-                    // and may reject the bare `./` or `..` an entry for the config directory becomes
-                    return isAbsolute(directory) ? directory : normalizePath(directory);
-                });
+                compilerOptions[property] = value.map((directory) =>
+                    relativizeToConfig(configDirectory, interpolateConfigDirectory(directory, configDirectory) ?? directory));
             }
         }
 

@@ -8,7 +8,7 @@ import { symlinkSync } from "node:fs";
 import { rm } from "node:fs/promises";
 
 import { ensureDirSync, writeFileSync, writeJsonSync } from "@visulima/fs";
-import { join, resolve } from "@visulima/path";
+import { join, relative, resolve } from "@visulima/path";
 import { temporaryDirectory } from "tempy";
 import { version as tsVersion } from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -761,8 +761,8 @@ describe("parse-tsconfig merges", () => {
     });
 
     describe("inherited path options", () => {
-        it.each(["rootDirs", "typeRoots"] as const)("preserves inherited absolute %s", async (property) => {
-            expect.assertions(2);
+        it.runIf(tsAtLeast(5, 5)).each(["rootDirs", "typeRoots"] as const)("matches tsc for inherited absolute %s", async (property) => {
+            expect.assertions(1);
 
             writeFileSync(join(distribution, "src", "file.ts"), "");
             writeJsonSync(join(distribution, "config", "base.json"), {
@@ -779,12 +779,6 @@ describe("parse-tsconfig merges", () => {
             delete expectedTsconfig.files;
 
             const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
-
-            // Unlike tsc --showConfig, absolute entries are kept absolute for consumers
-            expect(tsconfig.compilerOptions?.[property]).toStrictEqual([join(distribution, "src")]);
-
-            delete tsconfig.compilerOptions?.[property];
-            delete expectedTsconfig.compilerOptions?.[property];
 
             expect(tsconfig).toStrictEqual(expectedTsconfig);
         });
@@ -864,7 +858,7 @@ describe("parse-tsconfig merges", () => {
             expect(tsconfig.compilerOptions?.rootDir).toBe("./src");
         });
 
-        it.each(["rootDirs", "typeRoots"] as const)("keeps absolute %s entries absolute", async (property) => {
+        it.each(["rootDirs", "typeRoots"] as const)("relativizes absolute %s entries to the config", async (property) => {
             expect.assertions(2);
 
             const outside = temporaryDirectory();
@@ -884,20 +878,34 @@ describe("parse-tsconfig merges", () => {
                     extends: "../config/base.json",
                 });
 
-                // Consumers resolve absolute entries as-is and reject a bare `./` or `..` root
+                // Entries on another root (drive or network share) have no relative form and stay absolute
                 expect(readTsConfig(join(distribution, "tsconfig.json")).compilerOptions?.[property]).toStrictEqual([
-                    distribution,
-                    resolve(distribution, ".."),
+                    "./",
+                    "..",
                     "//server/share/src",
                     "./generated",
                 ]);
                 expect(readTsConfig(join(distribution, "child", "tsconfig.json")).compilerOptions?.[property]).toStrictEqual([
-                    join(outside, "base"),
+                    relative(join(distribution, "child"), join(outside, "base")),
                     "//server/share/base",
                 ]);
             } finally {
                 await rm(outside, { recursive: true });
             }
+        });
+
+        it.runIf(tsAtLeast(5, 5)).each(["rootDirs", "typeRoots"] as const)("matches tsc for absolute %s entries", async (property) => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                compilerOptions: {
+                    [property]: [distribution, resolve(distribution, ".."), join(distribution, "src"), "//server/share/src", "./generated"],
+                },
+            });
+
+            const expectedTsconfig = await getTscTsconfig(distribution);
+
+            expect(readTsConfig(join(distribution, "tsconfig.json")).compilerOptions?.[property]).toStrictEqual(expectedTsconfig.compilerOptions?.[property]);
         });
 
         it("keeps an outDir on a network share absolute", async () => {
