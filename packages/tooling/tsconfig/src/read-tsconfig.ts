@@ -4,19 +4,16 @@
  * MIT License
  * Copyright (c) Hiroki Osame &lt;hiroki.osame@gmail.com>
  */
-import { readFileSync } from "@visulima/fs";
 import { NotFoundError } from "@visulima/fs/error";
 import { dirname, isAbsolute, join, normalize, relative, resolve, toNamespacedPath } from "@visulima/path";
 import { isRelative } from "@visulima/path/utils";
-import { parse } from "jsonc-parser";
 import type { TsConfigJson } from "type-fest";
 
 import type { Cache, TsConfigJsonResolved } from "./types";
+import readJsonc from "./utils/read-jsonc";
 import resolveExtendsPath from "./utils/resolve-extends-path";
 import { detectTypeScriptVersion } from "./utils/typescript-version";
 import { applyVersionDefaults } from "./version-defaults";
-
-const readJsonc = (jsonPath: string): unknown => parse(readFileSync(jsonPath, { buffer: false }));
 
 /** Converts backslashes to forward slashes without resolving ../ segments. */
 const slash = (path: string): string => path.replaceAll("\\", "/");
