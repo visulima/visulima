@@ -375,6 +375,15 @@ describe("text option", () => {
         expect(box).toMatchSnapshot();
     });
 
+    it("fits a tabbed footer in a fixed width", () => {
+        expect.assertions(1);
+
+        const box = boxen("foo", { footerAlignment: "left", footerText: "\tX", width: 6 });
+        const widths = box.split("\n").map((line) => getStringWidth(line));
+
+        expect(new Set(widths).size).toBe(1);
+    });
+
     it("keeps footerText that fits once margins shrink", () => {
         expect.assertions(1);
 

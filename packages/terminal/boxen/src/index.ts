@@ -641,6 +641,8 @@ export const boxen = (text: string, options: Options = {}): string => {
     if (config.transformTabToSpace) {
         // eslint-disable-next-line no-param-reassign
         text = text.replaceAll("\t", " ".repeat(config.transformTabToSpace));
+        config.headerText = config.headerText?.replaceAll("\t", " ".repeat(config.transformTabToSpace));
+        config.footerText = config.footerText?.replaceAll("\t", " ".repeat(config.transformTabToSpace));
     }
 
     // Allow callers to skip the (potentially blocking, non-TTY) terminal-size
