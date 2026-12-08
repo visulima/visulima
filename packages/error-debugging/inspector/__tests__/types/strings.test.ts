@@ -16,14 +16,78 @@ describe("strings", () => {
     });
 
     it("does not escape double quotes", () => {
-        expect.assertions(2);
+        expect.assertions(1);
 
         expect(inspect("ab\"c")).toBe("'ab\"c'");
-        expect(
-            inspect("ab\"c", {
-                quoteStyle: "double",
-            }),
-        ).toBe("\"ab\"c\"");
+    });
+
+    describe("multilineStrings", () => {
+        const multiline = "line one\nline two\r\nline\tthree";
+
+        it("escapes newlines by default and when `false`", () => {
+            expect.assertions(2);
+
+            expect(inspect(multiline)).toBe(String.raw`'line one\nline two\r\nline\tthree'`);
+            expect(inspect(multiline, { multilineStrings: false })).toBe(String.raw`'line one\nline two\r\nline\tthree'`);
+        });
+
+        it("prints newlines as line breaks and still escapes other control characters", () => {
+            expect.assertions(1);
+
+            expect(inspect(multiline, { multilineStrings: true })).toBe("'line one\nline two\\r\nline\\tthree'");
+        });
+
+        it("works with `quoteStyle`", () => {
+            expect.assertions(1);
+
+            expect(inspect(multiline, { multilineStrings: true, quoteStyle: "double" })).toBe("\"line one\nline two\\r\nline\\tthree\"");
+        });
+
+        it("applies to nested strings", () => {
+            expect.assertions(2);
+
+            expect(inspect([multiline], { multilineStrings: true })).toBe("[ 'line one\nline two\\r\nline\\tthree' ]");
+            expect(inspect(new Map([["a\nb", "c\nd"]]), { multilineStrings: true })).toBe("Map (1) { 'a\nb' => 'c\nd' }");
+        });
+
+        it("works with `truncate`", () => {
+            expect.assertions(1);
+
+            expect(inspect("a\nbcdef", { multilineStrings: true, truncate: 6 })).toBe("'a\nb…'");
+        });
+    });
+
+    describe("quoteStyle", () => {
+        it("escapes only the quote character that wraps the string", () => {
+            expect.assertions(4);
+
+            expect(inspect("\"", { quoteStyle: "single" })).toBe("'\"'");
+            expect(inspect("\"", { quoteStyle: "double" })).toBe(String.raw`"\""`);
+            expect(inspect("'", { quoteStyle: "single" })).toBe(String.raw`'\''`);
+            expect(inspect("'", { quoteStyle: "double" })).toBe("\"'\"");
+        });
+
+        it("escapes backslashes under double quotes so they cannot cancel a quote escape", () => {
+            expect.assertions(3);
+
+            expect(inspect(String.raw`a\"b`, { quoteStyle: "double" })).toBe(String.raw`"a\\\"b"`);
+            expect(inspect("a\\", { quoteStyle: "double" })).toBe(String.raw`"a\\"`);
+            expect(inspect("a\\", { quoteStyle: "single" })).toBe(String.raw`'a\'`);
+        });
+
+        it("leaves backticks alone in either style", () => {
+            expect.assertions(2);
+
+            expect(inspect("`", { quoteStyle: "single" })).toBe("'`'");
+            expect(inspect("`", { quoteStyle: "double" })).toBe("\"`\"");
+        });
+
+        it("escapes the wrapping quote inside nested strings", () => {
+            expect.assertions(2);
+
+            expect(inspect(["ab\"c"], { quoteStyle: "double" })).toBe(String.raw`[ "ab\"c" ]`);
+            expect(inspect(new Map([["a\"b", "c'd"]]), { quoteStyle: "double" })).toBe(String.raw`Map (1) { "a\"b" => "c'd" }`);
+        });
     });
 
     it("escapes unicode characters", () => {
