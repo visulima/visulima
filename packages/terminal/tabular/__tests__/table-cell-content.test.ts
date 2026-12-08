@@ -150,6 +150,29 @@ describe("table Cell Content Handling", () => {
 
                 expect(width).toBe(9);
             });
+
+            it.each([undefined, "BREAK_AT_CHARACTERS", "PRESERVE_WORDS", "STRICT_WIDTH"] as const)(
+                "should preserve explicit blank lines in wrapped cells (wrapMode: %s)",
+                (wrapMode) => {
+                    expect.assertions(1);
+
+                    const table = createTable({ columnWidths: [6], wordWrap: wrapMode ? { wrapMode } : true });
+
+                    table.addRow(["\nabc\n\ndef\n"]);
+
+                    expect(table.toString().split("\n")).toStrictEqual(["┌──────┐", "│      │", "│ abc  │", "│      │", "│ def  │", "│      │", "└──────┘"]);
+                },
+            );
+
+            it("should preserve blank lines between wrapped paragraphs", () => {
+                expect.assertions(1);
+
+                const table = createTable({ columnWidths: [8], wordWrap: true });
+
+                table.addRow(["abc defghi\n\njk"]);
+
+                expect(table.toString().split("\n")).toStrictEqual(["┌────────┐", "│ abc    │", "│ defghi │", "│        │", "│ jk     │", "└────────┘"]);
+            });
         });
     });
 
