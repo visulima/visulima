@@ -31,9 +31,10 @@ const DRIVE_ROOT_RE = /^([A-Z]:)\/$/i;
 const EXTNAME_RE = /[^/](\.[^./]+)$/;
 const PATH_ROOT_RE = /^[/\\]|^[a-z]:[/\\]/i;
 const TRAILING_SLASH_RE = /\/$/;
-const UNC_ROOT_RE = /^\/\/[^/]+(?:\/[^/]+)?/;
-const UNC_SHARE_ROOT_RE = /^\/\/[^/]+\/[^/]+$/;
-const UNC_SHARE_PREFIX_RE = /^\/\/[^/]+\/[^/]+/;
+const UNC_ROOT_RE = /^\/\/(?!\.\.?(?:\/|$))[^/]+(?:\/(?!\.\.?(?:\/|$))[^/]+)?/;
+// "." and ".." are path segments, never a server or share name
+const UNC_SHARE_ROOT_RE = /^\/\/(?!\.\.?(?:\/|$))[^/]+\/(?!\.\.?(?:\/|$))[^/]+$/;
+const UNC_SHARE_PREFIX_RE = /^\/\/(?!\.\.?(?:\/|$))[^/]+\/(?!\.\.?(?:\/|$))[^/]+/;
 
 /**
  * The working directory used to anchor relative {@link resolve} calls.

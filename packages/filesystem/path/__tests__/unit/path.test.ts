@@ -414,6 +414,16 @@ describe("dirname walk on a UNC path", () => {
     });
 });
 
+describe("dot segments after a UNC prefix", () => {
+    it("normalizes them instead of reading them as a server or share", () => {
+        expect.assertions(3);
+
+        expect(normalize("//server/./share/file")).toBe("//server/share/file");
+        expect(join("//server", ".", "share", "file")).toBe("//server/share/file");
+        expect(normalize("//server/share/./a/../file")).toBe("//server/share/file");
+    });
+});
+
 describe("parse a UNC share root", () => {
     it.each(["//server/share", "//server/share/", String.raw`\\server\share`])("round-trips %s through format", (input) => {
         expect.assertions(2);
