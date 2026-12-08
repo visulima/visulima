@@ -770,6 +770,17 @@ export interface ParseDurationOptions {
     conjunction?: string;
 
     /**
+     * The decimal separator the string was formatted with, overriding the
+     * language's own `decimal`. Pass the same value you gave `duration()`'s
+     * `decimal` option so its output parses back; the separator is then never
+     * treated as a grouping mark (en groups with `","`, so `"1,5 hours"` would
+     * otherwise read as 15 hours).
+     *
+     * Defaults to the language's `decimal`, or `"."`.
+     */
+    decimal?: string;
+
+    /**
      * The default unit to use if the input string is just a number.
      * Uses standard unit keys (y, mo, w, d, h, m, s, ms).
      * Defaults to 'ms'.
@@ -781,4 +792,13 @@ export interface ParseDurationOptions {
      * Defaults to English.
      */
     language?: DurationLanguage;
+
+    /**
+     * The length of each unit in milliseconds, as passed to `duration()`'s
+     * `unitMeasures` option. Applies to unit words and plain numbers; ISO 8601
+     * designators and colon time keep their standard lengths.
+     *
+     * Defaults to the standard measures (`d` = 86400000, …).
+     */
+    unitMeasures?: DurationUnitMeasures;
 }

@@ -816,7 +816,7 @@ Array of possible units to use. Units are `y`, `mo`, `w`, `d`, `h`, `m`, `s`, an
 
 Units are skipped if their count is zero. For example, if you pass a duration of `1000` and units `["h", "m", "s"]`, the output will be "1 second".
 
-Must be in descending order of unit size. For example, `["h", "m"]` is valid but `["m", "h"]` is not.
+Must be in descending order of unit size. For example, `["h", "m"]` is valid but `["m", "h"]` is not. An empty array throws a `TypeError`.
 
 Default: `["y", "mo", "w", "d", "h", "m", "s"]`
 
@@ -1101,6 +1101,46 @@ const h = humanizer({ conjunction: " and " });
 h.parseDuration(h.duration(22141000));
 // => 22141000
 ```
+
+##### decimal
+
+The decimal separator the string was formatted with, overriding the language's own. Pass the same value you gave [`duration`'s `decimal` option](#decimal) so its output parses back. The separator is then never treated as a grouping mark: English groups with `","`, so without it `"1,5 hours"` is not a number at all.
+
+When the decimal separator is anything but `"."`, a `"."` before a digit must be valid grouping (`"1.500"`, `"1.500.000"` in German); any other such dot (`"1.5"`, `".5"`) is the wrong decimal mark and the input is rejected. ISO 8601 strings (`"PT1.5S"`) accept either mark in every language.
+
+Default: the language's decimal separator, or `"."`.
+
+```ts
+parseDuration("1,5 hours");
+// => undefined ("," is English grouping, and "1,5" is not a grouped number)
+
+parseDuration("1,5 hours", { decimal: "," });
+// => 5400000
+
+parseDuration("1,5 Stunden", { language: de });
+// => 5400000
+
+parseDuration("1.5 Stunden", { language: de });
+// => undefined (German writes the decimal mark as ",")
+
+parseDuration("1.500,5 Sekunden", { language: de });
+// => 1500500
+```
+
+##### unitMeasures
+
+The length of each unit in milliseconds, as given to [`duration`'s `unitMeasures` option](#unitmeasures). Applies to unit words and plain numbers; ISO 8601 designators and colon time keep their standard lengths.
+
+Default: the standard measures.
+
+```ts
+const unitMeasures = { d: 28800000, h: 3600000, m: 60000, mo: 2629746000, ms: 1, s: 1000, w: 604800000, y: 31556952000 };
+
+parseDuration("1 day, 2 hours", { unitMeasures });
+// => 36000000 (an 8-hour day)
+```
+
+`humanizer()` forwards its `decimal` and `unitMeasures` too, so an instance configured with either parses its own output.
 
 ###### Supported languages
 

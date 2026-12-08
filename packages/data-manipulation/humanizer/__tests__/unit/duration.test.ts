@@ -7,9 +7,13 @@ import { durationLanguage as caDurationLanguage } from "../../src/language/ca";
 import { durationLanguage as ckbDurationLanguage } from "../../src/language/ckb";
 import { durationLanguage as cyDurationLanguage } from "../../src/language/cy";
 import { durationLanguage as deDurationLanguage } from "../../src/language/de";
+import { durationLanguage as euDurationLanguage } from "../../src/language/eu";
 import { durationLanguage as foDurationLanguage } from "../../src/language/fo";
 import { durationLanguage as frDurationLanguage } from "../../src/language/fr";
 import { durationLanguage as heDurationLanguage } from "../../src/language/he";
+import { durationLanguage as hiDurationLanguage } from "../../src/language/hi";
+import { durationLanguage as huDurationLanguage } from "../../src/language/hu";
+import { durationLanguage as jaDurationLanguage } from "../../src/language/ja";
 import { durationLanguage as koDurationLanguage } from "../../src/language/ko";
 import { durationLanguage as kuDurationLanguage } from "../../src/language/ku";
 import { durationLanguage as ruDurationLanguage } from "../../src/language/ru";
@@ -100,10 +104,11 @@ describe(duration, () => {
         expect(duration(ms("7d"), options)).toBe("7 days");
     });
 
-    it("should return an empty piece using the smallest unit when units is an empty array", () => {
+    it("should throw a TypeError when units is an empty array", () => {
         expect.assertions(1);
 
-        expect(duration(1000, { units: [] as DurationUnitName[] })).toBe("0 undefined");
+        // Upstream humanize-duration renders "0 undefined" here; there is no unit to render.
+        expect(() => duration(1000, { units: [] as DurationUnitName[] })).toThrow(new TypeError("The `units` option must contain at least one unit."));
     });
 
     it("should not prefix a time adverb when the duration is zero", () => {
@@ -192,6 +197,17 @@ describe(duration, () => {
         expect(duration(3_692_055_438_000, { largest: 2, ...options })).toBe("117 years");
         expect(duration(3_692_055_438_001, { largest: 100, ...options })).toBe("116 years, 11 months, 4 weeks, 1 day, 4 hours, 30 minutes");
         expect(duration(2_838_550, { largest: 3, round: true })).toBe("47 minutes, 19 seconds");
+    });
+
+    it("should keep every digit of large counts when truncating decimals", () => {
+        expect.assertions(4);
+
+        // Float spacing near 1 must not round these up.
+        expect(duration(9_999_999_999_999_996, { maxDecimalPoints: 2, units: ["s"] })).toBe("9999999999999.99 seconds");
+        expect(duration(90_000_000_000_000.94, { maxDecimalPoints: 0, units: ["ms"] })).toBe("90000000000000 milliseconds");
+
+        expect(duration(1_234_567_890_123_456, { maxDecimalPoints: 3, units: ["s"] })).toBe("1234567890123.456 seconds");
+        expect(duration(1_234_567_890_123_456, { maxDecimalPoints: 2, units: ["s"] })).toBe("1234567890123.45 seconds");
     });
 
     it("should do rounding with the \"maxDecimalPoints\" option", () => {
@@ -490,6 +506,28 @@ describe(duration, () => {
         expect(duration(11_833_857_000, options)).toBe("5 months");
         expect(duration(11_833_857_000 + 1, options)).toBe("5 months");
     });
+
+    it("should not lose a decimal step to float noise when collapsing pieces with \"largest\" (regression)", () => {
+        expect.assertions(2);
+
+        // 1 h 34 min 12 s summed as 1 + 34/60 + 12/3600 lands one ulp below 1.57.
+        expect(duration(5_652_000, { largest: 1, maxDecimalPoints: 2, round: false, units: ["h", "m", "s"] })).toBe("1.57 hours");
+        expect(duration(5_652_000, { largest: 1, maxDecimalPoints: 1, round: false, units: ["h", "m", "s"] })).toBe("1.5 hours");
+    });
+
+    it("should truncate a genuine fraction just below an integer instead of rounding it up", () => {
+        expect.assertions(2);
+
+        expect(duration(9_999_999_999_999.998, { maxDecimalPoints: 0, units: ["ms"] })).toBe("9999999999999 milliseconds");
+        expect(duration(9_999_999_999_999.998, { largest: 1, maxDecimalPoints: 0, round: false, units: ["s", "ms"] })).toBe("9999999999 seconds");
+    });
+
+    it("should accept a maxDecimalPoints above 100", () => {
+        expect.assertions(2);
+
+        expect(duration(1500, { maxDecimalPoints: 101, units: ["s"] })).toBe("1.5 seconds");
+        expect(duration(1.5, { maxDecimalPoints: 101, units: ["ms"] })).toBe("1.5 milliseconds");
+    });
 });
 
 describe(parseDuration, () => {
@@ -590,10 +628,8 @@ describe(parseDuration, () => {
     it("should parse negative durations", () => {
         expect.assertions(4);
 
-        // Note: Simple parser doesn't handle compound negatives correctly like -1hr 40min -> -(1hr + 40min)
-        // It parses -1hr and 40mins separately.
-        expect(parseDuration("-1hr 40mins")).toBe(-3_600_000 + 40 * 60_000); // -1_200_000 (Actual result of simple parser)
-        // expect(parseDuration("-1hr 40mins")).toBe(-(3_600_000 + 40 * 60_000)); // -6_000_000 (Desired result)
+        // A leading minus negates the whole compound duration.
+        expect(parseDuration("-1hr 40mins")).toBe(-(3_600_000 + 40 * 60_000));
         expect(parseDuration("-1h")).toBe(-3_600_000);
         expect(parseDuration("- 5 seconds")).toBeUndefined();
         expect(parseDuration("-1.5d")).toBe(-1.5 * 86_400_000); // -129_600_000
@@ -711,6 +747,18 @@ describe(parseDuration, () => {
         expect(parseDuration("1 hf", options)).toBe(604_800_000);
         expect(parseDuration("4 msn", options)).toBe(4);
         expect(parseDuration("1 sa 30 dk 15 sn", options)).toBe(5_415_000);
+    });
+
+    it("should strip group separators only from a validly grouped number (regression)", () => {
+        expect.assertions(5);
+
+        // Indian grouping: the last group has three digits, earlier ones two.
+        expect(parseDuration("1,00,000 सेकंड", { language: hiDurationLanguage })).toBe(100_000 * 1000);
+        expect(parseDuration("1,23,456 सेकंड", { language: hiDurationLanguage })).toBe(123_456 * 1000);
+        expect(parseDuration("1.500.000 Sekunden", { language: deDurationLanguage })).toBe(1_500_000 * 1000);
+        expect(parseDuration("1.500,5 Sekunden", { language: deDurationLanguage })).toBe(1500.5 * 1000);
+        // "1.5" is not a grouped number in de, so it is never read as 15.
+        expect(parseDuration("1.5 Stunden", { language: deDurationLanguage })).toBeUndefined();
     });
 
     it("should round-trip Serbian-Latin unit names via its unitMap (regression)", () => {
@@ -909,6 +957,181 @@ describe(parseDuration, () => {
         expect(parseDuration("2 jours, 1 heure, et 1 000 secondes", { conjunction: " et ", language: frDurationLanguage })).toBe(
             2 * 86_400_000 + 3_600_000 + 1000 * 1000,
         );
+    });
+
+    it("should read defaultUnit as a canonical unit key regardless of the language", () => {
+        expect.assertions(4);
+
+        // The localized unitMap maps words to keys, not keys to keys: tr maps "d"
+        // (dakika) to minutes and ja has no "ms" alias at all.
+        expect(parseDuration("2", { language: jaDurationLanguage })).toBe(2);
+        expect(parseDuration("2", { defaultUnit: "d", language: trDurationLanguage })).toBe(172_800_000);
+        expect(parseDuration("2", { defaultUnit: "s", language: trDurationLanguage })).toBe(2000);
+        expect(parseDuration("2", { defaultUnit: "h", language: deDurationLanguage })).toBe(7_200_000);
+    });
+
+    it("should honour decimal and unitMeasures overrides", () => {
+        expect.assertions(7);
+
+        const unitMeasures = { d: 28_800_000, h: 3_600_000, m: 60_000, mo: 2_629_746_000, ms: 1, s: 1000, w: 604_800_000, y: 31_556_952_000 };
+
+        expect(parseDuration("1,5 hours", { decimal: "," })).toBe(5_400_000);
+        expect(parseDuration("1.5 Stunden", { decimal: ".", language: deDurationLanguage })).toBe(5_400_000);
+        // The override must not leak into calls without it (separator regexes are cached).
+        expect(parseDuration("1,000 hours")).toBe(3_600_000_000);
+        expect(parseDuration("1,5 Stunden", { language: deDurationLanguage })).toBe(5_400_000);
+
+        expect(parseDuration("2 days", { unitMeasures })).toBe(57_600_000);
+        expect(parseDuration("2", { defaultUnit: "d", unitMeasures })).toBe(57_600_000);
+        // ISO 8601 designators keep their standard meaning.
+        expect(parseDuration("P1D", { unitMeasures })).toBe(86_400_000);
+    });
+
+    it("should parse counts duration() renders in exponent notation", () => {
+        expect.assertions(6);
+
+        const tiny = duration(1, { units: ["h"] });
+
+        expect(tiny).toBe("2.7777777777777776e-7 hours");
+        expect(parseDuration(tiny)).toBeCloseTo(1, 10);
+        expect(parseDuration("1.5e3 s")).toBe(1_500_000);
+        // eu uses "e" for days and hu for years; the exponent must not be read as a unit.
+        expect(parseDuration(duration(1, { language: euDurationLanguage, units: ["h"] }), { language: euDurationLanguage })).toBeCloseTo(1, 10);
+        expect(parseDuration(duration(1, { language: huDurationLanguage, units: ["h"] }), { language: huDurationLanguage })).toBeCloseTo(1, 10);
+        expect(parseDuration("5e", { language: euDurationLanguage })).toBe(432_000_000);
+    });
+
+    it("should read an unsigned exponent glued to the next piece as two pieces", () => {
+        expect.assertions(4);
+
+        // eu: "e" = days, "h" = months; hu: "e" = years, "h" = months.
+        expect(parseDuration("5e2h", { language: euDurationLanguage })).toBe(5 * 86_400_000 + 2 * 2_629_746_000);
+        expect(parseDuration("5e2h", { language: huDurationLanguage })).toBe(5 * 31_556_952_000 + 2 * 2_629_746_000);
+        // A signed exponent is unambiguous, since a later piece cannot carry a sign.
+        expect(parseDuration("5e-2h", { language: euDurationLanguage })).toBeCloseTo(0.05 * 2_629_746_000, 5);
+        expect(parseDuration("5e2 s")).toBe(500_000);
+    });
+
+    it("should only treat a group separator followed by three digits as grouping", () => {
+        expect.assertions(4);
+
+        // de groups with "." and uses "," as the decimal mark.
+        expect(parseDuration("1.500 Sekunden", { language: deDurationLanguage })).toBe(1_500_000);
+        expect(parseDuration("1.500.000 Sekunden", { language: deDurationLanguage })).toBe(1_500_000_000);
+        expect(parseDuration("1.500,5 Sekunden", { language: deDurationLanguage })).toBe(1_500_500);
+        expect(parseDuration("1,5 Stunden", { language: deDurationLanguage })).toBe(5_400_000);
+    });
+
+    it("should reject a long malformed grouped number in linear time", () => {
+        expect.assertions(3);
+
+        const malformed = `1${",123".repeat(25_000)},1 seconds`;
+        const start = performance.now();
+
+        expect(parseDuration(malformed)).toBeUndefined();
+        expect(performance.now() - start).toBeLessThan(250);
+        // A run is stripped only when it is grouped as a whole.
+        expect(parseDuration("1,5,000 seconds")).toBeUndefined();
+    });
+
+    it("should reject a dot decimal mark when the decimal mark is not a dot", () => {
+        expect.assertions(8);
+
+        // de writes 1.5 hours as "1,5 Stunden"; "1.5" is neither its decimal
+        // mark nor valid grouping, so the input is invalid.
+        expect(parseDuration("1.5 Stunden", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1.5", { defaultUnit: "h", language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1,5 Stunden 2.5 Minuten", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1.5000 Sekunden", { language: deDurationLanguage })).toBeUndefined();
+        // fr groups with a space, so any dot between digits is foreign.
+        expect(parseDuration("1.5 heures", { language: frDurationLanguage })).toBeUndefined();
+        // A decimal override applies the same rule.
+        expect(parseDuration("1.5 hours", { decimal: "," })).toBeUndefined();
+        // English keeps "." as its decimal mark.
+        expect(parseDuration("1.5 hours")).toBe(5_400_000);
+        // ISO 8601 allows either mark in every language.
+        expect(parseDuration("PT1.5S", { language: deDurationLanguage })).toBe(1500);
+    });
+
+    it("should reject a dot decimal with no digit before it when the decimal mark is not a dot", () => {
+        expect.assertions(8);
+
+        expect(parseDuration(".5 Stunden", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("-.5 Stunden", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration(".5", { defaultUnit: "h", language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1 Stunde .5 Minuten", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1 Stunde.5 Minuten", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration(".5 hours", { decimal: "," })).toBeUndefined();
+        expect(parseDuration(".5 hours")).toBe(1_800_000);
+        // ISO 8601 stays exempt.
+        expect(parseDuration("PT0.5S", { language: deDurationLanguage })).toBe(500);
+    });
+
+    it("should parse a decimal mark that itself contains a dot", () => {
+        expect.assertions(6);
+
+        const doubleDot = duration(1500, { decimal: ".." });
+        const spaceDot = duration(1500, { decimal: " ." });
+
+        expect(doubleDot).toBe("1..5 seconds");
+        expect(parseDuration(doubleDot, { decimal: ".." })).toBe(1500);
+        expect(spaceDot).toBe("1 .5 seconds");
+        expect(parseDuration(spaceDot, { decimal: " ." })).toBe(1500);
+        // A lone dot is still not that mark.
+        expect(parseDuration("1.5 hours", { decimal: ".." })).toBeUndefined();
+        expect(parseDuration(".5 hours", { decimal: " ." })).toBeUndefined();
+    });
+
+    it("should parse exponent counts duration() renders with a comma decimal", () => {
+        expect.assertions(4);
+
+        const tiny = duration(1, { language: deDurationLanguage, units: ["h"] });
+        const huge = duration(1.5e25, { language: deDurationLanguage, units: ["ms"] });
+
+        expect(tiny).toBe("2,7777777777777776e-7 Stunden");
+        expect(parseDuration(tiny, { language: deDurationLanguage })).toBeCloseTo(1, 10);
+        expect(huge).toBe("1,5e+25 Millisekunden");
+        expect(parseDuration(huge, { language: deDurationLanguage })).toBe(1.5e25);
+    });
+
+    it("should not rewrite whole counts when the decimal mark is empty", () => {
+        expect.assertions(2);
+
+        expect(parseDuration("15 hours", { decimal: "" })).toBe(54_000_000);
+        expect(parseDuration("15", { decimal: "", defaultUnit: "h" })).toBe(54_000_000);
+    });
+
+    it("should apply a leading minus sign to the whole duration", () => {
+        expect.assertions(3);
+
+        expect(parseDuration("-1 hour, 30 minutes")).toBe(-5_400_000);
+        expect(parseDuration("-1h 30m")).toBe(-5_400_000);
+        expect(parseDuration("-2 days, 3 hours, 4 minutes")).toBe(-183_840_000);
+    });
+
+    it("should reject a sign on any piece but the first", () => {
+        expect.assertions(2);
+
+        expect(parseDuration("1h -30m")).toBeUndefined();
+        expect(parseDuration("-1h -30m")).toBeUndefined();
+    });
+
+    it("should match Turkish units written with an uppercase dotted İ", () => {
+        expect.assertions(3);
+
+        expect(parseDuration("1 DAKİKA", { language: trDurationLanguage })).toBe(60_000);
+        // The same letter as I + U+0307 COMBINING DOT ABOVE.
+        expect(parseDuration("1 DAKI\u0307KA", { language: trDurationLanguage })).toBe(60_000);
+        expect(parseDuration("2 SAAT", { language: trDurationLanguage })).toBe(7_200_000);
+    });
+
+    it("should fold an uppercase dotted İ in the conjunction like the input", () => {
+        expect.assertions(2);
+
+        const formatted = duration(3_660_000, { conjunction: " İLE ", language: trDurationLanguage });
+
+        expect(formatted).toBe("1 saat İLE 1 dakika");
+        expect(parseDuration(formatted, { conjunction: " İLE ", language: trDurationLanguage })).toBe(3_660_000);
     });
 
     describe("round-trip with duration()", () => {
