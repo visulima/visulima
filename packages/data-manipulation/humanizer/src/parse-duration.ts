@@ -148,7 +148,7 @@ const getPieceDelimiterRegex = (conjunction: string | undefined): RegExp => {
 };
 
 const COLON_FORMAT = /^(?:(\d+):)?(?:(\d+):)?(\d+)$/;
-const DOT_BETWEEN_DIGITS_REGEX = /\d\.\d/;
+const DOT_BEFORE_DIGIT_REGEX = /\.\d/;
 const NUMERIC_STRING_REGEX = /^[+-]?\d+(?:\.\d+)?$/;
 const SIGN_PREFIX_REGEX = /^[-+]/;
 
@@ -190,10 +190,11 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         processedValue = processedValue.replaceAll(groupedNumber, (token) => token.replaceAll(groupSeparator, ""));
     }
 
-    // With valid grouping stripped, a dot left between digits is a decimal
-    // mark the language does not use: de "1.5 Stunden" is a typo or English
-    // input, not 1.5 hours. ISO 8601 accepts either mark in every language.
-    if (decimalSeparator !== "." && DOT_BETWEEN_DIGITS_REGEX.test(processedValue) && !ISO_FORMAT.test(value)) {
+    // With valid grouping stripped, a dot left before a digit is a decimal
+    // mark the language does not use: de "1.5 Stunden" or ".5 Stunden" is a
+    // typo or English input, not 1.5 or 0.5 hours. No unit word contains a
+    // dot, so this never trips on a unit. ISO 8601 accepts either mark.
+    if (decimalSeparator !== "." && DOT_BEFORE_DIGIT_REGEX.test(processedValue) && !ISO_FORMAT.test(value)) {
         return undefined;
     }
 

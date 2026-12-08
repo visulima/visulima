@@ -955,6 +955,20 @@ describe(parseDuration, () => {
         expect(parseDuration("PT1.5S", { language: deDurationLanguage })).toBe(1500);
     });
 
+    it("should reject a dot decimal with no digit before it when the decimal mark is not a dot", () => {
+        expect.assertions(8);
+
+        expect(parseDuration(".5 Stunden", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("-.5 Stunden", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration(".5", { defaultUnit: "h", language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1 Stunde .5 Minuten", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration("1 Stunde.5 Minuten", { language: deDurationLanguage })).toBeUndefined();
+        expect(parseDuration(".5 hours", { decimal: "," })).toBeUndefined();
+        expect(parseDuration(".5 hours")).toBe(1_800_000);
+        // ISO 8601 stays exempt.
+        expect(parseDuration("PT0.5S", { language: deDurationLanguage })).toBe(500);
+    });
+
     it("should parse exponent counts duration() renders with a comma decimal", () => {
         expect.assertions(4);
 

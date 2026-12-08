@@ -314,7 +314,7 @@ parseDuration("3 Stunden", { language: de });
 - **Default:** the language's decimal separator, or `"."`
 - **Description:** The decimal separator the string was formatted with
 
-Pass the same value you gave `duration`'s [`decimal`](#decimal) option so its output parses back. When the decimal separator is anything but `"."`, a `"."` between two digits must be valid grouping (`"1.500"` in German); any other dot is the wrong decimal mark and the input is rejected. ISO 8601 strings accept either mark.
+Pass the same value you gave `duration`'s [`decimal`](#decimal) option so its output parses back. When the decimal separator is anything but `"."`, a `"."` before a digit must be valid grouping (`"1.500"` in German); any other such dot (`"1.5"`, `".5"`) is the wrong decimal mark and the input is rejected. ISO 8601 strings accept either mark.
 
 ```typescript
 parseDuration("1,5 Stunden", { language: de });
