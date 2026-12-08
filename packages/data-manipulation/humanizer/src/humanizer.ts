@@ -64,6 +64,16 @@ const humanizer = (options?: DurationOptions): Humanizer => {
                 merged.conjunction = defaults.conjunction;
             }
 
+            // Forwarded so "1,5 hours" from `decimal: ","` is not read as 15
+            // hours, and a custom day length parses back to the same value.
+            if (defaults.decimal !== undefined) {
+                merged.decimal = defaults.decimal;
+            }
+
+            if (defaults.unitMeasures !== undefined) {
+                merged.unitMeasures = defaults.unitMeasures;
+            }
+
             return parseDuration(value, { ...merged, ...overrides });
         },
     };

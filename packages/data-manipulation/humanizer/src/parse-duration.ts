@@ -1,6 +1,6 @@
 import { durationLanguage, englishUnitMap } from "./language/en";
 import validateDurationLanguage from "./language/util/validate-duration-language";
-import type { DurationLanguage, DurationUnitMeasures, ParseDurationOptions } from "./types";
+import type { DurationUnitMeasures, ParseDurationOptions } from "./types";
 
 // Standard unit measures used for default unit lookups
 const STANDARD_UNIT_MEASURES: DurationUnitMeasures = {
@@ -18,29 +18,59 @@ const ESCAPE_REGEX = /[-/\\^$*+?.()|[\]{}]/g;
 
 const UNIT_REGEX_CACHE = new WeakMap<DurationUnitMeasures | Record<string, string>, RegExp>();
 
-// The two separator-normalization regexes depend only on the language's
-// decimal/group/placeholder separators, so we compile them once per language
-// object (mirrors UNIT_REGEX_CACHE and VALIDATED_LANGUAGES).
-const SEPARATOR_REGEX_CACHE = new WeakMap<DurationLanguage, { decimalRewrite: RegExp | undefined; groupStrip: RegExp }>();
+interface SeparatorRegexes {
+    decimalRewrite: RegExp | undefined;
+    groupedNumber: RegExp | undefined;
+    groupedRun: RegExp | undefined;
+    groupSeparator: RegExp | undefined;
+    placeholderStrip: RegExp | undefined;
+}
 
-const getSeparatorRegexes = (language: DurationLanguage): { decimalRewrite: RegExp | undefined; groupStrip: RegExp } => {
-    let regexes = SEPARATOR_REGEX_CACHE.get(language);
+// The two separator-normalization regexes depend only on the effective
+// decimal/group/placeholder separators, so they are compiled once per
+// combination. Keyed on the separators rather than the language object because
+// the `decimal` option overrides the language's own. Bounded like the
+// conjunction cache, since `decimal` is caller input.
+const SEPARATOR_REGEX_CACHE = new Map<string, SeparatorRegexes>();
+
+const SEPARATOR_REGEX_CACHE_LIMIT = 64;
+
+const getSeparatorRegexes = (decimalSeparator: string, groupSeparator: string, placeholderSeparator: string): SeparatorRegexes => {
+    const cacheKey = `${decimalSeparator}\u0000${groupSeparator}\u0000${placeholderSeparator}`;
+
+    let regexes = SEPARATOR_REGEX_CACHE.get(cacheKey);
 
     if (regexes === undefined) {
-        const decimalSeparator = language.decimal ?? ".";
-        const groupSeparator = language.groupSeparator ?? ",";
-        const placeholderSeparator = language.placeholderSeparator ?? "_";
+        if (SEPARATOR_REGEX_CACHE.size >= SEPARATOR_REGEX_CACHE_LIMIT) {
+            SEPARATOR_REGEX_CACHE.clear();
+        }
 
-        const escapedDecimal = decimalSeparator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
-        const escapedGroup = groupSeparator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
-        const escapedPlaceholder = placeholderSeparator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
+        // A decimal override can collide with the language's group separator
+        // (en groups with "," and `decimal: ","` makes it the decimal mark);
+        // the decimal mark wins and is never stripped as grouping.
+        const escape = (separator: string): string => separator.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
+        const hasPlaceholder = placeholderSeparator !== "" && placeholderSeparator !== decimalSeparator;
+        const hasGroup = groupSeparator !== "" && groupSeparator !== decimalSeparator;
+        const group = escape(groupSeparator);
 
         regexes = {
-            decimalRewrite: decimalSeparator === "." ? undefined : new RegExp(String.raw`(\d)${escapedDecimal}(\d)`, "g"),
-            groupStrip: new RegExp(String.raw`(\d)[${escapedPlaceholder}${escapedGroup}](\d)`, "g"),
+            // An empty decimal mark cannot be told apart from adjacent digits;
+            // rewriting it would turn "15 hours" into 1.5 hours.
+            decimalRewrite:
+                decimalSeparator === "." || decimalSeparator === "" ? undefined : new RegExp(String.raw`(\d)${escape(decimalSeparator)}(\d)`, "g"),
+            // A group mark is stripped only from a number that is grouped as a
+            // whole: the last group has three digits and earlier ones two or
+            // three, so Indian "1,00,000" and de "1.500.000" strip while de
+            // "1.5" is left alone instead of being read as 15.
+            groupedNumber: hasGroup ? new RegExp(String.raw`^\d{1,3}(?:${group}\d{2,3})*${group}\d{3}$`) : undefined,
+            // Each maximal run of digits and group marks is matched once and
+            // checked as a whole, so a malformed run is never rescanned.
+            groupedRun: hasGroup ? new RegExp(String.raw`\d+(?:${group}\d+)*`, "g") : undefined,
+            groupSeparator: hasGroup ? new RegExp(group, "g") : undefined,
+            placeholderStrip: hasPlaceholder ? new RegExp(String.raw`(\d)${escape(placeholderSeparator)}(?=\d)`, "g") : undefined,
         };
 
-        SEPARATOR_REGEX_CACHE.set(language, regexes);
+        SEPARATOR_REGEX_CACHE.set(cacheKey, regexes);
     }
 
     return regexes;
@@ -65,7 +95,7 @@ const ISO_FORMAT = new RegExp(
 //
 // A comma here can never be a decimal or grouping mark: the gap always begins
 // after a unit word and ends before the next number, and in-number separators
-// have already been rewritten by `decimalRewrite`/`groupStrip` (which only fire
+// have already been rewritten by `decimalRewrite`/`groupedNumber`/`placeholderStrip` (which only fire
 // between two digits) before this check runs. Anything else in the gap still
 // invalidates the whole input.
 const PIECE_DELIMITER_REGEX = /^(?:\s*,)?\s*$/;
@@ -82,6 +112,13 @@ const PIECE_DELIMITER_REGEX = /^(?:\s*,)?\s*$/;
 // `\s*` on either side, so " and ", "and " and "and" all describe the same gap.
 // Everything else in the gap still invalidates the input: passing a conjunction
 // widens the grammar by exactly one known word, never by "any word".
+// The case-insensitive unit regex never equates "İ" (U+0130) with "i", and
+// toLowerCase() turns it into "i" + U+0307, so Turkish units written in
+// capitals ("DAKİKA") never matched their unitMap key.
+// Compose a decomposed I + U+0307 first, then fold the letter to plain "i".
+// The conjunction gets the same folding so " İLE " still matches the input.
+const foldDottedCapitalI = (text: string): string => text.normalize("NFC").replaceAll("\u0130", "i");
+
 const CONJUNCTION_DELIMITER_REGEX_CACHE = new Map<string, RegExp>();
 
 // The cache key is caller input, so it is bounded rather than unbounded; real
@@ -102,7 +139,7 @@ const getPieceDelimiterRegex = (conjunction: string | undefined): RegExp => {
             CONJUNCTION_DELIMITER_REGEX_CACHE.clear();
         }
 
-        const escapedConjunction = trimmedConjunction.replaceAll(ESCAPE_REGEX, String.raw`\$&`);
+        const escapedConjunction = foldDottedCapitalI(trimmedConjunction).replaceAll(ESCAPE_REGEX, String.raw`\$&`);
 
         regex = new RegExp(String.raw`^(?:\s*,)?\s*(?:${escapedConjunction}\s*)?$`, "i");
 
@@ -113,6 +150,7 @@ const getPieceDelimiterRegex = (conjunction: string | undefined): RegExp => {
 };
 
 const COLON_FORMAT = /^(?:(\d+):)?(?:(\d+):)?(\d+)$/;
+const DOT_BEFORE_DIGIT_REGEX = /\.\d/;
 const NUMERIC_STRING_REGEX = /^[+-]?\d+(?:\.\d+)?$/;
 const SIGN_PREFIX_REGEX = /^[-+]/;
 
@@ -137,15 +175,42 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         return undefined;
     }
 
-    const { conjunction, defaultUnit = "ms", language = durationLanguage } = options ?? {};
+    const { conjunction, decimal, defaultUnit = "ms", language = durationLanguage, unitMeasures = STANDARD_UNIT_MEASURES } = options ?? {};
 
     validateDurationLanguage(language);
 
-    const { decimalRewrite, groupStrip } = getSeparatorRegexes(language);
+    const decimalSeparator = decimal ?? language.decimal ?? ".";
+    const { decimalRewrite, groupedNumber, groupedRun, groupSeparator, placeholderStrip } = getSeparatorRegexes(decimalSeparator, language.groupSeparator ?? ",", language.placeholderSeparator ?? "_");
 
     const currentUnitMap = language.unitMap ?? englishUnitMap; // Fallback needed if englishUnitMap is not guaranteed
 
-    let processedValue = value.replaceAll(groupStrip, "$1$2");
+    const foldedValue = foldDottedCapitalI(value);
+
+    let processedValue = placeholderStrip === undefined ? foldedValue : foldedValue.replaceAll(placeholderStrip, "$1");
+
+    if (groupedNumber !== undefined && groupedRun !== undefined && groupSeparator !== undefined) {
+        processedValue = processedValue.replaceAll(groupedRun, (run) => {
+            if (!groupedNumber.test(run)) {
+                return run;
+            }
+
+            return run.replaceAll(groupSeparator, "");
+        });
+    }
+
+    // With valid grouping stripped, a dot left before a digit is a decimal
+    // mark the language does not use: de "1.5 Stunden" or ".5 Stunden" is a
+    // typo or English input, not 1.5 or 0.5 hours. No unit word contains a
+    // dot, so this never trips on a unit. ISO 8601 accepts either mark. The
+    // configured mark itself may contain a dot (`decimal: ".."`), so its
+    // matches are blanked out before looking.
+    if (
+        decimalSeparator !== "."
+        && DOT_BEFORE_DIGIT_REGEX.test(decimalRewrite === undefined ? processedValue : processedValue.replaceAll(decimalRewrite, "$1 $2"))
+        && !ISO_FORMAT.test(value)
+    ) {
+        return undefined;
+    }
 
     if (decimalRewrite !== undefined) {
         // Replace EVERY decimal separator that sits between two digits — using a
@@ -160,12 +225,11 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
     if (NUMERIC_STRING_REGEX.test(processedValue.trim())) {
         const numberOnly = Number.parseFloat(processedValue.trim());
 
-        if (!Number.isNaN(numberOnly)) {
-            const unitKey = currentUnitMap[defaultUnit];
-
-            if (unitKey !== undefined) {
-                return numberOnly * STANDARD_UNIT_MEASURES[unitKey];
-            }
+        // `defaultUnit` is already a canonical key ("h", "d", …); looking it up
+        // in the localized unitMap would treat it as a word of that language.
+        // hasOwn keeps an unknown key from a JS caller returning NaN.
+        if (!Number.isNaN(numberOnly) && Object.hasOwn(unitMeasures, defaultUnit)) {
+            return numberOnly * unitMeasures[defaultUnit];
         }
 
         return undefined;
@@ -234,7 +298,12 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
             .map((k) => k.replaceAll(ESCAPE_REGEX, String.raw`\$&`)) // escape meta chars
             .join("|");
 
-        durationRegex = new RegExp(String.raw`(-?\d*\.?\d+)\s*(${regexKeys})`, "gi");
+        // `duration()` renders very small or large counts in exponent notation
+        // ("2.7777777777777776e-7 hours"). The exponent needs at least one digit,
+        // so a bare "e" after a number stays available as a unit (eu "5e" = 5 days).
+        // An unsigned exponent must be followed by whitespace: eu "5e2h" is
+        // 5 days and 2 months, not 500 months. duration() always signs it.
+        durationRegex = new RegExp(String.raw`(-?\d*\.?\d+(?:e(?:[+-]\d+|\d+(?=\s)))?)\s*(${regexKeys})`, "gi");
 
         UNIT_REGEX_CACHE.set(currentUnitMap, durationRegex);
     }
@@ -244,6 +313,7 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
     let totalMs = 0;
     let match;
     let unitsFound = false;
+    let isNegative = false;
     let firstMatchIndex = -1;
     let lastMatchEndIndex = 0;
 
@@ -260,9 +330,8 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
             continue;
         }
 
-        // Determine sign based on original string, trim whitespace
         const trimmedNumberString = numberString.trim();
-        const sign = trimmedNumberString.startsWith("-") ? -1 : 1;
+        const hasMinusSign = trimmedNumberString.startsWith("-");
         const absNumberString = trimmedNumberString.replace(SIGN_PREFIX_REGEX, ""); // Remove sign for parseFloat
 
         const parsedNumber = Number.parseFloat(absNumberString);
@@ -281,23 +350,27 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         // `duration()` emits, plus `options.conjunction` when one was given);
         // anything else (an unconverted decimal value such as "2,5" in another
         // locale, or garbage between units) invalidates the whole input.
+        //
+        // A leading minus negates the whole duration ("-1h 30m" is -90 minutes),
+        // so a sign on any later piece is ambiguous and rejected.
         if (!unitsFound) {
             firstMatchIndex = match.index;
-        } else if (!pieceDelimiterRegex.test(processedValue.slice(lastMatchEndIndex, match.index))) {
+            isNegative = hasMinusSign;
+        } else if (hasMinusSign || !pieceDelimiterRegex.test(processedValue.slice(lastMatchEndIndex, match.index))) {
             return undefined;
         }
 
         unitsFound = true;
         lastMatchEndIndex = durationRegex.lastIndex;
 
-        const unitValue = STANDARD_UNIT_MEASURES[unitKey];
+        const unitValue = unitMeasures[unitKey];
 
         if (Number.isNaN(parsedNumber)) {
             // If any part is invalid, the whole string is invalid
             return undefined;
         }
 
-        totalMs += sign * parsedNumber * unitValue;
+        totalMs += parsedNumber * unitValue;
     }
 
     // Check for leading/trailing noise
@@ -313,7 +386,8 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         return undefined;
     }
 
-    return totalMs;
+    // Skip negating a zero total so "-0ms" stays 0 rather than -0.
+    return isNegative && totalMs !== 0 ? -totalMs : totalMs;
 };
 
 export default parseDuration;

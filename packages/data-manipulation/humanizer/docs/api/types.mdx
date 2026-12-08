@@ -225,6 +225,13 @@ interface ParseDurationOptions {
     conjunction?: string;
 
     /**
+     * The decimal separator the string was formatted with, overriding the
+     * language's own `decimal`. Pass the same value you gave `duration()`.
+     * @default the language's `decimal`, or "."
+     */
+    decimal?: string;
+
+    /**
      * Default unit for numeric-only input
      * @default "ms"
      */
@@ -234,6 +241,13 @@ interface ParseDurationOptions {
      * Language object with unitMap for localized parsing
      */
     language?: DurationLanguage;
+
+    /**
+     * The length of each unit in milliseconds, as passed to `duration()`.
+     * Applies to unit words and plain numbers; ISO 8601 durations and colon
+     * time keep the standard lengths.
+     */
+    unitMeasures?: DurationUnitMeasures;
 }
 ```
 
