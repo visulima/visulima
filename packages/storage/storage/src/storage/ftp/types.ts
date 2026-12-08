@@ -5,6 +5,16 @@ import type { BaseStorageOptions } from "../types";
 
 export interface FtpStorageOptions extends BaseStorageOptions {
     /**
+     * Follow a server that answers PASV with a different host for the data
+     * connection than the control connection. `basic-ftp` refuses this since
+     * 6.0, because a server can use it to point transfers at a third host (an
+     * FTP bounce). Enable it only for a trusted server that sits behind NAT or
+     * a load balancer and needs it.
+     * @default false
+     */
+    allowSeparateTransferHost?: boolean;
+
+    /**
      * `basic-ftp` access options (`host`, `port`, `user`, `password`,
      * `secure` for FTPS, …). A fresh connection is opened and closed around
      * every storage operation — an FTP control connection is single-session,
