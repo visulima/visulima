@@ -902,7 +902,7 @@ overrides:
   nanoid@<3.3.17: '>=3.3.17'
   # GHSA-qx66-fv34-fjm8 (critical): TanStack Router reflected XSS. Patched in 1.169.39.
   '@tanstack/start-server-core@<1.169.39': '>=1.169.39'
-  fastify@<5.7.2: '>=5.7.2'
+  fastify@<5.7.2: '>=5.7.4'
   fastify@<=5.7.2: '>=5.7.4'
   fastify@>=5.3.2 <=5.8.4: '>=5.8.5'
   # fastify 5.12.2–5.12.5 (GHSA-389g-gv7q-r4x8, low): case-sensitive propertyName header
@@ -946,8 +946,8 @@ overrides:
   '@grpc/grpc-js@<1.14.4': '>=1.14.4'
   '@hapi/content@<=6.0.0': '>=6.0.1'
   '@hapi/wreck@<18.1.2': '>=18.1.2'
-  '@hono/node-server@<1.19.10': '>=1.19.10'
-  '@hono/node-server@<1.19.13': '>=1.19.13'
+  '@hono/node-server@<1.19.10': '>=1.19.19'
+  '@hono/node-server@<1.19.13': '>=1.19.19'
   '@isaacs/brace-expansion@<=5.0.0': '>=5.0.1'
   '@modelcontextprotocol/server@<2.3.0': ^2.3.0
   '@modelcontextprotocol/sdk@<1.24.0': '>=1.24.0'
@@ -966,7 +966,7 @@ overrides:
   ajv@>=6.0.0 <6.14.0: '>=6.14.0 <7.0.0'
   ajv@>=7.0.0-alpha.0 <8.18.0: '>=8.18.0'
   axios@>=1.0.0 <1.15.2: ^1.15.2
-  basic-ftp@<=5.3.0: ^6.2.1
+  basic-ftp@<=5.3.0: ^6.2.6
   body-parser@>=2.2.0 <2.2.1: '>=2.2.1'
   brace-expansion@<5.0.5: '>=5.0.5'
   brace-expansion@>=5.0.0 <5.0.7: '>=5.0.7 <6'
@@ -977,7 +977,7 @@ overrides:
   devalue@>=5.6.3 <=5.8.0: ^5.8.1
   diff@<8.0.3: '>=8.0.3'
   diff@>=6.0.0 <8.0.3: '>=8.0.3'
-  dompurify@<3.2.4: '>=3.3.0'
+  dompurify@<3.2.4: '>=3.3.3'
   dompurify@>=3.0.0 <3.1.3: '>=3.3.0'
   dompurify@>=3.1.3 <3.2.7: '>=3.3.0'
   effect@<3.20.0: '>=3.20.0'
@@ -994,7 +994,7 @@ overrides:
   fast-xml-parser@>=4.1.3 <4.5.4: '>=4.5.4'
   fast-xml-parser@>=5.0.0 <5.3.5: '>=5.3.5'
   fast-xml-parser@>=5.0.0 <5.3.6: '>=5.3.6'
-  fastify@<=5.8.2: '>=5.8.3'
+  fastify@<=5.8.2: '>=5.8.5'
   file-type@>=20.0.0 <=21.3.1: '>=21.3.2'
   flatted@<3.4.0: '>=3.4.0'
   flatted@<=3.4.1: '>=3.4.2'
@@ -1048,15 +1048,15 @@ overrides:
   lodash@>=4.0.0 <=4.17.23: '>=4.18.0'
   markdown-it@>=13.0.0 <14.1.1: '>=14.1.1'
   mdast-util-to-hast@>=13.0.0 <13.2.1: '>=13.2.1'
-  minimatch@<3.1.3: '>=3.1.3'
-  minimatch@<3.1.4: '>=3.1.4'
+  minimatch@<3.1.3: '>=3.1.5'
+  minimatch@<3.1.4: '>=3.1.5'
   minimatch@>=10.0.0 <10.2.1: '>=10.2.1'
   minimatch@>=10.0.0 <10.2.3: '>=10.2.3'
-  minimatch@>=5.0.0 <5.1.7: '>=5.1.7'
-  minimatch@>=5.0.0 <5.1.8: '>=5.1.8'
-  minimatch@>=7.0.0 <7.4.7: '>=7.4.7'
-  minimatch@>=7.0.0 <7.4.8: '>=7.4.8'
-  minimatch@>=9.0.0 <9.0.6: '>=9.0.6'
+  minimatch@>=5.0.0 <5.1.7: '>=5.1.9'
+  minimatch@>=5.0.0 <5.1.8: '>=5.1.9'
+  minimatch@>=7.0.0 <7.4.7: '>=7.4.9'
+  minimatch@>=7.0.0 <7.4.8: '>=7.4.9'
+  minimatch@>=9.0.0 <9.0.6: '>=9.0.9'
   minimatch@>=9.0.0 <9.0.7: '>=9.0.7'
   next@>=16.0.0 <16.2.6: ^16.2.6
   next@>=16.0.0-beta.0 <16.0.9: '>=16.0.9'
@@ -1118,16 +1118,16 @@ overrides:
   react-router@>=7.0.0 <7.15.0: ^7.15.0
   '@babel/core@<=7.29.0': ^7.29.1
   '@opentelemetry/core@<2.8.0': ^2.8.0
-  dompurify@<3.4.7: ^3.4.7
-  dompurify@<3.4.9: ^3.4.9
-  dompurify@<=3.4.10: ^3.4.11
-  dompurify@<=3.4.5: ^3.4.6
+  dompurify@<3.4.7: ^3.4.18
+  dompurify@<3.4.9: ^3.4.18
+  dompurify@<=3.4.10: ^3.4.18
+  dompurify@<=3.4.5: ^3.4.18
   # These parents pin dompurify 3.4.9 via a spec the range override above can't
   # re-catch; force the resolved edge to the patched 3.4.12 (a safe patch bump).
   'posthog-js>dompurify': ^3.4.17
   'redoc>dompurify': ^3.4.17
   'swagger-ui-react>dompurify': ^3.4.17
-  dompurify@<=3.4.6: ^3.4.7
+  dompurify@<=3.4.6: ^3.4.18
   dompurify@>=3.0.0 <=3.4.7: ^3.4.8
   form-data@<2.5.6: ^2.5.6
   form-data@>=4.0.0 <4.0.6: ^4.0.6

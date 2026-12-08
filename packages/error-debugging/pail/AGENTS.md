@@ -41,7 +41,7 @@ One file per framework: `express`, `fastify`, `hono`, `elysia`, `sveltekit`, `ne
 
 ### Peer deps
 
-All optional: `@opentelemetry/api`, `@sveltejs/kit` `>=2.0`, `@visulima/redact`, `elysia` `>=1.0`, `express` `>=4.0`, `fastify` `>=4.0`, `hono` `>=4.0`, `next` `>=14.0`, `rotating-file-stream`.
+All optional: `@opentelemetry/api`, `@sveltejs/kit` `>=2.0.8`, `@visulima/redact`, `elysia` `>=1.0`, `express` `>=4.0`, `fastify` `>=4.0`, `hono` `>=4.0`, `next` `>=14.0`, `rotating-file-stream`.
 
 ## Related
 
