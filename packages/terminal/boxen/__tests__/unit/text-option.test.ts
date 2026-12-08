@@ -1,3 +1,4 @@
+import { getStringWidth } from "@visulima/string";
 import { describe, expect, it, vi } from "vitest";
 
 import { boxen } from "../../src";
@@ -374,6 +375,31 @@ describe("text option", () => {
         expect(box).toMatchSnapshot();
     });
 
+    it("fits a tabbed footer in a fixed width", () => {
+        expect.assertions(1);
+
+        const box = boxen("foo", { footerAlignment: "left", footerText: "\tX", width: 6 });
+        const widths = box.split("\n").map((line) => getStringWidth(line));
+
+        expect(new Set(widths).size).toBe(1);
+    });
+
+    it("keeps footerText that fits once margins shrink", () => {
+        expect.assertions(1);
+
+        // maxWidth = 80 - 38 - 38 - 2 = 2, but the content shrinks both margins to 34,
+        // which leaves a 10 column interior for the 7 column " hello " footer.
+        const box = boxen("a".repeat(10), {
+            footerText: "hello",
+            margin: {
+                left: 38,
+                right: 38,
+            },
+        });
+
+        expect(box).toContain(" hello ");
+    });
+
     it("footerText align center with odd remaining border width", () => {
         expect.assertions(1);
 
@@ -474,6 +500,34 @@ describe("text option", () => {
                 width: 20,
             }),
         ).toMatchSnapshot("width 20");
+    });
+
+    it.each([
+        ["footer, auto width", "foo bar", { footerText: "example" }],
+        ["footer, fixed width", "hi", { footerText: "a long footer", width: 8 }],
+        ["footer filling a fixed width", "foo", { footerText: "abcdef", width: 10 }],
+        ["footer aligned left", "foo", { footerAlignment: "left", footerText: "very long title" }],
+        ["footer aligned center", "foo", { footerAlignment: "center", footerText: "very long title" }],
+        ["header aligned right", "foo", { headerAlignment: "right", headerText: "title" }],
+    ] as const)("keeps every row the same width (%s)", (_, text, options) => {
+        expect.assertions(1);
+
+        const widths = new Set(boxen(text, options).split("\n").map((line) => getStringWidth(line)));
+
+        expect(widths.size).toBe(1);
+    });
+
+    it("borderless footer uses the full fixed width", () => {
+        expect.assertions(1);
+
+        const box = boxen("foo", {
+            borderStyle: "none",
+            footerAlignment: "left",
+            footerText: "abcdef",
+            width: 6,
+        });
+
+        expect(box.split("\n").at(-1)).toBe("abcdef");
     });
 
     it("footerText option with border style (none)", () => {

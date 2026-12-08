@@ -169,9 +169,9 @@ const wrapText = (
         }
 
         case "right": {
-            const seg = slice(horizontal, textWidth + 2);
+            const seg = slice(horizontal, textWidth);
 
-            title = `${colorizeBorder(seg, getStringWidth(seg))} ${text} `;
+            title = colorizeBorder(seg, getStringWidth(seg)) + text;
 
             break;
         }
@@ -503,6 +503,32 @@ const determineDimensions = (text: string, columnsWidth: number, options: Dimens
         }
     }
 
+    const footerPadding = options.borderStyle === NONE ? 0 : 2;
+
+    // If footer and width are provided, footer adheres to fixed width
+    if (options.footerText && widthOverride) {
+        // eslint-disable-next-line no-param-reassign
+        options.footerText = slice(options.footerText, 0, Math.max(0, (options.width as number) - footerPadding));
+
+        if (options.footerText) {
+            // eslint-disable-next-line no-param-reassign
+            options.footerText = formatTitle(options.footerText, options.borderStyle);
+        }
+    } else if (options.footerText) {
+        const footerSpace = Math.max(0, maxWidth - footerPadding);
+
+        // The footer is truncated once the margins are final (below); here it only widens the box
+        if (footerSpace > 0) {
+            const footerWidth = Math.min(getStringWidth(options.footerText), footerSpace) + footerPadding;
+
+            // If the footer is larger than content/title, box adheres to footer width
+            if (footerWidth > (options.width ?? widest)) {
+                // eslint-disable-next-line no-param-reassign
+                options.width = footerWidth;
+            }
+        }
+    }
+
     // If fixed width is provided, use it or content width as reference
     // eslint-disable-next-line no-param-reassign
     options.width = options.width ?? widest;
@@ -526,6 +552,16 @@ const determineDimensions = (text: string, columnsWidth: number, options: Dimens
         // Re-cap width considering the margins after shrinking
         // eslint-disable-next-line no-param-reassign
         options.width = Math.min(options.width, columnsWidth - borderWidth - options.margin.left - options.margin.right);
+
+        if (options.footerText) {
+            // eslint-disable-next-line no-param-reassign
+            options.footerText = slice(options.footerText, 0, Math.max(0, options.width - footerPadding));
+
+            if (options.footerText) {
+                // eslint-disable-next-line no-param-reassign
+                options.footerText = formatTitle(options.footerText, options.borderStyle);
+            }
+        }
     }
 
     // Prevent padding overflow
@@ -605,6 +641,8 @@ export const boxen = (text: string, options: Options = {}): string => {
     if (config.transformTabToSpace) {
         // eslint-disable-next-line no-param-reassign
         text = text.replaceAll("\t", " ".repeat(config.transformTabToSpace));
+        config.headerText = config.headerText?.replaceAll("\t", " ".repeat(config.transformTabToSpace));
+        config.footerText = config.footerText?.replaceAll("\t", " ".repeat(config.transformTabToSpace));
     }
 
     // Allow callers to skip the (potentially blocking, non-TTY) terminal-size

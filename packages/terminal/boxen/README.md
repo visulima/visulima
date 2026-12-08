@@ -33,7 +33,7 @@
 ---
 
   <img src="./__assets__/boxen.png" width="100%" height="100%" alt="Boxen Examples">
-  
+
 ## Install
 
 ```sh
@@ -271,7 +271,7 @@ console.log(boxen("foo bar", { headerText: "example" }));
 */
 ```
 
-##### headerColor
+##### headerTextColor
 
 Type: `(text: string) => string`
 
@@ -282,7 +282,7 @@ import { boxen } from "@visulima/boxen";
 console.log(
     boxen("foo bar", {
         headerText: "example",
-        headerColor: (text) => red(text),
+        headerTextColor: (text) => red(text),
     }),
 );
 ```
@@ -341,7 +341,7 @@ console.log(boxen("foo bar", { footerText: "example" }));
 */
 ```
 
-##### footerColor
+##### footerTextColor
 
 Type: `(text: string) => string`
 
@@ -352,7 +352,7 @@ import { boxen } from "@visulima/boxen";
 console.log(
     boxen("foo bar", {
         footerText: "example",
-        footerColor: (text) => red(text),
+        footerTextColor: (text) => red(text),
     }),
 );
 ```
@@ -360,7 +360,7 @@ console.log(
 ##### footerAlignment
 
 Type: `string`\
-Default: `'left'`
+Default: `'right'`
 
 Align the footer text.
 
