@@ -969,6 +969,21 @@ describe(parseDuration, () => {
         expect(parseDuration("PT0.5S", { language: deDurationLanguage })).toBe(500);
     });
 
+    it("should parse a decimal mark that itself contains a dot", () => {
+        expect.assertions(6);
+
+        const doubleDot = duration(1500, { decimal: ".." });
+        const spaceDot = duration(1500, { decimal: " ." });
+
+        expect(doubleDot).toBe("1..5 seconds");
+        expect(parseDuration(doubleDot, { decimal: ".." })).toBe(1500);
+        expect(spaceDot).toBe("1 .5 seconds");
+        expect(parseDuration(spaceDot, { decimal: " ." })).toBe(1500);
+        // A lone dot is still not that mark.
+        expect(parseDuration("1.5 hours", { decimal: ".." })).toBeUndefined();
+        expect(parseDuration(".5 hours", { decimal: " ." })).toBeUndefined();
+    });
+
     it("should parse exponent counts duration() renders with a comma decimal", () => {
         expect.assertions(4);
 

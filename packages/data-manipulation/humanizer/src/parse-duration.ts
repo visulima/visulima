@@ -193,8 +193,14 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
     // With valid grouping stripped, a dot left before a digit is a decimal
     // mark the language does not use: de "1.5 Stunden" or ".5 Stunden" is a
     // typo or English input, not 1.5 or 0.5 hours. No unit word contains a
-    // dot, so this never trips on a unit. ISO 8601 accepts either mark.
-    if (decimalSeparator !== "." && DOT_BEFORE_DIGIT_REGEX.test(processedValue) && !ISO_FORMAT.test(value)) {
+    // dot, so this never trips on a unit. ISO 8601 accepts either mark. The
+    // configured mark itself may contain a dot (`decimal: ".."`), so its
+    // matches are blanked out before looking.
+    if (
+        decimalSeparator !== "."
+        && DOT_BEFORE_DIGIT_REGEX.test(decimalRewrite === undefined ? processedValue : processedValue.replaceAll(decimalRewrite, "$1 $2"))
+        && !ISO_FORMAT.test(value)
+    ) {
         return undefined;
     }
 

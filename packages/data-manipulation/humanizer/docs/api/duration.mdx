@@ -314,7 +314,7 @@ parseDuration("3 Stunden", { language: de });
 - **Default:** the language's decimal separator, or `"."`
 - **Description:** The decimal separator the string was formatted with
 
-Pass the same value you gave `duration`'s [`decimal`](#decimal) option so its output parses back. When the decimal separator is anything but `"."`, a `"."` before a digit must be valid grouping (`"1.500"` in German); any other such dot (`"1.5"`, `".5"`) is the wrong decimal mark and the input is rejected. ISO 8601 strings accept either mark.
+Pass the same value you gave `duration`'s [`decimal`](#decimal) option so its output parses back. The decimal mark is never treated as a grouping mark. When the decimal separator is anything but `"."`, a `"."` before a digit must be valid grouping (`"1.500"` in German); any other such dot (`"1.5"`, `".5"`) is the wrong decimal mark and the input is rejected. ISO 8601 strings accept either mark.
 
 ```typescript
 parseDuration("1,5 Stunden", { language: de });
@@ -348,19 +348,6 @@ parseDuration("6 hours, 9 minutes, and 1 second", { conjunction: " and " });
 // A conjunction option does not make any word a delimiter.
 parseDuration("6 hours or 9 minutes", { conjunction: " and " });
 // => undefined
-```
-
-#### decimal
-
-- **Type:** `string`
-- **Default:** the language's `decimal`, or `"."`
-- **Description:** The decimal separator the string was formatted with
-
-Pass the same value you gave `duration`'s [`decimal`](#decimal) option so its output parses back. The decimal mark is never treated as a grouping mark, and a group separator only groups when exactly three digits follow it.
-
-```typescript
-parseDuration("1,5 hours", { decimal: "," });
-// => 5400000
 ```
 
 #### unitMeasures
