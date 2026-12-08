@@ -283,6 +283,50 @@ describe(duration, () => {
         expect(duration(-363_000, { language: trDurationLanguage, timeAdverb: true })).toBe("6 dakika, 3 saniye önce");
     });
 
+    it("passes the time adverb to unit word functions so they can return the governed case", () => {
+        expect.assertions(4);
+
+        const calls: unknown[] = [];
+        const language: DurationLanguage = {
+            ...deDurationLanguage,
+            d: (counter, timeAdverb) => {
+                calls.push(timeAdverb);
+
+                return timeAdverb === undefined ? "day" : `day-${timeAdverb}`;
+            },
+        };
+
+        expect(duration(-172_800_000, { language, timeAdverb: true, units: ["d"] })).toBe("vor 2 day-past");
+        expect(duration(172_800_000, { language, timeAdverb: true, units: ["d"] })).toBe("in 2 day-future");
+        expect(duration(172_800_000, { language, units: ["d"] })).toBe("2 day");
+        expect(calls).toStrictEqual(["past", "future", undefined]);
+    });
+
+    it("renders the nominative when the language has no template for the direction", () => {
+        expect.assertions(1);
+
+        const language: DurationLanguage = { ...deDurationLanguage, past: undefined };
+
+        expect(duration(-172_800_000, { language, timeAdverb: true, units: ["d"] })).toBe("2 Tage");
+    });
+
+    it("keeps custom languages whose unit functions take only the count working", () => {
+        expect.assertions(1);
+
+        const language: DurationLanguage = {
+            ...deDurationLanguage,
+            d: (counter: number) => {
+                if (counter === 1) {
+                    return "dag";
+                }
+
+                return "dagen";
+            },
+        };
+
+        expect(duration(-172_800_000, { language, timeAdverb: true, units: ["d"] })).toBe("vor 2 dagen");
+    });
+
     it("should replace digits", () => {
         expect.assertions(1);
 

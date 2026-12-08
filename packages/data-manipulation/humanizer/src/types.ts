@@ -601,7 +601,22 @@ export type KnownIntlLocale
 // tag) while preserving autocomplete for the known locales above.
 export type IntlLocale = KnownIntlLocale | (Record<never, never> & string);
 
-export type DurationUnit = string | ((unitCount: number) => string);
+/**
+ * Which time adverb template wraps the output: `future` ("in %s") or `past` ("%s ago").
+ */
+export type DurationTimeAdverb = "future" | "past";
+
+/**
+ * A unit word, or a function returning it for a count.
+ *
+ * When `timeAdverb` is enabled and the language's `future`/`past` template wraps
+ * the output, the function also receives which template it is, so it can return
+ * the case that template's preposition or postposition governs (German "vor 2
+ * Jahren", Russian "через 1 минуту"). Without a template the second argument is
+ * `undefined` and the plain form is expected. Functions that ignore it keep
+ * working unchanged.
+ */
+export type DurationUnit = string | ((unitCount: number, timeAdverb?: DurationTimeAdverb) => string);
 
 export type DurationUnitName = "d" | "h" | "m" | "mo" | "ms" | "s" | "w" | "y";
 
