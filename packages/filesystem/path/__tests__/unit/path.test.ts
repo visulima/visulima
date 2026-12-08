@@ -422,6 +422,40 @@ describe("dot segments after a UNC prefix", () => {
         expect(join("//server", ".", "share", "file")).toBe("//server/share/file");
         expect(normalize("//server/share/./a/../file")).toBe("//server/share/file");
     });
+
+    it("resolves them against the share", () => {
+        expect.assertions(1);
+
+        expect(resolve("//server/./share/file")).toBe("//server/share/file");
+    });
+});
+
+describe("separator runs inside a UNC root", () => {
+    it("keep the share root", () => {
+        expect.assertions(3);
+
+        expect(normalize("//server//share/../dist")).toBe("//server/share/dist");
+        expect(join("//server", String.raw`\share`, "..", "dist")).toBe("//server/share/dist");
+        expect(resolve("//server//share", "../dist")).toBe("//server/share/dist");
+    });
+});
+
+describe("windows device paths", () => {
+    it("keep the drive root slash", () => {
+        expect.assertions(2);
+
+        expect(normalize("//./C:/temp/..")).toBe("//./C:/");
+        expect(join("//./C:/temp", "..")).toBe("//./C:/");
+    });
+});
+
+describe("relative between spellings of one share", () => {
+    it("ignores the case of the server and share names", () => {
+        expect.assertions(2);
+
+        expect(relative("//server/share/a", "//SERVER/SHARE/b")).toBe("../b");
+        expect(relative("//server/share/a", "//server/other/b")).toBe("//server/other/b");
+    });
 });
 
 describe("parse a UNC share root", () => {
