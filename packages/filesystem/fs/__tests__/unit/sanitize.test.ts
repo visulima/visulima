@@ -128,9 +128,10 @@ describe(sanitize, () => {
         it.each([" ..", ".. ", "\t..", "\u{A0}..", "\u{FEFF}..", " .", ". ", "./..", "../..", "../ ..", String.raw`.\..`, "... "])(
             "should never return a dot-only name for %j",
             (input) => {
-                expect.assertions(3);
+                expect.assertions(4);
 
                 expect(sanitize(input, { filesystem: "unix" })).toBe("unnamed");
+                expect(sanitize(input, { filesystem: "darwin" })).toBe("unnamed");
                 expect(sanitize(input, { filesystem: "win32" })).toBe("unnamed");
                 expect(sanitize(input, { filesystem: "fat32" })).toBe("unnamed");
             },
