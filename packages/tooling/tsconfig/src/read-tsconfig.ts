@@ -21,19 +21,35 @@ const slash = (path: string): string => path.replaceAll("\\", "/");
 const normalizePath = (path: string): string => {
     const namespacedPath = toNamespacedPath(path);
 
-    return isRelative(namespacedPath) ? namespacedPath : `./${namespacedPath}`;
+    return isRelative(namespacedPath) || isAbsolute(namespacedPath) ? namespacedPath : `./${namespacedPath}`;
 };
 
+/**
+ * Expresses a path relative to the config directory. An absolute path keeps its location
+ * instead of being treated as a path inside the config directory.
+ */
+const relativizeToConfig = (directoryPath: string, filePath: string): string =>
+    normalizePath(isAbsolute(filePath) ? relative(directoryPath, filePath) : filePath);
+
 const filesProperties = ["files", "include", "exclude"] as const;
+
+const watchOptionsPathsProperties = ["excludeDirectories", "excludeFiles"] as const;
+
+/** Compiler options holding a single path that is rebased when inherited through `extends`. */
+const inheritedPathFields = ["baseUrl", "outDir", "declarationDir", "rootDir", "outFile", "tsBuildInfoFile"] as const;
+
+/** Compiler options holding a list of paths that is rebased when inherited through `extends`. */
+const inheritedPathListFields = ["rootDirs", "typeRoots"] as const;
 
 /**
  * Resolves a path from extended config to canonical form relative to parent config.
  *
  * TypeScript normalizes these paths: nested/../. → .
- * Used for: baseUrl, outDir, rootDir, declarationDir.
+ * An absolute path keeps its root instead of being appended to the extended config's directory.
+ * Used for: baseUrl, outDir, rootDir, declarationDir, outFile, tsBuildInfoFile, rootDirs, typeRoots.
  */
 const resolveAndRelativize = (fromDirectoryPath: string, extendsDirectoryPath: string, filePath: string): string => {
-    const absolutePath = join(extendsDirectoryPath, filePath);
+    const absolutePath = resolve(extendsDirectoryPath, filePath);
     const relativePath = relative(fromDirectoryPath, absolutePath);
 
     return normalize(relativePath) || "./";
@@ -59,6 +75,41 @@ const prefixPattern = (fromDirectoryPath: string, extendsDirectoryPath: string, 
     return `${relativeDirectory}/${cleanPattern}`;
 };
 
+/** Rebases the path options of an extended config onto the directory of the extending config. */
+const rebaseInheritedPaths = (
+    compilerOptions: TsConfigJson.CompilerOptions,
+    fromDirectoryPath: string,
+    extendsDirectoryPath: string,
+): TsConfigJson.CompilerOptions => {
+    const rebased = { ...compilerOptions };
+
+    for (const property of inheritedPathFields) {
+        const value = rebased[property];
+
+        // eslint-disable-next-line @typescript-eslint/no-use-before-define
+        if (value && !value.startsWith(configDirectoryPlaceholder)) {
+            rebased[property] = resolveAndRelativize(fromDirectoryPath, extendsDirectoryPath, value);
+        }
+    }
+
+    for (const property of inheritedPathListFields) {
+        const value = rebased[property];
+
+        if (value) {
+            rebased[property] = value.map((directory) => {
+                // eslint-disable-next-line @typescript-eslint/no-use-before-define
+                if (directory.startsWith(configDirectoryPlaceholder)) {
+                    return directory;
+                }
+
+                return resolveAndRelativize(fromDirectoryPath, extendsDirectoryPath, directory);
+            });
+        }
+    }
+
+    return rebased;
+};
+
 const resolveExtends = (
     resolvedExtendsPath: string,
     fromDirectoryPath: string,
@@ -74,30 +125,12 @@ const resolveExtends = (
 
     const extendsDirectoryPath = dirname(resolvedExtendsPath);
     // eslint-disable-next-line @typescript-eslint/no-use-before-define
-    const extendsConfig = internalParseTsConfig(resolvedExtendsPath, options, circularExtendsTracker, resolveExtendsCache);
+    const extendsConfig = internalParseTsConfig(resolvedExtendsPath, options, circularExtendsTracker, resolveExtendsCache, true);
 
     delete extendsConfig.references;
 
-    const { compilerOptions } = extendsConfig;
-
-    if (compilerOptions) {
-        // eslint-disable-next-line sonarjs/deprecation -- `baseUrl` is deprecated in TS 5+ but we must still support it for backward compatibility
-        const { baseUrl } = compilerOptions;
-
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define
-        if (baseUrl && !baseUrl.startsWith(configDirectoryPlaceholder)) {
-            // eslint-disable-next-line sonarjs/deprecation -- see note above
-            compilerOptions.baseUrl = resolveAndRelativize(fromDirectoryPath, extendsDirectoryPath, baseUrl);
-        }
-
-        const { outDir } = compilerOptions;
-
-        if (
-            outDir // eslint-disable-next-line @typescript-eslint/no-use-before-define
-            && !outDir.startsWith(configDirectoryPlaceholder)
-        ) {
-            compilerOptions.outDir = resolveAndRelativize(fromDirectoryPath, extendsDirectoryPath, outDir);
-        }
+    if (extendsConfig.compilerOptions) {
+        extendsConfig.compilerOptions = rebaseInheritedPaths(extendsConfig.compilerOptions, fromDirectoryPath, extendsDirectoryPath);
     }
 
     for (const property of filesProperties) {
@@ -127,6 +160,13 @@ const internalParseTsConfig = (
     options?: Options,
     circularExtendsTracker = new Set<string>(),
     resolveExtendsCache: Cache<string> = new Map<string, string>(),
+
+    /**
+     * The default `exclude` comes from the effective `outDir` and `declarationDir`,
+     * so it can only be derived after `extends` is merged. Deriving it in an
+     * extended config would leak into the extending config as an explicit `exclude`.
+     */
+    isExtendedConfig = false,
     // eslint-disable-next-line sonarjs/cognitive-complexity -- load-bearing tsconfig parser tested for parity against the live TypeScript compiler; refactoring risks behavioral drift
 ): TsConfigJsonResolved => {
     /**
@@ -189,11 +229,6 @@ const internalParseTsConfig = (
 
             const extendsConfig = resolveExtends(resolvedExtendsPath, directoryPath, new Set(circularExtendsTracker), options, resolveExtendsCache);
 
-            // eslint-disable-next-line @typescript-eslint/no-use-before-define
-            if (extendsConfig.compilerOptions?.rootDir !== undefined && !extendsConfig.compilerOptions.rootDir.startsWith(configDirectoryPlaceholder)) {
-                extendsConfig.compilerOptions.rootDir = join(dirname(resolvedExtendsPath), extendsConfig.compilerOptions.rootDir);
-            }
-
             const merged = {
                 ...extendsConfig,
                 ...config,
@@ -217,7 +252,7 @@ const internalParseTsConfig = (
     if (config.compilerOptions) {
         const { compilerOptions } = config;
 
-        for (const property of ["baseUrl", "rootDir"] as const) {
+        for (const property of ["baseUrl", "rootDir", "outFile", "tsBuildInfoFile"] as const) {
             const unresolvedPath = compilerOptions[property];
 
             // eslint-disable-next-line @typescript-eslint/no-use-before-define
@@ -232,7 +267,7 @@ const internalParseTsConfig = (
             let outputPath = compilerOptions[outputField];
 
             if (outputPath) {
-                if (!Array.isArray(config.exclude)) {
+                if (!isExtendedConfig && !Array.isArray(config.exclude)) {
                     config.exclude = (["outDir", "declarationDir"] as const)
                         .map((field) => {
                             const value = compilerOptions[field];
@@ -254,7 +289,7 @@ const internalParseTsConfig = (
 
                 // eslint-disable-next-line @typescript-eslint/no-use-before-define
                 if (!outputPath.startsWith(configDirectoryPlaceholder)) {
-                    outputPath = normalizePath(outputPath);
+                    outputPath = relativizeToConfig(directoryPath, outputPath);
                 }
 
                 compilerOptions[outputField] = outputPath;
@@ -275,19 +310,27 @@ const internalParseTsConfig = (
                 return file;
             }
 
-            return normalizePath(file);
+            return relativizeToConfig(directoryPath, file);
         });
     }
 
     if (config.watchOptions) {
         const { watchOptions } = config;
 
-        if (watchOptions.excludeDirectories) {
-            watchOptions.excludeDirectories = watchOptions.excludeDirectories.map((excludePath) => normalize(resolve(directoryPath, excludePath)));
-        }
+        for (const property of watchOptionsPathsProperties) {
+            const value = watchOptions[property];
 
-        if (watchOptions.excludeFiles) {
-            watchOptions.excludeFiles = watchOptions.excludeFiles.map((excludePath) => normalize(resolve(directoryPath, excludePath)));
+            if (value) {
+                watchOptions[property] = value.map((excludePath) => {
+                    // configDir values will be interpolated later in readTsConfig
+                    // eslint-disable-next-line @typescript-eslint/no-use-before-define
+                    if (excludePath.startsWith(configDirectoryPlaceholder)) {
+                        return excludePath;
+                    }
+
+                    return normalize(resolve(directoryPath, excludePath));
+                });
+            }
         }
 
         if (watchOptions.watchFile) {
@@ -363,8 +406,9 @@ const internalParseTsConfig = (
 const interpolateConfigDirectory = (filePath: string, configDirectory: string): string | undefined => {
     // eslint-disable-next-line @typescript-eslint/no-use-before-define
     if (filePath.startsWith(configDirectoryPlaceholder)) {
+        // TypeScript substitutes `./` and normalizes the result, so a trailing slash is dropped
         // eslint-disable-next-line @typescript-eslint/no-use-before-define
-        return normalize(join(configDirectory, filePath.slice(configDirectoryPlaceholder.length)));
+        return resolve(configDirectory, `./${filePath.slice(configDirectoryPlaceholder.length)}`);
     }
 
     return undefined;
@@ -763,11 +807,8 @@ export const readTsConfig = (tsconfigPath: string, options?: Options): TsConfigJ
             const value = compilerOptions[property];
 
             if (value) {
-                compilerOptions[property] = value.map((v) => {
-                    const resolvedPath = interpolateConfigDirectory(v, configDirectory);
-
-                    return resolvedPath ? normalizePath(relative(configDirectory, resolvedPath)) : v;
-                });
+                compilerOptions[property] = value.map((directory) =>
+                    relativizeToConfig(configDirectory, interpolateConfigDirectory(directory, configDirectory) ?? directory));
             }
         }
 
@@ -792,6 +833,18 @@ export const readTsConfig = (tsconfigPath: string, options?: Options): TsConfigJ
 
         if (value) {
             config[property] = value.map((filePath) => interpolateConfigDirectory(filePath, configDirectory) ?? filePath);
+        }
+    }
+
+    const { watchOptions } = config;
+
+    if (watchOptions) {
+        for (const property of watchOptionsPathsProperties) {
+            const value = watchOptions[property];
+
+            if (value) {
+                watchOptions[property] = value.map((excludePath) => interpolateConfigDirectory(excludePath, configDirectory) ?? excludePath);
+            }
         }
     }
 
