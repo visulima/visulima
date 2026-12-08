@@ -8,7 +8,7 @@ import { symlinkSync } from "node:fs";
 import { rm } from "node:fs/promises";
 
 import { ensureDirSync, writeFileSync, writeJsonSync } from "@visulima/fs";
-import { join } from "@visulima/path";
+import { join, resolve } from "@visulima/path";
 import { temporaryDirectory } from "tempy";
 import { version as tsVersion } from "typescript";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -727,6 +727,269 @@ describe("parse-tsconfig merges", () => {
             delete parsedTsconfig.compilerOptions[implicitBaseUrlSymbol];
 
             expect(parsedTsconfig).toStrictEqual(expectedTsconfig);
+        });
+
+        it("normalizes interpolated paths like tsc", async () => {
+            expect.assertions(1);
+
+            writeFileSync(join(distribution, "src", "file.ts"), "");
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                compilerOptions: {
+                    paths: {
+                        // eslint-disable-next-line no-template-curly-in-string
+                        "@/*": ["${configDir}/src/*"],
+                    },
+                },
+                // eslint-disable-next-line no-template-curly-in-string
+                exclude: ["${configDir}/dist/"],
+                // eslint-disable-next-line no-template-curly-in-string
+                include: ["${configDir}/src/"],
+            });
+
+            const expectedTsconfig = await getTscTsconfig(distribution);
+
+            delete expectedTsconfig.files;
+
+            const parsedTsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            // @ts-expect-error Symbol is private
+            // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+            delete parsedTsconfig.compilerOptions[implicitBaseUrlSymbol];
+
+            expect(parsedTsconfig).toStrictEqual(expectedTsconfig);
+        });
+    });
+
+    describe("inherited path options", () => {
+        it.each(["rootDirs", "typeRoots"] as const)("preserves inherited absolute %s", async (property) => {
+            expect.assertions(2);
+
+            writeFileSync(join(distribution, "src", "file.ts"), "");
+            writeJsonSync(join(distribution, "config", "base.json"), {
+                compilerOptions: {
+                    [property]: [join(distribution, "src")],
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                extends: "./config/base.json",
+            });
+
+            const expectedTsconfig = await getTscTsconfig(distribution);
+
+            delete expectedTsconfig.files;
+
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            // Unlike tsc --showConfig, absolute entries are kept absolute for consumers
+            expect(tsconfig.compilerOptions?.[property]).toStrictEqual([join(distribution, "src")]);
+
+            delete tsconfig.compilerOptions?.[property];
+            delete expectedTsconfig.compilerOptions?.[property];
+
+            expect(tsconfig).toStrictEqual(expectedTsconfig);
+        });
+
+        it.each(["rootDirs", "typeRoots"] as const)("rebases inherited relative %s", async (property) => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "config", "base.json"), {
+                compilerOptions: {
+                    [property]: ["./types", "../shared"],
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                extends: "./config/base.json",
+            });
+
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(tsconfig.compilerOptions?.[property]).toStrictEqual(["./config/types", "./shared"]);
+        });
+
+        it.each(["outFile", "tsBuildInfoFile"] as const)("rebases inherited relative %s", async (property) => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "a", "dep.json"), {
+                compilerOptions: {
+                    [property]: "./out/file",
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                extends: "./a/dep.json",
+            });
+
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(tsconfig.compilerOptions?.[property]).toBe("./a/out/file");
+        });
+
+        it("rebases inherited relative tsBuildInfoFile like tsc", async () => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "a", "dep.json"), {
+                compilerOptions: {
+                    incremental: true,
+                    tsBuildInfoFile: "./out/file",
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                extends: "./a/dep.json",
+            });
+
+            const expectedTsconfig = await getTscTsconfig(distribution);
+
+            delete expectedTsconfig.files;
+
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(tsconfig).toStrictEqual(expectedTsconfig);
+        });
+
+        it("rebases inherited declarationDir and rootDir", async () => {
+            expect.assertions(2);
+
+            writeJsonSync(join(distribution, "config", "base.json"), {
+                compilerOptions: {
+                    declarationDir: "types",
+                    rootDir: "../src",
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                extends: "./config/base.json",
+            });
+
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(tsconfig.compilerOptions?.declarationDir).toBe("./config/types");
+            expect(tsconfig.compilerOptions?.rootDir).toBe("./src");
+        });
+
+        it.each(["rootDirs", "typeRoots"] as const)("keeps absolute %s entries absolute", async (property) => {
+            expect.assertions(2);
+
+            const outside = temporaryDirectory();
+
+            try {
+                writeJsonSync(join(distribution, "config", "base.json"), {
+                    compilerOptions: {
+                        [property]: [join(outside, "base"), "//server/share/base"],
+                    },
+                });
+                writeJsonSync(join(distribution, "tsconfig.json"), {
+                    compilerOptions: {
+                        [property]: [distribution, resolve(distribution, ".."), "//server/share/src", "./generated"],
+                    },
+                });
+                writeJsonSync(join(distribution, "child", "tsconfig.json"), {
+                    extends: "../config/base.json",
+                });
+
+                // Consumers resolve absolute entries as-is and reject a bare `./` or `..` root
+                expect(readTsConfig(join(distribution, "tsconfig.json")).compilerOptions?.[property]).toStrictEqual([
+                    distribution,
+                    resolve(distribution, ".."),
+                    "//server/share/src",
+                    "./generated",
+                ]);
+                expect(readTsConfig(join(distribution, "child", "tsconfig.json")).compilerOptions?.[property]).toStrictEqual([
+                    join(outside, "base"),
+                    "//server/share/base",
+                ]);
+            } finally {
+                await rm(outside, { recursive: true });
+            }
+        });
+
+        it("keeps an outDir on a network share absolute", async () => {
+            expect.assertions(2);
+
+            writeJsonSync(join(distribution, "config", "base.json"), {
+                compilerOptions: {
+                    declarationDir: "//server/share/types",
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                compilerOptions: {
+                    outDir: "//server/share/dist",
+                },
+                extends: "./config/base.json",
+            });
+
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(tsconfig.compilerOptions?.outDir).toBe("//server/share/dist");
+            expect(tsconfig.compilerOptions?.declarationDir).toBe("//server/share/types");
+        });
+
+        it("keeps absolute outDir and files at their location", async () => {
+            expect.assertions(3);
+
+            const outside = temporaryDirectory();
+
+            try {
+                writeJsonSync(join(distribution, "tsconfig.json"), {
+                    compilerOptions: {
+                        outDir: join(outside, "build"),
+                        rootDirs: [join(outside, "src")],
+                    },
+                    files: [join(distribution, "file.ts")],
+                });
+
+                const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+                expect(resolve(distribution, tsconfig.compilerOptions?.outDir as string)).toBe(join(outside, "build"));
+                expect(resolve(distribution, (tsconfig.compilerOptions?.rootDirs as string[])[0] as string)).toBe(join(outside, "src"));
+                expect(tsconfig.files).toStrictEqual(["./file.ts"]);
+            } finally {
+                await rm(outside, { recursive: true });
+            }
+        });
+    });
+
+    describe("watchOptions with configDir placeholder", () => {
+        it("interpolates the configDir placeholder in inherited exclude paths", async () => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "base", "tsconfig.json"), {
+                watchOptions: {
+                    // eslint-disable-next-line no-template-curly-in-string
+                    excludeDirectories: ["${configDir}/dist"],
+                    // eslint-disable-next-line no-template-curly-in-string
+                    excludeFiles: ["${configDir}/file.ts", "local.ts"],
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                extends: "./base/tsconfig.json",
+            });
+
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(tsconfig.watchOptions).toStrictEqual({
+                excludeDirectories: [join(distribution, "dist")],
+                excludeFiles: [join(distribution, "file.ts"), join(distribution, "base", "local.ts")],
+            });
+        });
+
+        it.runIf(tsAtLeast(5, 5) && tsBelow(7, 0))("matches tsc for the configDir placeholder in watchOptions", async () => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "base", "tsconfig.json"), {
+                watchOptions: {
+                    // eslint-disable-next-line no-template-curly-in-string
+                    excludeDirectories: ["${configDir}/dist"],
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                extends: "./base/tsconfig.json",
+            });
+
+            const expectedTsconfig = await getTscTsconfig(distribution);
+
+            delete expectedTsconfig.files;
+
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(tsconfig).toStrictEqual(expectedTsconfig);
         });
     });
 });

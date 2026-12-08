@@ -6,17 +6,15 @@
  */
 import { statSync } from "node:fs";
 
-import { findUpSync, isAccessibleSync, readFileSync } from "@visulima/fs";
+import { findUpSync, isAccessibleSync } from "@visulima/fs";
 import { isAbsolute, join, resolve } from "@visulima/path";
-import { parse } from "jsonc-parser";
 import type { PathConditions } from "resolve-pkg-maps";
 import { resolveExports } from "resolve-pkg-maps";
 import type { PackageJson } from "type-fest";
 
 import type { Cache } from "../types";
 import { getPnpApi } from "./pnp";
-
-const readJsonc = (jsonPath: string): unknown => parse(readFileSync(jsonPath, { buffer: false }));
+import readJsonc from "./read-jsonc";
 
 // eslint-disable-next-line sonarjs/function-return-type -- false is an intentional sentinel value distinguishing "blocked" from "not found"
 const resolveFromPackageJsonPath = (packageJsonPath: string, subpath: string, ignoreExports?: boolean, cache?: Cache<string>): string | false | undefined => {
@@ -70,14 +68,16 @@ const resolveExtendsPath = (requestedPath: string, directoryPath: string, cache?
     }
 
     if (isAbsolute(filePath)) {
-        if (isAccessibleSync(filePath)) {
-            if (statSync(filePath).isFile()) {
-                return filePath;
-            }
-        } else if (!filePath.endsWith(".json")) {
+        // TypeScript only skips the implicit `.json` attempt when the path is a file,
+        // so `./base` resolves to `base.json` even when a `base/` directory exists
+        if (isAccessibleSync(filePath) && statSync(filePath).isFile()) {
+            return filePath;
+        }
+
+        if (!filePath.endsWith(".json")) {
             const jsonPath = `${filePath}.json`;
 
-            if (isAccessibleSync(jsonPath)) {
+            if (isAccessibleSync(jsonPath) && statSync(jsonPath).isFile()) {
                 return jsonPath;
             }
         }
