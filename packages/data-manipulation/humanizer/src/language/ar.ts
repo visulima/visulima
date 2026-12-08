@@ -47,11 +47,12 @@ export const durationLanguage: DurationLanguage = {
         (counter) => ["جزء من الثانية", "جزآن من الثانية", "أجزاء من الثانية"][getArabicForm(counter)] as string,
         "بعد %s",
         "منذ %s",
-        " ﻭ ",
+        "٫", // decimal - Arabic uses U+066B
         arUnitMap,
         "٬", // groupSeparator - Arabic uses U+066C
         "_", // placeholderSeparator
     ),
-    _digitReplacements: ["۰", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"],
+    _digitReplacements: ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"],
     _hideCountIf2: true,
+    delimiter: " ﻭ ",
 };

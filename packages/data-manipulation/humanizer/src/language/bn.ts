@@ -3,6 +3,7 @@ import createDurationLanguage from "./util/create-duration-language";
 
 // Map Bengali aliases to standard keys
 const bnUnitMap: Record<string, keyof DurationUnitMeasures> = {
+    ঘণ্টা: "h",
     ঘন্টা: "h",
     দিন: "d",
     বছর: "y",
@@ -18,7 +19,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "মাস",
     "সপ্তাহ",
     "দিন",
-    "ঘন্টা",
+    "ঘণ্টা",
     "মিনিট",
     "সেকেন্ড",
     "মিলিসেকেন্ড",
