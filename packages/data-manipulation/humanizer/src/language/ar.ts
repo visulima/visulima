@@ -26,7 +26,9 @@ const getArabicForm = (counter: number): number => {
         return 1;
     }
 
-    if (counter > 2 && counter < 11) {
+    const lastTwoDigits = counter % 100;
+
+    if (lastTwoDigits > 2 && lastTwoDigits < 11) {
         return 2;
     }
 

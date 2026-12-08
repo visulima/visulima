@@ -46,7 +46,7 @@ const slUnitMap: Record<string, keyof DurationUnitMeasures> = {
 
 export const durationLanguage: DurationLanguage = createDurationLanguage(
     (counter) => {
-        if (counter % 10 === 1) {
+        if (counter % 100 === 1) {
             return "leto";
         }
 
@@ -61,7 +61,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
         return "let";
     },
     (counter) => {
-        if (counter % 10 === 1) {
+        if (counter % 100 === 1) {
             return "mesec";
         }
 
@@ -69,22 +69,22 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
             return "meseca";
         }
 
-        if (counter % 10 === 3 || counter % 10 === 4) {
+        if (counter % 100 === 3 || counter % 100 === 4) {
             return "mesece";
         }
 
         return "mesecev";
     },
     (counter) => {
-        if (counter % 10 === 1) {
+        if (counter % 100 === 1) {
             return "teden";
         }
 
-        if (counter % 10 === 2 || (Math.floor(counter) !== counter && counter % 100 <= 4)) {
+        if (counter % 100 === 2 || (Math.floor(counter) !== counter && counter % 100 <= 4)) {
             return "tedna";
         }
 
-        if (counter % 10 === 3 || counter % 10 === 4) {
+        if (counter % 100 === 3 || counter % 100 === 4) {
             return "tedne";
         }
 
@@ -92,7 +92,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     },
     (counter) => (counter % 100 === 1 ? "dan" : "dni"),
     (counter) => {
-        if (counter % 10 === 1) {
+        if (counter % 100 === 1) {
             return "ura";
         }
 
@@ -100,29 +100,29 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
             return "uri";
         }
 
-        if (counter % 10 === 3 || counter % 10 === 4 || Math.floor(counter) !== counter) {
+        if (counter % 100 === 3 || counter % 100 === 4 || Math.floor(counter) !== counter) {
             return "ure";
         }
 
         return "ur";
     },
     (counter) => {
-        if (counter % 10 === 1) {
+        if (counter % 100 === 1) {
             return "minuta";
         }
 
-        if (counter % 10 === 2) {
+        if (counter % 100 === 2) {
             return "minuti";
         }
 
-        if (counter % 10 === 3 || counter % 10 === 4 || (Math.floor(counter) !== counter && counter % 100 <= 4)) {
+        if (counter % 100 === 3 || counter % 100 === 4 || (Math.floor(counter) !== counter && counter % 100 <= 4)) {
             return "minute";
         }
 
         return "minut";
     },
     (counter) => {
-        if (counter % 10 === 1) {
+        if (counter % 100 === 1) {
             return "sekunda";
         }
 
@@ -137,7 +137,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
         return "sekund";
     },
     (counter) => {
-        if (counter % 10 === 1) {
+        if (counter % 100 === 1) {
             return "milisekunda";
         }
 

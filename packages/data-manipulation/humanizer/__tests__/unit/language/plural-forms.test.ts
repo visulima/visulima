@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { durationLanguage as hr } from "../../../src/language/hr";
 import { durationLanguage as lt } from "../../../src/language/lt";
 import { durationLanguage as pl } from "../../../src/language/pl";
 import { durationLanguage as sl } from "../../../src/language/sl";
@@ -48,6 +49,49 @@ describe("slovenian plural forms", () => {
         expect(word(sl, "m", 2)).toBe("minuti");
         expect(word(sl, "m", 2.5)).toBe("minute");
         expect(word(sl, "m", 5)).toBe("minut");
+    });
+});
+
+describe("slovenian plural forms beyond the definitions file", () => {
+    // Weeks turn into months after 4 weeks with the default units, so these counts aren't in the fixtures.
+    it.each([
+        [5, "tednov"],
+        [11, "tednov"],
+        [12, "tednov"],
+        [13, "tednov"],
+        [21, "tednov"],
+        [22, "tednov"],
+        [23, "tednov"],
+        [101, "teden"],
+        [102, "tedna"],
+        [103, "tedne"],
+        [111, "tednov"],
+    ])("should select the week form for %d", (counter, expected) => {
+        expect.assertions(1);
+
+        expect(word(sl, "w", counter)).toBe(expected);
+    });
+});
+
+describe("croatian plural forms", () => {
+    // Weeks turn into months after 4 weeks with the default units, so these counts aren't in the fixtures.
+    it.each([
+        [5, "tjedana"],
+        [6, "tjedana"],
+        [10, "tjedana"],
+        [11, "tjedana"],
+        [12, "tjedana"],
+        [14, "tjedana"],
+        [20, "tjedana"],
+        [21, "tjedan"],
+        [22, "tjedna"],
+        [25, "tjedana"],
+        [111, "tjedana"],
+        [112, "tjedana"],
+    ])("should select the week form for %d", (counter, expected) => {
+        expect.assertions(1);
+
+        expect(word(hr, "w", counter)).toBe(expected);
     });
 });
 
