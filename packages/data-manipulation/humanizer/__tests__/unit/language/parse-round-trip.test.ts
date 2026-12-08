@@ -12,9 +12,7 @@ const languageDirectory = join(dirname(fileURLToPath(import.meta.url)), "../../.
 
 // ar and sw are excluded by design: ar emits Arabic-Indic digits (digitReplacements)
 // and sw puts the number after the unit word, neither of which parseDuration reads.
-// ro is excluded because counts of 20+ emit the "de" connector ("21 de ani"), which
-// the piece grammar does not accept between the number and the unit word.
-const EXCLUDED_LANGUAGES = new Set(["ar", "ro", "sw"]);
+const EXCLUDED_LANGUAGES = new Set(["ar", "sw"]);
 
 const UNIT_MEASURES: Record<DurationUnitName, number> = {
     d: 86_400_000,
