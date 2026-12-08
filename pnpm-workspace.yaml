@@ -1210,14 +1210,6 @@ overrides:
   sharp@0.34: '>=0.35.0 <0.36'
   shell-quote@1: '>=1.11.0 <2'
   svgo@4: '>=4.0.2 <5'
-  # node-tar has no patched 7.x for the 2026-12 advisories (the fixes start at
-  # 8.0.0, 8.0.2 for GHSA-7c32-79xj-j3jp), so the 7-line floor crosses the major.
-  # The only 7.x consumer is @mapbox/node-pre-gyp, reached through @vercel/nft in
-  # the storage example apps' nitropack. tar 8's x() returns a promise where
-  # node-pre-gyp's install command pipes into a stream, but nft only loads the
-  # versioning helpers and the main entry, which never require install.js or tar;
-  # the install/package commands do not run anywhere in this workspace.
-  tar@7: '>=8.0.2 <9'
   tar@8: '>=8.0.2 <9'
   undici@7: '>=7.30.1 <8'
   undici@8: '>=8.12.2 <9'
@@ -1308,6 +1300,12 @@ overrides:
   # The kit 2.x copy is only the auto-installed optional svelte peer of
   # @visulima/packem; nothing imports it, and the fixes start at 3.1.1.
   '@sveltejs/kit@2': '>=3.1.1 <4'
+  # node-tar has no patched 7.x for the 2026-12 advisories, and tar 8 changed the
+  # API that @mapbox/node-pre-gyp's install/package commands use (x() returns a
+  # promise, not a stream). Its only consumer here is @vercel/nft (via nitropack
+  # in the storage example apps), which loads just node-pre-gyp's versioning
+  # helpers and never tar, so drop the edge instead of handing it tar 8.
+  '@mapbox/node-pre-gyp>tar': '-'
   # Edges an earlier override already rewrote, so the major-line keys above
   # don't re-catch them (see the nested-path pins block).
   '@typescript-eslint/typescript-estree@~8.59.0>minimatch': '>=11.0.8 <12'

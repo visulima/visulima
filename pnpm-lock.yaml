@@ -1617,7 +1617,6 @@ overrides:
   sharp@0.34: '>=0.35.0 <0.36'
   shell-quote@1: '>=1.11.0 <2'
   svgo@4: '>=4.0.2 <5'
-  tar@7: '>=8.0.2 <9'
   tar@8: '>=8.0.2 <9'
   undici@7: '>=7.30.1 <8'
   undici@8: '>=8.12.2 <9'
@@ -1664,6 +1663,7 @@ overrides:
   terser@5: '>=5.51.3 <6'
   websocket-driver@0: '>=0.8.3 <0.9'
   '@sveltejs/kit@2': '>=3.1.1 <4'
+  '@mapbox/node-pre-gyp>tar': '-'
   '@typescript-eslint/typescript-estree@~8.59.0>minimatch': '>=11.0.8 <12'
   '@npmcli/map-workspaces>glob': '>=14.0.6 <15'
   archiver-utils>glob: '>=14.0.6 <15'
@@ -28786,10 +28786,6 @@ packages:
   tar-stream@3.2.1:
     resolution: {integrity: sha512-nqsEO8zLZJvrOMdEwkA0QdCLFbetHMn95Zqu4fKwX+hkaTWJPZZOrxx/PwtxoK0MMGQmBQNRW3CPs8IFYQz4cQ==}
 
-  tar@8.1.4:
-    resolution: {integrity: sha512-ECla8hXoVFtWxeDk4vZe7841EcAwLBP+W6YqKHZ95O+GEiyw5xI94UF6fKe4jTg+fa+njyf2iaBLtpn3zzPx/g==}
-    engines: {node: '>=22'}
-
   teeny-request@10.1.4:
     resolution: {integrity: sha512-R1Cg4Vu0UULeDfHL/kjABLaTW++9yD/B6n2g48y5dJ04hsEaxcfmAqbNDzNsbqAYJyIpZafjklLG9YxRu9uzOg==}
     engines: {node: '>=18'}
@@ -34593,7 +34589,6 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.8.5
-      tar: 8.1.4
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -56441,8 +56436,6 @@ snapshots:
       - bare-abort-controller
       - bare-buffer
       - react-native-b4a
-
-  tar@8.1.4: {}
 
   teeny-request@10.1.4(supports-color@10.2.2):
     dependencies:
