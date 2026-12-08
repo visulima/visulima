@@ -467,7 +467,8 @@ export const parse: typeof path.parse = function (p: string): path.ParsedPath {
     // The root of the path such as '/' or 'c:\'
     const uncRoot = UNC_SHARE_PREFIX_RE.exec(normalizeWindowsPath(p))?.[0];
     const root = uncRoot === undefined ? PATH_ROOT_RE.exec(p)?.[0]?.replaceAll("\\", "/") ?? "" : `${uncRoot}/`;
-    const base = basename(p);
+    // A bare share root has no file part, as in node's win32 parse().
+    const base = uncRoot !== undefined && normalizeWindowsPath(p).replace(TRAILING_SLASH_RE, "") === uncRoot ? "" : basename(p);
     const extension = extname(base);
 
     return {

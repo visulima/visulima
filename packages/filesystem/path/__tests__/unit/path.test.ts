@@ -414,6 +414,26 @@ describe("dirname walk on a UNC path", () => {
     });
 });
 
+describe("parse a UNC share root", () => {
+    it.each(["//server/share", "//server/share/", String.raw`\\server\share`])("round-trips %s through format", (input) => {
+        expect.assertions(2);
+
+        const parsed = parse(input);
+
+        expect(parsed).toStrictEqual({ base: "", dir: "//server/share/", ext: "", name: "", root: "//server/share/" });
+        expect(format(parsed)).toBe("//server/share/");
+    });
+
+    it("keeps the file part of a direct child", () => {
+        expect.assertions(2);
+
+        const parsed = parse("//server/share/logo.svg");
+
+        expect(parsed).toStrictEqual({ base: "logo.svg", dir: "//server/share/", ext: ".svg", name: "logo", root: "//server/share/" });
+        expect(format(parsed)).toBe("//server/share/logo.svg");
+    });
+});
+
 describe("resolve with a UNC working directory", () => {
     afterEach(() => {
         vi.restoreAllMocks();
