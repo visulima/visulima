@@ -1,6 +1,6 @@
 import { durationLanguage, englishUnitMap } from "./language/en";
 import validateDurationLanguage from "./language/util/validate-duration-language";
-import type { DurationUnitMeasures, ParseDurationOptions } from "./types";
+import type { DurationLanguage, DurationUnitMeasures, ParseDurationOptions } from "./types";
 
 // Standard unit measures used for default unit lookups
 const STANDARD_UNIT_MEASURES: DurationUnitMeasures = {
