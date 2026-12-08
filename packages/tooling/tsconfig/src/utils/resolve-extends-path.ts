@@ -68,11 +68,13 @@ const resolveExtendsPath = (requestedPath: string, directoryPath: string, cache?
     }
 
     if (isAbsolute(filePath)) {
-        if (isAccessibleSync(filePath)) {
-            if (statSync(filePath).isFile()) {
-                return filePath;
-            }
-        } else if (!filePath.endsWith(".json")) {
+        // TypeScript only skips the implicit `.json` attempt when the path is a file,
+        // so `./base` resolves to `base.json` even when a `base/` directory exists
+        if (isAccessibleSync(filePath) && statSync(filePath).isFile()) {
+            return filePath;
+        }
+
+        if (!filePath.endsWith(".json")) {
             const jsonPath = `${filePath}.json`;
 
             if (isAccessibleSync(jsonPath)) {
