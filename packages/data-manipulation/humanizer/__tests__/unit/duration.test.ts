@@ -7,17 +7,17 @@ import { durationLanguage as caDurationLanguage } from "../../src/language/ca";
 import { durationLanguage as ckbDurationLanguage } from "../../src/language/ckb";
 import { durationLanguage as cyDurationLanguage } from "../../src/language/cy";
 import { durationLanguage as deDurationLanguage } from "../../src/language/de";
-import { durationLanguage as foDurationLanguage } from "../../src/language/fo";
 import { durationLanguage as euDurationLanguage } from "../../src/language/eu";
+import { durationLanguage as foDurationLanguage } from "../../src/language/fo";
 import { durationLanguage as frDurationLanguage } from "../../src/language/fr";
 import { durationLanguage as heDurationLanguage } from "../../src/language/he";
+import { durationLanguage as hiDurationLanguage } from "../../src/language/hi";
+import { durationLanguage as huDurationLanguage } from "../../src/language/hu";
+import { durationLanguage as jaDurationLanguage } from "../../src/language/ja";
 import { durationLanguage as koDurationLanguage } from "../../src/language/ko";
 import { durationLanguage as kuDurationLanguage } from "../../src/language/ku";
 import { durationLanguage as ruDurationLanguage } from "../../src/language/ru";
 import { durationLanguage as slDurationLanguage } from "../../src/language/sl";
-import { durationLanguage as hiDurationLanguage } from "../../src/language/hi";
-import { durationLanguage as huDurationLanguage } from "../../src/language/hu";
-import { durationLanguage as jaDurationLanguage } from "../../src/language/ja";
 import { durationLanguage as srLatnDurationLanguage } from "../../src/language/sr_Latn";
 import { durationLanguage as taDurationLanguage } from "../../src/language/ta";
 import { durationLanguage as teDurationLanguage } from "../../src/language/te";
@@ -461,12 +461,28 @@ describe(duration, () => {
         expect(duration(11_833_857_000 - 1, options)).toBe("4 months");
         expect(duration(11_833_857_000, options)).toBe("5 months");
         expect(duration(11_833_857_000 + 1, options)).toBe("5 months");
+    });
+
     it("should not lose a decimal step to float noise when collapsing pieces with \"largest\" (regression)", () => {
         expect.assertions(2);
 
         // 1 h 34 min 12 s summed as 1 + 34/60 + 12/3600 lands one ulp below 1.57.
         expect(duration(5_652_000, { largest: 1, maxDecimalPoints: 2, round: false, units: ["h", "m", "s"] })).toBe("1.57 hours");
         expect(duration(5_652_000, { largest: 1, maxDecimalPoints: 1, round: false, units: ["h", "m", "s"] })).toBe("1.5 hours");
+    });
+
+    it("should truncate a genuine fraction just below an integer instead of rounding it up", () => {
+        expect.assertions(2);
+
+        expect(duration(9_999_999_999_999.998, { maxDecimalPoints: 0, units: ["ms"] })).toBe("9999999999999 milliseconds");
+        expect(duration(9_999_999_999_999.998, { largest: 1, maxDecimalPoints: 0, round: false, units: ["s", "ms"] })).toBe("9999999999 seconds");
+    });
+
+    it("should accept a maxDecimalPoints above 100", () => {
+        expect.assertions(2);
+
+        expect(duration(1500, { maxDecimalPoints: 101, units: ["s"] })).toBe("1.5 seconds");
+        expect(duration(1.5, { maxDecimalPoints: 101, units: ["ms"] })).toBe("1.5 milliseconds");
     });
 });
 
@@ -934,6 +950,18 @@ describe(parseDuration, () => {
         expect(parseDuration("1.500.000 Sekunden", { language: deDurationLanguage })).toBe(1_500_000_000);
         expect(parseDuration("1.500,5 Sekunden", { language: deDurationLanguage })).toBe(1_500_500);
         expect(parseDuration("1,5 Stunden", { language: deDurationLanguage })).toBe(5_400_000);
+    });
+
+    it("should reject a long malformed grouped number in linear time", () => {
+        expect.assertions(3);
+
+        const malformed = `1${",123".repeat(25_000)},1 seconds`;
+        const start = performance.now();
+
+        expect(parseDuration(malformed)).toBeUndefined();
+        expect(performance.now() - start).toBeLessThan(250);
+        // A run is stripped only when it is grouped as a whole.
+        expect(parseDuration("1,5,000 seconds")).toBeUndefined();
     });
 
     it("should reject a dot decimal mark when the decimal mark is not a dot", () => {

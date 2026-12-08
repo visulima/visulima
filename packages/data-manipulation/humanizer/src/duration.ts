@@ -32,16 +32,6 @@ const toFixed = (number_: number, fixed: number): number => {
     const text = String(number_);
 
     if (!text.includes("e")) {
-        // A sum of converted pieces (1 + 34/60 + 12/3600) can land one ulp off
-        // an exact count (1.5699999999999998), whose string cut would drop a
-        // whole step; snap to the nearest value at this precision first. The
-        // one-ulp bound keeps large counts (9999999999999.996) unsnapped.
-        const nearest = Number(number_.toFixed(fixed));
-
-        if (Math.abs(number_ - nearest) <= Math.abs(number_) * Number.EPSILON) {
-            return nearest;
-        }
-
         const [integerPart = "", fractionPart = ""] = text.split(".");
 
         return Number(fixed === 0 ? integerPart : `${integerPart}.${fractionPart.slice(0, fixed)}`);
@@ -52,6 +42,12 @@ const toFixed = (number_: number, fixed: number): number => {
     // by orders of magnitude; truncate arithmetically, snapping float noise.
     const factor = 10 ** fixed;
     const scaled = number_ * factor;
+
+    // Past ~324 digits the factor overflows; every double already fits.
+    if (!Number.isFinite(scaled)) {
+        return number_;
+    }
+
     const nearest = Math.round(scaled);
     const truncated = Math.abs(scaled - nearest) <= Math.abs(scaled) * 4 * Number.EPSILON ? nearest : Math.trunc(scaled);
 
@@ -143,10 +139,15 @@ const getPieces = (ms: number, options: InternalOptions): DurationPiece[] => {
     let index: number;
     let unitCount: number;
     let msRemaining: number = ms;
+    // The milliseconds left when each unit is reached, so a collapsed count
+    // is one division instead of a float-noisy sum of converted pieces.
+    const msRemainingAt: Partial<Record<DurationUnitName, number>> = {};
 
     // eslint-disable-next-line no-plusplus
     for (index = 0; index < units.length; index++) {
         unitName = units[index] as DurationUnitName;
+
+        msRemainingAt[unitName] = msRemaining;
 
         const unitMs = unitMeasures[unitName];
         const isLast = index === units.length - 1;
@@ -250,19 +251,7 @@ const getPieces = (ms: number, options: InternalOptions): DurationPiece[] => {
         // If the result is not rounded, and `largest` option has been set, aggregate the rest and apply the
         // `maxDecimalPoints` to truncate the decimals
         if (unitCount && !options.round && result.length === largest - 1) {
-            // eslint-disable-next-line @typescript-eslint/naming-convention,no-underscore-dangle
-            let index_;
-            let remainder = 0;
-
-            // eslint-disable-next-line no-plusplus
-            for (index_ = index + 1, units.length; index_ < units.length; index_++) {
-                // eslint-disable-next-line no-underscore-dangle
-                const remainderUnitName = units[index_] as DurationUnitName;
-
-                remainder += (unitCounts[remainderUnitName] as number) * (options.unitMeasures[remainderUnitName] / options.unitMeasures[unitName]);
-            }
-
-            unitCount += remainder;
+            unitCount = (msRemainingAt[unitName] as number) / unitMeasures[unitName];
 
             if (options.maxDecimalPoints !== undefined) {
                 unitCount = toFixed(unitCount, options.maxDecimalPoints);

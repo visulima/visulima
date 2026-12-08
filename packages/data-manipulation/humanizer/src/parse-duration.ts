@@ -21,6 +21,7 @@ const UNIT_REGEX_CACHE = new WeakMap<DurationUnitMeasures | Record<string, strin
 interface SeparatorRegexes {
     decimalRewrite: RegExp | undefined;
     groupedNumber: RegExp | undefined;
+    groupedRun: RegExp | undefined;
     groupSeparator: RegExp | undefined;
     placeholderStrip: RegExp | undefined;
 }
@@ -61,9 +62,10 @@ const getSeparatorRegexes = (decimalSeparator: string, groupSeparator: string, p
             // whole: the last group has three digits and earlier ones two or
             // three, so Indian "1,00,000" and de "1.500.000" strip while de
             // "1.5" is left alone instead of being read as 15.
-            groupedNumber: hasGroup
-                ? new RegExp(String.raw`(?<!\d)\d{1,3}(?:${group}\d{2,3})*${group}\d{3}(?!\d|${group}\d)`, "g")
-                : undefined,
+            groupedNumber: hasGroup ? new RegExp(String.raw`^\d{1,3}(?:${group}\d{2,3})*${group}\d{3}$`) : undefined,
+            // Each maximal run of digits and group marks is matched once and
+            // checked as a whole, so a malformed run is never rescanned.
+            groupedRun: hasGroup ? new RegExp(String.raw`\d+(?:${group}\d+)*`, "g") : undefined,
             groupSeparator: hasGroup ? new RegExp(group, "g") : undefined,
             placeholderStrip: hasPlaceholder ? new RegExp(String.raw`(\d)${escape(placeholderSeparator)}(?=\d)`, "g") : undefined,
         };
@@ -178,7 +180,7 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
     validateDurationLanguage(language);
 
     const decimalSeparator = decimal ?? language.decimal ?? ".";
-    const { decimalRewrite, groupedNumber, groupSeparator, placeholderStrip } = getSeparatorRegexes(decimalSeparator, language.groupSeparator ?? ",", language.placeholderSeparator ?? "_");
+    const { decimalRewrite, groupedNumber, groupedRun, groupSeparator, placeholderStrip } = getSeparatorRegexes(decimalSeparator, language.groupSeparator ?? ",", language.placeholderSeparator ?? "_");
 
     const currentUnitMap = language.unitMap ?? englishUnitMap; // Fallback needed if englishUnitMap is not guaranteed
 
@@ -186,8 +188,14 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
 
     let processedValue = placeholderStrip === undefined ? foldedValue : foldedValue.replaceAll(placeholderStrip, "$1");
 
-    if (groupedNumber !== undefined && groupSeparator !== undefined) {
-        processedValue = processedValue.replaceAll(groupedNumber, (token) => token.replaceAll(groupSeparator, ""));
+    if (groupedNumber !== undefined && groupedRun !== undefined && groupSeparator !== undefined) {
+        processedValue = processedValue.replaceAll(groupedRun, (run) => {
+            if (!groupedNumber.test(run)) {
+                return run;
+            }
+
+            return run.replaceAll(groupSeparator, "");
+        });
     }
 
     // With valid grouping stripped, a dot left before a digit is a decimal
