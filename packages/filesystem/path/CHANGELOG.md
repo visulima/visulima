@@ -1,3 +1,9 @@
+## @visulima/path [5.0.1](https://github.com/visulima/visulima/compare/@visulima/path@5.0.0...@visulima/path@5.0.1) (2026-12-08)
+
+### Bug Fixes
+
+* **path:** keep the unc prefix in resolve ([#1025](https://github.com/visulima/visulima/issues/1025)) ([8f09bc5](https://github.com/visulima/visulima/commit/8f09bc57967a5d2b9117eb67ddf87c93849f6ab5))
+
 ## @visulima/path [5.0.0](https://github.com/visulima/visulima/compare/@visulima/path@4.0.0...@visulima/path@5.0.0) (2026-10-15)
 
 ### ⚠ BREAKING CHANGES
