@@ -24,12 +24,25 @@ const normalizePath = (path: string): string => {
     return isRelative(namespacedPath) || isAbsolute(namespacedPath) ? namespacedPath : `./${namespacedPath}`;
 };
 
+/** The root of a path: `/`, a drive (`c:/`), or a network share (`//server/share/`). */
+const PATH_ROOT_RE = /^(?:\/\/[^/]+\/[^/]+\/?|[a-z]:\/?|\/)/i;
+
+const getPathRoot = (path: string): string => (PATH_ROOT_RE.exec(slash(path))?.[0] ?? "").toLowerCase();
+
+/** A path on another root (drive or network share) has no relative form, so TypeScript keeps it absolute. */
+const isOnOtherRoot = (directoryPath: string, filePath: string): boolean => isAbsolute(filePath) && getPathRoot(filePath) !== getPathRoot(directoryPath);
+
 /**
  * Expresses a path relative to the config directory. An absolute path keeps its location
  * instead of being treated as a path inside the config directory.
  */
-const relativizeToConfig = (directoryPath: string, filePath: string): string =>
-    normalizePath(isAbsolute(filePath) ? relative(directoryPath, filePath) : filePath);
+const relativizeToConfig = (directoryPath: string, filePath: string): string => {
+    if (isOnOtherRoot(directoryPath, filePath)) {
+        return slash(filePath);
+    }
+
+    return normalizePath(isAbsolute(filePath) ? relative(directoryPath, filePath) : filePath);
+};
 
 const filesProperties = ["files", "include", "exclude"] as const;
 
@@ -49,6 +62,10 @@ const inheritedPathListFields = ["rootDirs", "typeRoots"] as const;
  * Used for: baseUrl, outDir, rootDir, declarationDir, outFile, tsBuildInfoFile, rootDirs, typeRoots.
  */
 const resolveAndRelativize = (fromDirectoryPath: string, extendsDirectoryPath: string, filePath: string): string => {
+    if (isOnOtherRoot(fromDirectoryPath, filePath)) {
+        return slash(filePath);
+    }
+
     const absolutePath = resolve(extendsDirectoryPath, filePath);
     const relativePath = relative(fromDirectoryPath, absolutePath);
 
@@ -97,8 +114,9 @@ const rebaseInheritedPaths = (
 
         if (value) {
             rebased[property] = value.map((directory) => {
+                // Absolute entries stay absolute, see `readTsConfig`
                 // eslint-disable-next-line @typescript-eslint/no-use-before-define
-                if (directory.startsWith(configDirectoryPlaceholder)) {
+                if (isAbsolute(directory) || directory.startsWith(configDirectoryPlaceholder)) {
                     return directory;
                 }
 
@@ -807,8 +825,17 @@ export const readTsConfig = (tsconfigPath: string, options?: Options): TsConfigJ
             const value = compilerOptions[property];
 
             if (value) {
-                compilerOptions[property] = value.map((directory) =>
-                    relativizeToConfig(configDirectory, interpolateConfigDirectory(directory, configDirectory) ?? directory));
+                compilerOptions[property] = value.map((directory) => {
+                    const interpolatedDirectory = interpolateConfigDirectory(directory, configDirectory);
+
+                    if (interpolatedDirectory) {
+                        return relativizeToConfig(configDirectory, interpolatedDirectory);
+                    }
+
+                    // tsc --showConfig relativizes absolute entries, but consumers resolve them as-is
+                    // and may reject the bare `./` or `..` an entry for the config directory becomes
+                    return isAbsolute(directory) ? directory : normalizePath(directory);
+                });
             }
         }
 

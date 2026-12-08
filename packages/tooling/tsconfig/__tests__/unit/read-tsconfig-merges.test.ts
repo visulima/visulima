@@ -762,7 +762,7 @@ describe("parse-tsconfig merges", () => {
 
     describe("inherited path options", () => {
         it.each(["rootDirs", "typeRoots"] as const)("preserves inherited absolute %s", async (property) => {
-            expect.assertions(1);
+            expect.assertions(2);
 
             writeFileSync(join(distribution, "src", "file.ts"), "");
             writeJsonSync(join(distribution, "config", "base.json"), {
@@ -779,6 +779,12 @@ describe("parse-tsconfig merges", () => {
             delete expectedTsconfig.files;
 
             const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            // Unlike tsc --showConfig, absolute entries are kept absolute for consumers
+            expect(tsconfig.compilerOptions?.[property]).toStrictEqual([join(distribution, "src")]);
+
+            delete tsconfig.compilerOptions?.[property];
+            delete expectedTsconfig.compilerOptions?.[property];
 
             expect(tsconfig).toStrictEqual(expectedTsconfig);
         });
@@ -856,6 +862,63 @@ describe("parse-tsconfig merges", () => {
 
             expect(tsconfig.compilerOptions?.declarationDir).toBe("./config/types");
             expect(tsconfig.compilerOptions?.rootDir).toBe("./src");
+        });
+
+        it.each(["rootDirs", "typeRoots"] as const)("keeps absolute %s entries absolute", async (property) => {
+            expect.assertions(2);
+
+            const outside = temporaryDirectory();
+
+            try {
+                writeJsonSync(join(distribution, "config", "base.json"), {
+                    compilerOptions: {
+                        [property]: [join(outside, "base"), "//server/share/base"],
+                    },
+                });
+                writeJsonSync(join(distribution, "tsconfig.json"), {
+                    compilerOptions: {
+                        [property]: [distribution, resolve(distribution, ".."), "//server/share/src", "./generated"],
+                    },
+                });
+                writeJsonSync(join(distribution, "child", "tsconfig.json"), {
+                    extends: "../config/base.json",
+                });
+
+                // Consumers resolve absolute entries as-is and reject a bare `./` or `..` root
+                expect(readTsConfig(join(distribution, "tsconfig.json")).compilerOptions?.[property]).toStrictEqual([
+                    distribution,
+                    resolve(distribution, ".."),
+                    "//server/share/src",
+                    "./generated",
+                ]);
+                expect(readTsConfig(join(distribution, "child", "tsconfig.json")).compilerOptions?.[property]).toStrictEqual([
+                    join(outside, "base"),
+                    "//server/share/base",
+                ]);
+            } finally {
+                await rm(outside, { recursive: true });
+            }
+        });
+
+        it("keeps an outDir on a network share absolute", async () => {
+            expect.assertions(2);
+
+            writeJsonSync(join(distribution, "config", "base.json"), {
+                compilerOptions: {
+                    declarationDir: "//server/share/types",
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                compilerOptions: {
+                    outDir: "//server/share/dist",
+                },
+                extends: "./config/base.json",
+            });
+
+            const tsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(tsconfig.compilerOptions?.outDir).toBe("//server/share/dist");
+            expect(tsconfig.compilerOptions?.declarationDir).toBe("//server/share/types");
         });
 
         it("keeps absolute outDir and files at their location", async () => {
