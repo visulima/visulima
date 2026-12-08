@@ -847,7 +847,11 @@ export const readTsConfig = (tsconfigPath: string, options?: Options): TsConfigJ
                 compilerOptions[property] = value.map((directory) => {
                     const resolvedDirectory = interpolateConfigDirectory(directory, configDirectory) ?? directory;
 
-                    return absoluteRoots ? slash(resolve(configDirectory, resolvedDirectory)) : relativizeToConfig(configDirectory, resolvedDirectory);
+                    if (absoluteRoots) {
+                        return slash(isAbsolute(resolvedDirectory) ? resolvedDirectory : resolve(configDirectory, resolvedDirectory));
+                    }
+
+                    return relativizeToConfig(configDirectory, resolvedDirectory);
                 });
             }
         }
