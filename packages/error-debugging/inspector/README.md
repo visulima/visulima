@@ -91,6 +91,7 @@ All options are optional; the documented defaults are used for any you omit.
 | `indent`           | `number \| "\t" \| undefined`                  | `undefined` | Pretty-print indentation: `"\t"` for tabs, a positive integer for that many spaces, `undefined` for single-line output. |
 | `truncate`         | `number`                                       | `Infinity`  | Maximum length (characters) of a rendered value before it is truncated with an ellipsis.                                |
 | `maxArrayLength`   | `number`                                       | `Infinity`  | Maximum number of array / typed-array elements to render before the remainder is replaced with `… N more`.              |
+| `multilineStrings` | `boolean`                                      | `false`     | Print newlines in strings as real line breaks instead of `\n`. Other control characters, `\r` included, stay escaped.   |
 | `quoteStyle`       | `"single" \| "double"`                         | `"single"`  | Quote character used for strings and complex object keys.                                                               |
 | `numericSeparator` | `boolean`                                      | `true`      | Render large numbers / bigints with `_` digit-group separators (e.g. `1_000_000`).                                      |
 | `showHidden`       | `boolean`                                      | `false`     | Also render non-enumerable own properties of plain objects.                                                             |

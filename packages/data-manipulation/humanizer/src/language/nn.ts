@@ -37,7 +37,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "sekund",
     "millisekund",
     "om %s",
-    "%s sidan",
+    "for %s sidan",
     ",",
     nnUnitMap,
     " ",

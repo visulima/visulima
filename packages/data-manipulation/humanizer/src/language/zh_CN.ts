@@ -25,7 +25,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "周",
     "天",
     "小时",
-    "分",
+    "分钟",
     "秒",
     "毫秒",
     "%s后",

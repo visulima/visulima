@@ -6,6 +6,7 @@ const zhTWUnitMap: Record<string, keyof DurationUnitMeasures> = {
     個月: "mo",
     分: "m",
     分鐘: "m",
+    周: "w",
     天: "d",
     小時: "h",
     年: "y",
@@ -22,7 +23,7 @@ const zhTWUnitMap: Record<string, keyof DurationUnitMeasures> = {
 export const durationLanguage: DurationLanguage = createDurationLanguage(
     "年",
     "個月",
-    "周",
+    "週",
     "天",
     "小時",
     "分鐘",

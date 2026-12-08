@@ -14,7 +14,7 @@ const uzUnitMap: Record<string, keyof DurationUnitMeasures> = {
     ms: "ms",
     o: "mo",
     oy: "mo",
-    s: "h",
+    s: "s",
     sek: "s",
     sekund: "s",
     soat: "h",
@@ -32,7 +32,7 @@ export const durationLanguage: DurationLanguage = createDurationLanguage(
     "minut",
     "sekund",
     "millisekund",
-    "%s da",
+    "%sdan keyin",
     "%s avval", // "%s ago"
     ",", // decimal separator in Uzbek
     uzUnitMap,
