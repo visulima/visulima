@@ -50,10 +50,13 @@ describe("duration() and parseDuration() round-trip", () => {
             for (const count of COUNTS) {
                 const milliseconds = count * measure;
                 const formatted = duration(milliseconds, { language, units: [unit] });
-                const parsed = parseDuration(formatted, { language });
 
-                if (parsed === undefined || Math.abs(parsed - milliseconds) > 1e-6 * Math.max(1, milliseconds)) {
-                    failures.push(`${JSON.stringify(formatted)} => ${String(parsed)} (expected ${String(milliseconds)})`);
+                for (const input of new Set([formatted, formatted.normalize("NFC")])) {
+                    const parsed = parseDuration(input, { language });
+
+                    if (parsed === undefined || Math.abs(parsed - milliseconds) > 1e-6 * Math.max(1, milliseconds)) {
+                        failures.push(`${JSON.stringify(input)} => ${String(parsed)} (expected ${String(milliseconds)})`);
+                    }
                 }
             }
         }

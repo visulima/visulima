@@ -14,7 +14,7 @@ const uzCyrUnitMap: Record<string, keyof DurationUnitMeasures> = {
     мс: "ms",
     о: "mo",
     ой: "mo",
-    с: "s",
+    с: "h",
     сек: "s",
     секунд: "s",
     соат: "h",

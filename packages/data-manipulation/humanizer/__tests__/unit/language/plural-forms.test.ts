@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { durationLanguage as ar } from "../../../src/language/ar";
 import { durationLanguage as bg } from "../../../src/language/bg";
 import { durationLanguage as hr } from "../../../src/language/hr";
 import { durationLanguage as is } from "../../../src/language/is";
@@ -224,5 +225,30 @@ describe("genitive singular after a decimal count", () => {
         expect(word(uk, "d", 5)).toBe("днів");
         expect(word(sk, "y", 2)).toBe("roky");
         expect(word(sk, "d", 5)).toBe("dní");
+    });
+});
+
+describe("fractional counts follow the cldr category of their fraction digits", () => {
+    it.each([
+        [hr, "s", 1.1, "sekunda"],
+        [hr, "s", 2.21, "sekunda"],
+        [hr, "s", 1.2, "sekunde"],
+        [hr, "s", 1.5, "sekundi"],
+        [hr, "s", 1.11, "sekundi"],
+        [hr, "s", 1.13, "sekundi"],
+        [hr, "m", 1.5, "minuta"],
+        [is, "d", 1.1, "dagur"],
+        [is, "d", 1.11, "dagar"],
+        [is, "d", 1.5, "dagar"],
+        [mk, "d", 2.1, "ден"],
+        [mk, "d", 1.11, "дена"],
+        [mk, "d", 1.5, "дена"],
+        [ar, "s", 103.5, "ثانية"],
+        [ar, "s", 103, "ثواني"],
+        [ar, "s", 2, "ثانيتان"],
+    ] as [DurationLanguage, DurationUnitName, number, string][])("should render case %#", (language, unit, counter, expected) => {
+        expect.assertions(1);
+
+        expect(word(language, unit, counter)).toBe(expected);
     });
 });

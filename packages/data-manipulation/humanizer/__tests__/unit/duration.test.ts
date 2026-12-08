@@ -392,6 +392,15 @@ describe(duration, () => {
         expect(duration(100, { maxDecimalPoints: 1, units: ["m"] })).toBe("0 minutes");
     });
 
+    it("should keep the time adverb when every piece truncates to 0", () => {
+        expect.assertions(4);
+
+        expect(duration(100, { maxDecimalPoints: 1, timeAdverb: true, units: ["m"] })).toBe("in 0 minutes");
+        expect(duration(-100, { maxDecimalPoints: 1, timeAdverb: true, units: ["m"] })).toBe("0 minutes ago");
+        expect(duration(-400, { maxDecimalPoints: 0, timeAdverb: true })).toBe("0 seconds ago");
+        expect(duration(0, { maxDecimalPoints: 0, timeAdverb: true })).toBe("0 seconds");
+    });
+
     it("should pluralize based on the count rendered by the \"maxDecimalPoints\" option", () => {
         expect.assertions(5);
 
@@ -408,6 +417,15 @@ describe(duration, () => {
         for (const decimal of ["!!", "$$", "$&", "$`", "$'"]) {
             expect(duration(1250, { decimal })).toBe(`1${decimal}25 seconds`);
             expect(duration(1000, { decimal })).toBe("1 second");
+        }
+    });
+
+    it("should insert a decimal separator literally inside a time adverb", () => {
+        expect.assertions(10);
+
+        for (const decimal of ["!!", "$$", "$&", "$`", "$'"]) {
+            expect(duration(1250, { decimal, timeAdverb: true })).toBe(`in 1${decimal}25 seconds`);
+            expect(duration(-1250, { decimal, timeAdverb: true })).toBe(`1${decimal}25 seconds ago`);
         }
     });
 
@@ -665,7 +683,8 @@ describe(parseDuration, () => {
         ["te", teDurationLanguage, "1 మిల్లీసెకను", 1],
         ["te", teDurationLanguage, "1 మిల్లీసెకన్", 1],
         ["uz", uzDurationLanguage, "5 s", 5000],
-        ["uzCyr", uzCyrDurationLanguage, "5 с", 5000],
+        ["uzCyr", uzCyrDurationLanguage, "5 с", 18_000_000],
+        ["uzCyr", uzCyrDurationLanguage, "5 сек", 5000],
         ["zhCn", zhCnDurationLanguage, "2 分钟", 120_000],
         ["zhCn", zhCnDurationLanguage, "2 分", 120_000],
         ["zhTw", zhTwDurationLanguage, "2 週", 1_209_600_000],

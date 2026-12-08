@@ -267,13 +267,18 @@ const getPieces = (ms: number, options: InternalOptions): DurationPiece[] => {
 const formatPieces = (allPieces: DurationPiece[], options: InternalOptions, ms: number): string => {
     const { language, maxDecimalPoints, units } = options;
 
-    // Like other pieces with a count of 0, pieces truncated to 0 aren't shown
-    const pieces = maxDecimalPoints === undefined ? allPieces : allPieces.filter((piece) => toFixed(piece.unitCount, maxDecimalPoints) !== 0);
+    const smallestUnitName = units.at(-1) as DurationUnitName;
 
-    if (pieces.length === 0) {
-        const smallestUnitName = units.at(-1) as DurationUnitName;
-
+    if (allPieces.length === 0) {
         return renderPiece({ unitCount: 0, unitName: smallestUnitName }, language, options);
+    }
+
+    // Like other pieces with a count of 0, pieces truncated to 0 aren't shown
+    let pieces = maxDecimalPoints === undefined ? allPieces : allPieces.filter((piece) => toFixed(piece.unitCount, maxDecimalPoints) !== 0);
+
+    // A nonzero duration whose pieces all truncate to 0 still gets its time adverb
+    if (pieces.length === 0) {
+        pieces = [{ unitCount: 0, unitName: smallestUnitName }];
     }
 
     const { conjunction, serialComma } = options;
@@ -310,7 +315,8 @@ const formatPieces = (allPieces: DurationPiece[], options: InternalOptions, ms: 
     }
 
     if (adverb) {
-        result = adverb.replace("%s", result);
+        // A replacer function, so "$&" in a decimal or digit replacement is inserted literally
+        result = adverb.replace("%s", () => result);
     }
 
     return result;

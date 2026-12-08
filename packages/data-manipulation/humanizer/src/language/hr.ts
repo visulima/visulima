@@ -39,15 +39,34 @@ const hrUnitMap: Record<string, keyof DurationUnitMeasures> = {
     tjedni: "w",
 } as const;
 
+// CLDR picks the form of a fraction by its fraction digits: 1,1 is "one", 1,2 is "few", 1,5 is "other"
+const getCroatianForm = (counter: number): number => {
+    if (Number.isInteger(counter)) {
+        return getSlavicForm(counter);
+    }
+
+    const fraction = Number(String(counter).split(".")[1]);
+
+    if (fraction % 10 === 1 && fraction % 100 !== 11) {
+        return 1;
+    }
+
+    if (fraction % 10 >= 2 && fraction % 10 <= 4 && (fraction % 100 < 12 || fraction % 100 > 14)) {
+        return 2;
+    }
+
+    return 0;
+};
+
 export const durationLanguage: DurationLanguage = createDurationLanguage(
-    (counter) => ["godina", "godina", "godine"][getSlavicForm(counter)] as string,
-    (counter) => ["mjeseci", "mjesec", "mjeseca"][getSlavicForm(counter)] as string,
-    (counter) => ["tjedana", "tjedan", "tjedna"][getSlavicForm(counter)] as string,
-    (counter) => ["dana", "dan", "dana"][getSlavicForm(counter)] as string,
-    (counter) => ["sati", "sat", "sata"][getSlavicForm(counter)] as string,
-    (counter) => ["minuta", "minuta", "minute"][getSlavicForm(counter)] as string,
-    (counter) => ["sekundi", "sekunda", "sekunde"][getSlavicForm(counter)] as string,
-    (counter) => ["milisekundi", "milisekunda", "milisekunde"][getSlavicForm(counter)] as string,
+    (counter) => ["godina", "godina", "godine"][getCroatianForm(counter)] as string,
+    (counter) => ["mjeseci", "mjesec", "mjeseca"][getCroatianForm(counter)] as string,
+    (counter) => ["tjedana", "tjedan", "tjedna"][getCroatianForm(counter)] as string,
+    (counter) => ["dana", "dan", "dana"][getCroatianForm(counter)] as string,
+    (counter) => ["sati", "sat", "sata"][getCroatianForm(counter)] as string,
+    (counter) => ["minuta", "minuta", "minute"][getCroatianForm(counter)] as string,
+    (counter) => ["sekundi", "sekunda", "sekunde"][getCroatianForm(counter)] as string,
+    (counter) => ["milisekundi", "milisekunda", "milisekunde"][getCroatianForm(counter)] as string,
     "za %s",
     "prije %s",
     ",", // decimal separator

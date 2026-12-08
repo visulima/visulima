@@ -40,7 +40,8 @@ const getArabicForm = (counter: number): number => {
 
     const lastTwoDigits = counter % 100;
 
-    if (lastTwoDigits > 2 && lastTwoDigits < 11) {
+    // CLDR "few" covers integers only; a fraction such as 103.5 is "other"
+    if (Number.isInteger(counter) && lastTwoDigits > 2 && lastTwoDigits < 11) {
         return 2;
     }
 

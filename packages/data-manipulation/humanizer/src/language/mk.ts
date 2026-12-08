@@ -33,8 +33,12 @@ const mkUnitMap: Record<string, keyof DurationUnitMeasures> = {
     часа: "h",
 } as const;
 
-// CLDR "one": integer counts ending in 1 but not in 11 (1, 21, 101; not 11, 111)
-const isSingular = (counter: number): boolean => Number.isInteger(counter) && counter % 10 === 1 && counter % 100 !== 11;
+// CLDR "one": counts whose integer digits, or fraction digits, end in 1 but not in 11 (1, 21, 101; not 11, 111; 1,1 and 2,21; not 1,11)
+const isSingular = (counter: number): boolean => {
+    const digits = Number.isInteger(counter) ? counter : Number(String(counter).split(".")[1]);
+
+    return digits % 10 === 1 && digits % 100 !== 11;
+};
 
 export const durationLanguage: DurationLanguage = createDurationLanguage(
     (counter) => (isSingular(counter) ? "година" : "години"),
