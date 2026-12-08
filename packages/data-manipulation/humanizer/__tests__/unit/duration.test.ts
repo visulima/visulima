@@ -365,6 +365,53 @@ describe(duration, () => {
         expect(duration(5_400_001, { largest: 1, ...options })).toBe("1.5 hours");
         expect(duration(5_400_001, { largest: 2, ...options })).toBe("1 hour, 30 minutes");
     });
+
+    it("should hide units truncated to 0 with the \"maxDecimalPoints\" option", () => {
+        expect.assertions(3);
+
+        const units: DurationUnitName[] = ["h", "m"];
+
+        expect(duration(3_600_100, { maxDecimalPoints: 1, units })).toBe("1 hour");
+        expect(duration(3_603_000, { maxDecimalPoints: 2, units })).toBe("1 hour, 0.05 minutes");
+        expect(duration(100, { maxDecimalPoints: 1, units: ["m"] })).toBe("0 minutes");
+    });
+
+    it("should pluralize based on the count rendered by the \"maxDecimalPoints\" option", () => {
+        expect.assertions(5);
+
+        expect(duration(1500, { maxDecimalPoints: 0 })).toBe("1 second");
+        expect(duration(1005, { maxDecimalPoints: 0 })).toBe("1 second");
+        expect(duration(2500, { maxDecimalPoints: 0 })).toBe("2 seconds");
+        expect(duration(2500, { maxDecimalPoints: 2 })).toBe("2.5 seconds");
+        expect(duration(1500, { language: deDurationLanguage, maxDecimalPoints: 0 })).toBe("1 Sekunde");
+    });
+
+    it("should insert a decimal separator literally", () => {
+        expect.assertions(10);
+
+        for (const decimal of ["!!", "$$", "$&", "$`", "$'"]) {
+            expect(duration(1250, { decimal })).toBe(`1${decimal}25 seconds`);
+            expect(duration(1000, { decimal })).toBe("1 second");
+        }
+    });
+
+    it("should keep exponent characters when replacing digits", () => {
+        expect.assertions(1);
+
+        const digitReplacements = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] as DurationDigitReplacements;
+
+        expect(duration(1.15e24, { digitReplacements, units: ["s"] })).toBe("1.15e+21 seconds");
+    });
+
+    it("should round half a month up when folding smaller units into months", () => {
+        expect.assertions(3);
+
+        const options: DurationOptions = { largest: 1, round: true, units: ["mo", "w", "d", "h"] };
+
+        expect(duration(11_833_857_000 - 1, options)).toBe("4 months");
+        expect(duration(11_833_857_000, options)).toBe("5 months");
+        expect(duration(11_833_857_000 + 1, options)).toBe("5 months");
+    });
 });
 
 describe(parseDuration, () => {

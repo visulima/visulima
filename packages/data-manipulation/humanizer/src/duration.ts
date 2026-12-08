@@ -72,17 +72,19 @@ const renderPiece = ({ unitCount, unitName }: DurationPiece, language: DurationL
     const countString = normalizedUnitCount.toString();
 
     // eslint-disable-next-line no-underscore-dangle
-    if (!language._hideCountIf2 || unitCount !== 2) {
+    if (!language._hideCountIf2 || normalizedUnitCount !== 2) {
         if (digitReplacements) {
             formattedCount = "";
 
             for (const char of countString) {
-                // `char` should always be 0-9 at this point.
+                // A large count prints in exponent notation ("1e+21"); keep characters that aren't digits.
+                const replacement = char === "." ? decimal : digitReplacements[Number(char)];
 
-                formattedCount += char === "." ? decimal : (digitReplacements[char as keyof typeof digitReplacements] as string);
+                formattedCount += replacement ?? char;
             }
         } else {
-            formattedCount = countString.replace(".", decimal);
+            // A replacer function, so a decimal such as "$&" is inserted literally
+            formattedCount = countString.replace(".", () => decimal);
         }
     } else {
         formattedCount = "";
@@ -92,12 +94,12 @@ const renderPiece = ({ unitCount, unitName }: DurationPiece, language: DurationL
     let word = languageWord as string;
 
     if (typeof languageWord === "function") {
-        word = languageWord(unitCount);
+        word = languageWord(normalizedUnitCount);
     }
 
     // Never add a spacer if the count is hidden
     // eslint-disable-next-line no-underscore-dangle
-    if (language._hideCountIf2 && unitCount === 2) {
+    if (language._hideCountIf2 && normalizedUnitCount === 2) {
         spacer = "";
     }
 
@@ -164,17 +166,21 @@ const getPieces = (ms: number, options: InternalOptions): DurationPiece[] => {
 
             // "Take" the rest of the units into this one.
             if (unitsRemainingBeforeRound === 0) {
+                // Sum the smaller units in milliseconds and divide once: adding each fraction
+                // separately accumulates enough error to round an exact half down.
+                let smallerUnitsMs = 0;
+
                 // eslint-disable-next-line @typescript-eslint/naming-convention,no-underscore-dangle,no-plusplus
                 for (let index_ = index + 1; index_ < units.length; index_++) {
                     // eslint-disable-next-line no-underscore-dangle
                     const smallerUnitName = units[index_] as DurationUnitName;
 
-                    const smallerUnitCount = unitCounts[smallerUnitName] as number;
-
-                    unitCounts[unitName] = (unitCounts[unitName] ?? 0) + (smallerUnitCount * unitMeasures[smallerUnitName]) / unitMeasures[unitName];
+                    smallerUnitsMs += (unitCounts[smallerUnitName] as number) * unitMeasures[smallerUnitName];
 
                     unitCounts[smallerUnitName] = 0;
                 }
+
+                unitCounts[unitName] = unitCount + smallerUnitsMs / unitMeasures[unitName];
 
                 break;
             }
@@ -258,8 +264,11 @@ const getPieces = (ms: number, options: InternalOptions): DurationPiece[] => {
     return result;
 };
 
-const formatPieces = (pieces: DurationPiece[], options: InternalOptions, ms: number): string => {
-    const { language, units } = options;
+const formatPieces = (allPieces: DurationPiece[], options: InternalOptions, ms: number): string => {
+    const { language, maxDecimalPoints, units } = options;
+
+    // Like other pieces with a count of 0, pieces truncated to 0 aren't shown
+    const pieces = maxDecimalPoints === undefined ? allPieces : allPieces.filter((piece) => toFixed(piece.unitCount, maxDecimalPoints) !== 0);
 
     if (pieces.length === 0) {
         const smallestUnitName = units.at(-1) as DurationUnitName;
