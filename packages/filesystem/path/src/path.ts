@@ -31,6 +31,45 @@ const DRIVE_ROOT_RE = /^([A-Z]:)\/$/i;
 const EXTNAME_RE = /[^/](\.[^./]+)$/;
 const PATH_ROOT_RE = /^[/\\]|^[a-z]:[/\\]/i;
 const TRAILING_SLASH_RE = /\/$/;
+// "." and ".." are path segments, never a server or share name
+const UNC_SHARE_ROOT_RE = /^\/\/(?!\.\.?(?:\/|$))[^/]+\/(?!\.\.?(?:\/|$))[^/]+$/;
+// Exactly two leading slashes; "//./" and "//?/" are Windows device paths, not shares
+const UNC_START_RE = /^\/\/(?!\/|[.?](?:\/|$))/;
+
+/**
+ * Splits a UNC path into its "//server/share" root and the rest. Empty and "."
+ * segments before the share are skipped, so "//server//share" and
+ * "//server/./share" name the same share. A ".." there leaves no root.
+ */
+const splitUncRoot = (path: string): { rest: string; root: string } | undefined => {
+    if (!UNC_START_RE.test(path)) {
+        return undefined;
+    }
+
+    const names: string[] = [];
+    let index = 2;
+
+    while (names.length < 2 && index <= path.length) {
+        const end = path.indexOf("/", index);
+        const segment = end === -1 ? path.slice(index) : path.slice(index, end);
+
+        if (segment === "..") {
+            return undefined;
+        }
+
+        if (segment !== "" && segment !== ".") {
+            names.push(segment);
+        }
+
+        index = end === -1 ? path.length + 1 : end + 1;
+    }
+
+    if (names.length < 2) {
+        return undefined;
+    }
+
+    return { rest: path.slice(index - 1), root: `//${names[0] as string}/${names[1] as string}` };
+};
 
 /**
  * The working directory used to anchor relative {@link resolve} calls.
@@ -171,6 +210,7 @@ export const isAbsolute: typeof path.isAbsolute = (path: string): boolean => IS_
  * @param path The path to normalise.
  * @returns the normalised path.
  */
+// eslint-disable-next-line sonarjs/cognitive-complexity
 export const normalize: typeof path.normalize = function (path: string) {
     if (path.length === 0) {
         return ".";
@@ -183,6 +223,12 @@ export const normalize: typeof path.normalize = function (path: string) {
     const isUNCPath = UNC_REGEX.exec(path);
     const isPathAbsolute = isAbsolute(path);
     const trailingSeparator = path.at(-1) === "/";
+    const unc = splitUncRoot(path);
+
+    // As in resolve(), ".." cannot climb above a UNC path's "//server/share" root.
+    if (unc !== undefined) {
+        return [unc.root, normalizeString(unc.rest, false)].filter(Boolean).join("/") + (trailingSeparator ? "/" : "");
+    }
 
     // Normalize the path
     // eslint-disable-next-line no-param-reassign
@@ -263,6 +309,8 @@ export const resolve: typeof path.resolve = function (...arguments_) {
 
     let resolvedPath = "";
     let resolvedAbsolute = false;
+    let resolvedUNC: ReturnType<typeof splitUncRoot>;
+    let absolutePathLength = 0;
 
     // eslint-disable-next-line no-plusplus
     for (let index = arguments_.length - 1; index >= -1 && !resolvedAbsolute; index--) {
@@ -275,10 +323,21 @@ export const resolve: typeof path.resolve = function (...arguments_) {
 
         resolvedPath = `${path}/${resolvedPath}`;
         resolvedAbsolute = isAbsolute(path);
+        resolvedUNC = resolvedAbsolute ? splitUncRoot(path) : undefined;
+        absolutePathLength = path.length;
     }
 
     // At this point the path should be resolved to a full absolute path, but
     // handle relative paths to be safe (might happen when process.cwd() fails)
+
+    // A UNC path keeps its "//server/share" root (like node:path win32), so
+    // resolve("//server/share/dist") does not turn into a local "/server/...",
+    // and ".." cannot climb above the share onto a different one.
+    if (resolvedUNC !== undefined) {
+        const tail = normalizeString(resolvedUNC.rest + resolvedPath.slice(absolutePathLength), false);
+
+        return tail.length > 0 ? `${resolvedUNC.root}/${tail}` : resolvedUNC.root;
+    }
 
     // Normalize the path
     resolvedPath = normalizeString(resolvedPath, !resolvedAbsolute);
@@ -323,8 +382,24 @@ export const extname: typeof path.extname = function (p) {
  * @returns the relative path from the source to the target.
  */
 export const relative: typeof path.relative = function (from: string, to: string): string {
-    const splitFrom = resolve(from).replace(ROOT_FOLDER_RE, "$1").replace(DRIVE_ROOT_RE, "$1").split("/");
-    const splitTo = resolve(to).replace(ROOT_FOLDER_RE, "$1").replace(DRIVE_ROOT_RE, "$1").split("/");
+    const resolvedFrom = resolve(from);
+    let resolvedTo = resolve(to);
+    const fromUncRoot = splitUncRoot(resolvedFrom)?.root;
+    const toUncRoot = splitUncRoot(resolvedTo)?.root;
+
+    // Like different drive letters, a path on another UNC share (or off UNC
+    // entirely) has no relative route, so the absolute target is returned.
+    // Server and share names are case-insensitive, as on Windows.
+    if (fromUncRoot?.toLowerCase() !== toUncRoot?.toLowerCase()) {
+        return resolvedTo;
+    }
+
+    if (fromUncRoot !== undefined && toUncRoot !== undefined) {
+        resolvedTo = fromUncRoot + resolvedTo.slice(toUncRoot.length);
+    }
+
+    const splitFrom = resolvedFrom.replace(ROOT_FOLDER_RE, "$1").replace(DRIVE_ROOT_RE, "$1").split("/");
+    const splitTo = resolvedTo.replace(ROOT_FOLDER_RE, "$1").replace(DRIVE_ROOT_RE, "$1").split("/");
 
     // Different windows drive letters
     if ((splitTo[0] as string)[1] === ":" && (splitFrom[0] as string)[1] === ":" && splitFrom[0] !== splitTo[0]) {
@@ -354,7 +429,17 @@ export const relative: typeof path.relative = function (from: string, to: string
  * @returns the directory portion of the path.
  */
 export const dirname: typeof path.dirname = (path: string) => {
-    const normalized = normalizeWindowsPath(path).replace(TRAILING_SLASH_RE, "");
+    const stripped = normalizeWindowsPath(path).replace(TRAILING_SLASH_RE, "");
+    const unc = splitUncRoot(stripped);
+    // The canonical UNC spelling, so the walk up reaches parse().root
+    const normalized = unc === undefined ? stripped : unc.root + unc.rest;
+
+    // "//server/share/" is the root of a UNC path, so it is its own parent.
+    // Like "C:/", it keeps its trailing slash so it equals parse().root.
+    if (UNC_SHARE_ROOT_RE.test(normalized)) {
+        return `${normalized}/`;
+    }
+
     const lastSlash = normalized.lastIndexOf("/");
 
     // No separator: the whole input is a single segment, so there is no
@@ -367,7 +452,7 @@ export const dirname: typeof path.dirname = (path: string) => {
 
     // A bare drive letter parent (e.g. "C:" from "C:/temp") keeps its trailing
     // slash to mirror the previous split/join behaviour.
-    if (DRIVE_LETTER_RE.test(parent)) {
+    if (DRIVE_LETTER_RE.test(parent) || UNC_SHARE_ROOT_RE.test(parent)) {
         return `${parent}/`;
     }
 
@@ -428,13 +513,17 @@ export const basename: typeof path.basename = (path: string, extension?: string)
  */
 export const parse: typeof path.parse = function (p: string): path.ParsedPath {
     // The root of the path such as '/' or 'c:\'
-    const root = PATH_ROOT_RE.exec(p)?.[0]?.replaceAll("\\", "/") ?? "";
-    const base = basename(p);
+    const unc = splitUncRoot(normalizeWindowsPath(p));
+    // A UNC path is read in its canonical spelling, so "//server//share/a" keeps the share in dir
+    const path = unc === undefined ? p : unc.root + unc.rest;
+    const root = unc === undefined ? PATH_ROOT_RE.exec(p)?.[0]?.replaceAll("\\", "/") ?? "" : `${unc.root}/`;
+    // A bare share root has no file part, as in node's win32 parse().
+    const base = unc?.rest.replace(TRAILING_SLASH_RE, "") === "" ? "" : basename(path);
     const extension = extname(base);
 
     return {
         base,
-        dir: dirname(p),
+        dir: dirname(path),
         ext: extension,
         name: base.slice(0, base.length - extension.length),
         root,
