@@ -122,9 +122,10 @@ Output:
 #### Multiple Header Rows
 
 Pass an array of rows to `setHeaders` to render more than one header row, for
-example a title above the column labels. A header row with a single cell spans
-every column on its own, so `colSpan` is only needed when the title should
-cover part of the table:
+example a title above the column labels. A header row with a single cell always
+spans every column, even if the cell sets a smaller `colSpan`. To cover only
+part of the table, give the row more than one cell and set `colSpan` on the
+title, e.g. `[{ colSpan: 2, content: "Inventory" }, "Location"]`:
 
 ```typescript
 import { createTable } from "@visulima/tabular";

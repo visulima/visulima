@@ -485,6 +485,41 @@ describe("table core functionality", () => {
         expect(autoSpanTable.toString()).toBe(table.toString());
     });
 
+    it("should widen a smaller colSpan on a single-cell header row to every column", () => {
+        expect.assertions(2);
+
+        const singleCell = createTable();
+
+        singleCell.setHeaders([[{ colSpan: 2, content: "Inventory", hAlign: "center" }], ["Item", "Stock", "Aisle"]]);
+        singleCell.addRows(["Bolts", 12, "A2"]);
+
+        expect(singleCell.toString()).toMatchInlineSnapshot(`
+            "┌───────────────────────┐
+            │       Inventory       │
+            ├───────┬───────┬───────┤
+            │ Item  │ Stock │ Aisle │
+            ├───────┼───────┼───────┤
+            │ Bolts │ 12    │ A2    │
+            └───────┴───────┴───────┘"
+        `);
+
+        // A partial-width title needs a second cell in the same header row.
+        const multiCell = createTable();
+
+        multiCell.setHeaders([[{ colSpan: 2, content: "Inventory", hAlign: "center" }, "Location"], ["Item", "Stock", "Aisle"]]);
+        multiCell.addRows(["Bolts", 12, "A2"]);
+
+        expect(multiCell.toString()).toMatchInlineSnapshot(`
+            "┌───────────────┬──────────┐
+            │   Inventory   │ Location │
+            ├───────┬───────┼──────────┤
+            │ Item  │ Stock │ Aisle    │
+            ├───────┼───────┼──────────┤
+            │ Bolts │ 12    │ A2       │
+            └───────┴───────┴──────────┘"
+        `);
+    });
+
     it("should handle word wrapping with terminal width constraints", () => {
         expect.assertions(1);
 
