@@ -104,10 +104,10 @@ runTest("basename", basename, [
 runTest("dirname", dirname, {
     "./myfile.html": ".",
     ".\\myfile.html": ".",
-    // UNC: the share root is its own dirname.
-    "//server/share": "//server/share",
-    "//server/share/": "//server/share",
-    "//server/share/dist": "//server/share",
+    // UNC: the share root is its own dirname and, like "C:/", keeps its slash.
+    "//server/share": "//server/share/",
+    "//server/share/": "//server/share/",
+    "//server/share/dist": "//server/share/",
     "/temp/": "/",
     "/temp/myfile.html": "/temp",
 
@@ -382,7 +382,32 @@ runTest("resolve", resolve, [
     ["//server/share/dist", "../x", "//server/share/x"],
     ["//server/share/a", "./b", "//server/share/a/b"],
     ["//server/share/", "//server/share"],
+    // ".." cannot climb above the share root onto another share.
+    ["//server/share", "../other/file", "//server/share/other/file"],
+    ["//server/share/a/../../..", "//server/share"],
+    // Three or more leading slashes are a local root, not a UNC host.
+    ["///server/share/dist", "/server/share/dist"],
+    [String.raw`\\\server\share`, "/server/share"],
 ]);
+
+describe("dirname walk on a UNC path", () => {
+    it("reaches parse().root so upward searches terminate", () => {
+        expect.assertions(2);
+
+        const start = "//server/share/a/b";
+        const { root } = parse(start);
+        let directory = start;
+        let steps = 0;
+
+        while (directory !== root && steps < 10) {
+            directory = dirname(directory);
+            steps += 1;
+        }
+
+        expect(root).toBe("//server/share/");
+        expect(directory).toBe(root);
+    });
+});
 
 describe("resolve with a UNC working directory", () => {
     afterEach(() => {
@@ -395,6 +420,14 @@ describe("resolve with a UNC working directory", () => {
         vi.spyOn(process, "cwd").mockReturnValue(String.raw`\\server\share\proj`);
 
         expect(resolve("dist")).toBe("//server/share/proj/dist");
+    });
+
+    it("does not climb above the share root of process.cwd()", () => {
+        expect.assertions(1);
+
+        vi.spyOn(process, "cwd").mockReturnValue(String.raw`\\server\share`);
+
+        expect(resolve("../../other/file")).toBe("//server/share/other/file");
     });
 });
 
