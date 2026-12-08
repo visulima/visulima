@@ -614,6 +614,119 @@ describe("parses tsconfig", () => {
 
             expect(parsedTsconfig.exclude).toStrictEqual([join(distribution, "dist")]);
         });
+
+        it("adds the overriding outDir, not the inherited one", async () => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "base.json"), {
+                compilerOptions: {
+                    outDir: "dist",
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                compilerOptions: {
+                    outDir: "build",
+                },
+                extends: "./base.json",
+            });
+
+            const parsedTsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(parsedTsconfig.exclude).toStrictEqual([join(distribution, "build")]);
+        });
+
+        it("adds outDir and declarationDir across extends", async () => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "base.json"), {
+                compilerOptions: {
+                    declaration: true,
+                    declarationDir: "types",
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                compilerOptions: {
+                    outDir: "build",
+                },
+                extends: "./base.json",
+            });
+
+            const parsedTsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(parsedTsconfig.exclude).toStrictEqual([join(distribution, "build"), join(distribution, "types")]);
+        });
+
+        it("adds output directories from nested configs relative to the root", async () => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "base", "tsconfig.json"), {
+                compilerOptions: {
+                    declarationDir: "types",
+                    outDir: "dist",
+                },
+            });
+            writeJsonSync(join(distribution, "intermediate", "tsconfig.json"), {
+                compilerOptions: {
+                    outDir: "build",
+                },
+                extends: "../base/tsconfig.json",
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                extends: "./intermediate/tsconfig.json",
+            });
+
+            const parsedTsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(parsedTsconfig.exclude).toStrictEqual([join(distribution, "intermediate", "build"), join(distribution, "base", "types")]);
+        });
+
+        it("adds output directories from the last extended config", async () => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "first", "tsconfig.json"), {
+                compilerOptions: {
+                    outDir: "dist",
+                },
+            });
+            writeJsonSync(join(distribution, "second", "tsconfig.json"), {
+                compilerOptions: {
+                    declarationDir: "types",
+                    outDir: "build",
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                extends: ["./first/tsconfig.json", "./second/tsconfig.json"],
+            });
+
+            const parsedTsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+
+            expect(parsedTsconfig.exclude).toStrictEqual([join(distribution, "second", "build"), join(distribution, "second", "types")]);
+        });
+
+        // TS 5.4's `--showConfig` does not auto-add the extends-resolved `outDir`
+        // to `exclude`; that rendering settled at 5.5.
+        it.runIf(tsAtLeast(5, 5))("matches tsc when overriding an inherited outDir", async () => {
+            expect.assertions(1);
+
+            writeJsonSync(join(distribution, "base.json"), {
+                compilerOptions: {
+                    outDir: "dist",
+                },
+            });
+            writeJsonSync(join(distribution, "tsconfig.json"), {
+                compilerOptions: {
+                    outDir: "build",
+                },
+                extends: "./base.json",
+            });
+
+            const parsedTsconfig = readTsConfig(join(distribution, "tsconfig.json"));
+            const expectedTsconfig = await getTscTsconfig(distribution);
+
+            delete expectedTsconfig.files;
+
+            expect(parsedTsconfig).toStrictEqual(expectedTsconfig);
+        });
     });
 
     describe("enum case normalization", () => {
