@@ -1043,8 +1043,8 @@ catalogs:
       specifier: 16.4.6
       version: 16.4.6
     nitro:
-      specifier: 3.0.260311-beta
-      version: 3.0.260311-beta
+      specifier: 3.0.260903-beta
+      version: 3.0.260903-beta
     nodemailer:
       specifier: 10.4.0
       version: 10.4.0
@@ -1634,7 +1634,7 @@ overrides:
   follow-redirects@1: '>=1.16.2 <2'
   joi@18: '>=18.3.1 <19'
   joi@<18.3.1: '>=18.3.1'
-  node-forge@1: '>=1.4.3 <2'
+  node-forge@1: '>=1.4.4 <2'
   glob@11: '>=14.0.6 <15'
   glob@13: '>=14.0.6 <15'
   glob@14: '>=14.0.6 <15'
@@ -3584,7 +3584,7 @@ importers:
         version: 6.0.3
       unstorage:
         specifier: ^1.17.6
-        version: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
+        version: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.4.2)(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
       vitest:
         specifier: catalog:test
         version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(jsdom@31.0.0(@noble/hashes@1.8.0))(msw@3.0.4(@types/node@26.6.6)(graphql@16.14.2)(supports-color@10.2.2)(typescript@6.0.3)(vite@7.3.7(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@7.3.7(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -6261,7 +6261,7 @@ importers:
         version: 6.0.3
       unstorage:
         specifier: ^1.17.6
-        version: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
+        version: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.4.2)(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
       vitest:
         specifier: catalog:test
         version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(jsdom@31.0.0(@noble/hashes@1.8.0))(msw@3.0.4(@types/node@26.6.6)(graphql@16.14.2)(supports-color@10.2.2)(typescript@6.0.3)(vite@7.3.7(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@7.3.7(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -6361,7 +6361,7 @@ importers:
         version: 1.1.0
       '@solidjs/start':
         specifier: catalog:frontend
-        version: 2.2.2(@solidjs/router@1.0.1(solid-js@1.9.18))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0))(crossws@0.4.12(srvx@1.0.8))(solid-js@1.9.18)(supports-color@10.2.2)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+        version: 2.2.2(@solidjs/router@1.0.1(solid-js@1.9.18))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0))(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2)(solid-js@1.9.18)(supports-color@10.2.2)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@supabase/storage-js':
         specifier: 2.117.2
         version: 2.117.2
@@ -6514,7 +6514,7 @@ importers:
         version: 6.0.3
       uploadthing:
         specifier: 7.7.4
-        version: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
+        version: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
       vitest:
         specifier: catalog:test
         version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(jsdom@31.0.0(@noble/hashes@1.8.0))(msw@3.0.4(@types/node@26.6.6)(graphql@16.14.2)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -6586,7 +6586,7 @@ importers:
         version: 4.0.6(3368fa8e87417348740fd4bd7f861f61)
       '@visulima/storage':
         specifier: 2.0.34
-        version: 2.0.34(692ff036acf00516170c0d405c7f7681)
+        version: 2.0.34(a10505ca6b49adc61b2da6eec18073aa)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
@@ -6666,7 +6666,7 @@ importers:
         specifier: '>=1.9.18'
         version: 1.9.18
       svelte:
-        specifier: ^5.55.7
+        specifier: '>=5.55.7'
         version: 5.56.8(@typescript-eslint/types@8.72.2)
       svelte-eslint-parser:
         specifier: catalog:lint
@@ -6746,7 +6746,7 @@ importers:
         version: link:../..
       nuxt:
         specifier: catalog:prod
-        version: 4.6.4(9379e86e36135fd3467325efda23f9c9)
+        version: 4.6.4(4f028f6ce66f49cfd61247c004197d22)
       vue:
         specifier: catalog:frontend
         version: 3.5.45(typescript@6.0.3)
@@ -6808,7 +6808,7 @@ importers:
         version: 1.0.1(solid-js@1.9.18)
       '@solidjs/start':
         specifier: catalog:frontend
-        version: 2.2.2(@solidjs/router@1.0.1(solid-js@1.9.18))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0))(crossws@0.4.12(srvx@1.0.8))(solid-js@1.9.18)(supports-color@10.2.2)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+        version: 2.2.2(@solidjs/router@1.0.1(solid-js@1.9.18))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0))(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2)(solid-js@1.9.18)(supports-color@10.2.2)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@visulima/storage':
         specifier: workspace:*
         version: link:../../../storage
@@ -6820,7 +6820,7 @@ importers:
         version: 1.9.18
       vinxi:
         specifier: catalog:prod
-        version: 0.5.11(39ccee5673a80476724cd4131204a8aa)
+        version: 0.5.11(80bdd67cd3ab0f2b264c6dafbec5ab74)
 
   packages/storage/storage-client/examples/svelte-kit:
     dependencies:
@@ -6869,7 +6869,7 @@ importers:
         version: link:../..
       nitro:
         specifier: catalog:prod
-        version: 3.0.260311-beta(@electric-sql/pglite@0.5.16)(@netlify/runtime@4.1.29(supports-color@10.2.2))(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(mysql2@3.24.6(@types/node@26.6.6))(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(wrangler@4.159.0(@cloudflare/workers-types@5.20261109.1)(@types/node@26.6.6))
+        version: 3.0.260903-beta
       react:
         specifier: 19.2.6
         version: 19.2.6
@@ -9395,7 +9395,7 @@ importers:
         version: 6.0.3
       unstorage:
         specifier: ^1.17.6
-        version: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
+        version: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.4.2)(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
       vitest:
         specifier: catalog:test
         version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(jsdom@31.0.0(@noble/hashes@1.8.0))(msw@3.0.4(@types/node@26.6.6)(graphql@16.14.2)(supports-color@10.2.2)(typescript@6.0.3)(vite@7.3.7(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@7.3.7(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -12294,10 +12294,6 @@ packages:
     resolution: {integrity: sha512-/goB9weWRhRPCjWesJTTg21I9PAtpGAsQKQQpux0PHXo5keIiYNg15xmak6/lF/hLDbfzMtUJYEB+c+kmJwzew==}
     engines: {node: '>=22.12.0'}
 
-  '@netlify/cache@3.4.10':
-    resolution: {integrity: sha512-B5qa6F0MjSddNzqcdavVmGjBCYsxhviRNhAxIvKF0igxzvLM5QWkn/bJlaxVWVgJ3fyZgtwrno4OXrMxOspMMw==}
-    engines: {node: '>=20.6.1'}
-
   '@netlify/dev-utils@5.0.0':
     resolution: {integrity: sha512-ICAsnvbJW9Dv9PGfmJGdjMBsX6uXdJxrA76QE3l3rnGKL5ZcyaA2cJZXacdEmE2ZmtkiVhEJogM15a9nK/ZxDw==}
     engines: {node: ^18.14.0 || >=20}
@@ -12321,14 +12317,6 @@ packages:
   '@netlify/runtime-utils@3.0.1':
     resolution: {integrity: sha512-PythjseqdFTvaTK28IiRZ/w0YOZKgyBDxiXuCNEwCBxidnKZ7najsOMtstwwzmsRtfHbmXHOB5NLaGCnvnvBTg==}
     engines: {node: '>=22.12.0'}
-
-  '@netlify/runtime@4.1.29':
-    resolution: {integrity: sha512-5A0iiE5QHmeSQbXrdjLOnYhnhWP7t45oSVNyK8chLUUvVP6CjaT6N/pfIAT0dt8W4yiVLNWg6FHRgnXDQvIPVg==}
-    engines: {node: '>=20.6.1'}
-
-  '@netlify/types@2.8.0':
-    resolution: {integrity: sha512-8/g0Pt6y6wXj5Ia5eeYLiXhRfWeqZXGXpGFeCiiQdUOem+FPtXdA4+YdGxqzWc7D0AvptKSO01KGeeVWHSu8Kg==}
-    engines: {node: ^18.14.0 || >=20}
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -17488,28 +17476,6 @@ packages:
       smol-toml:
         optional: true
 
-  '@visulima/fs@7.0.2':
-    resolution: {integrity: sha512-1nLHDw5mlC4/WjPq9+oQKnADgAWgHRGcuUjWeM2cipmgEoydwMSAdYeH+SNhIigDuwXfplRacsD1OiydTvgcgA==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
-    peerDependencies:
-      '@visulima/yaml': 2.0.0
-      ini: ^7.0.0
-      json5: ^2.2.3
-      jsonc-parser: ^3.3.1
-      smol-toml: '>=1.8.1 <2'
-    peerDependenciesMeta:
-      '@visulima/yaml':
-        optional: true
-      ini:
-        optional: true
-      json5:
-        optional: true
-      jsonc-parser:
-        optional: true
-      smol-toml:
-        optional: true
-
   '@visulima/humanizer@4.0.0':
     resolution: {integrity: sha512-Dbhl014aZogk8EEgoeyf/T7avL+0mHFaak+Ts1oSkqNlcNqFnfuxKossoDOVN40IFMkQt4CaFFPAvkM4oEFC2A==}
     engines: {node: ^22.14.0 || >=24.10.0}
@@ -17731,11 +17697,6 @@ packages:
 
   '@visulima/path@5.0.0':
     resolution: {integrity: sha512-4OBtMLJYmAWPHMxqpC2yijvdq1DLyX8aiG5H/qQLBHaeh7H2vCDGamXGA3hi9zvcA7NULAXpgLjQIHHgt5p1eQ==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
-
-  '@visulima/path@5.0.1':
-    resolution: {integrity: sha512-SkjjMmf3gwWuFrNZH/WEwxJ/WrlU3R2R9lRuRO4eDqHo6bXqM6OYakK2VNocLM5i3RkSwNMs/VZKg5F5RwnJZg==}
     engines: {node: ^22.14.0 || >=24.10.0}
     os: [darwin, linux, win32]
 
@@ -20350,6 +20311,9 @@ packages:
       sqlite3:
         optional: true
 
+  db0@0.4.2:
+    resolution: {integrity: sha512-OCBz+HiE8NgfQdlvvNrzdE+4RhmoAV3QnkxOhLU40bQH/N1msRwmPBvVyXmCUDmjhDl1+t4CFcSCccmi5jf+VQ==}
+
   debug@2.6.9:
     resolution: {integrity: sha512-bC7ElrdJaJnPbAP+1EotYvqZsb3ecl5wi6Bfi6BJTUcNowp6cvspg0jXznRTKDjm/E7AdgFBVeAPVMNcKGsHMA==}
     peerDependencies:
@@ -20910,23 +20874,9 @@ packages:
     resolution: {integrity: sha512-dtJUTepzMW3Lm/NPxRf3wP4642UWhjL2sQxc+ym2YMj1m/H2zDNQOlezafzkHwn6sMstjHTwG6iQQsctDW/b1A==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
-  env-runner@0.1.16:
-    resolution: {integrity: sha512-2LRJM4P2KLX6J83QZZrMqvgCDt/D5ea7wPcI3yYiy5cG/9rX5QwdwZFx0D7ktWnjdRyZxYjttGGorb5nFqb1CA==}
+  env-runner@0.2.3:
+    resolution: {integrity: sha512-S8EFBKyznRwPVwayK187cYjvnpgC92xy+q0BIF++V965pfjMVVRbQ/HoTYGA/1EHmZ7E68k6Heq+4WnvVhOL5w==}
     hasBin: true
-    peerDependencies:
-      '@netlify/runtime': ^4.1.23
-      '@vercel/queue': '>=0.2.0'
-      miniflare: ^4.20260515.0
-      wrangler: ^4.0.0
-    peerDependenciesMeta:
-      '@netlify/runtime':
-        optional: true
-      '@vercel/queue':
-        optional: true
-      miniflare:
-        optional: true
-      wrangler:
-        optional: true
 
   environment@1.1.0:
     resolution: {integrity: sha512-xUtoPkMggbz0MPyPiIWr1Kp4aeWJjDZ6SMvURhimjdZgsRuDplF5/s9hcgGhyXMhs+6vpnuoiZ2kFiu3FMnS8Q==}
@@ -25527,33 +25477,10 @@ packages:
   nise@6.1.5:
     resolution: {integrity: sha512-SnRDPDBjxZZoU2n0+gzzLtSvo1OZo7j6jnbXsoh3AFxEGhaFU7ZF0TmefuKERq79wxR2U+MPn7ArW+Tl+clC3A==}
 
-  nitro@3.0.260311-beta:
-    resolution: {integrity: sha512-0o0fJ9LUh4WKUqJNX012jyieUOtMCnadkNDWr0mHzdraoHpJP/1CGNefjRyZyMXSpoJfwoWdNEZu2iGf35TUvQ==}
+  nitro@3.0.260903-beta:
+    resolution: {integrity: sha512-54gANPi62O8rfMvepiJUVuIzEIinYfpeHbebywlLxvVTgIYXDwSvpaU9Id+0sJOBjBx0wC1/CVYXJkH7SY+l0g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
-    peerDependencies:
-      dotenv: '*'
-      giget: '*'
-      jiti: ^2.6.1
-      rollup: 4.66.0
-      vite: ^7.3.5
-      xml2js: ^0.6.2
-      zephyr-agent: ^0.1.15
-    peerDependenciesMeta:
-      dotenv:
-        optional: true
-      giget:
-        optional: true
-      jiti:
-        optional: true
-      rollup:
-        optional: true
-      vite:
-        optional: true
-      xml2js:
-        optional: true
-      zephyr-agent:
-        optional: true
 
   nitropack@2.13.4:
     resolution: {integrity: sha512-tX7bT6zxNeMwkc6hxHiZeUoTOjVrcjoh1Z3cmxOlodIqjl4HISgqfGOmkWSayky3Nv9Z5+KQH52F8nmXJY5AAA==}
@@ -25635,8 +25562,8 @@ packages:
     resolution: {integrity: sha512-dRB78srN/l6gqWulah9SrxeYnxeddIG30+GOqK/9OlLVyLg3HPnr6SqOWTWOXKRwC2eGYCkZ59NNuSgvSrpgOA==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
-  node-forge@1.4.3:
-    resolution: {integrity: sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g==}
+  node-forge@1.4.4:
+    resolution: {integrity: sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==}
     engines: {node: '>= 6.13.0'}
 
   node-gyp-build-optional-packages@5.2.2:
@@ -26015,14 +25942,11 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  ocache@0.1.5:
-    resolution: {integrity: sha512-kNNnkkVQup/QDvmTz8Q84wc2ntiyoVHDxa6eHWKt5qdGAmFRBIxy83rxgCYEjW0x06UJ9E3P6VgM2yY4rOBH4w==}
+  ocache@0.3.2:
+    resolution: {integrity: sha512-wu82jmgyoORtWMBZy6PvyJ8dBhtaOOhCwfRnSKBRbnSLht/RqNUs5WUzOxw5/IikJLMC9e+s1ReReZm4XbrNoQ==}
 
   ofetch@1.5.1:
     resolution: {integrity: sha512-2W4oUZlVaqAPAil6FUg/difl6YhqhUR7x2eZY4bQCko22UXg3hptq9KLQdqFClV+Wu85UX7hNtdGTngi/1BxcA==}
-
-  ofetch@2.0.0-alpha.3:
-    resolution: {integrity: sha512-zpYTCs2byOuft65vI3z43Dd6iSdFbOZZLb9/d21aCpx2rGastVU9dOCv0lu4ykc1Ur1anAYjDi3SUvR0vq50JA==}
 
   ohash@2.0.12:
     resolution: {integrity: sha512-65S/5gk9YSsaRjcyf7Nfa6h/d3E8/1gslpXfI4W7Dxn/oap8IKRuNT5VXkLQ1YFKIEg4apRY4Pj6aiwFzrDdmw==}
@@ -28335,11 +28259,6 @@ packages:
   sql-escaper@1.5.1:
     resolution: {integrity: sha512-4toX5E1fQbBrpfXidaHnF0669nkAdETeIPTs2SUjxxD7RRIs9ICG4gtpmfc68JCEKehsdwLFqBu9VlQqZ1P1gg==}
     engines: {bun: '>=1.0.0', deno: '>=2.0.0', node: '>=12.0.0'}
-
-  srvx@0.11.22:
-    resolution: {integrity: sha512-LqZxxBDMKuMAZzFzJnDCkFOrs9MZQZr0LvHiO/SuSZVdQaXD7xQ5UWTUxheJrQPve1qk9MG2B/yttUvJxw8egQ==}
-    engines: {node: '>=20.16.0'}
-    hasBin: true
 
   srvx@0.12.8:
     resolution: {integrity: sha512-7k9HoDhluTlD7UJ+F+OopZoPZXB2J8f/5nW2VMLaB8KsSlZlRQxyyoX0hWEQCxB+F+3ZvB5QX3LqB6xSBRfxQQ==}
@@ -31527,7 +31446,7 @@ snapshots:
   '@anolilab/multi-semantic-release@4.6.3(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)':
     dependencies:
       '@semrel-extra/topo': 1.14.1
-      '@visulima/fs': 7.0.2(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       cosmiconfig: 10.0.1
       debug: 4.4.3(supports-color@10.2.2)
@@ -31562,7 +31481,7 @@ snapshots:
   '@anolilab/semantic-release-clean-package-json@5.5.29(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
       '@semantic-release/error': 4.0.0
-      '@visulima/fs': 7.0.2(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       detect-indent: 7.0.2
       type-fest: 5.10.0
@@ -31576,7 +31495,7 @@ snapshots:
   '@anolilab/semantic-release-clean-package-json@5.5.29(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
       '@semantic-release/error': 4.0.0
-      '@visulima/fs': 7.0.2(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       detect-indent: 7.0.2
       type-fest: 5.10.0
@@ -31592,7 +31511,7 @@ snapshots:
       '@actions/core': 3.0.1
       '@anolilab/rc': 4.0.9
       '@semantic-release/error': 4.0.0
-      '@visulima/fs': 7.0.2(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 5.0.43(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       debug: 4.4.3(supports-color@10.2.2)
@@ -31615,7 +31534,7 @@ snapshots:
       '@actions/core': 3.0.1
       '@anolilab/rc': 4.0.9
       '@semantic-release/error': 4.0.0
-      '@visulima/fs': 7.0.2(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 5.0.43(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       debug: 4.4.3(supports-color@10.2.2)
@@ -34848,11 +34767,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@netlify/cache@3.4.10':
-    dependencies:
-      '@netlify/runtime-utils': 2.3.0
-    optional: true
-
   '@netlify/dev-utils@5.0.0':
     dependencies:
       '@whatwg-node/server': 0.11.0
@@ -34908,19 +34822,6 @@ snapshots:
     optional: true
 
   '@netlify/runtime-utils@3.0.1': {}
-
-  '@netlify/runtime@4.1.29(supports-color@10.2.2)':
-    dependencies:
-      '@netlify/blobs': 10.7.13(supports-color@10.2.2)
-      '@netlify/cache': 3.4.10
-      '@netlify/runtime-utils': 2.3.0
-      '@netlify/types': 2.8.0
-    transitivePeerDependencies:
-      - supports-color
-    optional: true
-
-  '@netlify/types@2.8.0':
-    optional: true
 
   '@next/env@16.4.6': {}
 
@@ -35052,7 +34953,7 @@ snapshots:
       pkg-types: 2.4.0
       semver: 7.8.5
 
-  '@nuxt/devtools@3.4.2(9935d045952cfb1c930735bed28994ce)':
+  '@nuxt/devtools@3.4.2(a671176bc80f9f5f4697095d105db821)':
     dependencies:
       '@nuxt/devtools-kit': 3.4.2(magic-string@1.4.5)(magicast@0.5.4)(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@nuxt/devtools-wizard': 3.4.2
@@ -35082,7 +34983,7 @@ snapshots:
       sirv: 3.0.2
       structured-clone-es: 2.0.1
       tinyglobby: 0.2.17(patch_hash=3dc68a89992573038dda3690f1e942d721bae88f0c4677029007794e6eae453d)
-      unstorage: 1.17.5(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
+      unstorage: 1.17.5(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
       vite: 8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vite-plugin-inspect: 11.4.1(@nuxt/kit@4.5.2(magic-string@1.4.5)(magicast@0.5.4)(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       vite-plugin-vue-tracer: 1.5.0(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.45(typescript@6.0.3))
@@ -35276,7 +35177,7 @@ snapshots:
       - magic-string
       - unplugin
 
-  '@nuxt/nitro-server@4.6.4(fc675a6357c6957708be4b41072bcdf5)':
+  '@nuxt/nitro-server@4.6.4(9fdd069d4dec4fedf530c74568057478)':
     dependencies:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))
       '@unhead/vue': 3.4.3(@oxc-project/types@0.154.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.157.0)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.45(typescript@6.0.3))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))
@@ -35293,9 +35194,9 @@ snapshots:
       klona: 2.0.6
       mocked-exports: 0.1.1
       my-bad: 0.2.11(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-      nitropack: 2.13.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@electric-sql/pglite@0.5.16)(@netlify/blobs@10.7.13(supports-color@10.2.2))(@parcel/watcher@2.6.0)(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(mysql2@3.24.6(@types/node@26.6.6))(oxc-parser@0.157.0)(rolldown@1.2.14)(srvx@1.0.8)(supports-color@10.2.2)(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))
+      nitropack: 2.13.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@electric-sql/pglite@0.5.16)(@netlify/blobs@10.7.13(supports-color@10.2.2))(@parcel/watcher@2.6.0)(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(mysql2@3.24.6(@types/node@26.6.6))(oxc-parser@0.157.0)(rolldown@1.2.14)(srvx@1.0.8)(supports-color@10.2.2)(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))
       nostics: 1.3.0
-      nuxt: 4.6.4(9379e86e36135fd3467325efda23f9c9)
+      nuxt: 4.6.4(4f028f6ce66f49cfd61247c004197d22)
       ohash: 2.0.12
       pathe: 2.0.3
       radix3: 1.1.2
@@ -35304,7 +35205,7 @@ snapshots:
       ufo: 1.6.4
       unctx: 3.0.1(magic-string@1.4.5)(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))
       unrouting: 0.3.2
-      unstorage: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
+      unstorage: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
       vue: 3.5.45(typescript@6.0.3)
       vue-bundle-renderer: 2.4.0
       vue-devtools-stub: 0.1.0
@@ -35387,7 +35288,7 @@ snapshots:
       rc9: 3.1.0
       std-env: 4.3.0
 
-  '@nuxt/vite-builder@4.6.4(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@babel/plugin-syntax-jsx@7.29.7(@babel/core@7.29.7(supports-color@10.2.2)))(@nuxt/schema@4.6.4)(@types/node@26.6.6)(confbox@0.3.1)(dotenv@18.0.10)(esbuild@0.28.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(meow@14.1.0)(mlly@1.8.2)(nuxt@4.6.4(9379e86e36135fd3467325efda23f9c9))(optionator@0.9.4)(oxc-parser@0.157.0)(rolldown@1.2.14)(rollup-plugin-visualizer@7.1.1(rolldown@1.2.14)(rollup@4.66.0))(rollup@4.66.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(vue@3.5.45(typescript@6.0.3))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1)':
+  '@nuxt/vite-builder@4.6.4(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@babel/plugin-syntax-jsx@7.29.7(@babel/core@7.29.7(supports-color@10.2.2)))(@nuxt/schema@4.6.4)(@types/node@26.6.6)(confbox@0.3.1)(dotenv@18.0.10)(esbuild@0.28.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(meow@14.1.0)(mlly@1.8.2)(nuxt@4.6.4(4f028f6ce66f49cfd61247c004197d22))(optionator@0.9.4)(oxc-parser@0.157.0)(rolldown@1.2.14)(rollup-plugin-visualizer@7.1.1(rolldown@1.2.14)(rollup@4.66.0))(rollup@4.66.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(vue@3.5.45(typescript@6.0.3))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1)':
     dependencies:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))
       '@vitejs/plugin-vue': 6.0.10(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.45(typescript@6.0.3))
@@ -35405,7 +35306,7 @@ snapshots:
       knitwork: 1.3.0
       mocked-exports: 0.1.1
       my-bad: 0.2.11(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-      nuxt: 4.6.4(9379e86e36135fd3467325efda23f9c9)
+      nuxt: 4.6.4(4f028f6ce66f49cfd61247c004197d22)
       pathe: 2.0.3
       pkg-types: 2.4.0
       postcss: 8.5.28
@@ -35462,7 +35363,7 @@ snapshots:
       - webpack
       - yaml
 
-  '@nuxt/vite-server@4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.6.4(9379e86e36135fd3467325efda23f9c9))(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
+  '@nuxt/vite-server@4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.6.4(4f028f6ce66f49cfd61247c004197d22))(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))
       clickable-path: 0.1.1
@@ -35470,7 +35371,7 @@ snapshots:
       exsolve: 1.2.0
       mocked-exports: 0.1.1
       my-bad: 0.2.11(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-      nuxt: 4.6.4(9379e86e36135fd3467325efda23f9c9)
+      nuxt: 4.6.4(4f028f6ce66f49cfd61247c004197d22)
       pathe: 2.0.3
       rou3: 0.9.2
       srvx: 1.0.5
@@ -38025,7 +37926,7 @@ snapshots:
     dependencies:
       solid-js: 1.9.18
 
-  '@solidjs/start@2.2.2(@solidjs/router@1.0.1(solid-js@1.9.18))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0))(crossws@0.4.12(srvx@1.0.8))(solid-js@1.9.18)(supports-color@10.2.2)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
+  '@solidjs/start@2.2.2(@solidjs/router@1.0.1(solid-js@1.9.18))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0))(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2)(solid-js@1.9.18)(supports-color@10.2.2)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/traverse': 7.29.8(supports-color@10.2.2)
@@ -38038,7 +37939,7 @@ snapshots:
       defu: 6.1.7
       error-stack-parser-es: 2.0.1
       fast-glob: 3.3.3
-      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))
+      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2)
       html-to-image: 1.11.13
       micromatch: 4.0.8
       oxc-parser: 0.141.0
@@ -40456,7 +40357,7 @@ snapshots:
       http-shutdown: 1.2.2
       jiti: 1.21.7
       mlly: 1.8.2
-      node-forge: 1.4.3
+      node-forge: 1.4.4
       pathe: 1.1.2
       std-env: 3.10.0
       ufo: 1.6.4
@@ -40597,19 +40498,9 @@ snapshots:
       jsonc-parser: 3.3.1
       smol-toml: 1.9.1
 
-  '@visulima/fs@7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
+  '@visulima/fs@7.0.1(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
       '@visulima/path': 5.0.0
-    optionalDependencies:
-      '@visulima/yaml': link:packages/data-manipulation/yaml
-      ini: 7.0.0
-      json5: 2.2.3
-      jsonc-parser: 3.3.1
-      smol-toml: 1.9.1
-
-  '@visulima/fs@7.0.2(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
-    dependencies:
-      '@visulima/path': 5.0.1
     optionalDependencies:
       '@visulima/yaml': 1.0.0
       ini: 7.0.0
@@ -40617,9 +40508,9 @@ snapshots:
       jsonc-parser: 3.3.1
       smol-toml: 1.9.1
 
-  '@visulima/fs@7.0.2(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
+  '@visulima/fs@7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
-      '@visulima/path': 5.0.1
+      '@visulima/path': 5.0.0
     optionalDependencies:
       '@visulima/yaml': 2.0.0
       ini: 7.0.0
@@ -40627,9 +40518,9 @@ snapshots:
       jsonc-parser: 3.3.1
       smol-toml: 1.9.1
 
-  '@visulima/fs@7.0.2(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
+  '@visulima/fs@7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
-      '@visulima/path': 5.0.1
+      '@visulima/path': 5.0.0
     optionalDependencies:
       '@visulima/yaml': link:packages/data-manipulation/yaml
       ini: 7.0.0
@@ -41902,8 +41793,6 @@ snapshots:
 
   '@visulima/path@5.0.0': {}
 
-  '@visulima/path@5.0.1': {}
-
   '@visulima/rollup-plugin-css@3.0.4(01200f3d3cc5c9511987d4daa62180e8)':
     dependencies:
       '@csstools/css-parser-algorithms': 4.0.2(@csstools/css-tokenizer@4.0.2)
@@ -42184,7 +42073,7 @@ snapshots:
       - json5
       - smol-toml
 
-  '@visulima/storage@2.0.34(692ff036acf00516170c0d405c7f7681)':
+  '@visulima/storage@2.0.34(a10505ca6b49adc61b2da6eec18073aa)':
     dependencies:
       '@remix-run/multipart-parser': 1.0.0
       '@visulima/pagination': 7.0.2(openapi-types@12.1.3)
@@ -42210,7 +42099,7 @@ snapshots:
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))
       '@openai/agents': 0.18.0(@aws-sdk/credential-provider-node@3.972.95)(@smithy/signature-v4@5.7.5)(google-auth-library@10.7.0(supports-color@10.2.2))(supports-color@10.2.2)(undici@8.12.3)(ws@8.23.1)(zod@4.6.7)
       '@opentelemetry/api': 1.10.0
-      '@solidjs/start': 2.2.2(@solidjs/router@1.0.1(solid-js@1.9.18))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0))(crossws@0.4.12(srvx@1.0.8))(solid-js@1.9.18)(supports-color@10.2.2)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@solidjs/start': 2.2.2(@solidjs/router@1.0.1(solid-js@1.9.18))(@testing-library/jest-dom@7.0.1(@testing-library/dom@10.4.2)(vitest@5.1.0))(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2)(solid-js@1.9.18)(supports-color@10.2.2)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@supabase/storage-js': 2.119.0
       '@tanstack/ai': 0.64.1(@opentelemetry/api@1.10.0)(zod@4.6.7)
       '@vercel/blob': 2.9.0
@@ -42231,7 +42120,7 @@ snapshots:
       pocketbase: 0.28.2
       sharp: 0.35.5(@types/node@26.6.6)
       ssh2-sftp-client: 12.1.1
-      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
+      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
       zod: 4.6.7
     transitivePeerDependencies:
       - supports-color
@@ -44752,14 +44641,6 @@ snapshots:
     dependencies:
       uncrypto: 0.1.3
 
-  crossws@0.4.12(srvx@0.11.22):
-    optionalDependencies:
-      srvx: 0.11.22
-
-  crossws@0.4.12(srvx@1.0.6):
-    optionalDependencies:
-      srvx: 1.0.6
-
   crossws@0.4.12(srvx@1.0.8):
     optionalDependencies:
       srvx: 1.0.8
@@ -44962,6 +44843,8 @@ snapshots:
     optionalDependencies:
       '@electric-sql/pglite': 0.5.16
       mysql2: 3.24.6(@types/node@26.6.6)
+
+  db0@0.4.2: {}
 
   debug@2.6.9(supports-color@10.2.2):
     dependencies:
@@ -45489,15 +45372,12 @@ snapshots:
 
   env-paths@3.0.0: {}
 
-  env-runner@0.1.16(@netlify/runtime@4.1.29(supports-color@10.2.2))(wrangler@4.159.0(@cloudflare/workers-types@5.20261109.1)(@types/node@26.6.6)):
+  env-runner@0.2.3:
     dependencies:
-      crossws: 0.4.12(srvx@0.11.22)
-      exsolve: 1.1.3
-      httpxy: 0.5.5
-      srvx: 0.11.22
-    optionalDependencies:
-      '@netlify/runtime': 4.1.29(supports-color@10.2.2)
-      wrangler: 4.159.0(@cloudflare/workers-types@5.20261109.1)(@types/node@26.6.6)
+      crossws: 0.4.12(srvx@1.0.8)
+      exsolve: 1.2.0
+      httpxy: 0.5.6
+      srvx: 1.0.8
 
   environment@1.1.0: {}
 
@@ -47951,20 +47831,13 @@ snapshots:
       ufo: 1.6.4
       uncrypto: 0.1.3
 
-  h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.6))(ocache@0.1.5):
-    dependencies:
-      rou3: 0.9.2
-      srvx: 1.0.6
-    optionalDependencies:
-      crossws: 0.4.12(srvx@1.0.6)
-      ocache: 0.1.5
-
-  h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)):
+  h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2):
     dependencies:
       rou3: 0.9.2
       srvx: 1.0.6
     optionalDependencies:
       crossws: 0.4.12(srvx@1.0.8)
+      ocache: 0.3.2
 
   handlebars@4.7.10:
     dependencies:
@@ -50062,7 +49935,7 @@ snapshots:
       h3: 1.15.11
       http-shutdown: 1.2.2
       jiti: 2.7.0
-      node-forge: 1.4.3
+      node-forge: 1.4.4
       pathe: 2.0.3
       std-env: 4.3.0
       tinyclip: 0.1.15
@@ -52324,41 +52197,23 @@ snapshots:
       just-extend: 6.2.0
       path-to-regexp: 8.4.2
 
-  nitro@3.0.260311-beta(@electric-sql/pglite@0.5.16)(@netlify/runtime@4.1.29(supports-color@10.2.2))(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(mysql2@3.24.6(@types/node@26.6.6))(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(wrangler@4.159.0(@cloudflare/workers-types@5.20261109.1)(@types/node@26.6.6)):
+  nitro@3.0.260903-beta:
     dependencies:
       consola: 3.4.2
-      crossws: 0.4.12(srvx@1.0.6)
-      db0: 0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6))
-      env-runner: 0.1.16(@netlify/runtime@4.1.29(supports-color@10.2.2))(wrangler@4.159.0(@cloudflare/workers-types@5.20261109.1)(@types/node@26.6.6))
-      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.6))(ocache@0.1.5)
+      crossws: 0.4.12(srvx@1.0.8)
+      db0: 0.4.2
+      env-runner: 0.2.3
+      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2)
       hookable: 6.1.2
       nf3: 0.3.24
-      ocache: 0.1.5
-      ofetch: 2.0.0-alpha.3
-      ohash: 2.0.12
+      ocache: 0.3.2
       rolldown: 1.2.14
-      srvx: 1.0.6
+      rou3: 0.9.2
+      srvx: 1.0.8
       unenv: 2.0.0-rc.24
       unstorage: 2.0.0-alpha.10
-    optionalDependencies:
-      dotenv: 18.0.10
-      giget: 3.3.1
-      jiti: 2.7.0
-      rollup: 4.66.0
-      vite: 8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-    transitivePeerDependencies:
-      - '@electric-sql/pglite'
-      - '@libsql/client'
-      - '@netlify/runtime'
-      - '@vercel/queue'
-      - better-sqlite3
-      - drizzle-orm
-      - miniflare
-      - mysql2
-      - sqlite3
-      - wrangler
 
-  nitropack@2.13.4(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@electric-sql/pglite@0.5.16)(@netlify/blobs@11.1.9(supports-color@10.2.2))(@parcel/watcher@2.6.0)(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(mysql2@3.24.6(@types/node@26.6.6))(oxc-parser@0.157.0)(rolldown@1.2.14)(srvx@1.0.8)(supports-color@10.2.2)(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)):
+  nitropack@2.13.4(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@electric-sql/pglite@0.5.16)(@netlify/blobs@11.1.9(supports-color@10.2.2))(@parcel/watcher@2.6.0)(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(mysql2@3.24.6(@types/node@26.6.6))(oxc-parser@0.157.0)(rolldown@1.2.14)(srvx@1.0.8)(supports-color@10.2.2)(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.4.2
       '@rollup/plugin-alias': 6.0.0(rollup@4.66.0)
@@ -52425,7 +52280,7 @@ snapshots:
       unenv: 2.0.0-rc.24
       unimport: 6.4.0(esbuild@0.28.2)(oxc-parser@0.157.0)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))
       unplugin-utils: 0.3.2
-      unstorage: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
+      unstorage: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
       untyped: 2.0.0
       unwasm: 0.5.3
       youch: 4.1.1
@@ -52471,7 +52326,7 @@ snapshots:
       - vite
       - webpack
 
-  nitropack@2.13.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@electric-sql/pglite@0.5.16)(@netlify/blobs@10.7.13(supports-color@10.2.2))(@parcel/watcher@2.6.0)(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(mysql2@3.24.6(@types/node@26.6.6))(oxc-parser@0.157.0)(rolldown@1.2.14)(srvx@1.0.8)(supports-color@10.2.2)(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)):
+  nitropack@2.13.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@electric-sql/pglite@0.5.16)(@netlify/blobs@10.7.13(supports-color@10.2.2))(@parcel/watcher@2.6.0)(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(mysql2@3.24.6(@types/node@26.6.6))(oxc-parser@0.157.0)(rolldown@1.2.14)(srvx@1.0.8)(supports-color@10.2.2)(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.4.2
       '@rollup/plugin-alias': 6.0.1(rollup@4.66.0)
@@ -52538,7 +52393,7 @@ snapshots:
       unenv: 2.0.0-rc.24
       unimport: 6.5.0(esbuild@0.28.2)(oxc-parser@0.157.0)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))
       unplugin-utils: 0.3.2
-      unstorage: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
+      unstorage: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
       untyped: 2.0.0
       unwasm: 0.5.3
       youch: 4.1.1
@@ -52656,7 +52511,7 @@ snapshots:
       fetch-blob: 3.2.0
       formdata-polyfill: 4.0.10
 
-  node-forge@1.4.3: {}
+  node-forge@1.4.4: {}
 
   node-gyp-build-optional-packages@5.2.2:
     dependencies:
@@ -52802,19 +52657,19 @@ snapshots:
     dependencies:
       boolbase: 1.0.0
 
-  nuxt@4.6.4(9379e86e36135fd3467325efda23f9c9):
+  nuxt@4.6.4(4f028f6ce66f49cfd61247c004197d22):
     dependencies:
       '@dxup/nuxt': 0.5.10(esbuild@0.28.2)(magicast@0.5.5)(oxc-parser@0.157.0)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))
       '@jridgewell/trace-mapping': 0.3.31
       '@nuxt/cli': 4.0.1(@nuxt/schema@4.6.4)(jiti@2.7.0)(oxc-parser@0.157.0)(rolldown@1.2.14)(serve@14.2.7(supports-color@10.2.2))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@nuxt/devalue': 2.0.2
-      '@nuxt/devtools': 3.4.2(9935d045952cfb1c930735bed28994ce)
+      '@nuxt/devtools': 3.4.2(a671176bc80f9f5f4697095d105db821)
       '@nuxt/kit': 4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))
-      '@nuxt/nitro-server': 4.6.4(fc675a6357c6957708be4b41072bcdf5)
+      '@nuxt/nitro-server': 4.6.4(9fdd069d4dec4fedf530c74568057478)
       '@nuxt/schema': 4.6.4
       '@nuxt/telemetry': 2.9.1(@nuxt/kit@4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))))
-      '@nuxt/vite-builder': 4.6.4(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@babel/plugin-syntax-jsx@7.29.7(@babel/core@7.29.7(supports-color@10.2.2)))(@nuxt/schema@4.6.4)(@types/node@26.6.6)(confbox@0.3.1)(dotenv@18.0.10)(esbuild@0.28.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(meow@14.1.0)(mlly@1.8.2)(nuxt@4.6.4(9379e86e36135fd3467325efda23f9c9))(optionator@0.9.4)(oxc-parser@0.157.0)(rolldown@1.2.14)(rollup-plugin-visualizer@7.1.1(rolldown@1.2.14)(rollup@4.66.0))(rollup@4.66.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(vue@3.5.45(typescript@6.0.3))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1)
-      '@nuxt/vite-server': 4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.6.4(9379e86e36135fd3467325efda23f9c9))(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@nuxt/vite-builder': 4.6.4(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@babel/plugin-syntax-jsx@7.29.7(@babel/core@7.29.7(supports-color@10.2.2)))(@nuxt/schema@4.6.4)(@types/node@26.6.6)(confbox@0.3.1)(dotenv@18.0.10)(esbuild@0.28.2)(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(meow@14.1.0)(mlly@1.8.2)(nuxt@4.6.4(4f028f6ce66f49cfd61247c004197d22))(optionator@0.9.4)(oxc-parser@0.157.0)(rolldown@1.2.14)(rollup-plugin-visualizer@7.1.1(rolldown@1.2.14)(rollup@4.66.0))(rollup@4.66.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(vue@3.5.45(typescript@6.0.3))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))(yaml@2.9.1)
+      '@nuxt/vite-server': 4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.1)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.6.4(4f028f6ce66f49cfd61247c004197d22))(oxc-parser@0.157.0)(rolldown@1.2.14)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3)))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@unhead/vue': 3.4.3(@oxc-project/types@0.154.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.157.0)(rolldown@1.2.14)(rollup@4.66.0)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.45(typescript@6.0.3))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.28))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.28)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))
       '@vue/shared': 3.5.44
       chokidar: 5.0.0
@@ -53171,17 +53026,13 @@ snapshots:
 
   obug@3.0.0: {}
 
-  ocache@0.1.5:
-    dependencies:
-      ohash: 2.0.12
+  ocache@0.3.2: {}
 
   ofetch@1.5.1:
     dependencies:
       destr: 2.0.5
       node-fetch-native: 1.6.7
       ufo: 1.6.4
-
-  ofetch@2.0.0-alpha.3: {}
 
   ohash@2.0.12: {}
 
@@ -55999,16 +55850,13 @@ snapshots:
 
   sql-escaper@1.5.1: {}
 
-  srvx@0.11.22: {}
-
   srvx@0.12.8: {}
 
   srvx@1.0.5: {}
 
   srvx@1.0.6: {}
 
-  srvx@1.0.8:
-    optional: true
+  srvx@1.0.8: {}
 
   ssh2-sftp-client@12.1.1:
     dependencies:
@@ -57770,7 +57618,7 @@ snapshots:
       has-value: 2.0.2
       isobject: 4.1.1
 
-  unstorage@1.17.5(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)):
+  unstorage@1.17.5(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -57787,9 +57635,9 @@ snapshots:
       aws4fetch: 1.0.20
       db0: 0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6))
       ioredis: 5.11.1(supports-color@10.2.2)
-      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
+      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
 
-  unstorage@1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)):
+  unstorage@1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@10.7.13(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -57806,9 +57654,9 @@ snapshots:
       aws4fetch: 1.0.20
       db0: 0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6))
       ioredis: 5.11.1(supports-color@10.2.2)
-      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
+      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
 
-  unstorage@1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)):
+  unstorage@1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -57825,9 +57673,9 @@ snapshots:
       aws4fetch: 1.0.20
       db0: 0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6))
       ioredis: 5.11.1(supports-color@10.2.2)
-      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
+      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
 
-  unstorage@1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)):
+  unstorage@1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.4.2)(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -57842,9 +57690,9 @@ snapshots:
       '@netlify/blobs': 11.1.9(supports-color@10.2.2)
       '@vercel/blob': 2.9.0
       aws4fetch: 1.0.20
-      db0: 0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6))
+      db0: 0.4.2
       ioredis: 5.11.1(supports-color@10.2.2)
-      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
+      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5)
 
   unstorage@2.0.0-alpha.10: {}
 
@@ -57911,7 +57759,7 @@ snapshots:
       semver-diff: 4.0.0
       xdg-basedir: 5.1.0
 
-  uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5):
+  uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5):
     dependencies:
       '@effect/platform': 0.97.2(effect@3.22.1)
       '@standard-schema/spec': 1.0.0-beta.4
@@ -57921,11 +57769,11 @@ snapshots:
     optionalDependencies:
       express: 5.3.0(supports-color@10.2.2)
       fastify: 5.12.8
-      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))
+      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2)
       next: 16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       tailwindcss: 4.3.5
 
-  uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5):
+  uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5):
     dependencies:
       '@effect/platform': 0.97.2(effect@3.22.1)
       '@standard-schema/spec': 1.0.0-beta.4
@@ -57935,12 +57783,12 @@ snapshots:
     optionalDependencies:
       express: 5.3.0(supports-color@10.2.2)
       fastify: 5.12.8
-      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))
+      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2)
       next: 16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       tailwindcss: 4.3.5
     optional: true
 
-  uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5):
+  uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5):
     dependencies:
       '@effect/platform': 0.97.2(effect@3.22.1)
       '@standard-schema/spec': 1.0.0-beta.4
@@ -57950,7 +57798,7 @@ snapshots:
     optionalDependencies:
       express: 5.3.0(supports-color@10.2.2)
       fastify: 5.12.8
-      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))
+      h3: 2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2)
       next: 16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       tailwindcss: 4.3.5
     optional: true
@@ -58106,7 +57954,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vinxi@0.5.11(39ccee5673a80476724cd4131204a8aa):
+  vinxi@0.5.11(80bdd67cd3ab0f2b264c6dafbec5ab74):
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/plugin-syntax-jsx': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))
@@ -58127,7 +57975,7 @@ snapshots:
       hookable: 5.5.3
       http-proxy: 1.18.1(debug@4.4.3(supports-color@10.2.2))
       micromatch: 4.0.8
-      nitropack: 2.13.4(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@electric-sql/pglite@0.5.16)(@netlify/blobs@11.1.9(supports-color@10.2.2))(@parcel/watcher@2.6.0)(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(mysql2@3.24.6(@types/node@26.6.6))(oxc-parser@0.157.0)(rolldown@1.2.14)(srvx@1.0.8)(supports-color@10.2.2)(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))
+      nitropack: 2.13.4(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@electric-sql/pglite@0.5.16)(@netlify/blobs@11.1.9(supports-color@10.2.2))(@parcel/watcher@2.6.0)(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(mysql2@3.24.6(@types/node@26.6.6))(oxc-parser@0.157.0)(rolldown@1.2.14)(srvx@1.0.8)(supports-color@10.2.2)(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.112.2(@swc/core@1.16.2(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.32))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@26.6.6))(svgo@4.1.0)(uglify-js@3.19.3))
       node-fetch-native: 1.6.7
       path-to-regexp: 6.3.0
       pathe: 1.1.2
@@ -58139,7 +57987,7 @@ snapshots:
       ufo: 1.6.4
       unctx: 2.5.0
       unenv: 1.10.0
-      unstorage: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8)))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
+      unstorage: 1.17.6(@azure/storage-blob@12.34.0(supports-color@10.2.2))(@netlify/blobs@11.1.9(supports-color@10.2.2))(@vercel/blob@2.9.0)(aws4fetch@1.0.20)(db0@0.3.4(@electric-sql/pglite@0.5.16)(mysql2@3.24.6(@types/node@26.6.6)))(ioredis@5.11.1(supports-color@10.2.2))(uploadthing@7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.8)(h3@2.0.1-rc.31(crossws@0.4.12(srvx@1.0.8))(ocache@0.3.2))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(tailwindcss@4.3.5))
       vite: 8.3.7(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       zod: 4.6.7
     transitivePeerDependencies:
