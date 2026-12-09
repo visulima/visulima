@@ -123,6 +123,21 @@ describe("strip-json-comments", () => {
         expect(stripJsonComments("{\"a\": \"b // c")).toBe("{\"a\": \"b // c");
     });
 
+    it("should keep an unterminated block comment that only looks closed", () => {
+        expect.assertions(4);
+
+        expect(stripJsonComments("{} /*/")).toBe("{} /*/");
+        expect(stripJsonComments("{} /*/", { whitespace: false })).toBe("{} /*/");
+        expect(stripJsonComments("{} /**/")).toBe("{}     ");
+        expect(stripJsonComments("{} /**/", { whitespace: false })).toBe("{} ");
+    });
+
+    it("should keep an unterminated string that continues after an escaped line break", () => {
+        expect.assertions(1);
+
+        expect(stripJsonComments("{\"a\": \"b\\\n// c")).toBe("{\"a\": \"b\\\n// c");
+    });
+
     it("should run in linear time on unterminated strings and block comments", () => {
         expect.assertions(3);
 

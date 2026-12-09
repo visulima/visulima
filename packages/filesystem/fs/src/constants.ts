@@ -46,4 +46,4 @@ export const FIND_UP_STOP: symbol = Symbol("findUpStop");
  * );
  * // Result: { "key": "value" }
  */
-export const INTERNAL_STRIP_JSON_REGEX: RegExp = /"(?:[^"\\]|\\.)*"?|\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/g;
+export const INTERNAL_STRIP_JSON_REGEX: RegExp = /"(?:[^"\\]|\\[\s\S])*"?|\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/g;
