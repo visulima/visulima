@@ -1,3 +1,9 @@
+## @visulima/fs [7.0.2](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.1...@visulima/fs@7.0.2) (2026-12-09)
+
+### Bug Fixes
+
+* **fs:** never return a dot-only name from sanitize ([#1029](https://github.com/visulima/visulima/issues/1029)) ([ab8e7a1](https://github.com/visulima/visulima/commit/ab8e7a156614ee71ad43a168a9874517384582f4))
+
 ## @visulima/fs [7.0.1](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.0...@visulima/fs@7.0.1) (2026-11-11)
 
 ### Bug Fixes
