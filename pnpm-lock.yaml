@@ -4813,7 +4813,7 @@ importers:
         version: 4.0.6(04f3f65dd303a2b3c893c0ce459450ae)
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../../filesystem/path
+        version: 5.0.0
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
@@ -5326,7 +5326,7 @@ importers:
         version: 4.0.6(907150831f1712405a30e0b2ddcd79e7)
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../../filesystem/path
+        version: 5.0.0
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
@@ -5821,7 +5821,7 @@ importers:
         version: 4.0.6(04f3f65dd303a2b3c893c0ce459450ae)
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../path
+        version: 5.0.0
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
@@ -5872,7 +5872,7 @@ importers:
     dependencies:
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../path
+        version: 5.0.0
     devDependencies:
       '@anolilab/eslint-config':
         specifier: catalog:lint
@@ -6403,7 +6403,7 @@ importers:
         version: 4.0.6(3de91dbca4f98952a7ba72e93f806e0c)
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../../filesystem/path
+        version: 5.0.0
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
@@ -7477,7 +7477,7 @@ importers:
         version: 4.0.6(04f3f65dd303a2b3c893c0ce459450ae)
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../../filesystem/path
+        version: 5.0.0
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.0(@vitest/browser@5.1.0)(vitest@5.1.0)
@@ -7579,7 +7579,7 @@ importers:
         version: 4.0.6(04f3f65dd303a2b3c893c0ce459450ae)
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../../filesystem/path
+        version: 5.0.0
       '@visulima/string':
         specifier: 3.1.4
         version: link:../../data-manipulation/string
@@ -7721,7 +7721,7 @@ importers:
         version: link:../../error-debugging/pail
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../../filesystem/path
+        version: 5.0.0
       '@visulima/string':
         specifier: 3.1.4
         version: link:../../data-manipulation/string
@@ -8956,7 +8956,7 @@ importers:
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../../filesystem/path
+        version: 5.0.0
       '@visulima/yaml':
         specifier: 2.0.0
         version: link:../../data-manipulation/yaml
@@ -9077,7 +9077,7 @@ importers:
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.0
-        version: link:../../filesystem/path
+        version: 5.0.0
       jsonc-parser:
         specifier: catalog:prod
         version: 3.3.1
