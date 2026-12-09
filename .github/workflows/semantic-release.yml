@@ -282,7 +282,11 @@ jobs:
 
             # Checkout persists no credentials, so the token goes in as a per-command
             # auth header and never lands in .git/config.
+            # A merge that lands while the release runs rejects the push. Left unsynced,
+            # the lockfile fails every later frozen install, so take the new tip, refresh
+            # the lockfile against it, and push again.
             - name: "Commit refreshed lockfile"
+              id: "lockfile"
               if: "success()"
               shell: "bash"
               env:
@@ -290,16 +294,27 @@ jobs:
                   BRANCH: "${{ github.ref_name }}"
               run: |
                   set -euo pipefail
-                  if git diff --quiet -- pnpm-lock.yaml; then
-                      echo "pnpm-lock.yaml is already in sync."
-                      exit 0
-                  fi
-                  git add pnpm-lock.yaml
-                  git -c user.name="github-actions-shell" -c user.email="github-actions[bot]@users.noreply.github.com" \
-                      commit -m "chore(deps): sync pnpm-lock.yaml with released manifests [skip ci]"
                   auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
                   echo "::add-mask::${auth}"
-                  git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" push origin "HEAD:refs/heads/${BRANCH}"
+                  for attempt in 1 2 3; do
+                      if git diff --quiet -- pnpm-lock.yaml; then
+                          echo "pnpm-lock.yaml is already in sync."
+                          exit 0
+                      fi
+                      git add pnpm-lock.yaml
+                      git -c user.name="github-actions-shell" -c user.email="github-actions[bot]@users.noreply.github.com" \
+                          commit -m "chore(deps): sync pnpm-lock.yaml with released manifests [skip ci]"
+                      if git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" push origin "HEAD:refs/heads/${BRANCH}"; then
+                          exit 0
+                      fi
+                      echo "${BRANCH} moved during the release (attempt ${attempt}); refreshing the lockfile on its new tip."
+                      echo "moved=true" >> "$GITHUB_OUTPUT"
+                      git fetch --quiet origin "$BRANCH"
+                      git reset --quiet --hard FETCH_HEAD
+                      env -u TOKEN pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
+                  done
+                  echo "Could not push the refreshed lockfile to ${BRANCH}."
+                  exit 1
 
             # semantic-release refuses to publish when the remote branch moved after this
             # job checked out ("The local branch … is behind the remote one"), and the run
@@ -314,10 +329,13 @@ jobs:
                   GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
                   BRANCH: "${{ github.ref_name }}"
                   REPO: "${{ github.repository }}"
+                  LOCKFILE_RETRIED: "${{ steps.lockfile.outputs.moved }}"
               run: |
                   set -euo pipefail
                   git fetch --quiet origin "$BRANCH"
-                  if [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then
+                  # A lockfile push that had to retry already sits on the new tip, so HEAD
+                  # matches FETCH_HEAD even though the commits it moved past were never released.
+                  if [ "$LOCKFILE_RETRIED" != "true" ] && [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then
                       echo "${BRANCH} did not move during the release."
                       exit 0
                   fi
