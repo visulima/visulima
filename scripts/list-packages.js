@@ -71,7 +71,10 @@ const findPackages = async (dir, packages = []) => {
  * @param {string} text - Text to escape
  * @returns {string}
  */
-const escapeMarkdown = (text) => text.replaceAll(/\\*\|/g, (run) => `${"\\".repeat((run.length - 1) * 2)}\\|`).replaceAll("\n", " ");
+const escapeMarkdown = (text) =>
+    text
+        .replaceAll(/\\+\|?|\|/g, (run) => (run.endsWith("|") ? `${"\\".repeat((run.length - 1) * 2)}\\|` : run))
+        .replaceAll("\n", " ");
 
 /**
  * Generates npm badge URL
