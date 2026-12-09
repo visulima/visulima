@@ -148,7 +148,7 @@
         "secretlint": "catalog:lint",
         "semantic-release": "catalog:cli",
         "solid-js": ">=1.9.18",
-        "svelte": ">=5.54.1",
+        "svelte": ">=5.55.7",
         "svelte-eslint-parser": "catalog:lint",
         "svelte-preprocess": "catalog:frontend",
         "typescript": "catalog:tsc",

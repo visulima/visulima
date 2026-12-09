@@ -625,7 +625,7 @@ catalogs:
     nanoid: 6.0.2
     next: 16.4.6
     next-themes: ^0.4.6
-    nitro: 3.0.260311-beta
+    nitro: 3.0.260903-beta
     nodemailer: 10.4.0
     normalize-package-data: ^9.0.0
     nuxt: ^4.6.4
@@ -1234,7 +1234,8 @@ overrides:
   follow-redirects@1: '>=1.16.2 <2'
   joi@18: '>=18.3.1 <19'
   joi@<18.3.1: '>=18.3.1'
-  node-forge@1: '>=1.4.3 <2'
+  # node-forge <=1.4.3 (GHSA-w73w-hhm4-q25p, low): multi-prime RSA keys parsed as two-prime.
+  node-forge@1: '>=1.4.4 <2'
   # glob 11, 13 and 14 share the promise/sync API, and the 2026-12 advisories
   # (GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g) are fixed only in 14.0.6, so the
   # 11 and 13 lines move onto it. The callback-API lines (6, 7, 8) stay; see auditConfig.
