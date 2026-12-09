@@ -67,7 +67,7 @@ jobs:
               shell: "bash"
               env:
                   GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-                  REF: "${{ github.event.pull_request.head.sha || github.sha }}"
+                  HEAD_SHA: "${{ github.sha }}"
                   REPO: "${{ github.repository }}"
                   SELF_CHECK_NAME: "Wait for tests to succeed"
                   # Workflows that also run on pushes to release branches but must not
@@ -85,6 +85,16 @@ jobs:
                   IGNORE_CHECKS: "[\"Semantic Release\",\"Build packages\",\"lock-closed / lock-closed\",\"Socket Security: Pull Request Alerts\",\"Dependabot\",\"CodSpeed Performance Analysis\"]"
               run: |
                   set -euo pipefail
+                  # A run the release re-dispatched starts on the bot's [skip ci] commits
+                  # (lockfile sync, chore(release)), which carry no checks. Gate on the
+                  # newest commit under them, the merge that is about to be released.
+                  REF=$(gh api "repos/${REPO}/commits?sha=${HEAD_SHA}&per_page=30" \
+                      --jq '[.[] | select(.commit.message | contains("[skip ci]") | not)][0].sha // empty')
+                  if [ -z "$REF" ]; then
+                      echo "No commit without [skip ci] in the 30 commits up to ${HEAD_SHA}."
+                      exit 1
+                  fi
+                  echo "Waiting for the checks on ${REF}."
                   deadline=$(( $(date +%s) + 3300 ))
                   while :; do
                       # Job (= check-run) names of every run of an ignored workflow for this commit.
@@ -283,8 +293,9 @@ jobs:
             # Checkout persists no credentials, so the token goes in as a per-command
             # auth header and never lands in .git/config.
             # A merge that lands while the release runs rejects the push. Left unsynced,
-            # the lockfile fails every later frozen install, so take the new tip, refresh
-            # the lockfile against it, and push again.
+            # the lockfile fails every later frozen install, so move the lockfile commit
+            # onto the new tip and push again. A rebase, not another pnpm install: the new
+            # tip has not passed the checks yet, and this job holds the publishing identity.
             - name: "Commit refreshed lockfile"
               id: "lockfile"
               if: "success()"
@@ -294,24 +305,27 @@ jobs:
                   BRANCH: "${{ github.ref_name }}"
               run: |
                   set -euo pipefail
+                  if git diff --quiet -- pnpm-lock.yaml; then
+                      echo "pnpm-lock.yaml is already in sync."
+                      exit 0
+                  fi
+                  git add pnpm-lock.yaml
+                  git -c user.name="github-actions-shell" -c user.email="github-actions[bot]@users.noreply.github.com" \
+                      commit -m "chore(deps): sync pnpm-lock.yaml with released manifests [skip ci]"
                   auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
                   echo "::add-mask::${auth}"
                   for attempt in 1 2 3; do
-                      if git diff --quiet -- pnpm-lock.yaml; then
-                          echo "pnpm-lock.yaml is already in sync."
-                          exit 0
-                      fi
-                      git add pnpm-lock.yaml
-                      git -c user.name="github-actions-shell" -c user.email="github-actions[bot]@users.noreply.github.com" \
-                          commit -m "chore(deps): sync pnpm-lock.yaml with released manifests [skip ci]"
                       if git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" push origin "HEAD:refs/heads/${BRANCH}"; then
                           exit 0
                       fi
-                      echo "${BRANCH} moved during the release (attempt ${attempt}); refreshing the lockfile on its new tip."
+                      echo "${BRANCH} moved during the release (attempt ${attempt}); rebasing the lockfile commit onto its new tip."
                       echo "moved=true" >> "$GITHUB_OUTPUT"
                       git fetch --quiet origin "$BRANCH"
-                      git reset --quiet --hard FETCH_HEAD
-                      env -u TOKEN pnpm install --lockfile-only --no-frozen-lockfile --ignore-scripts
+                      if ! git -c user.name="github-actions-shell" -c user.email="github-actions[bot]@users.noreply.github.com" rebase --quiet FETCH_HEAD; then
+                          git rebase --abort
+                          echo "pnpm-lock.yaml conflicts with ${BRANCH}; refresh it with pnpm install --lockfile-only."
+                          exit 1
+                      fi
                   done
                   echo "Could not push the refreshed lockfile to ${BRANCH}."
                   exit 1
