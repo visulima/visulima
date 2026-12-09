@@ -1,6 +1,6 @@
 {
     "name": "@visulima/package",
-    "version": "6.0.1",
+    "version": "6.0.2",
     "description": "Find monorepo roots and package managers, and parse package.json, package.yaml and package.json5 files, with catalog resolution.",
     "keywords": [
         "anolilab",
@@ -120,8 +120,8 @@
     },
     "dependencies": {
         "@antfu/install-pkg": "catalog:prod",
-        "@visulima/fs": "7.0.1",
-        "@visulima/path": "5.0.0",
+        "@visulima/fs": "7.0.2",
+        "@visulima/path": "5.0.1",
         "@visulima/yaml": "2.0.0",
         "json5": "catalog:prod",
         "normalize-package-data": "catalog:prod"
