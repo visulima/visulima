@@ -1,3 +1,10 @@
+## @visulima/jsdoc-open-api [4.0.34](https://github.com/visulima/visulima/compare/@visulima/jsdoc-open-api@4.0.33...@visulima/jsdoc-open-api@4.0.34) (2026-12-09)
+
+
+### Dependencies
+
+* **@visulima/fs:** upgraded to 7.0.3
+
 ## @visulima/jsdoc-open-api [4.0.33](https://github.com/visulima/visulima/compare/@visulima/jsdoc-open-api@4.0.32...@visulima/jsdoc-open-api@4.0.33) (2026-12-09)
 
 
