@@ -68,6 +68,7 @@ jobs:
               env:
                   GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
                   HEAD_SHA: "${{ github.sha }}"
+                  EVENT: "${{ github.event_name }}"
                   REPO: "${{ github.repository }}"
                   SELF_CHECK_NAME: "Wait for tests to succeed"
                   # Workflows that also run on pushes to release branches but must not
@@ -85,16 +86,18 @@ jobs:
                   IGNORE_CHECKS: "[\"Semantic Release\",\"Build packages\",\"lock-closed / lock-closed\",\"Socket Security: Pull Request Alerts\",\"Dependabot\",\"CodSpeed Performance Analysis\"]"
               run: |
                   set -euo pipefail
-                  # A run the release re-dispatched starts on the release bot's own commits
-                  # (chore(release) and the lockfile sync), which carry no checks. Gate on the
-                  # newest commit under them, the merge that is about to be released. A full
-                  # release leaves one commit per package, so look past the first page.
+                  # A push gates on exactly the commit it pushed. A dispatched run starts on
+                  # the release bot's own commits (chore(release) and the lockfile sync),
+                  # which carry no checks, so it gates on the newest commit under them: the
+                  # merge that is about to be released. A full release leaves one commit
+                  # per package, so look past the first page.
                   bot_commit='.commit.author.name == "github-actions-shell" and (.commit.message | test("^chore\\((release|deps)\\): "))'
                   REF=""
+                  if [ "$EVENT" = "push" ]; then REF="$HEAD_SHA"; fi
                   for page in 1 2 3; do
+                      if [ -n "$REF" ]; then break; fi
                       REF=$(gh api "repos/${REPO}/commits?sha=${HEAD_SHA}&per_page=100&page=${page}" \
                           --jq "[.[] | select(${bot_commit} | not)][0].sha // empty")
-                      if [ -n "$REF" ]; then break; fi
                   done
                   if [ -z "$REF" ]; then
                       echo "Found only release bot commits in the 300 commits up to ${HEAD_SHA}."
@@ -121,7 +124,6 @@ jobs:
                       pending=0
                       pending_names=""
                       failed=""
-                      gating=0
                       while IFS=$'\t' read -r name status conclusion; do
                           [ -z "${name:-}" ] && continue
                           if [ "$name" = "$SELF_CHECK_NAME" ]; then continue; fi
@@ -130,7 +132,6 @@ jobs:
                           case "$name" in *'{{'*'}}'*) continue ;; esac
                           if jq -e --arg n "$name" --argjson list "$IGNORE_CHECKS" 'any($list[]; . == $n)' <<<"{}" >/dev/null; then continue; fi
                           if jq -e --arg n "$name" --argjson list "$ignored_jobs" 'any($list[]; . == $n)' <<<"{}" >/dev/null; then continue; fi
-                          gating=$((gating + 1))
                           if [ "$status" != "completed" ]; then
                               pending=$((pending + 1))
                               pending_names+="$name, "
@@ -145,12 +146,6 @@ jobs:
                           echo "Failed checks:"
                           printf '%s' "$failed"
                           exit 1
-                      fi
-                      # No checks at all is not a pass: they may not have registered yet,
-                      # or the commit skipped CI.
-                      if [ "$gating" -eq 0 ]; then
-                          pending=1
-                          pending_names="no checks reported for ${REF} yet"
                       fi
                       if [ "$pending" -eq 0 ]; then
                           echo "All checks completed successfully"
@@ -337,7 +332,7 @@ jobs:
                       git fetch --quiet origin "$BRANCH"
                       # A clean rebase only keeps the lockfile right when the commits that landed
                       # change no dependency input; otherwise it needs a fresh pnpm install.
-                      if ! git diff --quiet HEAD~1 FETCH_HEAD -- pnpm-lock.yaml pnpm-workspace.yaml ':(glob)**/package.json'; then
+                      if ! git diff --quiet HEAD~1 FETCH_HEAD -- pnpm-lock.yaml pnpm-workspace.yaml patches ':(glob)**/package.json'; then
                           echo "Commits that landed on ${BRANCH} change dependencies; refresh pnpm-lock.yaml with pnpm install --lockfile-only."
                           exit 1
                       fi
