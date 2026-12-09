@@ -2042,7 +2042,7 @@ importers:
         specifier: catalog:prod
         version: 12.1.0(openapi-types@12.1.3)
       '@visulima/fs':
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../filesystem/fs
       '@visulima/yaml':
         specifier: 2.0.0
@@ -3658,7 +3658,7 @@ importers:
   packages/email/email-verifier:
     dependencies:
       '@visulima/disposable-email-domains':
-        specifier: 2.0.49
+        specifier: 2.0.50
         version: link:../disposable-email-domains
       '@visulima/email-provider-mx':
         specifier: 1.0.1
@@ -8952,7 +8952,7 @@ importers:
         specifier: catalog:prod
         version: 2.1.0
       '@visulima/fs':
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.1
@@ -9073,7 +9073,7 @@ importers:
   packages/tooling/tsconfig:
     dependencies:
       '@visulima/fs':
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.1
@@ -17476,6 +17476,28 @@ packages:
       smol-toml:
         optional: true
 
+  '@visulima/fs@7.0.3':
+    resolution: {integrity: sha512-G6g1xPiLenilFA5npS9HhY58yVI9wFNCiCNlnjmU73+/K9gH5GuDRNNEz4vIa1bqHjl8hm4EX90KBlo2k6eyXw==}
+    engines: {node: ^22.14.0 || >=24.10.0}
+    os: [darwin, linux, win32]
+    peerDependencies:
+      '@visulima/yaml': 2.0.0
+      ini: ^7.0.0
+      json5: ^2.2.3
+      jsonc-parser: ^3.3.1
+      smol-toml: '>=1.8.1 <2'
+    peerDependenciesMeta:
+      '@visulima/yaml':
+        optional: true
+      ini:
+        optional: true
+      json5:
+        optional: true
+      jsonc-parser:
+        optional: true
+      smol-toml:
+        optional: true
+
   '@visulima/humanizer@4.0.0':
     resolution: {integrity: sha512-Dbhl014aZogk8EEgoeyf/T7avL+0mHFaak+Ts1oSkqNlcNqFnfuxKossoDOVN40IFMkQt4CaFFPAvkM4oEFC2A==}
     engines: {node: ^22.14.0 || >=24.10.0}
@@ -17697,6 +17719,11 @@ packages:
 
   '@visulima/path@5.0.0':
     resolution: {integrity: sha512-4OBtMLJYmAWPHMxqpC2yijvdq1DLyX8aiG5H/qQLBHaeh7H2vCDGamXGA3hi9zvcA7NULAXpgLjQIHHgt5p1eQ==}
+    engines: {node: ^22.14.0 || >=24.10.0}
+    os: [darwin, linux, win32]
+
+  '@visulima/path@5.0.1':
+    resolution: {integrity: sha512-SkjjMmf3gwWuFrNZH/WEwxJ/WrlU3R2R9lRuRO4eDqHo6bXqM6OYakK2VNocLM5i3RkSwNMs/VZKg5F5RwnJZg==}
     engines: {node: ^22.14.0 || >=24.10.0}
     os: [darwin, linux, win32]
 
@@ -31446,7 +31473,7 @@ snapshots:
   '@anolilab/multi-semantic-release@4.6.3(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)':
     dependencies:
       '@semrel-extra/topo': 1.14.1
-      '@visulima/fs': 7.0.1(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.3(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       cosmiconfig: 10.0.1
       debug: 4.4.3(supports-color@10.2.2)
@@ -31481,7 +31508,7 @@ snapshots:
   '@anolilab/semantic-release-clean-package-json@5.5.29(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
       '@semantic-release/error': 4.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       detect-indent: 7.0.2
       type-fest: 5.10.0
@@ -31495,7 +31522,7 @@ snapshots:
   '@anolilab/semantic-release-clean-package-json@5.5.29(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
       '@semantic-release/error': 4.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.3(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       detect-indent: 7.0.2
       type-fest: 5.10.0
@@ -31511,7 +31538,7 @@ snapshots:
       '@actions/core': 3.0.1
       '@anolilab/rc': 4.0.9
       '@semantic-release/error': 4.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 5.0.43(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       debug: 4.4.3(supports-color@10.2.2)
@@ -31534,7 +31561,7 @@ snapshots:
       '@actions/core': 3.0.1
       '@anolilab/rc': 4.0.9
       '@semantic-release/error': 4.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.3(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 5.0.43(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/path': 3.1.0
       debug: 4.4.3(supports-color@10.2.2)
@@ -40498,9 +40525,19 @@ snapshots:
       jsonc-parser: 3.3.1
       smol-toml: 1.9.1
 
-  '@visulima/fs@7.0.1(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
+  '@visulima/fs@7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
       '@visulima/path': 5.0.0
+    optionalDependencies:
+      '@visulima/yaml': link:packages/data-manipulation/yaml
+      ini: 7.0.0
+      json5: 2.2.3
+      jsonc-parser: 3.3.1
+      smol-toml: 1.9.1
+
+  '@visulima/fs@7.0.3(@visulima/yaml@1.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
+    dependencies:
+      '@visulima/path': 5.0.1
     optionalDependencies:
       '@visulima/yaml': 1.0.0
       ini: 7.0.0
@@ -40508,9 +40545,9 @@ snapshots:
       jsonc-parser: 3.3.1
       smol-toml: 1.9.1
 
-  '@visulima/fs@7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
+  '@visulima/fs@7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
-      '@visulima/path': 5.0.0
+      '@visulima/path': 5.0.1
     optionalDependencies:
       '@visulima/yaml': 2.0.0
       ini: 7.0.0
@@ -40518,9 +40555,9 @@ snapshots:
       jsonc-parser: 3.3.1
       smol-toml: 1.9.1
 
-  '@visulima/fs@7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
+  '@visulima/fs@7.0.3(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
     dependencies:
-      '@visulima/path': 5.0.0
+      '@visulima/path': 5.0.1
     optionalDependencies:
       '@visulima/yaml': link:packages/data-manipulation/yaml
       ini: 7.0.0
@@ -41792,6 +41829,8 @@ snapshots:
   '@visulima/path@4.0.0': {}
 
   '@visulima/path@5.0.0': {}
+
+  '@visulima/path@5.0.1': {}
 
   '@visulima/rollup-plugin-css@3.0.4(01200f3d3cc5c9511987d4daa62180e8)':
     dependencies:
