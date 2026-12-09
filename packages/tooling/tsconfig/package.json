@@ -1,6 +1,6 @@
 {
     "name": "@visulima/tsconfig",
-    "version": "4.0.0",
+    "version": "4.0.1",
     "description": "Find and/or parse the tsconfig.json file from a directory path.",
     "keywords": [
         "anolilab",
@@ -73,8 +73,8 @@
         "test:watch": "vitest"
     },
     "dependencies": {
-        "@visulima/fs": "7.0.1",
-        "@visulima/path": "5.0.0",
+        "@visulima/fs": "7.0.2",
+        "@visulima/path": "5.0.1",
         "jsonc-parser": "catalog:prod",
         "resolve-pkg-maps": "catalog:prod"
     },

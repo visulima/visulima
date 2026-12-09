@@ -1,3 +1,10 @@
+## @visulima/tsconfig [4.0.1](https://github.com/visulima/visulima/compare/@visulima/tsconfig@4.0.0...@visulima/tsconfig@4.0.1) (2026-12-09)
+
+
+### Dependencies
+
+* **@visulima/fs:** upgraded to 7.0.2
+
 ## @visulima/tsconfig [4.0.0](https://github.com/visulima/visulima/compare/@visulima/tsconfig@3.2.40...@visulima/tsconfig@4.0.0) (2026-12-08)
 
 ### ⚠ BREAKING CHANGES
