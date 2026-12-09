@@ -116,4 +116,22 @@ describe("strip-json-comments", () => {
 
         expect(stripJsonComments("[] /*")).toBe("[] /*");
     });
+
+    it("should keep the rest of the input after an unterminated string", () => {
+        expect.assertions(1);
+
+        expect(stripJsonComments("{\"a\": \"b // c")).toBe("{\"a\": \"b // c");
+    });
+
+    it("should run in linear time on unterminated strings and block comments", () => {
+        expect.assertions(3);
+
+        const strings = `"${String.raw`\"`.repeat(50_000)}`;
+        const comments = "/* ".repeat(50_000);
+        const start = performance.now();
+
+        expect(stripJsonComments(strings)).toBe(strings);
+        expect(stripJsonComments(comments)).toBe(comments);
+        expect(performance.now() - start).toBeLessThan(1000);
+    });
 });

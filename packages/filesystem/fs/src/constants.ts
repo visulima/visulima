@@ -33,9 +33,9 @@ export const FIND_UP_STOP: symbol = Symbol("findUpStop");
 /**
  * Regular expression for stripping comments from JSON.
  * Matches:
- * 1. Quoted strings: "example \"escaped\" string"
+ * 1. Quoted strings: "example \"escaped\" string" (an unterminated string runs to the end)
  * 2. Single-line comments: // comment
- * 3. Multi-line comments: /* comment *\/
+ * 3. Multi-line comments: /* comment *\/ (an unterminated comment runs to the end)
  * @example
  * const json = `{
  *   // comment
@@ -46,4 +46,4 @@ export const FIND_UP_STOP: symbol = Symbol("findUpStop");
  * );
  * // Result: { "key": "value" }
  */
-export const INTERNAL_STRIP_JSON_REGEX: RegExp = /"(?:[^"\\]|\\.)*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g;
+export const INTERNAL_STRIP_JSON_REGEX: RegExp = /"(?:[^"\\]|\\.)*"?|\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/g;
