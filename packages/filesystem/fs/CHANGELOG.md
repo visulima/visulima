@@ -1,3 +1,9 @@
+## @visulima/fs [7.0.3](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.2...@visulima/fs@7.0.3) (2026-12-09)
+
+### Bug Fixes
+
+* **fs:** keep strip-json-comments regex linear ([#1033](https://github.com/visulima/visulima/issues/1033)) ([dc2c685](https://github.com/visulima/visulima/commit/dc2c685cb8a53835a469551963e6540d6e53981c))
+
 ## @visulima/fs [7.0.2](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.1...@visulima/fs@7.0.2) (2026-12-09)
 
 ### Bug Fixes
