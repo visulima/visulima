@@ -54,26 +54,26 @@ pnpm add @visulima/disposable-email-domains
 
 | Repository | Domains | Success | Performance |
 |------------|---------|---------|-------------|
-| disposable/disposable-email-domains | 110,645 | ✅ | 0.64s (1.7 MB) |
-| willwhite/freemail | 88,162 | ✅ | 0.54s (1.3 MB) |
-| FGRibreau/mailchecker | 57,702 | ✅ | 0.15s (864.3 KB) |
-| wesbos/burner-email-providers | 27,277 | ✅ | 0.05s (388.0 KB) |
-| groundcat/disposable-email-domain-list | 20,917 | ✅ | 0.14s (372.9 KB) |
-| disposable-email-domains/disposable-email-domains | 11,098 | ✅ | 0.20s (158.1 KB) |
-| 7c/fakefilter | 10,589 | ✅ | 0.03s (144.8 KB) |
+| disposable/disposable-email-domains | 110,645 | ✅ | 0.72s (1.7 MB) |
+| willwhite/freemail | 88,162 | ✅ | 0.58s (1.3 MB) |
+| FGRibreau/mailchecker | 57,702 | ✅ | 0.17s (864.3 KB) |
+| wesbos/burner-email-providers | 27,277 | ✅ | 0.07s (388.0 KB) |
+| groundcat/disposable-email-domain-list | 20,917 | ✅ | 0.10s (372.9 KB) |
+| disposable-email-domains/disposable-email-domains | 11,098 | ✅ | 0.15s (158.1 KB) |
+| 7c/fakefilter | 10,593 | ✅ | 0.04s (144.9 KB) |
 | sublime-security/static-files | 10,524 | ✅ | 0.17s (144.0 KB) |
-| eser/sanitizer-svc | 3,855 | ✅ | 0.12s (48.9 KB) |
+| eser/sanitizer-svc | 3,855 | ✅ | 0.22s (48.9 KB) |
 | unkn0w/disposable-email-domain-list | 3,616 | ✅ | 0.06s (45.8 KB) |
-| MattKetmo/EmailChecker | 2,515 | ✅ | 0.10s (32.4 KB) |
-| GeroldSetz/emailondeck.com-domains | 1,121 | ✅ | 0.11s (15.4 KB) |
-| castle/disposable-email-domains | 1,000 | ✅ | 0.01s (12.2 KB) |
-| jespernissen/disposable-maildomain-list | 970 | ✅ | 0.09s (12.4 KB) |
-| TheDahoom/disposable-email | 18 | ✅ | 0.09s (234 B) |
+| MattKetmo/EmailChecker | 2,515 | ✅ | 0.09s (32.4 KB) |
+| GeroldSetz/emailondeck.com-domains | 1,121 | ✅ | 0.18s (15.4 KB) |
+| castle/disposable-email-domains | 1,000 | ✅ | 0.01s (12.3 KB) |
+| jespernissen/disposable-maildomain-list | 974 | ✅ | 0.06s (12.5 KB) |
+| TheDahoom/disposable-email | 18 | ✅ | 0.18s (234 B) |
 
 <!-- END_PLACEHOLDER_CONTRIBUTING -->
 <!-- START_PLACEHOLDER_LAST_UPDATED -->
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-11_
 
 <!-- END_PLACEHOLDER_LAST_UPDATED -->
 
