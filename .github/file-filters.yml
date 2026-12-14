@@ -9,6 +9,8 @@ frontend_lintable:
 package_json_lintable:
     - "**/package.json"
     - "package.json"
+    - "pnpm-workspace.yaml"
+    - ".github/renovate/runtime-catalogs.json"
 
 yaml_lintable:
     - "**/*.yml"

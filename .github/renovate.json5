@@ -1,5 +1,7 @@
 {
-    extends: ["github>anolilab/renovate-config"],
+    // runtime-catalogs marks major updates of catalog entries that published packages use at
+    // runtime as breaking changes. It is generated: see the "Lint (package.json)" job.
+    extends: ["github>anolilab/renovate-config", "local>visulima/visulima//.github/renovate/runtime-catalogs"],
     packageRules: [
         {
             // conventional-changelog-conventionalcommits v10 renders through

@@ -212,6 +212,11 @@ jobs:
                   # TODO: re-enable once npm arborist fixes alias-name + installed-version mismatch for npm: aliases (e.g. vite-plugin-inspect's "vite": "npm:rolldown-vite@...")
                   run-signatures-audit: false
 
+            # Fails when a published package starts or stops using a catalog entry at runtime.
+            # Regenerate with: node <(curl -fsSL https://raw.githubusercontent.com/anolilab/workflows/main/step/renovate-runtime-catalogs/sync.mjs) --mode write
+            - name: "Check the runtime catalog Renovate preset"
+              uses: "anolilab/workflows/step/renovate-runtime-catalogs@a24c4450abe0b20e0d0d0c16c64e0ecbc5af68b2" # unreleased, anolilab/workflows#602
+
             # Nx task cache: restores this branch's latest entry, falling back to
             # main's. Saved at the end even when tasks fail (Nx only caches successes).
             - name: "Restore Nx cache"
