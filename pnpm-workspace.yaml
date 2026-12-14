@@ -1274,6 +1274,11 @@ overrides:
   # toString (its src/utils.js), all unchanged since 6.x.
   postcss-selector-parser@6: '>=7.1.6 <8'
   '@tailwindcss/typography>postcss-selector-parser': '>=7.1.6 <8'
+  # css-what below 8.1.0 re-emits raw CSS structure and overflows on deeply nested selectors
+  # (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff). css-select 5 and 6,
+  # via svgo, pin it to 6 and 7; 8 keeps the parse and stringify API they call.
+  css-what@6: '>=8.1.0 <9'
+  css-what@7: '>=8.1.0 <9'
   proxy-addr@2: '>=2.0.8 <3'
   # seroval: solid-js 1.9.14/1.9.15 declare `~1.5.4`, and solid-js 1.9.16 —
   # the release that moves to the patched `~1.6.8` pair — is younger than the
