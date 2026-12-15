@@ -119,9 +119,8 @@ const buildMimeMessage = async <T extends EmailOptions>(options: T, buildOptions
     // Renders a single body leaf (text or html) as MIME part lines. Non-ASCII
     // bodies must not be labelled 7bit; encode them quoted-printable.
     //
-    // The body is split on its own line breaks so the CRLF join at the end of this function
-    // reaches inside it. A JS string almost always carries bare LFs, and RFC 5322 §2.1 requires
-    // CRLF on the wire: leaving them raw makes the transmitted bytes differ from what any
+    // The body is split on its own line breaks and rejoined with CRLF. A JS string almost
+    // always carries bare LFs, and RFC 5322 §2.1 requires CRLF on the wire: leaving them raw makes the transmitted bytes differ from what any
     // line-oriented pass over the message sees — DKIM signs a CRLF body that was never sent, and
     // SMTP dot-stuffing misses a `\n.` line.
     //
