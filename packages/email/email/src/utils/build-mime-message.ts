@@ -134,7 +134,9 @@ const buildMimeMessage = async <T extends EmailOptions>(options: T, buildOptions
         const transferEncoding = needsEncoding ? "quoted-printable" : "7bit";
         const bodyLines = needsEncoding ? splitLines(encodeQuotedPrintable(body)) : lines;
 
-        return [`Content-Type: ${contentType}; charset=UTF-8`, `Content-Transfer-Encoding: ${transferEncoding}`, "", ...bodyLines, ""];
+        // One element rather than one per line: a long body wraps into enough lines to pass the
+        // engine's argument limit when the result is spread into `message.push`.
+        return [`Content-Type: ${contentType}; charset=UTF-8`, `Content-Transfer-Encoding: ${transferEncoding}`, "", bodyLines.join("\r\n"), ""];
     };
 
     if (options.text && options.html) {
@@ -231,8 +233,8 @@ const buildMimeMessage = async <T extends EmailOptions>(options: T, buildOptions
                 }
 
                 // Unencoded content keeps whatever line endings it arrived with; the CRLF join
-                // below cannot reach inside a single pushed string, so split it here.
-                message.push(...splitLines(text));
+                // below cannot reach inside a single pushed string, so normalise it here.
+                message.push(splitLines(text).join("\r\n"));
             } else {
                 message.push(wrapBase64(toBase64(attachmentContent)));
             }

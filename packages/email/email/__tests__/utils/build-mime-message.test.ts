@@ -919,5 +919,27 @@ describe(buildMimeMessage, () => {
             expect(message).toContain("Content-Transfer-Encoding: 7bit");
             expect(message).toContain(`\r\n${text}\r\n`);
         });
+
+        it("should build a body and a 7bit attachment that each span more lines than a call takes arguments", async () => {
+            expect.assertions(3);
+
+            // 10 MB on one line wraps into ~130,000 quoted-printable lines; 200,000 short lines
+            // in an unencoded attachment. Spreading either into one push throws a RangeError.
+            const html = "a".repeat(10_000_000);
+            const attachment = "line\n".repeat(200_000);
+
+            const message = await buildMimeMessage({
+                attachments: [{ content: attachment, contentType: "text/plain", encoding: "7bit", filename: "log.txt" }],
+                from: { email: "sender@example.com" },
+                html,
+                subject: "x",
+                text: "fallback",
+                to: { email: "recipient@example.com" },
+            });
+
+            expect(message).toContain("Content-Transfer-Encoding: quoted-printable");
+            expect(message).toContain("line\r\nline\r\n");
+            expect(message.split("\r\n").every((line) => line.length <= 998)).toBe(true);
+        });
     });
 });
