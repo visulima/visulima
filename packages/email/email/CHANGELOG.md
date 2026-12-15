@@ -1,3 +1,9 @@
+## @visulima/email [4.2.2](https://github.com/visulima/visulima/compare/@visulima/email@4.2.1...@visulima/email@4.2.2) (2026-12-15)
+
+### Bug Fixes
+
+* **email:** quoted-printable encode long body lines ([#1037](https://github.com/visulima/visulima/issues/1037)) ([fab2f73](https://github.com/visulima/visulima/commit/fab2f735e630d6f9cc421631a168bc7d50a3b872))
+
 ## @visulima/email [4.2.1](https://github.com/visulima/visulima/compare/@visulima/email@4.2.0...@visulima/email@4.2.1) (2026-11-11)
 
 
