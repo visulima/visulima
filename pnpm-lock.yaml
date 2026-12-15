@@ -3660,8 +3660,8 @@ importers:
   packages/email/email-verifier:
     dependencies:
       '@visulima/disposable-email-domains':
-        specifier: 2.0.51
-        version: 2.0.51
+        specifier: 2.0.53
+        version: link:../disposable-email-domains
       '@visulima/email-provider-mx':
         specifier: 1.0.1
         version: link:../email-provider-mx
@@ -17365,10 +17365,6 @@ packages:
   '@visulima/css-style-inject@1.1.1':
     resolution: {integrity: sha512-fX855EAOYNl9HdE/vEcLhYJVPJblpx1s83IzbIoSUoAwfa0odSw42EUUB+C0p1R9jVV6MEpSqTXAkigSVF4kxg==}
     engines: {node: ^22.22.2 || >= 24.10.0}
-
-  '@visulima/disposable-email-domains@2.0.51':
-    resolution: {integrity: sha512-wSgWZ2F9orZf7u3HN5itRi6kBH2kESlsmzRJvARPAsQ3ocn0S2yRxxqBj3MbmEAzkH1YNzgYGuN+9EI6ISsHmQ==}
-    engines: {node: ^22.14.0 || >=24.10.0}
 
   '@visulima/error@6.1.0':
     resolution: {integrity: sha512-Q4mpR8YTUL9ZXqq6NS3TRsBw6PbbFN91PhOscgtjRzmfQ3oSEt98WYxSVixxgJUHDpOFuhl1KRtf6HzgQmwIBA==}
@@ -40473,8 +40469,6 @@ snapshots:
       '@visulima/is-ansi-color-supported': 5.0.0
 
   '@visulima/css-style-inject@1.1.1': {}
-
-  '@visulima/disposable-email-domains@2.0.51': {}
 
   '@visulima/error@6.1.0(ai@7.0.166(zod@4.6.7))':
     optionalDependencies:
