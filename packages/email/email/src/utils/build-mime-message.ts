@@ -32,6 +32,12 @@ interface BuildMimeMessageOptions {
 const NON_ASCII_REGEX = /[^ -~\r\n\t]/;
 
 /**
+ * RFC 5322 §2.1.1: a line must not exceed 998 characters, excluding the CRLF.
+ * Minified/unprettified HTML (react-email, MJML) routinely exceeds this on a single line.
+ */
+const MAX_LINE_LENGTH = 998;
+
+/**
  * Sanitizes (strips CR/LF) and, when needed, RFC 2047 encodes a header value so
  * non-ASCII subjects/filenames produce a standards-compliant message instead of
  * raw UTF-8 octets in the header.
@@ -113,16 +119,23 @@ const buildMimeMessage = async <T extends EmailOptions>(options: T, buildOptions
     // Renders a single body leaf (text or html) as MIME part lines. Non-ASCII
     // bodies must not be labelled 7bit; encode them quoted-printable.
     //
-    // The body is split on its own line breaks so the CRLF join at the end of this function
-    // reaches inside it. A JS string almost always carries bare LFs, and RFC 5322 §2.1 requires
-    // CRLF on the wire: leaving them raw makes the transmitted bytes differ from what any
+    // The body is split on its own line breaks and rejoined with CRLF. A JS string almost
+    // always carries bare LFs, and RFC 5322 §2.1 requires CRLF on the wire: leaving them raw makes the transmitted bytes differ from what any
     // line-oriented pass over the message sees — DKIM signs a CRLF body that was never sent, and
     // SMTP dot-stuffing misses a `\n.` line.
+    //
+    // A pure-ASCII body is only sent as 7bit when every line fits the RFC 5322 §2.1.1 limit;
+    // otherwise relays may bounce, truncate or re-wrap it (corrupting markup), so it is
+    // quoted-printable encoded, which soft-wraps lines at 76 characters.
     const renderBodyLeaf = (contentType: string, body: string): string[] => {
-        const encoded = NON_ASCII_REGEX.test(body) ? encodeQuotedPrintable(body) : body;
-        const transferEncoding = NON_ASCII_REGEX.test(body) ? "quoted-printable" : "7bit";
+        const lines = splitLines(body);
+        const needsEncoding = NON_ASCII_REGEX.test(body) || lines.some((line) => line.length > MAX_LINE_LENGTH);
+        const transferEncoding = needsEncoding ? "quoted-printable" : "7bit";
+        const bodyLines = needsEncoding ? splitLines(encodeQuotedPrintable(body)) : lines;
 
-        return [`Content-Type: ${contentType}; charset=UTF-8`, `Content-Transfer-Encoding: ${transferEncoding}`, "", ...splitLines(encoded), ""];
+        // One element rather than one per line: a long body wraps into enough lines to pass the
+        // engine's argument limit when the result is spread into `message.push`.
+        return [`Content-Type: ${contentType}; charset=UTF-8`, `Content-Transfer-Encoding: ${transferEncoding}`, "", bodyLines.join("\r\n"), ""];
     };
 
     if (options.text && options.html) {
@@ -219,8 +232,8 @@ const buildMimeMessage = async <T extends EmailOptions>(options: T, buildOptions
                 }
 
                 // Unencoded content keeps whatever line endings it arrived with; the CRLF join
-                // below cannot reach inside a single pushed string, so split it here.
-                message.push(...splitLines(text));
+                // below cannot reach inside a single pushed string, so normalise it here.
+                message.push(splitLines(text).join("\r\n"));
             } else {
                 message.push(wrapBase64(toBase64(attachmentContent)));
             }
