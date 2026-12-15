@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { EmailOptions } from "../../src/types";
 import buildMimeMessage from "../../src/utils/build-mime-message";
+import { decodeQuotedPrintable } from "../../src/utils/quoted-printable";
 
 describe(buildMimeMessage, () => {
     describe("basic email", () => {
@@ -863,6 +864,60 @@ describe(buildMimeMessage, () => {
 
             expect(message).toContain("Content-Transfer-Encoding: quoted-printable");
             expect(message).toContain("Gr=C3=BC=C3=9Fe");
+        });
+
+        it("should quoted-printable encode an ASCII body with a line over 998 characters", async () => {
+            expect.assertions(4);
+
+            // Unprettified react-email output: one long line of inline-styled markup.
+            const row = `<tr><td style="padding:8px;color:#333">cell</td></tr>`;
+            const html = `<table style="width:100%">${row.repeat(40)}</table>`;
+
+            const message = await buildMimeMessage({
+                from: { email: "sender@example.com" },
+                html,
+                subject: "x",
+                to: { email: "recipient@example.com" },
+            });
+
+            const lines = message.split("\r\n");
+            const bodyStart = lines.indexOf("Content-Transfer-Encoding: quoted-printable") + 2;
+            const body = lines.slice(bodyStart, lines.indexOf("", bodyStart)).join("\r\n");
+
+            expect(html.length).toBeGreaterThan(998);
+            expect(message).not.toContain("Content-Transfer-Encoding: 7bit");
+            expect(lines.every((line) => line.length <= 998)).toBe(true);
+            expect(decodeQuotedPrintable(body)).toBe(html);
+        });
+
+        it("should quoted-printable encode a text body when only one of its lines is too long", async () => {
+            expect.assertions(2);
+
+            const message = await buildMimeMessage({
+                from: { email: "sender@example.com" },
+                subject: "x",
+                text: `short line\n${"a".repeat(999)}\nanother short line`,
+                to: { email: "recipient@example.com" },
+            });
+
+            expect(message).toContain("Content-Transfer-Encoding: quoted-printable");
+            expect(message.split("\r\n").every((line) => line.length <= 998)).toBe(true);
+        });
+
+        it("should keep 7bit for an ASCII body whose longest line is exactly 998 characters", async () => {
+            expect.assertions(2);
+
+            const text = "a".repeat(998);
+
+            const message = await buildMimeMessage({
+                from: { email: "sender@example.com" },
+                subject: "x",
+                text,
+                to: { email: "recipient@example.com" },
+            });
+
+            expect(message).toContain("Content-Transfer-Encoding: 7bit");
+            expect(message).toContain(`\r\n${text}\r\n`);
         });
     });
 });
