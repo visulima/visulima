@@ -1,3 +1,10 @@
+## @visulima/notification [2.0.4](https://github.com/visulima/visulima/compare/@visulima/notification@2.0.3...@visulima/notification@2.0.4) (2026-12-15)
+
+
+### Dependencies
+
+* **@visulima/email:** upgraded to 4.2.2
+
 ## @visulima/notification [2.0.3](https://github.com/visulima/visulima/compare/@visulima/notification@2.0.2...@visulima/notification@2.0.3) (2026-11-11)
 
 
