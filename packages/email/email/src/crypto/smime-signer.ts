@@ -19,6 +19,7 @@ import {
 } from "pkijs";
 
 import type { EmailOptions } from "../types";
+import { encodeFoldedHeader } from "../utils/encode-mime-header";
 import generateBoundary from "../utils/generate-boundary";
 import type { EmailSigner, SmimeSignOptions } from "./types";
 
@@ -303,7 +304,7 @@ export class SmimeSigner implements EmailSigner {
             lines.push(`Reply-To: ${SmimeSigner.formatAddress(email.replyTo)}`);
         }
 
-        lines.push(`Subject: ${email.subject}`, "MIME-Version: 1.0");
+        lines.push(encodeFoldedHeader("Subject", email.subject), "MIME-Version: 1.0");
 
         if (email.headers) {
             for (const [key, value] of Object.entries(email.headers)) {
