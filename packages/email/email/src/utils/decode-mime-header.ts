@@ -45,11 +45,14 @@ const bytesToString = (bytes: Uint8Array, charset: string): string => {
     }
 
     try {
-        return new TextDecoder(charset).decode(bytes);
+        return new TextDecoder(charset, { ignoreBOM: true }).decode(bytes);
     } catch {
-        return new TextDecoder().decode(bytes);
+        return new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
     }
 };
+
+// A line break followed by whitespace: folding (RFC 5322 §2.2.3), removed when unfolding.
+const FOLD_REGEX = /\r?\n(?=[ \t])/g;
 
 // Matches a single RFC 2047 encoded-word: =?charset?B|Q?text?=
 const ENCODED_WORD_REGEX = /=\?([^?]+)\?([bq])\?([^?]*)\?=/gi;
@@ -60,11 +63,13 @@ const ENCODED_WORD_REGEX = /=\?([^?]+)\?([bq])\?([^?]*)\?=/gi;
  * Handles both "B" (base64) and "Q" (quoted-printable) encodings and joins
  * adjacent encoded-words (whitespace between two encoded-words is folding, per
  * RFC 2047 §6.2, and is dropped). Values without any encoded-word are returned
- * unchanged.
- * @param value The raw header value (possibly containing encoded-words).
+ * unchanged apart from unfolding (a CRLF followed by whitespace is removed, RFC 5322 §2.2.3).
+ * @param rawValue The raw header value (possibly folded, possibly containing encoded-words).
  * @returns The decoded, human-readable header value.
  */
-const decodeMimeHeaderValue = (value: string): string => {
+const decodeMimeHeaderValue = (rawValue: string): string => {
+    const value = rawValue.replaceAll(FOLD_REGEX, "");
+
     if (!value.includes("=?")) {
         return value;
     }

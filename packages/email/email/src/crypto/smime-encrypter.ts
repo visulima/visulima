@@ -17,6 +17,7 @@ import {
 } from "pkijs";
 
 import type { EmailAddress, EmailOptions } from "../types";
+import { encodeFoldedHeader } from "../utils/encode-mime-header";
 import type { EmailEncrypter, SmimeEncryptOptions } from "./types";
 
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, sonarjs/different-types-comparison
@@ -347,7 +348,7 @@ export class SmimeEncrypter implements EmailEncrypter {
             lines.push(`Reply-To: ${SmimeEncrypter.formatAddress(email.replyTo)}`);
         }
 
-        lines.push(`Subject: ${email.subject}`, "MIME-Version: 1.0");
+        lines.push(encodeFoldedHeader("Subject", email.subject), "MIME-Version: 1.0");
 
         if (email.headers) {
             for (const [key, value] of Object.entries(email.headers)) {

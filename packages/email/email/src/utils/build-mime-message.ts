@@ -1,6 +1,6 @@
 import EmailError from "../errors/email-error";
 import type { EmailOptions } from "../types";
-import { encodeMimeHeaderValue } from "./encode-mime-header";
+import { encodeFoldedHeader, encodeMimeHeaderValue } from "./encode-mime-header";
 import formatEmailAddress from "./format-email-address";
 import formatEmailAddresses from "./format-email-addresses";
 import generateBoundary from "./generate-boundary";
@@ -100,7 +100,7 @@ const buildMimeMessage = async <T extends EmailOptions>(options: T, buildOptions
         message.push(`Reply-To: ${formatEmailAddress(options.replyTo)}`);
     }
 
-    message.push(`Subject: ${encodeHeader(options.subject)}`, "MIME-Version: 1.0");
+    message.push(encodeFoldedHeader("Subject", options.subject), "MIME-Version: 1.0");
 
     if (options.headers) {
         // Convert ImmutableHeaders to Record<string, string> if needed

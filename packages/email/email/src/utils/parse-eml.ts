@@ -52,8 +52,9 @@ const splitHeadersAndBody = (section: string): { body: string; headers: ParsedHe
 
     for (const line of headerBlock.split("\n")) {
         if (FOLDED_LINE_REGEX.test(line) && currentName) {
-            // Folded continuation line.
-            currentValue += ` ${line.trim()}`;
+            // Folded continuation line: unfolding only removes the line break (RFC 5322 §2.2.3),
+            // so the leading whitespace is kept as-is.
+            currentValue += line;
         } else {
             flush();
 
@@ -64,7 +65,7 @@ const splitHeadersAndBody = (section: string): { body: string; headers: ParsedHe
                 currentValue = "";
             } else {
                 currentName = line.slice(0, colonIndex).trim();
-                currentValue = line.slice(colonIndex + 1).trim();
+                currentValue = line.slice(colonIndex + 1).trimStart();
             }
         }
     }

@@ -5,6 +5,7 @@ import RequiredOptionError from "../../errors/required-option-error";
 import type { EmailOptions, EmailResult, Result } from "../../types";
 import applyMessageId from "../../utils/apply-message-id";
 import { createLogger } from "../../utils/create-logger";
+import { encodeFoldedHeader } from "../../utils/encode-mime-header";
 import formatEmailAddressDefault from "../../utils/format-email-address";
 import { makeRequest } from "../../utils/make-request";
 import { sanitizeHeaderName, sanitizeHeaderValue } from "../../utils/sanitize-header";
@@ -314,8 +315,8 @@ const awsSesProvider: ProviderFactory<AwsSesConfig> = defineProvider((config: Aw
                 : `Bcc: ${formatEmailAddressDefault(emailOptions.bcc)}\r\n`;
         }
 
-        // Add other headers with sanitized subject
-        message += `Subject: ${sanitizeHeaderValue(emailOptions.subject)}\r\n`;
+        // Add other headers with the sanitized, RFC 2047 encoded and folded subject
+        message += `${encodeFoldedHeader("Subject", emailOptions.subject)}\r\n`;
         message += `Date: ${now}\r\n`;
         message += "MIME-Version: 1.0\r\n";
 

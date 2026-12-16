@@ -79,4 +79,14 @@ describe(parseEml, () => {
         expect(parsed.subject).toBe("Hi");
         expect(parsed.text).toBe("plain body");
     });
+
+    it("should unfold a folded Subject without collapsing its whitespace", () => {
+        expect.assertions(2);
+
+        const ascii = parseEml("From: a@example.com\r\nTo: b@example.com\r\nSubject: Quarterly report\r\n   for all offices\r\n\r\nbody");
+        const encoded = parseEml("From: a@example.com\r\nTo: b@example.com\r\nSubject: =?UTF-8?B?R3LDvA==?=\r\n =?UTF-8?B?w59l?=\r\n\r\nbody");
+
+        expect(ascii.subject).toBe("Quarterly report   for all offices");
+        expect(encoded.subject).toBe("Grüße");
+    });
 });

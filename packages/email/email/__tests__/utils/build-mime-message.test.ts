@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import type { EmailOptions } from "../../src/types";
 import buildMimeMessage from "../../src/utils/build-mime-message";
+import decodeMimeHeaderValue from "../../src/utils/decode-mime-header";
 import { decodeQuotedPrintable } from "../../src/utils/quoted-printable";
+
+const FOLDED_LINE_REGEX = /^[ \t]/;
 
 describe(buildMimeMessage, () => {
     describe("basic email", () => {
@@ -712,6 +715,64 @@ describe(buildMimeMessage, () => {
             });
 
             expect(message).toContain("Subject: Plain ASCII Subject");
+        });
+
+        describe("subject folding (RFC 5322 §2.2.3)", () => {
+            const buildWithSubject = async (subject: string): Promise<string> =>
+                buildMimeMessage({
+                    from: { email: "sender@example.com" },
+                    subject,
+                    text: "hi",
+                    to: { email: "recipient@example.com" },
+                });
+
+            const headerLines = (message: string): string[] => message.slice(0, message.indexOf("\r\n\r\n")).split("\r\n");
+
+            const subjectLines = (message: string): string[] => {
+                const lines = headerLines(message);
+                const start = lines.findIndex((line) => line.startsWith("Subject:"));
+                let end = start + 1;
+
+                while (end < lines.length && FOLDED_LINE_REGEX.test(lines[end] as string)) {
+                    end += 1;
+                }
+
+                return lines.slice(start, end);
+            };
+
+            const readSubject = (message: string): string => decodeMimeHeaderValue(subjectLines(message).join("\r\n").slice("Subject:".length).trimStart());
+
+            it("should fold a long ASCII subject so no header line exceeds 78 characters", async () => {
+                expect.assertions(3);
+
+                const subject = "The quarterly report for all regional offices is now available ".repeat(5).trim();
+                const message = await buildWithSubject(subject);
+
+                expect(subjectLines(message).length).toBeGreaterThan(1);
+                expect(subjectLines(message).every((line) => line.length <= 78)).toBe(true);
+                expect(readSubject(message)).toBe(subject);
+            });
+
+            it("should keep every line within 998 characters for a long subject without whitespace", async () => {
+                expect.assertions(2);
+
+                const subject = "a".repeat(2000);
+                const message = await buildWithSubject(subject);
+
+                expect(message.split("\r\n").every((line) => line.length <= 998)).toBe(true);
+                expect(readSubject(message)).toBe(subject);
+            });
+
+            it("should fold a long non-ASCII subject across lines of at most 78 characters", async () => {
+                expect.assertions(3);
+
+                const subject = "Grüße aus München, wir freuen uns auf das nächste Treffen ".repeat(4).trim();
+                const message = await buildWithSubject(subject);
+
+                expect(subjectLines(message).length).toBeGreaterThan(1);
+                expect(subjectLines(message).every((line) => line.length <= 78)).toBe(true);
+                expect(readSubject(message)).toBe(subject);
+            });
         });
 
         it("should encode non-ASCII bodies as quoted-printable instead of mislabelling them 7bit", async () => {
