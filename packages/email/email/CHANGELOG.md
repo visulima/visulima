@@ -1,3 +1,9 @@
+## @visulima/email [4.2.3](https://github.com/visulima/visulima/compare/@visulima/email@4.2.2...@visulima/email@4.2.3) (2026-12-16)
+
+### Bug Fixes
+
+* **email:** fold long Subject headers ([#1039](https://github.com/visulima/visulima/issues/1039)) ([a7fc449](https://github.com/visulima/visulima/commit/a7fc449e84813bb1c8032a7c0d8f8a03792b51a5))
+
 ## @visulima/email [4.2.2](https://github.com/visulima/visulima/compare/@visulima/email@4.2.1...@visulima/email@4.2.2) (2026-12-15)
 
 ### Bug Fixes
