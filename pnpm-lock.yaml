@@ -6204,7 +6204,7 @@ importers:
         specifier: catalog:types
         version: 26.6.6
       '@visulima/email':
-        specifier: 4.2.2
+        specifier: 4.2.3
         version: link:../../email/email
       '@visulima/error':
         specifier: 6.1.1
