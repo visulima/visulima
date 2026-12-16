@@ -159,3 +159,29 @@ describe("quoted-printable", () => {
         expect(encodeQuotedPrintable("hello ")).toBe("hello=20");
     });
 });
+
+describe("encodeFoldedHeader edge cases", () => {
+    it("should keep U+FEFF at the start of the value and at a word boundary", () => {
+        expect.assertions(2);
+
+        // 45 octets fill one encoded-word, so the second U+FEFF starts the next word's chunk.
+        const atBoundary = `${"a".repeat(42)}é\uFEFFb`;
+
+        for (const original of ["\uFEFFSubject é", atBoundary]) {
+            const field = encodeFoldedHeader("X", original);
+
+            expect(decodeMimeHeaderValue(field.slice("X: ".length))).toBe(original);
+        }
+    });
+
+    it("should fold a value of long whitespace runs in linear time", () => {
+        expect.assertions(1);
+
+        const value = `${"a\t".repeat(50_000)}b`;
+        const started = performance.now();
+
+        encodeFoldedHeader("Subject", value);
+
+        expect(performance.now() - started).toBeLessThan(1000);
+    });
+});

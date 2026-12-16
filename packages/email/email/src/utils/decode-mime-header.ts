@@ -45,9 +45,9 @@ const bytesToString = (bytes: Uint8Array, charset: string): string => {
     }
 
     try {
-        return new TextDecoder(charset).decode(bytes);
+        return new TextDecoder(charset, { ignoreBOM: true }).decode(bytes);
     } catch {
-        return new TextDecoder().decode(bytes);
+        return new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
     }
 };
 

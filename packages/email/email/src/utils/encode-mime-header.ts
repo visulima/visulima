@@ -8,11 +8,33 @@ const hasBuffer = globalThis.Buffer !== undefined;
 // eslint-disable-next-line no-control-regex
 const NON_ASCII_REGEX = /[^\u0000-\u007F]/;
 
-// A foldable unit: an optional whitespace run followed by a run of non-whitespace, or the
-// trailing whitespace of the value. A fold (CRLF) is only ever inserted before the whitespace run.
-// The end anchor binds only to the second alternative, on purpose.
-// eslint-disable-next-line sonarjs/slow-regex, sonarjs/anchor-precedence
-const FOLD_SEGMENT_REGEX = /[ \t]*[^ \t]+|[ \t]+$/g;
+/**
+ * Splits a value into foldable units: an optional whitespace run followed by a run of
+ * non-whitespace, plus any trailing whitespace on its own. A fold (CRLF) is only ever inserted
+ * before a unit's whitespace run. A single linear scan, so no input can make it backtrack.
+ * @param value The header value.
+ * @returns The units, which concatenate back to `value`.
+ */
+const foldSegments = (value: string): string[] => {
+    const segments: string[] = [];
+    let start = 0;
+    let index = 0;
+
+    while (index < value.length) {
+        while (index < value.length && (value[index] === " " || value[index] === "\t")) {
+            index += 1;
+        }
+
+        while (index < value.length && value[index] !== " " && value[index] !== "\t") {
+            index += 1;
+        }
+
+        segments.push(value.slice(start, index));
+        start = index;
+    }
+
+    return segments;
+};
 
 /** RFC 5322 §2.1.1: the recommended maximum line length, excluding the CRLF. */
 const RECOMMENDED_LINE_LENGTH = 78;
@@ -47,7 +69,8 @@ const isAscii = (value: string): boolean => !NON_ASCII_REGEX.test(value);
  * @returns The encoded-words, in order.
  */
 const encodeWords = (value: string, firstWordMaxBytes = MAX_BYTES_PER_WORD): string[] => {
-    const decoder = new TextDecoder();
+    // ignoreBOM: a chunk that starts with U+FEFF must keep it, not have it dropped as a byte-order mark.
+    const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
     const bytes: Uint8Array = hasBuffer ? Buffer.from(value, "utf8") : new TextEncoder().encode(value);
 
     const words: string[] = [];
@@ -97,7 +120,7 @@ const encodeMimeHeaderValue = (value: string): string => {
  * @returns The physical lines of the header field.
  */
 const foldAtWhitespace = (prefix: string, value: string): string[] => {
-    const segments = value.match(FOLD_SEGMENT_REGEX) ?? [];
+    const segments = foldSegments(value);
     const lines: string[] = [];
     let current = `${prefix} ${segments.shift() ?? ""}`;
 
