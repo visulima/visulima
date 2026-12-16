@@ -1240,6 +1240,9 @@ overrides:
   # (GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g) are fixed only in 14.0.6, so the
   # 11 and 13 lines move onto it. The callback-API lines (6, 7, 8) stay; see auditConfig.
   glob@11: '>=14.0.6 <15'
+  # node-semver range-parsing ReDoS (GHSA-rfgr-cjwv-66j6): patched in 7.8.6 and 6.3.2.
+  semver@6: '>=6.3.2 <7'
+  semver@7: '>=7.8.6 <8'
   glob@13: '>=14.0.6 <15'
   glob@14: '>=14.0.6 <15'
   zod@4: '>=4.6.6 <5'
