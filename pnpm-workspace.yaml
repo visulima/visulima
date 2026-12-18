@@ -1156,7 +1156,7 @@ overrides:
   '@vercel/blob>undici': ^8.12.2
   cheerio>undici: ^8.12.2
   webdriver>undici: ^8.12.2
-  vite@>=7.0.0 <=7.3.4: ^7.3.5
+  vite@>=7.0.0 <7.3.8: ^7.3.8
   vite@>=8.2.0 <=8.2.3: ^8.2.4
   # rolldown 1.2.15 (published 2026-10-21) reached this lockfile through open ranges such as
   # >=1.0.0 and *, which every dedupe resolves to the newest release. 1.2.14 (2026-10-14) is the
