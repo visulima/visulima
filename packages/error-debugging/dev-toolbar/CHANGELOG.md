@@ -1,3 +1,18 @@
+## @visulima/dev-toolbar [1.1.21](https://github.com/visulima/visulima/compare/@visulima/dev-toolbar@1.1.20...@visulima/dev-toolbar@1.1.21) (2026-12-22)
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+
+
+### Dependencies
+
+* **@babel/generator:** ^8.1.0 → ^8.1.9
+* **@babel/parser:** ^8.1.0 → ^8.1.9
+* **@babel/traverse:** ^8.1.0 → ^8.1.8
+* **@floating-ui/dom:** ^1.8.0 → ^1.8.1
+* **preact:** ^10.29.8 → ^11.3.0
+
 ## @visulima/dev-toolbar [1.1.20](https://github.com/visulima/visulima/compare/@visulima/dev-toolbar@1.1.19...@visulima/dev-toolbar@1.1.20) (2026-11-11)
 
 
