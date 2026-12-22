@@ -1,3 +1,10 @@
+## @visulima/ono [3.0.4](https://github.com/visulima/visulima/compare/@visulima/ono@3.0.3...@visulima/ono@3.0.4) (2026-12-22)
+
+
+### Dependencies
+
+* **isomorphic-dompurify:** 3.22.0 → 4.10.0
+
 ## @visulima/ono [3.0.3](https://github.com/visulima/visulima/compare/@visulima/ono@3.0.2...@visulima/ono@3.0.3) (2026-11-11)
 
 
