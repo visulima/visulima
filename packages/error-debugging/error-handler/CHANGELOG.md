@@ -1,3 +1,10 @@
+## @visulima/error-handler [3.0.3](https://github.com/visulima/visulima/compare/@visulima/error-handler@3.0.2...@visulima/error-handler@3.0.3) (2026-12-22)
+
+
+### Dependencies
+
+* **@tinyhttp/accepts:** ^2.3.1 → ^2.3.3
+
 ## @visulima/error-handler [3.0.2](https://github.com/visulima/visulima/compare/@visulima/error-handler@3.0.1...@visulima/error-handler@3.0.2) (2026-11-11)
 
 
