@@ -7,7 +7,6 @@
         "test:bench": "vitest bench"
     },
     "dependencies": {
-        "@qiwi/masker": "catalog:prod",
         "@visulima/redact": "workspace:*",
         "fast-redact": "catalog:prod",
         "fast-unset": "catalog:prod",

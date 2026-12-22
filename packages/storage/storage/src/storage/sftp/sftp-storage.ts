@@ -1,4 +1,4 @@
-import etag from "etag";
+import { etag } from "etag";
 import SftpClient from "ssh2-sftp-client";
 
 import { ERRORS, throwErrorCode } from "../../utils/errors";

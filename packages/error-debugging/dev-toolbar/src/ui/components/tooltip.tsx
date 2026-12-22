@@ -2,7 +2,7 @@
 import { computePosition, flip, offset, shift } from "@floating-ui/dom";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { ComponentChildren, JSX } from "preact";
+import type { ComponentChildren, HTMLAttributes, JSX } from "preact";
 import { createContext } from "preact";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 
@@ -29,12 +29,12 @@ interface TooltipProps {
     delayDuration?: number;
 }
 
-interface TooltipTriggerProps extends JSX.HTMLAttributes<HTMLSpanElement> {
+interface TooltipTriggerProps extends HTMLAttributes<HTMLSpanElement> {
     children: ComponentChildren;
     class?: string;
 }
 
-interface TooltipContentProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface TooltipContentProps extends HTMLAttributes<HTMLDivElement> {
     children: ComponentChildren;
     class?: string;
     side?: "bottom" | "left" | "right" | "top";

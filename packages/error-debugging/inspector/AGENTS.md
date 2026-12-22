@@ -29,7 +29,7 @@ Honors Node's `Symbol.for("nodejs.util.inspect.custom")` and falls back to `.ins
 
 One ESM build via packem (`./dist/index.js`), served to every runtime. The source is runtime-agnostic, so the `browser` export condition points at the same file as `default` rather than diverting to a second artefact, and no `workerd` / `edge-light` condition is needed. Keep it that way unless a genuinely divergent build appears — `__tests__/integration/package.test.ts` asserts every condition under `"."` resolves to the one file, and will fail if one is added without revisiting the condition order.
 
-Tests run on two runtimes: Node (`pnpm run test`) and workerd via `@cloudflare/vitest-pool-workers` (`pnpm run test:workerd`, `__tests__/workerd/`).
+Tests run on two runtimes: Node (`pnpm run test`) and workerd via `@cloudflare/vitest-plugin` (`pnpm run test:workerd`, `__tests__/workerd/`).
 
 HTML inspection lives in `src/html.ts` and dispatches only when `window` is present, so `__tests__/html.test.ts` opts into a DOM with a `// @vitest-environment happy-dom` docblock and runs inside the ordinary `test` target. It carries no skip guard on purpose — the previous `describe.skipIf(!("window" in globalThis))` meant the whole file silently skipped under the Node pool and went unexecuted for a long time.
 

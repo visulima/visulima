@@ -1,7 +1,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import { createRequire } from "node:module";
 
-import jsYaml from "js-yaml";
+import * as jsYaml from "js-yaml";
 import * as visulima from "@visulima/yaml";
 import { describe, test } from "vitest";
 import * as yaml from "yaml";
@@ -163,7 +163,7 @@ describe("parse › anchors + merge keys", () => {
 
     test("js-yaml", async ({ bench }) => {
         await bench("js-yaml", () => {
-            jsYaml.load(ANCHORS);
+            jsYaml.load(ANCHORS, { schema: jsYaml.CORE_SCHEMA.withTags(jsYaml.mergeTag) });
         }).run();
     });
 

@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { ComponentChildren, JSX } from "preact";
+import type { ButtonHTMLAttributes, ComponentChildren, HTMLAttributes, JSX } from "preact";
 import { createContext } from "preact";
 import { useContext, useState } from "preact/hooks";
 
@@ -22,7 +22,7 @@ const useTabsContext = (): TabsContextValue => {
     return context;
 };
 
-interface TabsProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface TabsProps extends HTMLAttributes<HTMLDivElement> {
     children?: ComponentChildren;
     class?: string;
     defaultValue?: string;
@@ -30,19 +30,19 @@ interface TabsProps extends JSX.HTMLAttributes<HTMLDivElement> {
     value?: string;
 }
 
-interface TabsListProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
     children?: ComponentChildren;
     class?: string;
 }
 
-interface TabsTriggerProps extends JSX.ButtonHTMLAttributes {
+interface TabsTriggerProps extends ButtonHTMLAttributes {
     children?: ComponentChildren;
     class?: string;
     disabled?: boolean;
     value: string;
 }
 
-interface TabsContentProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {
     children?: ComponentChildren;
     class?: string;
     value: string;

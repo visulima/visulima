@@ -1,7 +1,7 @@
 import { Readable } from "node:stream";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 
-import etag from "etag";
+import { etag } from "etag";
 
 import { ERRORS, throwErrorCode } from "../../utils/errors";
 import { toHttpDate } from "../../utils/headers";

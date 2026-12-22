@@ -1,12 +1,12 @@
 /** @jsxImportSource preact */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { ComponentChildren, JSX } from "preact";
+import type { ButtonHTMLAttributes, ComponentChildren, JSX } from "preact";
 
 type ButtonSize = "default" | "icon" | "lg" | "sm";
 type ButtonVariant = "default" | "destructive" | "ghost" | "link" | "outline" | "secondary";
 
-interface ButtonProps extends JSX.ButtonHTMLAttributes {
+interface ButtonProps extends ButtonHTMLAttributes {
     children?: ComponentChildren;
     class?: string;
     size?: ButtonSize;

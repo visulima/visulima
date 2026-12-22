@@ -1,11 +1,11 @@
 /** @jsxImportSource preact */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { JSX } from "preact";
+import type { TextareaHTMLAttributes } from "preact";
 import type { ForwardRefExoticComponent, RefAttributes } from "preact/compat";
 import { forwardRef } from "preact/compat";
 
-interface TextareaProps extends JSX.TextareaHTMLAttributes {
+interface TextareaProps extends TextareaHTMLAttributes {
     class?: string;
 }
 

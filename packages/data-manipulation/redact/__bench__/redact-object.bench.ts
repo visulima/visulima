@@ -1,4 +1,3 @@
-import { masker } from "@qiwi/masker";
 import { redact } from "@visulima/redact";
 import fastRedact from "fast-redact";
 import fastUnset from "fast-unset";
@@ -151,24 +150,6 @@ describe("deep object", () => {
 
             if (output.a.b.c === 1) {
                 throw new Error("Expected b in a in object to be '<A.B.C>'");
-            }
-        }).run();
-    });
-
-    test.skipIf(process.env.CODSPEED_ENV)("@qiwi/masker", async ({ bench }) => {
-        await bench("@qiwi/masker", async () => {
-            const object = {
-                a: {
-                    b: {
-                        secret: 1,
-                    },
-                },
-            };
-
-            const output = await masker(object);
-
-            if (output.a.b.secret !== "***") {
-                throw new Error("Expected b in a in object to be '***'");
             }
         }).run();
     });

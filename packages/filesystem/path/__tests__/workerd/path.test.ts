@@ -1,6 +1,6 @@
 /**
  * Runtime-portability suite executed inside `workerd` (the Cloudflare Workers
- * runtime) via `@cloudflare/vitest-pool-workers`.
+ * runtime) via `@cloudflare/vitest-plugin`.
  *
  * `@visulima/path` advertises itself as a runtime-agnostic, always-POSIX
  * drop-in for `node:path`. These specs pin that promise down on a runtime that

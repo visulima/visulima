@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
  * `../../src/...`, because the defect they guard is in `package.json` `exports` key
  * order, not in the source.
  *
- * `@cloudflare/vitest-pool-workers` resolves with `["workerd", "worker", "module",
+ * `@cloudflare/vitest-plugin` resolves with `["workerd", "worker", "module",
  * "browser"]` and drops `"node"`. Export conditions are matched in the order the keys
  * appear in `package.json`, so a `"browser"` key listed before the server entry wins on
  * Cloudflare and ships the `%c`-CSS console build to a runtime whose logs are plain

@@ -1,11 +1,11 @@
 /** @jsxImportSource preact */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { JSX } from "preact";
+import type { InputHTMLAttributes, LooseInputHTMLAttributes } from "preact";
 import type { ForwardRefExoticComponent, RefAttributes } from "preact/compat";
 import { forwardRef } from "preact/compat";
 
-interface InputProps extends JSX.InputHTMLAttributes {
+interface InputProps extends LooseInputHTMLAttributes {
     class?: string;
 }
 
@@ -17,8 +17,8 @@ const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInputEleme
                 className,
             )}
             ref={ref}
-            type={type}
-            {...rest}
+            // preact 11 discriminates input attributes on `type`, which a forwarded prop cannot satisfy.
+            {...({ type, ...rest } as InputHTMLAttributes)}
         />
     ),
 );

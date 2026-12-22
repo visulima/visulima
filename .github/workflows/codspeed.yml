@@ -27,7 +27,7 @@ jobs:
     discover:
         name: "Discover affected benches"
         runs-on: "ubuntu-latest"
-        # then for this commit's Tests / Preview Release (up to 120 min) before
+        # Waits for this commit's Tests / Preview Release (up to 120 min) before
         # the ~2 min of discovery itself.
         timeout-minutes: 210
         outputs:
@@ -35,15 +35,17 @@ jobs:
             has-benches: "${{ steps.affected.outputs.has-benches }}"
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
                   fetch-depth: 0
 
+            # Scheduling courtesy only: the benches should not take runners from the tests.
+            # After two hours of a congested queue they start anyway instead of failing.
             - name: "Wait for Tests and Preview Release"
               shell: "bash"
               env:
@@ -79,8 +81,8 @@ jobs:
                           exit 0
                       fi
                       if [ "$elapsed" -ge 7200 ]; then
-                          echo "Timed out after 120 minutes waiting for Tests / Preview Release"
-                          exit 1
+                          echo "::notice::Tests / Preview Release still running after 120 minutes; starting benchmarks anyway"
+                          exit 0
                       fi
                       echo "Waiting: ${pending} running, missing: ${missing[*]:-none}"
                       sleep 30
@@ -91,9 +93,9 @@ jobs:
               uses: "nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c" # v5.1.0
 
             - name: "Setup resources and environment"
-              uses: "anolilab/workflows/step/node@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
-                  node-version: "24"
+                  node-version: "24.24.0"
                   install-node-gyp: "true"
                   skip-playwright: "true"
                   # TODO: re-enable once pnpm/npm audit works with unpublished @visulima/task-runner-binding-* packages and pnpm registry config
@@ -141,17 +143,17 @@ jobs:
             matrix: "${{ fromJSON(needs.discover.outputs.matrix) }}"
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
 
             - name: "Setup resources and environment"
-              uses: "anolilab/workflows/step/node@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
-                  node-version: "24"
+                  node-version: "24.24.0"
                   install-node-gyp: "true"
                   skip-playwright: "true"
                   # TODO: re-enable once pnpm/npm audit works with unpublished @visulima/task-runner-binding-* packages and pnpm registry config
@@ -179,7 +181,7 @@ jobs:
             - name: "Run benchmark"
               env:
                   BENCH_PROJECT: "${{ matrix.project }}"
-              uses: "CodSpeedHQ/action@ca909ca8b60401c041f627a1d9117aa90dce9524" # v5.8.1
+              uses: "CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16" # v5.8.3
               with:
                   mode: "simulation"
                   run: "pnpm exec nx run \"$BENCH_PROJECT\":test:bench"

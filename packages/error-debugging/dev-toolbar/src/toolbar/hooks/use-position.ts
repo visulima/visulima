@@ -91,7 +91,7 @@ interface UsePositionReturn {
  * Manages the draggable toolbar position, converted from Vue DevTools usePosition.
  * @see https://github.com/vuejs/devtools/blob/main/packages/overlay/src/composables/position.ts
  */
-const usePosition = (panelElement: RefObject<HTMLElement>): UsePositionReturn => {
+const usePosition = (panelElement: RefObject<HTMLElement | null>): UsePositionReturn => {
     const { state, updateState } = useFrameState();
     const { height: windowHeight, width: windowWidth } = useWindowSize();
     const [isHovering, setIsHovering] = useState(false);

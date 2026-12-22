@@ -2,7 +2,7 @@
 import { computePosition, flip, offset, shift } from "@floating-ui/dom";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { ComponentChildren, JSX } from "preact";
+import type { ButtonHTMLAttributes, ComponentChildren, HTMLAttributes, JSX } from "preact";
 import { createContext } from "preact";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 
@@ -31,12 +31,12 @@ interface PopoverProps {
     open?: boolean;
 }
 
-interface PopoverTriggerProps extends JSX.ButtonHTMLAttributes {
+interface PopoverTriggerProps extends ButtonHTMLAttributes {
     children: ComponentChildren;
     class?: string;
 }
 
-interface PopoverContentProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
     align?: "center" | "end" | "start";
     children: ComponentChildren;
     class?: string;
@@ -44,7 +44,7 @@ interface PopoverContentProps extends JSX.HTMLAttributes<HTMLDivElement> {
     sideOffset?: number;
 }
 
-interface PopoverCloseProps extends JSX.ButtonHTMLAttributes {
+interface PopoverCloseProps extends ButtonHTMLAttributes {
     children?: ComponentChildren;
     class?: string;
 }

@@ -20,7 +20,7 @@ jobs:
             id-token: "write"
             actions: "read"
             contents: "read"
-        uses: "anolilab/workflows/.github/workflows/scorecards.yml@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+        uses: "anolilab/workflows/.github/workflows/scorecards.yml@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
         with:
             branch: "main"
             publish_results: true
