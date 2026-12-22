@@ -1,6 +1,6 @@
 {
     "name": "@visulima/email-verifier",
-    "version": "1.0.103",
+    "version": "1.0.104",
     "description": "Email verification and enrichment: syntax, MX/SMTP probing, disposable and role detection, catch-all, and a 0–100 quality score.",
     "keywords": [
         "accept-all",

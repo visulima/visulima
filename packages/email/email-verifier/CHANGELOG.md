@@ -1,3 +1,10 @@
+## @visulima/email-verifier [1.0.104](https://github.com/visulima/visulima/compare/@visulima/email-verifier@1.0.103...@visulima/email-verifier@1.0.104) (2026-12-22)
+
+
+### Dependencies
+
+* **lru-cache:** 11.5.3 → 11.6.3
+
 ## @visulima/email-verifier [1.0.103](https://github.com/visulima/visulima/compare/@visulima/email-verifier@1.0.102...@visulima/email-verifier@1.0.103) (2026-12-22)
 
 
