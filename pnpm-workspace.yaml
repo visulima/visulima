@@ -1,21 +1,17 @@
+# Explicit paths instead of `packages/**` with `!` exclusions: Dependabot ignores the
+# exclusions, walks into the test fixtures and aborts on the deliberately broken
+# package.json files there. A package at a new depth needs an entry here.
 packages:
-  - "apps/**"
-  - "packages/**"
-  - "shared/**"
-  - "!*/__test__/**"
-  - "!*/__tests__/**"
-  - "!packages/api/api-platform/__fixtures__/collect/**"
-  - "!packages/api/api-platform/__fixtures__/express/**"
-  - "!packages/api/api-platform/__fixtures__/framework/**"
-  - "!packages/api/api-platform/__fixtures__/pages/**"
-  - "!packages/error-debugging/error/__fixtures__/captured-errors.ts"
-  - "!packages/filesystem/fs/__bench__/fixtures/**"
-  - "!packages/tooling/tsconfig/__fixtures__/read-tsconfig/**"
-  - "!packages/tooling/package/__fixtures__/package-json/**"
-  - "!packages/tooling/package/__fixtures__/which-package-manager/**"
-  - "!packages/tooling/package/__fixtures__/workspaces/**"
-  - "!packages/storage/storage/src/adapter/nuxt"
-  - "!packages/storage/storage/dist/adapter/nuxt"
+  - "apps/*"
+  - "packages/*/*"
+  - "packages/*/*/__bench__"
+  - "packages/*/*/__fixtures__/package/*"
+  - "packages/*/*/examples/*"
+  - "packages/api/jsdoc-open-api/__fixtures__"
+  - "packages/filesystem/fs/__fixtures__/find-up"
+  - "packages/terminal/cerebro/examples"
+  - "packages/terminal/colorize/__fixtures__/cli"
+  - "shared/*"
 
 allowBuilds:
   '@firebase/util': false
