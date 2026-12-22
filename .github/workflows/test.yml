@@ -360,8 +360,8 @@ jobs:
     test-required-check:
         needs: ["files-changed", "test", "workerd-test", "tsconfig-ts-versions"]
         name: "Check Test Run"
-        # This is necessary since a failed/skipped dependent job would cause this job to be skipped
-        if: "always() && (needs.test.result == 'success' || needs.test.result == 'skipped') && (needs.workerd-test.result == 'success' || needs.workerd-test.result == 'skipped') && (needs.tsconfig-ts-versions.result == 'success' || needs.tsconfig-ts-versions.result == 'skipped')"
+        # Must also run when a dependent job failed: a skipped required check counts as passed.
+        if: "always()"
         runs-on: "ubuntu-24.04"
         timeout-minutes: 30
         steps:
