@@ -11,6 +11,13 @@ interface PgBossJobLike {
     retryCount?: number;
 }
 
+/** Queue statistics as far as this adapter reads them. */
+interface PgBossQueueStats {
+    /** When the snapshot was taken (v12 statistics history). */
+    capturedOn?: Date | string;
+    queuedCount: number;
+}
+
 /**
  * The subset of a [pg-boss](https://github.com/timgit/pg-boss) instance this adapter uses (v10 to v12 API).
  * Typed structurally so the `pg-boss` optional peer is never imported — pass a started `PgBoss` instance.
@@ -19,10 +26,16 @@ interface PgBossLike {
     complete: (name: string, id: string) => Promise<unknown>;
     fail: (name: string, id: string) => Promise<unknown>;
     fetch: (name: string, options?: { batchSize?: number; includeMetadata?: boolean }) => Promise<PgBossJobLike[] | PgBossJobLike | null>;
+    /** pg-boss v11+, used when the statistics are empty. */
+    getQueue?: (name: string) => Promise<PgBossQueueStats | null>;
     /** pg-boss v10. */
     getQueueSize?: (name: string) => Promise<number>;
-    /** pg-boss v11+, which replaced `getQueueSize`. */
-    getQueueStats?: (name: string) => Promise<{ queuedCount: number }>;
+
+    /**
+     * pg-boss v11+, which replaced `getQueueSize`. Resolves to a number (11.0), one record (later
+     * 11.x) or a list of snapshots (v12), and can be empty.
+     */
+    getQueueStats?: (name: string) => Promise<number | null | PgBossQueueStats | PgBossQueueStats[]>;
     send: (name: string, data: object, options?: { startAfter?: Date }) => Promise<null | string>;
 }
 
@@ -85,9 +98,24 @@ export class PgBossQueue implements NotificationQueue {
 
     public async size(): Promise<number> {
         if (this.#boss.getQueueStats) {
-            const { queuedCount } = await this.#boss.getQueueStats(this.#queueName);
+            const stats = await this.#boss.getQueueStats(this.#queueName);
 
-            return queuedCount;
+            if (typeof stats === "number") {
+                return stats;
+            }
+
+            // With `persistQueueStats`, v12 returns a history of snapshots: take the newest.
+            const latest = Array.isArray(stats)
+                ? stats.toSorted((a, b) => new Date(b.capturedOn ?? 0).getTime() - new Date(a.capturedOn ?? 0).getTime())[0]
+                : stats;
+
+            if (latest) {
+                return latest.queuedCount;
+            }
+
+            const queue = await this.#boss.getQueue?.(this.#queueName);
+
+            return queue?.queuedCount ?? 0;
         }
 
         if (this.#boss.getQueueSize) {

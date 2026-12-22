@@ -133,6 +133,34 @@ describe("pgBossQueue", () => {
         expect(getQueueStats).toHaveBeenCalledWith("notify");
     });
 
+    it.each([
+        ["a number (v11.0)", 4],
+        ["a snapshot list (v12)", [{ queuedCount: 4 }]],
+        [
+            "a history, newest last (v12 persistQueueStats)",
+            [
+                { capturedOn: new Date("2026-01-01"), queuedCount: 9 },
+                { capturedOn: new Date("2026-01-02"), queuedCount: 4 },
+            ],
+        ],
+    ])("size reads getQueueStats returning %s", async (_shape, stats) => {
+        expect.assertions(1);
+
+        const queue = new PgBossQueue({ getQueueStats: vi.fn().mockResolvedValue(stats) } as never, { queueName: "notify" });
+
+        await expect(queue.size()).resolves.toBe(4);
+    });
+
+    it.each([null, []])("size falls back to getQueue when getQueueStats returns %j", async (stats) => {
+        expect.assertions(2);
+
+        const getQueue = vi.fn().mockResolvedValue({ queuedCount: 2 });
+        const queue = new PgBossQueue({ getQueue, getQueueStats: vi.fn().mockResolvedValue(stats) } as never, { queueName: "notify" });
+
+        await expect(queue.size()).resolves.toBe(2);
+        expect(getQueue).toHaveBeenCalledWith("notify");
+    });
+
     it("size falls back to pg-boss v10 getQueueSize", async () => {
         expect.assertions(2);
 
