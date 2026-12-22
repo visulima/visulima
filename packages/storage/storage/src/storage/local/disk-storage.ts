@@ -417,6 +417,20 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
         }
     }
 
+    /**
+     * A record can hold an ETag computed by an older `etag` release, which hashed differently. Report
+     * the tag of the stored file instead, so it matches what the conditional checks compare against.
+     */
+    public override async getMeta(id: string, options?: ConditionalOptions & OperationOptions): Promise<TFile> {
+        const file = await super.getMeta(id, options);
+
+        if (file.ETag !== undefined) {
+            file.ETag = (await this.eTagOf(file.name)) ?? file.ETag;
+        }
+
+        return file;
+    }
+
     protected override async currentETag(file: TFile): Promise<string | undefined> {
         return this.eTagOf(file.name);
     }

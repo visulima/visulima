@@ -43,6 +43,27 @@ describe("diskStorage edge cases", () => {
         await rm(directory, { force: true, recursive: true });
     });
 
+    describe("persisted ETag", () => {
+        it("should report the content's ETag when the record holds one from an older hash", async () => {
+            expect.assertions(2);
+
+            const storage = await createStorage();
+            const file = await create(storage, 5);
+
+            await storage.write(part(file, "hello"));
+
+            const stored = await storage.getMeta(file.id);
+
+            await storage.saveMeta({ ...stored, ETag: '"5-outdated"' });
+
+            const { ETag } = await storage.getMeta(file.id);
+            const fetched = await storage.get({ id: file.id });
+
+            expect(ETag).toBe(fetched.ETag);
+            await expect(storage.get({ id: file.id }, { ifMatch: ETag })).resolves.toStrictEqual(expect.objectContaining({ size: 5 }));
+        });
+    });
+
     describe("create", () => {
         it("should turn a ttl into expiredAt", async () => {
             expect.assertions(2);
