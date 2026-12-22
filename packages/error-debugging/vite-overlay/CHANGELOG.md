@@ -1,3 +1,15 @@
+## @visulima/vite-overlay [2.0.43](https://github.com/visulima/visulima/compare/@visulima/vite-overlay@2.0.42...@visulima/vite-overlay@2.0.43) (2026-12-22)
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+
+
+### Dependencies
+
+* **@shikijs/cli:** 4.6.0 → 4.6.1
+* **csstype:** 3.2.3 → 3.2.4
+
 ## @visulima/vite-overlay [2.0.42](https://github.com/visulima/visulima/compare/@visulima/vite-overlay@2.0.41...@visulima/vite-overlay@2.0.42) (2026-11-11)
 
 ### Miscellaneous Chores

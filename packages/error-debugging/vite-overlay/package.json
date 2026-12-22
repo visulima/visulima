@@ -1,6 +1,6 @@
 {
     "name": "@visulima/vite-overlay",
-    "version": "2.0.42",
+    "version": "2.0.43",
     "description": "Improved Vite error overlay that shows readable, source-mapped errors in the browser for React, Vue and Svelte.",
     "keywords": [
         "error-handling",
