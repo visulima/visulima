@@ -1,3 +1,13 @@
+## @visulima/jsdoc-open-api [4.0.35](https://github.com/visulima/visulima/compare/@visulima/jsdoc-open-api@4.0.34...@visulima/jsdoc-open-api@4.0.35) (2026-12-22)
+
+
+### Dependencies
+
+* **webpack:** ^5.112.2 → ^5.114.1
+* **commander:** ^15.0.0 → ^15.1.0
+* **comment-parser:** 1.4.9 → 1.4.11
+* **es-toolkit:** ^1.53.2 → ^1.54.0
+
 ## @visulima/jsdoc-open-api [4.0.34](https://github.com/visulima/visulima/compare/@visulima/jsdoc-open-api@4.0.33...@visulima/jsdoc-open-api@4.0.34) (2026-12-09)
 
 
