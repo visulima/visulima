@@ -1,3 +1,15 @@
+## @visulima/email [4.2.4](https://github.com/visulima/visulima/compare/@visulima/email@4.2.3...@visulima/email@4.2.4) (2026-12-22)
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+
+
+### Dependencies
+
+* **ical-generator:** 11.1.3 → 11.1.5
+* **lru-cache:** 11.5.3 → 11.6.3
+
 ## @visulima/email [4.2.3](https://github.com/visulima/visulima/compare/@visulima/email@4.2.2...@visulima/email@4.2.3) (2026-12-16)
 
 ### Bug Fixes
