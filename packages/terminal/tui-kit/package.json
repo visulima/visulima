@@ -518,10 +518,10 @@
         "type-fest": "catalog:prod"
     },
     "devDependencies": {
-        "@shikijs/core": "^4.6.0",
+        "@shikijs/core": "^4.6.1",
         "@shikijs/langs": "catalog:prod",
         "@shikijs/themes": "catalog:dev",
-        "@shikijs/types": "^4.6.0",
+        "@shikijs/types": "^4.6.1",
         "@total-typescript/ts-reset": "catalog:dev",
         "@types/qrcode": "^1.5.6",
         "@types/react": "catalog:types",
@@ -533,7 +533,7 @@
         "marked": "catalog:dev",
         "qrcode": "^1.5.4",
         "react": "^19.3.1",
-        "react-reconciler": "^0.33.0",
+        "react-reconciler": "^0.34.0",
         "shiki": "catalog:syntax",
         "typescript": "catalog:tsc",
         "vitest": "catalog:test"

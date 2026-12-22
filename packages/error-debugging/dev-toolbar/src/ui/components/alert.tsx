@@ -1,22 +1,22 @@
 /** @jsxImportSource preact */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { ComponentChildren, JSX } from "preact";
+import type { ComponentChildren, HeadingHTMLAttributes, HTMLAttributes, JSX } from "preact";
 
 type AlertVariant = "default" | "destructive" | "info" | "success" | "warning";
 
-interface AlertProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface AlertProps extends HTMLAttributes<HTMLDivElement> {
     children?: ComponentChildren;
     class?: string;
     variant?: AlertVariant;
 }
 
-interface AlertTitleProps extends JSX.HTMLAttributes<HTMLHeadingElement> {
+interface AlertTitleProps extends HeadingHTMLAttributes {
     children?: ComponentChildren;
     class?: string;
 }
 
-interface AlertDescriptionProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface AlertDescriptionProps extends HTMLAttributes<HTMLDivElement> {
     children?: ComponentChildren;
     class?: string;
 }

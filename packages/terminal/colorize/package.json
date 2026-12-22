@@ -172,7 +172,7 @@
         "@anolilab/prettier-config": "catalog:lint",
         "@anolilab/semantic-release-pnpm": "catalog:dev",
         "@anolilab/semantic-release-preset": "catalog:dev",
-        "@cloudflare/vitest-pool-workers": "catalog:test",
+        "@cloudflare/vitest-plugin": "catalog:test",
         "@rushstack/eslint-plugin-security": "catalog:lint",
         "@secretlint/secretlint-rule-preset-recommend": "catalog:lint",
         "@total-typescript/ts-reset": "catalog:dev",

@@ -122,6 +122,26 @@ describe("pgBossQueue", () => {
 
         expect(fail).toHaveBeenCalledWith("notify", "pg-4");
     });
+
+    it("size reads queuedCount from pg-boss v11+ getQueueStats", async () => {
+        expect.assertions(2);
+
+        const getQueueStats = vi.fn().mockResolvedValue({ queuedCount: 4 });
+        const queue = new PgBossQueue({ getQueueStats } as never, { queueName: "notify" });
+
+        await expect(queue.size()).resolves.toBe(4);
+        expect(getQueueStats).toHaveBeenCalledWith("notify");
+    });
+
+    it("size falls back to pg-boss v10 getQueueSize", async () => {
+        expect.assertions(2);
+
+        const getQueueSize = vi.fn().mockResolvedValue(3);
+        const queue = new PgBossQueue({ getQueueSize } as never, { queueName: "notify" });
+
+        await expect(queue.size()).resolves.toBe(3);
+        expect(getQueueSize).toHaveBeenCalledWith("notify");
+    });
 });
 
 describe("sqsQueue", () => {

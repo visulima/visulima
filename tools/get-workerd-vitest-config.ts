@@ -1,5 +1,5 @@
 /// <reference types="vitest" />
-import { cloudflareTest } from "@cloudflare/vitest-pool-workers";
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import type { ViteUserConfig } from "vitest/config";
 import { configDefaults, defineConfig } from "vitest/config";
 
@@ -7,7 +7,7 @@ const VITEST_SEQUENCE_SEED = Date.now();
 
 /**
  * Shared Vitest config for running a package's test suite inside `workerd`,
- * the runtime behind Cloudflare Workers, via `@cloudflare/vitest-pool-workers`.
+ * the runtime behind Cloudflare Workers, via `@cloudflare/vitest-plugin`.
  *
  * Deliberately separate from `getVitestConfig`: the workers pool evaluates every
  * test file inside a workerd isolate, so it cannot use the Node pool defaults

@@ -94,7 +94,7 @@
         "semantic-release": "catalog:cli",
         "typescript": "catalog:tsc",
         "vitest": "catalog:test",
-        "yaml-test-suite": "0.1.0"
+        "yaml-test-suite": "0.2.1"
     },
     "engines": {
         "node": "^22.14.0 || >=24.10.0"

@@ -1,4 +1,4 @@
-import type { ConnectOptions } from "ssh2-sftp-client";
+import type SftpClient from "ssh2-sftp-client";
 
 import type { LocalMetaStorageOptions } from "../local/local-meta-storage";
 import type { BaseStorageOptions } from "../types";
@@ -11,7 +11,7 @@ export interface SftpStorageOptions extends BaseStorageOptions {
      * SSH channel is not safe for concurrent use, so the adapter does not
      * pool connections.
      */
-    connection: ConnectOptions;
+    connection: Parameters<SftpClient["connect"]>[0];
 
     /**
      * Configure metafile storage. SFTP has no native arbitrary-metadata

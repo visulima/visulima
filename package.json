@@ -308,7 +308,7 @@
         "@anolilab/multi-semantic-release": "catalog:prod",
         "@anolilab/prettier-config": "catalog:lint",
         "@anolilab/textlint-config": "catalog:prod",
-        "@cloudflare/vitest-pool-workers": "catalog:test",
+        "@cloudflare/vitest-plugin": "catalog:test",
         "@commitlint/cli": "catalog:prod",
         "@commitlint/config-conventional": "catalog:prod",
         "@octokit/rest": "catalog:prod",
@@ -334,7 +334,7 @@
         "typescript": "catalog:tsc",
         "vitest": "catalog:test"
     },
-    "packageManager": "pnpm@11.28.2",
+    "packageManager": "pnpm@12.30.1",
     "engines": {
         "node": "^22.14.0 || >=24.10.0"
     }

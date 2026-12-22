@@ -66,7 +66,7 @@ describe("progress", () => {
         render(<Progress value={100} />);
         const indicator = screen.getByRole("progressbar").firstElementChild as HTMLElement;
 
-        expect(indicator.style.transform).toBe("translateX(-0%)");
+        expect(indicator.style.transform).toBe("translateX(0%)");
     });
 
     it("defaults aria-valuenow to 0 when no value", () => {

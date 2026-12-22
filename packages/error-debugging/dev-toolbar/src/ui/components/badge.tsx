@@ -1,11 +1,11 @@
 /** @jsxImportSource preact */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { ComponentChildren, JSX } from "preact";
+import type { ComponentChildren, HTMLAttributes, JSX } from "preact";
 
 type BadgeVariant = "default" | "destructive" | "info" | "outline" | "secondary" | "success" | "warning";
 
-interface BadgeProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface BadgeProps extends HTMLAttributes<HTMLDivElement> {
     children?: ComponentChildren;
     class?: string;
     variant?: BadgeVariant;

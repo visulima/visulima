@@ -1,14 +1,14 @@
 /** @jsxImportSource preact */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { ComponentChildren, JSX } from "preact";
+import type { ComponentChildren, HeadingHTMLAttributes, HTMLAttributes, JSX } from "preact";
 
-interface CardProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
     children?: ComponentChildren;
     class?: string;
 }
 
-interface CardTitleProps extends JSX.HTMLAttributes<HTMLHeadingElement> {
+interface CardTitleProps extends HeadingHTMLAttributes {
     children?: ComponentChildren;
     class?: string;
 }

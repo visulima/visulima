@@ -111,6 +111,9 @@ describe(useCopy, () => {
 
         unmount();
 
-        expect(clearTimeoutSpy.mock.calls.length).toBeGreaterThan(callsBeforeUnmount);
+        // preact 11 runs passive effect cleanups after paint, not inside `unmount()`.
+        await waitFor(() => {
+            expect(clearTimeoutSpy.mock.calls.length).toBeGreaterThan(callsBeforeUnmount);
+        });
     });
 });

@@ -8,7 +8,7 @@ Keep this file in sync with the patch files. When you bump a patched upstream pa
 must be regenerated via `pnpm patch <pkg>@<new-version>`; line-number context may shift even if
 the fix itself still applies cleanly.
 
-## `patches/picomatch@4.0.4.patch`
+## `patches/picomatch@4.0.7.patch`
 
 Three upstream-tracking hunks layered into a single patch:
 
@@ -37,7 +37,7 @@ without a leading directory segment (e.g. `a.json`, `foo.md`).
 **Upstream PR:** [micromatch/picomatch#150](https://github.com/micromatch/picomatch/pull/150) —
 open at time of patch. Drop this hunk once merged + released.
 
-## `patches/tinyglobby@0.2.16.patch`
+## `patches/tinyglobby@0.2.17.patch`
 
 Three upstream-tracking hunks:
 

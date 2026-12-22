@@ -40,12 +40,12 @@ jobs:
             package_json_lintable: "${{ steps.changes.outputs.package_json_lintable || steps.changes_retry.outputs.package_json_lintable }}"
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
 
             - name: "Check for file changes"
               uses: "dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d" # v4.0.3
@@ -80,12 +80,12 @@ jobs:
         timeout-minutes: 45
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
                   fetch-depth: 0
 
@@ -95,9 +95,9 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
-              uses: "anolilab/workflows/step/node@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
-                  node-version: "24"
+                  node-version: "24.24.0"
                   install-node-gyp: "true"
                   cache-prefix: "lint"
                   enable-nx-cache: "false"
@@ -152,12 +152,12 @@ jobs:
         timeout-minutes: 30
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
                   fetch-depth: 0
 
@@ -167,9 +167,9 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
-              uses: "anolilab/workflows/step/node@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
-                  node-version: "24"
+                  node-version: "24.24.0"
                   install-node-gyp: "true"
                   cache-prefix: "lint"
                   run-npm-audit: true
@@ -187,12 +187,12 @@ jobs:
         timeout-minutes: 30
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
                   fetch-depth: 0
 
@@ -202,9 +202,9 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
-              uses: "anolilab/workflows/step/node@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
               with:
-                  node-version: "24"
+                  node-version: "24.24.0"
                   install-node-gyp: "true"
                   cache-prefix: "lint"
                   enable-nx-cache: "false"
@@ -249,12 +249,12 @@ jobs:
         timeout-minutes: 30
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
 
             - name: "Lint YAML files"
               uses: "ibiqlik/action-yamllint@2576378a8e339169678f9939646ee3ee325e845c" # v3.1.1
@@ -270,12 +270,12 @@ jobs:
         timeout-minutes: 30
         steps:
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@d089595fa18da0c7cfcded56bef11ca353394d38" # v26.0.13
+              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
 
             - name: "Lint github workflows"
               # Download the jactionlint release tarball directly and verify it
@@ -323,7 +323,7 @@ jobs:
             # If any jobs we depend on fail, we will fail since this is a required check.
             # NOTE: A timeout is considered a failure.
             - name: "Harden Runner"
-              uses: "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab" # v2.24.0
+              uses: "step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c" # v2.24.1
               with:
                   egress-policy: "audit"
 

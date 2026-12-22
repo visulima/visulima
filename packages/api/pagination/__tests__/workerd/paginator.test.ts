@@ -1,6 +1,6 @@
 /**
  * Offset paginator specs executed inside `workerd` (the Cloudflare Workers
- * runtime) via `@cloudflare/vitest-pool-workers`.
+ * runtime) via `@cloudflare/vitest-plugin`.
  *
  * Pagination is exactly the kind of logic that runs in an edge API handler, so
  * this suite locks in that the package stays free of Node-only surface: it

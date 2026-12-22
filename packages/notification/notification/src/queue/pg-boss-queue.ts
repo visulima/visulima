@@ -12,14 +12,17 @@ interface PgBossJobLike {
 }
 
 /**
- * The subset of a [pg-boss](https://github.com/timgit/pg-boss) instance this adapter uses (v10 API).
+ * The subset of a [pg-boss](https://github.com/timgit/pg-boss) instance this adapter uses (v10 to v12 API).
  * Typed structurally so the `pg-boss` optional peer is never imported — pass a started `PgBoss` instance.
  */
 interface PgBossLike {
     complete: (name: string, id: string) => Promise<unknown>;
     fail: (name: string, id: string) => Promise<unknown>;
     fetch: (name: string, options?: { batchSize?: number; includeMetadata?: boolean }) => Promise<PgBossJobLike[] | PgBossJobLike | null>;
-    getQueueSize: (name: string) => Promise<number>;
+    /** pg-boss v10. */
+    getQueueSize?: (name: string) => Promise<number>;
+    /** pg-boss v11+, which replaced `getQueueSize`. */
+    getQueueStats?: (name: string) => Promise<{ queuedCount: number }>;
     send: (name: string, data: object, options?: { startAfter?: Date }) => Promise<null | string>;
 }
 
@@ -32,7 +35,7 @@ export interface PgBossQueueOptions {
 }
 
 /**
- * A {@link NotificationQueue} backed by [pg-boss](https://github.com/timgit/pg-boss) (Postgres, v10 API).
+ * A {@link NotificationQueue} backed by [pg-boss](https://github.com/timgit/pg-boss) (Postgres, v10 to v12 API).
  *
  * Pass a started pg-boss instance — `pg-boss` is an optional peer dependency and is never started here.
  * `reserve` uses `fetch` with `includeMetadata`, so the job's `attempts` is pg-boss's own
@@ -81,7 +84,17 @@ export class PgBossQueue implements NotificationQueue {
     }
 
     public async size(): Promise<number> {
-        return await this.#boss.getQueueSize(this.#queueName);
+        if (this.#boss.getQueueStats) {
+            const { queuedCount } = await this.#boss.getQueueStats(this.#queueName);
+
+            return queuedCount;
+        }
+
+        if (this.#boss.getQueueSize) {
+            return await this.#boss.getQueueSize(this.#queueName);
+        }
+
+        throw new Error("The pg-boss instance provides neither getQueueStats nor getQueueSize.");
     }
 }
 

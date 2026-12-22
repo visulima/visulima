@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 
-import etag from "etag";
+import { etag } from "etag";
 
 import { ERRORS, isUploadError, throwErrorCode } from "../../utils/errors";
 import { toHttpDate } from "../../utils/headers";

@@ -1,9 +1,9 @@
 /** @jsxImportSource preact */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { ComponentChildren, JSX } from "preact";
+import type { ComponentChildren, JSX, LabelHTMLAttributes } from "preact";
 
-interface LabelProps extends JSX.LabelHTMLAttributes {
+interface LabelProps extends LabelHTMLAttributes {
     children?: ComponentChildren;
     class?: string;
 }

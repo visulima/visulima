@@ -1,8 +1,12 @@
 import type { Writable } from "node:stream";
 
-import type { createStream as createRotatingStream, Options as RfsOptions } from "rotating-file-stream";
+import type { Options as RfsOptions } from "rotating-file-stream";
 
 import SafeStreamHandler from "../../../utils/stream/safe-stream-handler";
+
+// rotating-file-stream 4 overloads `createStream` on whether `rotate` is set, which the plain
+// `Options` of the 3.x and 4.x lines matches neither of; restate the one signature used here.
+type CreateRotatingStream = (filename: string, options: RfsOptions) => Writable;
 
 /**
  * Rotating File Stream.
@@ -33,7 +37,7 @@ class RotatingFileStream {
 
     readonly #options: RfsOptions;
 
-    readonly #createRfsStream: typeof createRotatingStream | undefined;
+    readonly #createRfsStream: CreateRotatingStream | undefined;
 
     readonly #handler: SafeStreamHandler | undefined;
 
@@ -51,7 +55,7 @@ class RotatingFileStream {
 
         try {
             // eslint-disable-next-line @typescript-eslint/no-require-imports,global-require
-            this.#createRfsStream = (require("rotating-file-stream") as { createStream: typeof createRotatingStream }).createStream;
+            this.#createRfsStream = (require("rotating-file-stream") as { createStream: CreateRotatingStream }).createStream;
         } catch {
             throw new Error("The 'rotating-file-stream' package is missing. Make sure to install the 'rotating-file-stream' package.");
         }
@@ -71,7 +75,7 @@ class RotatingFileStream {
      */
     public write(message: string): void {
         if (this.#immediate) {
-            const fileStream = (this.#createRfsStream as typeof createRotatingStream)(this.#filePath, this.#options);
+            const fileStream = (this.#createRfsStream as CreateRotatingStream)(this.#filePath, this.#options);
             const stream = new SafeStreamHandler(fileStream, this.#filePath);
 
             stream.write(message);

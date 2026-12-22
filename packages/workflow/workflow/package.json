@@ -98,8 +98,8 @@
     },
     "dependencies": {
         "@standard-schema/spec": "^1.1.0",
-        "croner": "^10.0.1",
-        "xstate": "^5.33.4"
+        "croner": "^11.2.0",
+        "xstate": "^5.33.5"
     },
     "devDependencies": {
         "@anolilab/eslint-config": "catalog:lint",
@@ -107,7 +107,7 @@
         "@anolilab/semantic-release-pnpm": "catalog:dev",
         "@anolilab/semantic-release-preset": "catalog:dev",
         "@arethetypeswrong/cli": "catalog:dev",
-        "@electric-sql/pglite": "0.5.16",
+        "@electric-sql/pglite": "0.6.3",
         "@secretlint/secretlint-rule-preset-recommend": "catalog:lint",
         "@total-typescript/ts-reset": "catalog:dev",
         "@types/node": "catalog:types",
@@ -117,10 +117,10 @@
         "conventional-changelog-conventionalcommits": "catalog:dev",
         "esbuild": "catalog:build",
         "eslint": "catalog:lint",
-        "eslint-plugin-zod": "4.14.2",
+        "eslint-plugin-zod": "5.6.2",
         "fallow": "catalog:lint",
         "mysql-memory-server": "1.18.0",
-        "mysql2": "^3.24.6",
+        "mysql2": "^3.27.0",
         "prettier": "catalog:lint",
         "publint": "catalog:dev",
         "rimraf": "catalog:node",

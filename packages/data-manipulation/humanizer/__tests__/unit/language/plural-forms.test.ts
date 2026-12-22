@@ -291,7 +291,10 @@ describe("hebrew dual forms", () => {
     });
 });
 
-describe("welsh mutations after numerals", () => {
+// workerd ships no Welsh CLDR data and formats `cy` in English, which leaves nothing to compare against.
+const hasWelshData = new Intl.NumberFormat("cy", { style: "unit", unit: "year", unitDisplay: "long" }).format(2) !== "2 years";
+
+describe.skipIf(!hasWelshData)("welsh mutations after numerals", () => {
     it.each(["year", "month", "week", "day", "hour", "minute", "second", "millisecond"] as const)("should match CLDR for %s", (intlUnit) => {
         expect.hasAssertions();
 

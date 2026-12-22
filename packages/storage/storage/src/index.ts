@@ -113,6 +113,10 @@ export type {
     FileTypeParser,
     FileTypeResult,
     StreamOptions,
-    TokenizerPositionError,
 } from "file-type";
+
+/**
+ * @deprecated `file-type` no longer exports this class; kept so existing type imports still resolve.
+ */
+export type TokenizerPositionError = Error;
 export { fileTypeFromBlob, fileTypeFromBuffer, fileTypeFromTokenizer, supportedExtensions, supportedMimeTypes } from "file-type";

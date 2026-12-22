@@ -277,13 +277,20 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
             const meta = await this.findMeta(id);
             const path = meta?.path ?? id;
 
-            const { data, error } = await this.runOperation(options, () => this.storageClient.from(this.bucket).exists(path));
+            try {
+                const { data, error } = await this.runOperation(options, () => this.storageClient.from(this.bucket).exists(path));
 
-            if (error) {
-                return false;
+                return !error && Boolean(data);
+            } catch (error) {
+                // storage-js throws on the hosted API's "HTTP 400, statusCode 404" answer for a missing object.
+                const { statusCode } = error as { statusCode?: string };
+
+                if (statusCode === "404") {
+                    return false;
+                }
+
+                throw error;
             }
-
-            return Boolean(data);
         });
     }
 

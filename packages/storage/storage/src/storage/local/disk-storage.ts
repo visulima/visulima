@@ -6,7 +6,7 @@ import { pipeline, Readable } from "node:stream";
 
 import { ensureDir, ensureFile, move, readFile, remove, walk } from "@visulima/fs";
 import { dirname, isAbsolute, join } from "@visulima/path";
-import etag from "etag";
+import { etag } from "etag";
 
 import { detectFileTypeFromStream } from "../../utils/detect-file-type";
 // @ts-expect-error - UploadError is used for type checking in error handling

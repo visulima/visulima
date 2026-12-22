@@ -2,7 +2,7 @@
 import { computePosition, flip, offset, shift } from "@floating-ui/dom";
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { ComponentChildren, JSX } from "preact";
+import type { ButtonHTMLAttributes, ComponentChildren, JSX } from "preact";
 import { createContext } from "preact";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 
@@ -46,7 +46,7 @@ interface SelectProps {
     value?: string;
 }
 
-interface SelectTriggerProps extends Omit<JSX.ButtonHTMLAttributes, "children"> {
+interface SelectTriggerProps extends Omit<ButtonHTMLAttributes, "children"> {
     children: ComponentChildren;
     class?: string;
 }

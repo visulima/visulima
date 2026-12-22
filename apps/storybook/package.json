@@ -57,7 +57,7 @@
         "serve": "catalog:dev",
         "sort-package-json": "catalog:dev",
         "storybook": "catalog:docs",
-        "tailwind-csstree": "0.3.3",
+        "tailwind-csstree": "0.4.4",
         "tailwindcss": "catalog:style",
         "tailwindcss-animate": "catalog:style",
         "typescript": "catalog:tsc",

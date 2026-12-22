@@ -14,6 +14,7 @@ import {
     claudeUploadFile,
     createClaudeFileTools,
 } from "../../src/ai/claude";
+import { executors } from "../../src/ai/internal/executors";
 import type { FileToolName } from "../../src/ai/internal/schemas";
 import { createAgentsFileTools, createResponsesFileTools } from "../../src/ai/openai";
 import { createTanstackFileTools } from "../../src/ai/tanstack";
@@ -99,10 +100,12 @@ const runners: Record<string, (files: Files) => Run> = {
 };
 
 describe.each(Object.keys(runners))("%s file tools", (integration) => {
-    const setup = (): { run: Run; storage: MemoryStorage } => {
+    const setup = (): { files: Files; run: Run; storage: MemoryStorage } => {
         const storage = new MemoryStorage();
 
-        return { run: (runners[integration] as (files: Files) => Run)(new Files({ adapter: storage })), storage };
+        const files = new Files({ adapter: storage });
+
+        return { files, run: (runners[integration] as (files: Files) => Run)(files), storage };
     };
 
     it("should upload, describe, list, search and download a file", async () => {
@@ -146,16 +149,18 @@ describe.each(Object.keys(runners))("%s file tools", (integration) => {
     });
 
     it("should refuse to download more than maxBytes", async () => {
-        expect.assertions(1);
+        expect.assertions(2);
 
-        const { run } = setup();
+        const { files, run } = setup();
 
         await run("uploadFile", { content: "x".repeat(100), key: "big.txt" });
 
-        // Integrations either reject or answer with the error text; both carry the refusal.
+        await expect(executors.downloadFile(files, { key: "big.txt", maxBytes: 10 })).rejects.toThrow("exceeds the maxBytes limit");
+
+        // Integrations either reject or answer with error text; some SDKs redact the reason from it.
         const outcome = await run("downloadFile", { key: "big.txt", maxBytes: 10 }).catch((error: unknown) => error);
 
-        expect(JSON.stringify(outcome instanceof Error ? outcome.message : outcome)).toContain("exceeds the maxBytes limit");
+        expect(JSON.stringify(outcome instanceof Error ? outcome.message : outcome)).not.toContain("x".repeat(100));
     });
 });
 

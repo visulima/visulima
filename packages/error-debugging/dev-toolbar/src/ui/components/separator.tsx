@@ -1,9 +1,9 @@
 /** @jsxImportSource preact */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { clsx } from "clsx";
-import type { JSX } from "preact";
+import type { HTMLAttributes, JSX } from "preact";
 
-interface SeparatorProps extends JSX.HTMLAttributes<HTMLDivElement> {
+interface SeparatorProps extends HTMLAttributes<HTMLDivElement> {
     class?: string;
     decorative?: boolean;
     orientation?: "horizontal" | "vertical";

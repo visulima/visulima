@@ -26,14 +26,14 @@ const Icon = ({ class: className, size = 13, src }: IconProps): ComponentChildre
         class={clsx("inline-block shrink-0", className)}
         style={{
             backgroundColor: "currentColor",
-            height: size,
+            height: `${size}px`,
             maskImage: `url(${src})`,
             maskRepeat: "no-repeat",
             maskSize: "contain",
             WebkitMaskImage: `url(${src})`,
             WebkitMaskRepeat: "no-repeat",
             WebkitMaskSize: "contain",
-            width: size,
+            width: `${size}px`,
         }}
     />
 );
