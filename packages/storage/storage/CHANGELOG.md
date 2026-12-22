@@ -1,3 +1,17 @@
+## @visulima/storage [3.1.1](https://github.com/visulima/visulima/compare/@visulima/storage@3.1.0...@visulima/storage@3.1.1) (2026-12-22)
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+
+
+### Dependencies
+
+* **@remix-run/multipart-parser:** 1.1.1 → 1.1.3
+* **file-type:** 22.1.1 → 22.4.0
+* **lru-cache:** 11.5.3 → 11.6.3
+* **openapi-types:** ^12.1.3 → ^13.1.1
+
 ## @visulima/storage [3.1.0](https://github.com/visulima/visulima/compare/@visulima/storage@3.0.1...@visulima/storage@3.1.0) (2026-12-08)
 
 ### Features
