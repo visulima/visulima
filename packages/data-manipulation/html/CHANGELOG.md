@@ -1,3 +1,11 @@
+## @visulima/html [1.0.33](https://github.com/visulima/visulima/compare/@visulima/html@1.0.32...@visulima/html@1.0.33) (2026-12-22)
+
+
+### Dependencies
+
+* **csstype:** 3.2.3 → 3.2.4
+* **sanitize-html:** 2.18.1 → 2.19.0
+
 ## @visulima/html [1.0.32](https://github.com/visulima/visulima/compare/@visulima/html@1.0.31...@visulima/html@1.0.32) (2026-10-23)
 
 
