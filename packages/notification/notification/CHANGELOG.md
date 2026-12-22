@@ -1,3 +1,14 @@
+## @visulima/notification [2.0.6](https://github.com/visulima/visulima/compare/@visulima/notification@2.0.5...@visulima/notification@2.0.6) (2026-12-22)
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+
+
+### Dependencies
+
+* **@visulima/email:** upgraded to 4.2.4
+
 ## @visulima/notification [2.0.5](https://github.com/visulima/visulima/compare/@visulima/notification@2.0.4...@visulima/notification@2.0.5) (2026-12-16)
 
 
