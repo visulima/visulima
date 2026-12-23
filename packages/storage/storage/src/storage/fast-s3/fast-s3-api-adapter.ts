@@ -1,6 +1,6 @@
 import type { Readable } from "node:stream";
 
-import type { S3Client } from "@platformatic/fast-s3";
+import type { ObjectCannedACL, S3Client, StorageClass } from "@platformatic/fast-s3";
 
 import { ERRORS, throwErrorCode } from "../../utils/errors";
 import type { MultipartUpload, Part, S3ApiOperations, S3CallOptions } from "../aws/s3-api";
@@ -31,12 +31,12 @@ class FastS3ApiAdapter implements S3ApiOperations {
     ): Promise<{ UploadId: string }> {
         const response = await this.client.createMultipartUpload(
             {
-                ACL: params.ACL as "private" | undefined,
+                ACL: params.ACL as ObjectCannedACL | undefined,
                 Bucket: params.Bucket,
                 ContentType: params.ContentType,
                 Key: params.Key,
                 Metadata: params.Metadata,
-                ...(params.StorageClass !== undefined && { StorageClass: params.StorageClass as "STANDARD" }),
+                ...(params.StorageClass !== undefined && { StorageClass: params.StorageClass as StorageClass }),
             },
             requestOptions(options),
         );
@@ -62,7 +62,7 @@ class FastS3ApiAdapter implements S3ApiOperations {
     ): Promise<{ ETag: string }> {
         const response = await this.client.uploadPart(
             {
-                Body: params.Body as Uint8Array,
+                Body: params.Body,
                 Bucket: params.Bucket,
                 ContentLength: params.ContentLength,
                 ContentMD5: params.ContentMD5,
@@ -126,7 +126,7 @@ class FastS3ApiAdapter implements S3ApiOperations {
     }
 
     public async abortMultipartUpload(params: { Bucket: string; Key: string; UploadId: string }, options?: S3CallOptions): Promise<void> {
-        await this.client.abortMultipartUpload({ Bucket: params.Bucket, Key: params.Key, UploadId: params.UploadId }, requestOptions(options));
+        await this.client.abortMultipartUpload(params, requestOptions(options));
     }
 
     public async listMultipartUploads(
@@ -213,16 +213,7 @@ class FastS3ApiAdapter implements S3ApiOperations {
         LastModified?: Date;
         Metadata?: Record<string, string>;
     }> {
-        const response = await this.client.headObject({ Bucket: params.Bucket, Key: params.Key }, requestOptions(options));
-
-        return {
-            ContentLength: response.ContentLength,
-            ContentType: response.ContentType,
-            ETag: response.ETag,
-            Expires: response.Expires,
-            LastModified: response.LastModified,
-            Metadata: response.Metadata,
-        };
+        return this.client.headObject(params, requestOptions(options));
     }
 
     public async deleteObject(params: { Bucket: string; IfMatch?: string; Key: string }, options?: S3CallOptions): Promise<void> {
@@ -247,14 +238,14 @@ class FastS3ApiAdapter implements S3ApiOperations {
     ): Promise<void> {
         await this.client.copyObject(
             {
-                ...(params.ACL !== undefined && { ACL: params.ACL as "private" }),
+                ...(params.ACL !== undefined && { ACL: params.ACL as ObjectCannedACL }),
                 Bucket: params.Bucket,
                 CopySource: params.CopySource,
                 ...(params.CopySourceIfMatch !== undefined && { CopySourceIfMatch: params.CopySourceIfMatch }),
                 ...(params.IfMatch !== undefined && { IfMatch: params.IfMatch }),
                 ...(params.IfNoneMatch !== undefined && { IfNoneMatch: params.IfNoneMatch }),
                 Key: params.Key,
-                ...(params.StorageClass && { StorageClass: params.StorageClass as "STANDARD" }),
+                ...(params.StorageClass && { StorageClass: params.StorageClass as StorageClass }),
             },
             requestOptions(options),
         );

@@ -347,6 +347,19 @@ describe("fast-s3", () => {
             await expect(storage.getUploadUrl("k.META")).rejects.toThrow("META");
         });
 
+        it("should only reserve metadata keys where the records live next to the objects", async () => {
+            expect.assertions(3);
+
+            s3 = createAwsLightFake();
+
+            // Same bucket name, another service: its records are not in this bucket.
+            const elsewhere = createStorage({ metaStorageConfig: { endpoint: server.url.replace("127.0.0.1", "localhost") } });
+
+            await expect(elsewhere.getReadUrl("k.META")).resolves.toContain("k.META");
+            await expect(createStorage().getReadUrl("k.META")).rejects.toThrow("META");
+            await expect(createStorage({ metaStorageConfig: { endpoint: server.url } }).getReadUrl("k.META")).rejects.toThrow("META");
+        });
+
         it("should fail the startup check for a missing bucket", async () => {
             expect.assertions(2);
 

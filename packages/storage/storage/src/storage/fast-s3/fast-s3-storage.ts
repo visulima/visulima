@@ -1,16 +1,12 @@
-import type { Readable } from "node:stream";
-
 import type { S3Client } from "@platformatic/fast-s3";
 
-import { toHttpDate } from "../../utils/headers";
 import type { HttpError } from "../../utils/types";
 import { S3BaseStorage } from "../aws/s3-base-storage";
-import { buildRangeHeader } from "../aws/s3-utils";
-import type { OperationOptions, UploadPostOptions, UploadPostPolicy } from "../types";
-import type { FileInit, FileQuery } from "../utils/file";
+import S3File from "../aws/s3-file";
+import type { UploadPostOptions, UploadPostPolicy } from "../types";
+import type { FileInit } from "../utils/file";
 import createClient, { CLIENT_SELECTORS } from "./create-client";
 import FastS3ApiAdapter from "./fast-s3-api-adapter";
-import FastS3File from "./fast-s3-file";
 import FastS3MetaStorage from "./fast-s3-meta-storage";
 import type { FastS3Error, FastS3StorageOptions } from "./types";
 
@@ -48,7 +44,7 @@ const isTransportError = (error: unknown): boolean => {
  * - Streamed request bodies are not retried by the client either
  *
  * ## Requirements
- * - Node.js `^22.19.0 || >=24.10.0`, which is also this package's range (the client needs 22.19)
+ * - Node.js `^22.19.0 || >=24.10.0` (the client needs 22.19; the rest of this package also runs on 22.14 to 22.18)
  * - The client's HTTP stack (undici 8) replaces the process's `fetch` dispatcher when it loads; the provider puts the original back
  */
 class FastS3Storage extends S3BaseStorage {
@@ -128,49 +124,6 @@ class FastS3Storage extends S3BaseStorage {
         return super.normalizeError(error);
     }
 
-    public override async update({ id }: FileQuery, metadata: Partial<FastS3File>): Promise<FastS3File> {
-        if (this.config.clientDirectUpload) {
-            const file = await this.getMeta(id);
-
-            return this.buildPresigned({ ...file, ...metadata });
-        }
-
-        return super.update({ id }, metadata);
-    }
-
-    public override async getStream(
-        { id }: FileQuery,
-        options?: OperationOptions & { range?: { end?: number; start: number } },
-    ): Promise<{ headers?: Record<string, string>; size?: number; stream: Readable }> {
-        return this.instrumentOperation("getStream", async () => {
-            const s3Api = this.getS3Api();
-            const key = await this.readableName(id);
-            const rangeHeader = buildRangeHeader(options?.range);
-            const { Body, ContentLength, ContentType, ETag, LastModified } = await this.runOperation(options, (signal) =>
-                s3Api.getObject(
-                    {
-                        Bucket: this.bucket,
-                        Key: key,
-                        ...(rangeHeader !== undefined && { Range: rangeHeader }),
-                    },
-                    { signal },
-                ),
-            );
-
-            // The client's body is a Readable already; returning it as-is keeps backpressure.
-            return {
-                headers: {
-                    "Content-Length": ContentLength?.toString() ?? "0",
-                    "Content-Type": ContentType as string,
-                    ...(ETag && { ETag }),
-                    ...(LastModified && { "Last-Modified": toHttpDate(LastModified) }),
-                },
-                size: Number(ContentLength),
-                stream: Body as Readable,
-            };
-        });
-    }
-
     public override get raw(): S3Client {
         return this.s3Api.client;
     }
@@ -232,9 +185,21 @@ class FastS3Storage extends S3BaseStorage {
         return this.s3Api;
     }
 
+    /** A meta client on another endpoint or region reaches another bucket, even one of the same name. */
+    protected override metaSharesBackend(): boolean {
+        const metaClient = (this.meta as { client?: S3Client }).client;
+        const { client } = this.s3Api;
+
+        return (
+            metaClient === undefined ||
+            metaClient === client ||
+            (metaClient.config.endpoint === client.config.endpoint && metaClient.config.region === client.config.region)
+        );
+    }
+
     // eslint-disable-next-line class-methods-use-this
-    protected getFileClass(): new (config: FileInit) => FastS3File {
-        return FastS3File;
+    protected getFileClass(): new (config: FileInit) => S3File {
+        return S3File;
     }
 
     protected getAcl(): string | undefined {

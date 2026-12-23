@@ -10,7 +10,7 @@ Server-side file storage abstraction (`@visulima/storage`). Exposes two surfaces
 
 ### Provider adapters (`src/storage/<provider>/`)
 
-Each provider implements `BaseStorage` (see `src/storage/storage.ts`). Available: `aws`, `aws-light`, `fast-s3` (S3 over the undici-based `@platformatic/fast-s3` client, Node `^22.19.0 || >=24.10.0`; its undici 8 replaces the process's fetch dispatcher on load, which `create-client.ts` puts back; see `docs/services/fast-s3.mdx`), `azure`, `box`, `bunny`, `bun-s3`, `cloudinary`, `dropbox`, `firebase`, `ftp`, `gcs`, `google-drive`, `local` (DiskStorage / DiskStorageWithChecksum), `memory` (in-process, useful for tests), `netlify-blob`, `onedrive`, `pocketbase`, `sftp`, `sharepoint`, `supabase`, `uploadthing`, `vercel-blob`, `webdav`. Each is exported as a sub-path (`@visulima/storage/provider/<name>`).
+Each provider implements `BaseStorage` (see `src/storage/storage.ts`). Available: `aws`, `aws-light`, `fast-s3` (S3 over the undici-based `@platformatic/fast-s3` client, Node `^22.19.0 || >=24.10.0` while the package allows 22.14; its undici 8 replaces the process's fetch dispatcher on load, which `create-client.ts` puts back; see `docs/services/fast-s3.mdx`), `azure`, `box`, `bunny`, `bun-s3`, `cloudinary`, `dropbox`, `firebase`, `ftp`, `gcs`, `google-drive`, `local` (DiskStorage / DiskStorageWithChecksum), `memory` (in-process, useful for tests), `netlify-blob`, `onedrive`, `pocketbase`, `sftp`, `sharepoint`, `supabase`, `uploadthing`, `vercel-blob`, `webdav`. Each is exported as a sub-path (`@visulima/storage/provider/<name>`).
 
 ### HTTP handlers (`src/handler/http/`)
 

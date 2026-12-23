@@ -1,4 +1,4 @@
-import type { S3Client, S3ClientOptions } from "@platformatic/fast-s3";
+import type { ObjectCannedACL, S3Client, S3ClientOptions } from "@platformatic/fast-s3";
 
 import type { LocalMetaStorageOptions } from "../local/local-meta-storage";
 import type { BaseStorageOptions, ConditionalSupport, MetaStorageOptions } from "../types";
@@ -35,7 +35,7 @@ export type FastS3StorageOptions = {
     /**
      * Canned ACL the uploaded objects get (`private`, `public-read`, …).
      */
-    acl?: string;
+    acl?: ObjectCannedACL;
 
     /**
      * S3 bucket name.

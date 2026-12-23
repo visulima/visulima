@@ -19,6 +19,13 @@ import type { FastS3ClientConfig } from "./types";
 //   none recorded, restoring would leave an empty slot that the first `fetch` asserts against.
 // - Should a release of the client use top-level `await`, `require` fails with ERR_REQUIRE_ASYNC_MODULE
 //   at import time, which the tests catch.
+const [nodeMajor = 0, nodeMinor = 0] = process.versions.node.split(".").map(Number);
+
+// The package also runs on Node 22.14 to 22.18, where undici 8 fails to load with an error about zlib.
+if (nodeMajor === 22 && nodeMinor < 19) {
+    throw new Error(`@visulima/storage/provider/fast-s3 needs Node.js 22.19 or later, this is ${process.versions.node}`);
+}
+
 const DISPATCHER = Symbol.for("undici.globalDispatcher.1");
 const globals = globalThis as Record<symbol, unknown>;
 

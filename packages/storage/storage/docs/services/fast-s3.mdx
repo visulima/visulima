@@ -33,7 +33,7 @@ yarn add @platformatic/fast-s3
 pnpm add @platformatic/fast-s3
 ```
 
-**Requires Node.js `^22.19.0 || >=24.10.0`** and ES modules, which is also the range of `@visulima/storage` itself. The client is built on `undici` for Node.js; on Bun and edge runtimes use [`AwsLightStorage`](./aws-light.mdx).
+**Requires Node.js `^22.19.0 || >=24.10.0`** and ES modules: the client needs 22.19, while the rest of `@visulima/storage` also runs on Node.js 22.14 to 22.18. The provider fails at import with a clear message on those versions. The client is built on `undici` for Node.js; on Bun and edge runtimes use [`AwsLightStorage`](./aws-light.mdx).
 
 ## Provider setup
 

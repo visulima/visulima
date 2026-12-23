@@ -4,18 +4,8 @@ import { fromIni } from "@aws-sdk/credential-providers";
 import { ERRORS, throwErrorCode } from "../../utils/errors";
 import MetaStorage, { rethrowNotFound, setMetaVersion } from "../meta-storage";
 import type { File } from "../utils/file";
-import { parseMetaRecord } from "./s3-utils";
+import { isConditionalWriteConflict, parseMetaRecord } from "./s3-utils";
 import type { S3MetaStorageOptions } from "./types";
-
-/**
- * Whether an S3 error is a failed conditional write: 412 when the ETag no longer matches (or the
- * object is gone), 409 when another conditional write to the key was in flight.
- */
-const isConditionalWriteConflict = (error: unknown): boolean => {
-    const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
-
-    return status === 412 || status === 409;
-};
 
 class S3MetaStorage<T extends File = File> extends MetaStorage<T> {
     /**

@@ -43,6 +43,18 @@ export const withoutParts = <T extends { Parts?: unknown }>(file: T): T => {
 export const isNotFound = (error: unknown): boolean => (error as { $metadata?: { httpStatusCode?: number } } | undefined)?.$metadata?.httpStatusCode === 404;
 
 /**
+ * Whether an error is a failed conditional write: 412 when the ETag no longer matches (or the
+ * object is gone), 409 when another conditional write to the key was in flight. Reads the status
+ * of an SDK-shaped error (`$metadata`) and of aws-light's (`statusCode`).
+ */
+export const isConditionalWriteConflict = (error: unknown): boolean => {
+    const { $metadata, statusCode } = (error ?? {}) as { $metadata?: { httpStatusCode?: number }; statusCode?: number };
+    const status = $metadata?.httpStatusCode ?? statusCode;
+
+    return status === 412 || status === 409;
+};
+
+/**
  * Rethrows an S3 `412 Precondition Failed` (a conditional header that did not hold) as
  * `ERRORS.PRECONDITION_FAILED`, any other error unchanged. A write's `If-Match` S3 answers
  * with `404` when no object is stored under the key, which is the predicate failing too. A

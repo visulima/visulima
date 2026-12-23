@@ -4,16 +4,14 @@ import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } fr
 import { fromIni } from "@aws-sdk/credential-providers";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-import { toHttpDate } from "../../utils/headers";
 import type { HttpError } from "../../utils/types";
-import type { OperationOptions, UploadPostOptions, UploadPostPolicy } from "../types";
-import type { FileInit, FileQuery } from "../utils/file";
+import type { UploadPostOptions, UploadPostPolicy } from "../types";
+import type { FileInit } from "../utils/file";
 import { S3BaseStorage } from "./s3-base-storage";
 import S3ClientAdapter from "./s3-client-adapter";
 import S3File from "./s3-file";
 import S3MetaStorage from "./s3-meta-storage";
 import { createS3PostPolicy } from "./s3-post-policy";
-import { buildRangeHeader } from "./s3-utils";
 import type { AwsError, S3StorageOptions } from "./types";
 
 /**
@@ -152,52 +150,6 @@ class S3Storage extends S3BaseStorage {
         }
 
         return super.normalizeError(error);
-    }
-
-    public override async update({ id }: FileQuery, metadata: Partial<S3File>): Promise<S3File> {
-        if (this.config.clientDirectUpload) {
-            const file = await this.getMeta(id);
-
-            return this.buildPresigned({ ...file, ...metadata });
-        }
-
-        return super.update({ id }, metadata);
-    }
-
-    public override async getStream(
-        { id }: FileQuery,
-        options?: OperationOptions & { range?: { end?: number; start: number } },
-    ): Promise<{ headers?: Record<string, string>; size?: number; stream: Readable }> {
-        return this.instrumentOperation("getStream", async () => {
-            const s3Api = this.getS3Api();
-            const key = await this.readableName(id);
-            const rangeHeader = buildRangeHeader(options?.range);
-            const { Body, ContentLength, ContentType, ETag, LastModified } = await this.runOperation(options, (signal) =>
-                s3Api.getObject(
-                    {
-                        Bucket: this.bucket,
-                        Key: key,
-                        ...(rangeHeader !== undefined && { Range: rangeHeader }),
-                    },
-                    { signal },
-                ),
-            );
-
-            // Body from the adapter is already a Readable; returning it directly preserves
-            // backpressure. The previous proxy attached `data`/`end`/`error` listeners inside `read()`,
-            // which (a) re-attached them on every read pull, leaking handlers, and (b) forced flowing
-            // mode regardless of consumer pace, breaking backpressure entirely.
-            return {
-                headers: {
-                    "Content-Length": ContentLength?.toString() ?? "0",
-                    "Content-Type": ContentType as string,
-                    ...(ETag && { ETag }),
-                    ...(LastModified && { "Last-Modified": toHttpDate(LastModified) }),
-                },
-                size: Number(ContentLength),
-                stream: Body as Readable,
-            };
-        });
     }
 
     public override get raw(): S3Client {
