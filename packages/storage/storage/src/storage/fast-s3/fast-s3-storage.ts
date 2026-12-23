@@ -10,6 +10,24 @@ import FastS3ApiAdapter from "./fast-s3-api-adapter";
 import FastS3MetaStorage from "./fast-s3-meta-storage";
 import type { FastS3Error, FastS3StorageOptions } from "./types";
 
+/**
+ * The service an endpoint names, as origin and path without a trailing slash; every AWS endpoint, and none, is
+ * `aws`. `undefined` for an endpoint that does not parse.
+ */
+const serviceOf = (endpoint: string | undefined): string | undefined => {
+    if (endpoint === undefined) {
+        return "aws";
+    }
+
+    try {
+        const { host, pathname, protocol } = new URL(endpoint);
+
+        return host.endsWith(".amazonaws.com") ? "aws" : `${protocol}//${host}${pathname.replace(/\/+$/u, "")}`;
+    } catch {
+        return undefined;
+    }
+};
+
 /** The codes undici gives a failure of the connection itself, which the client's own retries would cover. */
 const TRANSPORT_ERROR_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_SOCKET"]);
 
@@ -185,16 +203,23 @@ class FastS3Storage extends S3BaseStorage {
         return this.s3Api;
     }
 
-    /** A meta client on another endpoint or region reaches another bucket, even one of the same name. */
+    /**
+     * A meta client on a provably different service reaches another bucket, even one of the same name.
+     * Anything short of proof counts as the same service, as the guard protects the records: only the
+     * endpoint tells services apart (a region does not), and host aliases of one service are not detected.
+     */
     protected override metaSharesBackend(): boolean {
         const metaClient = (this.meta as { client?: S3Client }).client;
         const { client } = this.s3Api;
 
-        return (
-            metaClient === undefined ||
-            metaClient === client ||
-            (metaClient.config.endpoint === client.config.endpoint && metaClient.config.region === client.config.region)
-        );
+        if (metaClient === undefined || metaClient === client) {
+            return true;
+        }
+
+        const metaService = serviceOf(metaClient.config.endpoint);
+        const service = serviceOf(client.config.endpoint);
+
+        return metaService === undefined || service === undefined || metaService === service;
     }
 
     // eslint-disable-next-line class-methods-use-this
