@@ -4,7 +4,6 @@ import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } fr
 import { fromIni } from "@aws-sdk/credential-providers";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-import type { HttpError } from "../../utils/types";
 import type { UploadPostOptions, UploadPostPolicy } from "../types";
 import type { FileInit } from "../utils/file";
 import { S3BaseStorage } from "./s3-base-storage";
@@ -12,7 +11,7 @@ import S3ClientAdapter from "./s3-client-adapter";
 import S3File from "./s3-file";
 import S3MetaStorage from "./s3-meta-storage";
 import { createS3PostPolicy } from "./s3-post-policy";
-import type { AwsError, S3StorageOptions } from "./types";
+import type { S3StorageOptions } from "./types";
 
 /**
  * Amazon S3 storage implementation.
@@ -134,22 +133,6 @@ class S3Storage extends S3BaseStorage {
         }
 
         this.startAccessCheck(async () => this.accessCheck());
-    }
-
-    /**
-     * Normalizes AWS S3 errors with S3-specific context.
-     */
-    public override normalizeError(error: AwsError): HttpError {
-        if (error.$metadata) {
-            return {
-                code: error.Code || error.name,
-                message: error.message,
-                name: error.name,
-                statusCode: error.$metadata.httpStatusCode || 500,
-            };
-        }
-
-        return super.normalizeError(error);
     }
 
     public override get raw(): S3Client {

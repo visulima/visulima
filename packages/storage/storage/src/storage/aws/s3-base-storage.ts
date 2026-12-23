@@ -11,6 +11,7 @@ import toMilliseconds from "../../utils/primitives/to-milliseconds";
 import toSeconds from "../../utils/primitives/to-seconds";
 import type { RetryConfig } from "../../utils/retry";
 import { createRetryWrapper } from "../../utils/retry";
+import type { HttpError } from "../../utils/types";
 import LocalMetaStorage from "../local/local-meta-storage";
 import type MetaStorage from "../meta-storage";
 import { getMetaVersion, setMetaVersion } from "../meta-storage";
@@ -842,6 +843,25 @@ export abstract class S3BaseStorage<TFile extends S3CompatibleFile = S3Compatibl
                 size: Number(ContentLength),
             };
         });
+    }
+
+    /**
+     * The status of an error from an S3 client that reports it in `$metadata` (the AWS SDK, and
+     * `@platformatic/fast-s3`). Other errors fall to the base; aws-light maps its own.
+     */
+    public override normalizeError(error: Error): HttpError {
+        const { $metadata, Code } = error as Error & { $metadata?: { httpStatusCode?: number }; Code?: string };
+
+        if ($metadata) {
+            return {
+                code: Code || error.name,
+                message: error.message,
+                name: error.name,
+                statusCode: $metadata.httpStatusCode || 500,
+            };
+        }
+
+        return super.normalizeError(error);
     }
 
     /**

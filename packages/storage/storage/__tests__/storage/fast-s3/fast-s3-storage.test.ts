@@ -364,6 +364,25 @@ describe("fast-s3", () => {
             await expect(createStorage({ metaStorageConfig: { separateService: true } }).getReadUrl("k.META")).resolves.toContain("k.META");
         });
 
+        it("should report the status and code of a client error, and leave other errors to the base", () => {
+            expect.assertions(2);
+
+            const storage = createStorage();
+            const clientError = Object.assign(new Error("The specified key does not exist."), {
+                $metadata: { httpStatusCode: 404 },
+                Code: "NoSuchKey",
+                name: "NoSuchKey",
+            });
+
+            expect(storage.normalizeError(clientError)).toStrictEqual({
+                code: "NoSuchKey",
+                message: "The specified key does not exist.",
+                name: "NoSuchKey",
+                statusCode: 404,
+            });
+            expect(storage.normalizeError(new Error("plain"))).toMatchObject({ message: "[fast-s3] plain", statusCode: 500 });
+        });
+
         it("should fail the startup check for a missing bucket", async () => {
             expect.assertions(2);
 

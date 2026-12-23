@@ -1,6 +1,5 @@
 import type { S3Client } from "@platformatic/fast-s3";
 
-import type { HttpError } from "../../utils/types";
 import { S3BaseStorage } from "../aws/s3-base-storage";
 import S3File from "../aws/s3-file";
 import type { UploadPostOptions, UploadPostPolicy } from "../types";
@@ -8,7 +7,7 @@ import type { FileInit } from "../utils/file";
 import createClient, { CLIENT_SELECTORS } from "./create-client";
 import FastS3ApiAdapter from "./fast-s3-api-adapter";
 import FastS3MetaStorage from "./fast-s3-meta-storage";
-import type { FastS3Error, FastS3StorageOptions } from "./types";
+import type { FastS3StorageOptions } from "./types";
 
 /** The codes undici gives a failure of the connection itself, which the client's own retries would cover. */
 const TRANSPORT_ERROR_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_SOCKET"]);
@@ -106,22 +105,6 @@ class FastS3Storage extends S3BaseStorage {
         }
 
         this.startAccessCheck(async () => this.accessCheck());
-    }
-
-    /**
-     * Normalizes S3 errors with S3-specific context.
-     */
-    public override normalizeError(error: FastS3Error): HttpError {
-        if (error.$metadata) {
-            return {
-                code: error.Code || error.name,
-                message: error.message,
-                name: error.name,
-                statusCode: error.$metadata.httpStatusCode || 500,
-            };
-        }
-
-        return super.normalizeError(error);
     }
 
     public override get raw(): S3Client {
