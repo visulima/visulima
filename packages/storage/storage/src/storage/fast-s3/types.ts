@@ -76,7 +76,7 @@ export type FastS3StorageOptions = {
     /**
      * Configure metafiles storage. Records live in the upload bucket unless a `directory` selects
      * local files; the meta storage reuses the storage's client unless this sets its own
-     * `credentials`, `endpoint`, `profile` or `region`.
+     * `client`, `credentials`, `dispatcher`, `endpoint`, `profile` or `region`.
      */
     metaStorageConfig?: FastS3MetaStorageOptions | LocalMetaStorageOptions;
 

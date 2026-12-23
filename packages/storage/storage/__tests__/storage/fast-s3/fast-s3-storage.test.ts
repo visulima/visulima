@@ -559,6 +559,70 @@ describe("fast-s3", () => {
             await supplied.close();
         });
 
+        it("should keep the single-attempt default when maxAttempts is passed as undefined", () => {
+            expect.assertions(2);
+
+            expect(createStorage({ maxAttempts: undefined }).raw.config.maxAttempts).toBe(1);
+            expect(createStorage({ maxAttempts: 2 }).raw.config.maxAttempts).toBe(2);
+        });
+
+        it("should give the meta storage its own client when the meta config sets a dispatcher", () => {
+            expect.assertions(1);
+
+            // The constructor only stores the dispatcher; no request is sent through it.
+            const storage = createStorage({ metaStorageConfig: { dispatcher: {} as never } }) as unknown as { meta: FastS3MetaStorage; raw: S3Client };
+
+            expect(storage.meta.client).not.toBe(storage.raw);
+        });
+
+        it("should retry a record whose body breaks off while it is read", async () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+
+            const id = await upload(createStorage(), "hello");
+            const meta = new FastS3MetaStorage({
+                bucket: "uploads",
+                credentials,
+                endpoint: server.url,
+                forcePathStyle: true,
+                region: "us-east-1",
+                retry: async (operation) => {
+                    try {
+                        return await operation();
+                    } catch {
+                        return operation();
+                    }
+                },
+            });
+            const { adapter } = meta as unknown as { adapter: { getObject: (...parameters: unknown[]) => Promise<object> } };
+            const getObject = adapter.getObject.bind(adapter);
+            let reads = 0;
+
+            // The first read answers, then its body fails: the connection dropped part-way through.
+            vi.spyOn(adapter, "getObject").mockImplementation(async (...parameters) => {
+                reads += 1;
+
+                const response = await getObject(...parameters);
+
+                return reads === 1
+                    ? {
+                          ...response,
+                          Body: new Readable({
+                              read() {
+                                  this.destroy(new Error("connection lost"));
+                              },
+                          }),
+                      }
+                    : response;
+            });
+
+            await expect(meta.get(id)).resolves.toMatchObject({ id });
+            expect(reads).toBe(2);
+
+            await meta.close();
+        });
+
         it("should close the meta client it created, and leave a supplied meta storage open", async () => {
             expect.assertions(2);
 

@@ -33,10 +33,13 @@ abstract class S3AdapterMetaStorage<T extends File = File> extends MetaStorage<T
     public override async get(id: string): Promise<T> {
         await this.ensureAccess();
 
-        const { Body, ETag, Metadata } = await this.request(async () => this.adapter.getObject({ Bucket: this.bucket, Key: this.getMetaName(id) })).catch(
-            rethrowNotFound,
-        );
-        const file = parseMetaRecord<T>(Body === undefined ? "" : await text(Body), Metadata?.metadata);
+        // The body is read inside the request, so a connection that drops mid-body is retried too.
+        const { body, ETag, Metadata } = await this.request(async () => {
+            const { Body, ...rest } = await this.adapter.getObject({ Bucket: this.bucket, Key: this.getMetaName(id) });
+
+            return { ...rest, body: Body === undefined ? "" : await text(Body) };
+        }).catch(rethrowNotFound);
+        const file = parseMetaRecord<T>(body, Metadata?.metadata);
 
         if (file !== undefined) {
             setMetaVersion(file, ETag);

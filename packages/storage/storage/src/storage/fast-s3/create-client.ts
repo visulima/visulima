@@ -33,21 +33,28 @@ globalThis.Response;
 
 const before = globals[DISPATCHER];
 
-const { S3Client } = createRequire(import.meta.url)("@platformatic/fast-s3") as typeof FastS3;
+// The restore sits in a `finally`: a host that catches a failed load and carries on keeps its dispatcher.
+const loadClient = (): typeof FastS3 => {
+    try {
+        return createRequire(import.meta.url)("@platformatic/fast-s3") as typeof FastS3;
+    } finally {
+        globals[DISPATCHER] = before;
+    }
+};
 
-globals[DISPATCHER] = before;
+const { S3Client } = loadClient();
 
 /**
  * Options that select which service, account or region a client talks to. A meta storage that sets
  * one of them cannot share the storage's client.
  */
-export const CLIENT_SELECTORS = ["client", "credentials", "endpoint", "profile", "region"] as const;
+export const CLIENT_SELECTORS = ["client", "credentials", "dispatcher", "endpoint", "profile", "region"] as const;
 
 /**
  * Creates the client for a storage. `maxAttempts` defaults to `1`: the storage retries through its own
  * `retryConfig`, and the client's retries underneath would multiply with it (a failure would be sent
- * `maxRetries * maxAttempts` times). A caller can still set it.
+ * `(maxRetries + 1) * maxAttempts` times). A caller can still set it; `undefined` leaves the default.
  */
-const createClient = (config: FastS3ClientConfig): FastS3.S3Client => new S3Client({ maxAttempts: 1, ...config });
+const createClient = (config: FastS3ClientConfig): FastS3.S3Client => new S3Client({ ...config, maxAttempts: config.maxAttempts ?? 1 });
 
 export default createClient;
