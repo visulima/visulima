@@ -18,8 +18,9 @@ export default createConfig(
             "CHANGELOG.md",
             "prettier.config.js",
         ],
-        // The styles are Tailwind v4: `@custom-variant` and friends are not plain CSS at-rules. The package depends on
-        // `@tailwindcss/node`, not `tailwindcss`, so the config does not detect it and parses src/ui/styles/main.css as plain CSS.
+        // The styles are Tailwind v4: `@custom-variant` and friends are not plain CSS at-rules. The shared config only
+        // detects Tailwind from a version it can read, and `tailwindcss` is a `catalog:` reference in package.json, which
+        // it does not resolve, so src/ui/styles/main.css was parsed as plain CSS.
         tailwindcss: "v4",
         typescript: {
             tsconfigPath: "./tsconfig.eslint.json",

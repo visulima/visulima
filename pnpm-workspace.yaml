@@ -834,7 +834,7 @@ auditConfig:
     # of re-exports that cheerio, cheerio-select and css-select call, so juice's CSS inlining
     # (`inlineCss` in @visulima/email, an optional peer) throws on it. It is reachable only
     # through that inlining of deeply nested HTML and costs time, not data. Re-check when
-    # cheerio and css-select release against domutils 4.
+    # cheerio and cheerio-select release against domutils 4 (css-select 7 already does).
     - GHSA-42h4-gpjh-8xhf
     - GHSA-67qx-9g9r-35qr
     - GHSA-qx47-vpjg-465w
