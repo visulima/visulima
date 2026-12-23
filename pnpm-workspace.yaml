@@ -827,6 +827,13 @@ minimumReleaseAgeExclude:
   - fastify@5.7.4
 
 overrides:
+  # domutils <= 4.0.2 has six advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, GHSA-qx47-vpjg-465w,
+  # GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp: nested-document ReDoS and
+  # quadratic traversal), fixed only in 4.1.0. `pnpm audit` fails every PR's lint jobs on them,
+  # through htmlparser2 under mjml, storybook's test runner and eslint-plugin-html.
+  domutils@1: '>=4.1.0 <5'
+  domutils@2: '>=4.1.0 <5'
+  domutils@3: '>=4.1.0 <5'
   # Pin the two packages we patch to a single version. Lock-file maintenance re-resolves
   # everything to the newest match, which moved picomatch past the patched version and orphaned
   # the version-keyed patch (ERR_PNPM_UNUSED_PATCH). Pinning also collapses the duplicate
