@@ -362,8 +362,66 @@ describe("fast-s3", () => {
         it("should only claim conditional support for AWS itself unless told to", () => {
             expect.assertions(2);
 
+            // Without an endpoint the client would talk to AWS: the hook keeps the startup check offline.
+            const offline = (): void => {
+                throw new Error("offline");
+            };
+
             expect(new Files({ adapter: createStorage() }).capabilities.conditional.read).toBe(false);
-            expect(new Files({ adapter: createStorage({ endpoint: undefined, region: "us-east-1" }) }).capabilities.conditional.read).toBe(true);
+            expect(new Files({ adapter: createStorage({ endpoint: undefined, onRequest: offline, region: "us-east-1" }) }).capabilities.conditional.read).toBe(
+                true,
+            );
+        });
+
+        it("should take the service from the endpoint of a supplied client", async () => {
+            expect.assertions(4);
+
+            const offline = (): void => {
+                throw new Error("offline");
+            };
+            // `createStorage` sets an endpoint of its own, which a supplied client must override.
+            const custom = new S3Client({ credentials, endpoint: server.url, forcePathStyle: true, onRequest: offline, region: "us-east-1" });
+            const aws = new S3Client({ credentials, onRequest: offline, region: "us-east-1" });
+            const onCustom = new Files({ adapter: createStorage({ client: custom }) });
+            const onAws = new Files({ adapter: createStorage({ client: aws }) });
+
+            expect(onCustom.capabilities.conditional.read).toBe(false);
+            expect(onCustom.capabilities.signedUploadPost).toBe(false);
+            expect(onAws.capabilities.conditional.read).toBe(true);
+            expect(onAws.capabilities.signedUploadPost).toBe(true);
+
+            await Promise.all([custom.close(), aws.close()]);
+        });
+
+        it("should retry a connection that dropped, unless the caller's shouldRetry says no", async () => {
+            expect.assertions(3);
+
+            s3 = createAwsLightFake();
+
+            // The client's own retries are off, so a dropped connection is the storage's to retry.
+            const hook = { remaining: 0 };
+            const dropOnce = (): void => {
+                if (hook.remaining > 0) {
+                    hook.remaining -= 1;
+
+                    throw Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" });
+                }
+            };
+            const storage = createStorage({ onRequest: dropOnce, retryConfig: { initialDelay: 1, maxRetries: 2 } });
+            const id = await upload(storage, "hello");
+
+            hook.remaining = 1;
+
+            await expect(storage.getStream({ id })).resolves.toMatchObject({ size: 5 });
+            expect(hook.remaining).toBe(0);
+
+            const declining = createStorage({ onRequest: dropOnce, retryConfig: { initialDelay: 1, maxRetries: 2, shouldRetry: () => false } });
+
+            await declining.ensureReady();
+
+            hook.remaining = 1;
+
+            await expect(declining.getStream({ id })).rejects.toThrow("other side closed");
         });
 
         it("should reject a missing bucket at construction", () => {
@@ -420,6 +478,47 @@ describe("fast-s3", () => {
             expect(separate.meta.client).not.toBe(separate.raw);
             await expect(separate.meta.close()).resolves.toBeUndefined();
         });
+
+        it("should use a client supplied through metaStorageConfig, not the storage's", async () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+
+            const metaClient = new S3Client({ credentials, endpoint: server.url, forcePathStyle: true, region: "us-east-1" });
+            const storage = createStorage({ metaStorageConfig: { bucket: "uploads-meta", client: metaClient } }) as unknown as {
+                meta: FastS3MetaStorage;
+                raw: S3Client;
+            };
+
+            expect(storage.meta.client).toBe(metaClient);
+            expect(storage.meta.client).not.toBe(storage.raw);
+
+            await metaClient.close();
+        });
+
+        it("should retry a request for a record through the storage's retryConfig", async () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+
+            // The first write of a record meets a throttled service; the client's own retries are off.
+            let throttled = 0;
+
+            s3.state.override = (request, key) => {
+                if (key.endsWith(".META") && request.method === "PUT" && throttled === 0) {
+                    throttled += 1;
+
+                    return new Response("<Error><Code>SlowDown</Code><Message>Slow down</Message></Error>", { status: 503 });
+                }
+
+                return undefined;
+            };
+
+            const id = await upload(createStorage({ retryConfig: { initialDelay: 1, maxRetries: 2 } }), "hello");
+
+            expect(throttled).toBe(1);
+            expect(s3.objects.has(`${id}.META`)).toBe(true);
+        });
     });
 
     describe("fast-s3 client lifecycle", () => {
@@ -441,6 +540,39 @@ describe("fast-s3", () => {
             expect(closeSupplied).not.toHaveBeenCalled();
 
             await supplied.close();
+        });
+
+        it("should close the meta client it created, and leave a supplied meta storage open", async () => {
+            expect.assertions(2);
+
+            const separate = createStorage({ metaStorageConfig: { endpoint: server.url } }) as unknown as FastS3Storage & { meta: FastS3MetaStorage };
+            const closeMetaClient = vi.spyOn(separate.meta.client, "close");
+
+            await separate.close();
+
+            expect(closeMetaClient).toHaveBeenCalledTimes(1);
+
+            // Two storages may share one meta storage, so the first to close must not break the other.
+            const metaStorage = new FastS3MetaStorage({ bucket: "uploads", credentials, endpoint: server.url, forcePathStyle: true, region: "us-east-1" });
+            const closeMetaStorage = vi.spyOn(metaStorage, "close");
+
+            await createStorage({ metaStorage }).close();
+
+            expect(closeMetaStorage).not.toHaveBeenCalled();
+
+            await metaStorage.close();
+        });
+
+        it("should still close its client when closing the meta storage fails", async () => {
+            expect.assertions(2);
+
+            const storage = createStorage() as unknown as FastS3Storage & { meta: FastS3MetaStorage };
+            const closeClient = vi.spyOn(storage.raw, "close");
+
+            vi.spyOn(storage.meta, "close").mockRejectedValue(new Error("meta close failed"));
+
+            await expect(storage.close()).rejects.toThrow("meta close failed");
+            expect(closeClient).toHaveBeenCalledTimes(1);
         });
     });
 });

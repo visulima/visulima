@@ -6,16 +6,16 @@
 
 `FastS3Storage` is a Node.js S3 adapter over the [`@platformatic/fast-s3`](https://github.com/platformatic/fast-s3) client. The client takes the AWS SDK's inputs and returns its outputs, but builds on [`undici`](https://undici.nodejs.org) and generates its requests per operation, so a small request costs a fraction of the SDK's CPU. Upload logic, metadata records and limits are shared with [`S3Storage`](./amazon-s3.mdx) — read that page for the details this one links to.
 
-| Feature                                                  | `S3Storage`                    | `AwsLightStorage`                      | `FastS3Storage`                |
-| -------------------------------------------------------- | ------------------------------ | -------------------------------------- | ------------------------------ |
-| Runtime                                                  | Node.js                        | Node.js, Bun, Cloudflare Workers, …    | Node.js ≥ 22.19                |
-| Peer dependency                                          | `@aws-sdk/*`                   | `aws4fetch`                            | `@platformatic/fast-s3`        |
-| Credentials                                              | AWS credential chain or static | static keys (+ optional session token) | AWS credential chain or static |
-| Resumable multipart uploads, range reads                 | ✅                             | ✅                                     | ✅                             |
-| `getReadUrl()` / `getUploadUrl()`                        | ✅ presigned                   | ❌ `METHOD_NOT_ALLOWED`                | ✅ presigned                   |
-| `clientDirectUpload`                                     | ✅                             | ✅                                     | ✅                             |
-| `acl`                                                    | ✅                             | ❌                                     | ✅                             |
-| Local-directory metadata (`metaStorageConfig.directory`) | ✅                             | ✅                                     | ✅                             |
+| Feature                                                  | `S3Storage`                    | `AwsLightStorage`                      | `FastS3Storage`                   |
+| -------------------------------------------------------- | ------------------------------ | -------------------------------------- | --------------------------------- |
+| Runtime                                                  | Node.js                        | Node.js, Bun, Cloudflare Workers, …    | Node.js `^22.19.0 \|\| >=24.10.0` |
+| Peer dependency                                          | `@aws-sdk/*`                   | `aws4fetch`                            | `@platformatic/fast-s3`           |
+| Credentials                                              | AWS credential chain or static | static keys (+ optional session token) | AWS credential chain or static    |
+| Resumable multipart uploads, range reads                 | ✅                             | ✅                                     | ✅                                |
+| `getReadUrl()` / `getUploadUrl()`                        | ✅ presigned                   | ❌ `METHOD_NOT_ALLOWED`                | ✅ presigned                      |
+| `clientDirectUpload`                                     | ✅                             | ✅                                     | ✅                                |
+| `acl`                                                    | ✅                             | ❌                                     | ✅                                |
+| Local-directory metadata (`metaStorageConfig.directory`) | ✅                             | ✅                                     | ✅                                |
 
 Choose it over `S3Storage` when the process serves many small requests (listing, metadata records, ranged reads) and CPU matters more than the SDK's breadth. The published benchmarks (6–8x faster small-object requests, about 30x faster presigning) were measured by the client's authors on a laptop over loopback; large objects gain little, and a real network mostly shows as lower CPU use rather than lower latency. Measure your own workload before switching.
 
@@ -33,7 +33,7 @@ yarn add @platformatic/fast-s3
 pnpm add @platformatic/fast-s3
 ```
 
-**Requires Node.js 22.19 or later** and ES modules, which is also the minimum of `@visulima/storage` itself. The client is built on `undici` for Node.js; on Bun and edge runtimes use [`AwsLightStorage`](./aws-light.mdx).
+**Requires Node.js `^22.19.0 || >=24.10.0`** and ES modules, which is also the range of `@visulima/storage` itself. The client is built on `undici` for Node.js; on Bun and edge runtimes use [`AwsLightStorage`](./aws-light.mdx).
 
 ## Provider setup
 
@@ -100,6 +100,7 @@ Records are `<id>.META` objects in the bucket, exactly as with [`S3Storage`](./a
 
 Identical to [`S3Storage`](./amazon-s3.mdx#behaviour--limits): sequential chunks of ≥ 5 MiB (except the last), at most 10,000 parts, `md5` checksums, range reads, native `listDirectory()`, server-side copy, [custom-filename](./amazon-s3.mdx#custom-filename) and [purge](./amazon-s3.mdx#expiration-and-purge) rules, and the same `retryConfig` defaults. Differences:
 
+- **Retries** run through `retryConfig`, also for the metadata requests and for a dropped connection (undici's `UND_ERR_SOCKET`, connect and headers timeouts); the client's own retries are off.
 - **Streamed request bodies are not retried** by the client, and it doesn't send `Expect: 100-continue`, so a rejected upload's body may be sent anyway.
 - **Presigned URLs** (`getReadUrl()`, `getUploadUrl()`, `clientDirectUpload`) carry no checksum parameter a browser would have to compute. A presigned `GET` adds `x-amz-checksum-mode`, which only asks S3 to report the object's checksum.
 - **Request bodies are `aws-chunked`** under the default `requestChecksumCalculation: "WHEN_SUPPORTED"`, as with the current AWS SDK. A service that can't decode them needs `"WHEN_REQUIRED"`.
@@ -108,7 +109,7 @@ Identical to [`S3Storage`](./amazon-s3.mdx#behaviour--limits): sequential chunks
 
 ### Node.js and `fetch`
 
-The client's HTTP stack, `undici` 8, installs its own dispatcher for the process's global `fetch` when it loads. On Node.js 22 and on Node.js 24 up to at least 24.16, whose bundled `undici` it doesn't match, the global `fetch` would then reject any request that sets an explicit `Content-Length` header (`TypeError: fetch failed`, cause `invalid content-length header`). The provider puts the dispatcher back right after loading the client, which is safe because the client builds its own `Agent` and never uses the global one. The provider module therefore loads the client with a top-level `await import()`; import it with `import`, not `require`.
+The client's HTTP stack, `undici` 8, installs its own dispatcher for the process's global `fetch` when it loads. On Node.js 22 and on Node.js 24 up to at least 24.16, whose bundled `undici` it doesn't match, the global `fetch` would then reject any request that sets an explicit `Content-Length` header (`TypeError: fetch failed`, cause `invalid content-length header`). The provider puts the dispatcher back right after loading the client, which is safe because the client builds its own `Agent` and never uses the global one. It loads the client and restores the dispatcher in one synchronous step, so a dispatcher that your application installs (a proxy, say) is never overwritten.
 
 ## Using it with the handlers
 

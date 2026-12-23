@@ -37,10 +37,12 @@ class FastS3MetaStorage<T extends File = File> extends MetaStorage<T> {
     /** Whether this meta storage created the client, and so has to close it. */
     private readonly ownsClient: boolean;
 
+    private readonly retry: NonNullable<FastS3MetaStorageOptions["retry"]>;
+
     public constructor(public config: FastS3MetaStorageOptions) {
         super(config);
 
-        const { bucket = process.env.S3_BUCKET || process.env.AWS_S3_BUCKET, client, ...clientConfig } = config;
+        const { bucket = process.env.S3_BUCKET || process.env.AWS_S3_BUCKET, client, retry, ...clientConfig } = config;
 
         if (!bucket) {
             throw new Error("S3 bucket is not defined");
@@ -48,10 +50,14 @@ class FastS3MetaStorage<T extends File = File> extends MetaStorage<T> {
 
         this.bucket = bucket;
         this.ownsClient = client === undefined;
+        this.retry = retry ?? (async (operation) => operation());
         this.adapter = new FastS3ApiAdapter(client ?? createClient(clientConfig));
 
-        // A single HEAD fails fast, a missing bucket must fail the first operation.
-        this.accessProbe = async () => this.adapter.checkBucketAccess({ Bucket: this.bucket });
+        // A single HEAD fails fast, a missing bucket must fail the first operation. A supplied client is
+        // trusted and never probed, like `S3MetaStorage` does.
+        if (this.ownsClient) {
+            this.accessProbe = async () => this.adapter.checkBucketAccess({ Bucket: this.bucket });
+        }
     }
 
     public get client(): S3Client {
@@ -61,7 +67,9 @@ class FastS3MetaStorage<T extends File = File> extends MetaStorage<T> {
     public override async get(id: string): Promise<T> {
         await this.ensureAccess();
 
-        const { Body, ETag, Metadata } = await this.adapter.client.getObject({ Bucket: this.bucket, Key: this.getMetaName(id) }).catch(rethrowNotFound);
+        const { Body, ETag, Metadata } = await this.retry(async () => this.adapter.client.getObject({ Bucket: this.bucket, Key: this.getMetaName(id) })).catch(
+            rethrowNotFound,
+        );
         const file = parseMetaRecord<T>((await Body?.text()) ?? "", Metadata?.metadata);
 
         if (file !== undefined) {
@@ -80,7 +88,7 @@ class FastS3MetaStorage<T extends File = File> extends MetaStorage<T> {
     public override async delete(id: string): Promise<void> {
         await this.ensureAccess();
 
-        await this.adapter.deleteObject({ Bucket: this.bucket, Key: this.getMetaName(id) });
+        await this.retry(async () => this.adapter.deleteObject({ Bucket: this.bucket, Key: this.getMetaName(id) }));
     }
 
     public override async save(id: string, file: T): Promise<T> {
@@ -115,13 +123,15 @@ class FastS3MetaStorage<T extends File = File> extends MetaStorage<T> {
 
         // The record is the object's body, so its ETag (the body's MD5) changes with it and If-Match
         // detects a concurrent save; a header record left the empty body, and its ETag, unchanged.
-        const result = await this.adapter.putObject({
-            Body: JSON.stringify(file),
-            Bucket: this.bucket,
-            ContentType: "application/json",
-            IfMatch: ifMatch,
-            Key: this.getMetaName(id),
-        });
+        const result = await this.retry(async () =>
+            this.adapter.putObject({
+                Body: JSON.stringify(file),
+                Bucket: this.bucket,
+                ContentType: "application/json",
+                IfMatch: ifMatch,
+                Key: this.getMetaName(id),
+            }),
+        );
 
         setMetaVersion(file, result?.ETag);
     }

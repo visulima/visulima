@@ -22,6 +22,13 @@ export type FastS3MetaStorageOptions = FastS3ClientConfig &
          * @internal
          */
         client?: S3Client;
+
+        /**
+         * Runs each request of the meta storage, so that the storage's `retryConfig` covers the records
+         * too (the client's own retries are off).
+         * @internal
+         */
+        retry?: <T>(operation: () => Promise<T>) => Promise<T>;
     };
 
 export type FastS3StorageOptions = {

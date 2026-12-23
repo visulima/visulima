@@ -14,6 +14,15 @@ import FastS3File from "./fast-s3-file";
 import FastS3MetaStorage from "./fast-s3-meta-storage";
 import type { FastS3Error, FastS3StorageOptions } from "./types";
 
+/** The codes undici gives a failure of the connection itself, which the client's own retries would cover. */
+const TRANSPORT_ERROR_CODES = new Set(["UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_SOCKET"]);
+
+const isTransportError = (error: unknown): boolean => {
+    const { cause, code } = error as { cause?: { code?: string }; code?: string };
+
+    return TRANSPORT_ERROR_CODES.has(code ?? "") || TRANSPORT_ERROR_CODES.has(cause?.code ?? "");
+};
+
 /**
  * S3 storage over the `@platformatic/fast-s3` client (undici based; the AWS SDK is not needed).
  * @example
@@ -39,7 +48,7 @@ import type { FastS3Error, FastS3StorageOptions } from "./types";
  * - Streamed request bodies are not retried by the client either
  *
  * ## Requirements
- * - Node.js 22.19 or later, which is also this package's minimum (the client's requirement)
+ * - Node.js `^22.19.0 || >=24.10.0`, which is also this package's range (the client needs 22.19)
  * - The client's HTTP stack (undici 8) replaces the process's `fetch` dispatcher when it loads; the provider puts the original back
  */
 class FastS3Storage extends S3BaseStorage {
@@ -52,6 +61,9 @@ class FastS3Storage extends S3BaseStorage {
     /** Whether the storage created the client, and so has to close it. */
     private readonly ownsClient: boolean;
 
+    /** The meta storage the constructor created; one passed in as `metaStorage` stays the caller's to close. */
+    private readonly ownedMeta?: FastS3MetaStorage;
+
     public constructor(config: FastS3StorageOptions) {
         const { bucket = process.env.S3_BUCKET || process.env.AWS_S3_BUCKET, client: providedClient, ...clientConfig } = config;
 
@@ -61,9 +73,10 @@ class FastS3Storage extends S3BaseStorage {
 
         const client = providedClient ?? createClient(clientConfig);
 
-        // A custom endpoint (in the config or the environment) is an S3-compatible service, whose
-        // support for conditional headers and browser-form POST uploads is unknown.
-        const aws = config.endpoint === undefined && !process.env.AWS_ENDPOINT_URL_S3 && !process.env.AWS_ENDPOINT_URL;
+        // A custom endpoint (on the client, in the config, the environment or the shared config file) is
+        // an S3-compatible service, whose support for conditional headers and browser-form POST uploads
+        // is unknown.
+        const aws = client.config.endpoint === undefined;
 
         // Pass the whole config on: the base storage reads allowMIME, maxUploadSize, the hooks,
         // validation, acl, … from it.
@@ -72,6 +85,8 @@ class FastS3Storage extends S3BaseStorage {
             bucket,
             conditional: config.conditional ?? aws,
             metaStorageConfig: config.metaStorageConfig ? { ...config.metaStorageConfig, ...clientConfig } : { ...clientConfig },
+            // The client's own retries are off, so a dropped connection is retried here.
+            retryConfig: { ...config.retryConfig, shouldRetry: (error) => config.retryConfig?.shouldRetry?.(error) ?? (isTransportError(error) || undefined) },
             uploadPost: config.uploadPost ?? aws,
         });
 
@@ -85,10 +100,12 @@ class FastS3Storage extends S3BaseStorage {
             const metaConfig = { bucket, ...clientConfig, ...metaStorageConfig, logger: this.logger };
 
             if (!("directory" in metaConfig)) {
-                // Shares the connection pool unless the meta config points at another service or account.
+                // Shares the connection pool unless the meta config brings its own client or points at another
+                // service or account. Its requests go through the storage's retries, as the client's are off.
                 const ownClient = metaStorageConfig !== undefined && CLIENT_SELECTORS.some((option) => option in metaStorageConfig);
 
-                this.meta = new FastS3MetaStorage({ ...metaConfig, ...(!ownClient && { client }) });
+                this.ownedMeta = new FastS3MetaStorage({ ...metaConfig, retry: this.retry, ...(!ownClient && { client }) });
+                this.meta = this.ownedMeta;
             }
         }
 
@@ -201,11 +218,13 @@ class FastS3Storage extends S3BaseStorage {
 
     /** Closes the client, unless it was supplied, and the meta storage's own client. */
     public override async close(): Promise<void> {
-        await super.close();
-        await (this.meta as { close?: () => Promise<void> }).close?.();
-
-        if (this.ownsClient) {
-            await this.s3Api.client.close();
+        try {
+            await super.close();
+            await this.ownedMeta?.close();
+        } finally {
+            if (this.ownsClient) {
+                await this.s3Api.client.close();
+            }
         }
     }
 
