@@ -1,3 +1,9 @@
+## @visulima/storage [3.2.0](https://github.com/visulima/visulima/compare/@visulima/storage@3.1.1...@visulima/storage@3.2.0) (2026-12-23)
+
+### Features
+
+* **storage:** add fast-s3 provider ([#1043](https://github.com/visulima/visulima/issues/1043)) ([8c7ab11](https://github.com/visulima/visulima/commit/8c7ab119354b1efcafef3fe1110ddf38a2671ac6))
+
 ## @visulima/storage [3.1.1](https://github.com/visulima/visulima/compare/@visulima/storage@3.1.0...@visulima/storage@3.1.1) (2026-12-22)
 
 ### Miscellaneous Chores
