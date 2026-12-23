@@ -333,6 +333,9 @@ catalogs:
     '@opentelemetry/api':
       specifier: 1.10.0
       version: 1.10.0
+    '@platformatic/fast-s3':
+      specifier: ^0.2.0
+      version: 0.2.0
     '@pnpm/exe':
       specifier: 12.30.1
       version: 12.30.1
@@ -6283,6 +6286,9 @@ importers:
       '@opentelemetry/api':
         specifier: catalog:dev
         version: 1.10.0
+      '@platformatic/fast-s3':
+        specifier: catalog:dev
+        version: 0.2.0
       '@remix-run/headers':
         specifier: catalog:dev
         version: 1.1.2
@@ -13651,6 +13657,10 @@ packages:
   '@pkgr/core@0.3.6':
     resolution: {integrity: sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==}
     engines: {node: ^14.18.0 || >=16.0.0}
+
+  '@platformatic/fast-s3@0.2.0':
+    resolution: {integrity: sha512-Vqw8LAdhnnaf/dFb5fN6/5dFDQnmDaEqm991Txxj05RzdQshhkneMOWylrqdgGaMYrgPjooRiWU45b+uZ3HKRw==}
+    engines: {node: '>=22.19.0'}
 
   '@playwright/test@1.66.1':
     resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
@@ -35406,6 +35416,11 @@ snapshots:
   '@pinojs/redact@0.4.0': {}
 
   '@pkgr/core@0.3.6': {}
+
+  '@platformatic/fast-s3@0.2.0':
+    dependencies:
+      '@aws-sdk/credential-provider-node': 3.973.2
+      undici: 8.14.1
 
   '@playwright/test@1.66.1':
     dependencies:

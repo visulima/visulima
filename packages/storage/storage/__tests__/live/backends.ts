@@ -211,6 +211,51 @@ const s3Providers = (service: string, config: S3Config): Record<string, LiveProv
     };
 };
 
+/**
+ * FastS3Storage over an S3-compatible service. Imported on first use, so the other providers don't
+ * load the client.
+ */
+const fastS3Providers = (service: string, config: S3Config): Record<string, LiveProvider> => {
+    return {
+        [`fast-s3 (${service})`]: {
+            contractSkips: { "expired upload": SIGNED_WITH_FAKE_CLOCK, "failing meta store": SIGNED_WITH_FAKE_CLOCK, purge: SIGNED_WITH_FAKE_CLOCK },
+            customNamePurgeGap: "FastS3MetaStorage can't list its records; purge looks uploads up by object key",
+            minChunkSize: 5 * 1024 * 1024,
+            resumable: true,
+            setup: async () => {
+                const { default: FastS3Storage } = await import("../../src/storage/fast-s3/fast-s3-storage");
+
+                const { bucket, hasObject, putObject } = await s3Bucket(config);
+                // The client opens its own sockets, so a failure is injected through its request hook.
+                const state = { failing: false };
+
+                return {
+                    createStorage: (options: MatrixStorageOptions) =>
+                        new FastS3Storage({
+                            bucket,
+                            credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
+                            endpoint: config.endpoint,
+                            forcePathStyle: true,
+                            onRequest: () => {
+                                if (state.failing) {
+                                    throw new Error("service down");
+                                }
+                            },
+                            region: config.region,
+                            retryConfig: { maxRetries: 0 },
+                            ...options,
+                        }),
+                    failBackend: (failing) => {
+                        state.failing = failing;
+                    },
+                    hasObject,
+                    putObject,
+                };
+            },
+        },
+    };
+};
+
 export const LIVE_PROVIDERS: Record<string, LiveProvider> = {
     ...s3Providers("MinIO", S3),
     ...s3Providers("SeaweedFS", SEAWEEDFS),
@@ -522,4 +567,6 @@ export const LIVE_PROVIDERS: Record<string, LiveProvider> = {
             };
         },
     },
+    ...fastS3Providers("MinIO", S3),
+    ...fastS3Providers("SeaweedFS", SEAWEEDFS),
 };

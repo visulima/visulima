@@ -1,0 +1,427 @@
+import { Readable } from "node:stream";
+
+import { S3Client } from "@platformatic/fast-s3";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { Files } from "../../../src/files";
+import FastS3ApiAdapter from "../../../src/storage/fast-s3/fast-s3-api-adapter";
+import FastS3MetaStorage from "../../../src/storage/fast-s3/fast-s3-meta-storage";
+import FastS3Storage from "../../../src/storage/fast-s3/fast-s3-storage";
+import type { FastS3StorageOptions } from "../../../src/storage/fast-s3/types";
+import { getMetaVersion } from "../../../src/storage/meta-storage";
+import { createAwsLightFake } from "../../__helpers__/fakes/aws-light";
+import { decodingAwsChunked, serveFetch } from "../../__helpers__/fakes/serve-fetch";
+import { acceptS3Post } from "../../__helpers__/s3-post";
+import { describeStorageContract } from "../../__helpers__/storage-contract";
+
+const credentials = { accessKeyId: "id", secretAccessKey: "secret" };
+
+let server: Awaited<ReturnType<typeof serveFetch>>;
+let s3 = createAwsLightFake();
+
+const createStorage = (options: Partial<FastS3StorageOptions> = {}): FastS3Storage =>
+    new FastS3Storage({
+        bucket: "uploads",
+        credentials,
+        endpoint: server.url,
+        forcePathStyle: true,
+        region: "us-east-1",
+        retryConfig: { maxRetries: 0 },
+        ...options,
+    });
+
+const upload = async (storage: FastS3Storage, content: string): Promise<string> => {
+    const file = await storage.create({ contentType: "text/plain", metadata: {}, originalName: "a.txt", size: content.length });
+
+    await storage.write({ body: Readable.from([Buffer.from(content)]), contentLength: content.length, id: file.id, start: 0 });
+
+    return file.id;
+};
+
+describe("fast-s3", () => {
+    beforeAll(async () => {
+        // One server for the file, answering from whichever fake the current test installed.
+        server = await serveFetch(decodingAwsChunked(async (request) => s3.fetch(request)));
+    });
+
+    afterAll(async () => {
+        await server.close();
+    });
+
+    describe("fast-s3 against an in-memory S3", () => {
+        // Failures are injected through the client's own request hook, since it opens its own sockets.
+        const backend = { failing: false };
+
+        afterEach(() => {
+            backend.failing = false;
+        });
+
+        describeStorageContract(() => {
+            s3 = createAwsLightFake();
+
+            return {
+                createStorage: (options) =>
+                    createStorage({
+                        // The fake honours the conditional headers, which a custom endpoint doesn't advertise by default.
+                        conditional: true,
+                        ...options,
+                        onRequest: () => {
+                            if (backend.failing) {
+                                throw new Error("service down");
+                            }
+                        },
+                    }),
+                failBackend: (failing) => {
+                    backend.failing = failing;
+                },
+                hasObject: (key) => s3.objects.has(key),
+                putObject: (key, content) => {
+                    s3.put(key, Buffer.from(content));
+                },
+            };
+        });
+
+        it("should read an object back as a stream with its headers", async () => {
+            expect.assertions(4);
+
+            s3 = createAwsLightFake();
+
+            const storage = createStorage();
+            const id = await upload(storage, "hello world");
+            const { headers, size, stream } = await storage.getStream({ id }, { range: { end: 4, start: 0 } });
+
+            await expect(new Response(Readable.toWeb(stream) as never).text()).resolves.toBe("hello");
+            expect(size).toBe(5);
+            expect(headers).toHaveProperty("Content-Type", "text/plain");
+            expect(headers).toHaveProperty("ETag");
+        });
+
+        it("should report a missing object as a 404", async () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+
+            const storage = createStorage();
+
+            await expect(storage.exists({ id: "nope" })).resolves.toBe(false);
+            await expect(storage.get({ id: "nope" })).rejects.toMatchObject({ $metadata: { httpStatusCode: 404 } });
+        });
+
+        it("should keep the upload's metadata when completing it fails, even with a 200", async () => {
+            expect.assertions(3);
+
+            s3 = createAwsLightFake();
+            // S3 documents that CompleteMultipartUpload can answer 200 with an error body.
+            s3.state.override = (request) =>
+                request.method === "POST" && new URL(request.url).searchParams.has("uploadId")
+                    ? new Response("<Error><Code>InternalError</Code></Error>", { status: 200 })
+                    : undefined;
+
+            const storage = createStorage();
+            const file = await storage.create({ contentType: "text/plain", metadata: {}, originalName: "a.txt", size: 5 });
+
+            await expect(storage.write({ body: Readable.from([Buffer.from("hello")]), contentLength: 5, id: file.id, start: 0 })).rejects.toThrow();
+            await expect(storage.getMeta(file.id)).resolves.not.toHaveProperty("status", "completed");
+            expect(s3.uploads.size).toBe(1);
+        });
+
+        it("should reject a part copy that answers 200 with an error body", async () => {
+            expect.assertions(1);
+
+            s3 = createAwsLightFake();
+            s3.state.override = (request) =>
+                request.method === "PUT" && request.headers.has("x-amz-copy-source") && new URL(request.url).searchParams.has("uploadId")
+                    ? new Response("<Error><Code>InternalError</Code></Error>", { status: 200 })
+                    : undefined;
+
+            const adapter = new FastS3ApiAdapter(
+                new S3Client({ credentials, endpoint: server.url, forcePathStyle: true, maxAttempts: 1, region: "us-east-1" }),
+            );
+            const { UploadId } = await adapter.createMultipartUpload({ Bucket: "uploads", Key: "copy.txt" });
+
+            await expect(
+                adapter.uploadPartCopy({
+                    Bucket: "uploads",
+                    CopySource: "uploads/a.txt",
+                    CopySourceRange: "bytes=0-4",
+                    Key: "copy.txt",
+                    PartNumber: 1,
+                    UploadId,
+                }),
+            ).rejects.toThrow();
+        });
+
+        it("should not stack the client's retries under the storage's own", async () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+            s3.put("k", Buffer.from("x"));
+            s3.state.override = (request, key) =>
+                request.method === "GET" && key === "k" ? new Response("<Error><Code>SlowDown</Code></Error>", { status: 503 }) : undefined;
+
+            const requestsTo = (): number => s3.requests.filter((request) => request.method === "GET" && new URL(request.url).pathname.endsWith("/k")).length;
+
+            await expect(createStorage().get({ id: "k" })).rejects.toMatchObject({ $metadata: { httpStatusCode: 503 } });
+            // One request: the client's default of three attempts would have sent three.
+            expect(requestsTo()).toBe(1);
+        });
+
+        it("should let a caller turn the client's retries back on", async () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+            s3.put("k", Buffer.from("x"));
+            s3.state.override = (request, key) =>
+                request.method === "GET" && key === "k" ? new Response("<Error><Code>SlowDown</Code></Error>", { status: 503 }) : undefined;
+
+            await expect(createStorage({ maxAttempts: 2 }).get({ id: "k" })).rejects.toMatchObject({ $metadata: { httpStatusCode: 503 } });
+            expect(s3.requests.filter((request) => request.method === "GET" && new URL(request.url).pathname.endsWith("/k"))).toHaveLength(2);
+        });
+
+        it("should consult the user's shouldRetry before the default status codes", async () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+
+            let failures = 0;
+
+            s3.state.override = (request, key) => {
+                if (request.method !== "GET" || key !== "k" || failures >= 1) {
+                    return undefined;
+                }
+
+                failures += 1;
+
+                return new Response("<Error><Code>Teapot</Code></Error>", { status: 418 });
+            };
+            s3.put("k", Buffer.from("x"));
+
+            const shouldRetry = vi.fn((error: unknown) =>
+                (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 418 ? true : undefined,
+            );
+            const storage = createStorage({ retryConfig: { initialDelay: 0, maxRetries: 1, shouldRetry } });
+
+            await expect(storage.get({ id: "k" })).resolves.toHaveProperty("content", Buffer.from("x"));
+            expect(shouldRetry).toHaveBeenCalledWith(expect.objectContaining({ $metadata: expect.objectContaining({ httpStatusCode: 418 }) }));
+        });
+
+        it("should fail a part upload whose body breaks off, without an uncaught exception", async () => {
+            expect.assertions(1);
+
+            s3 = createAwsLightFake();
+
+            const adapter = new FastS3ApiAdapter(
+                new S3Client({ credentials, endpoint: server.url, forcePathStyle: true, maxAttempts: 1, region: "us-east-1" }),
+            );
+            const { UploadId } = await adapter.createMultipartUpload({ Bucket: "uploads", Key: "broken.bin" });
+            const body = new Readable({
+                read() {
+                    this.push(Buffer.from("half"));
+                    setImmediate(() => {
+                        this.destroy(new Error("source went away"));
+                    });
+                },
+            });
+
+            await expect(
+                adapter.uploadPart({ Body: body, Bucket: "uploads", ContentLength: 64, Key: "broken.bin", PartNumber: 1, UploadId }),
+            ).rejects.toThrow();
+        });
+
+        it("should abort a request through the signal", async () => {
+            expect.assertions(1);
+
+            s3 = createAwsLightFake();
+            s3.put("slow", Buffer.from("x"));
+            s3.state.override = async (request, key) => (key === "slow" ? new Promise<Response>(() => {}) : undefined) as never;
+
+            const controller = new AbortController();
+            const adapter = new FastS3ApiAdapter(
+                new S3Client({ credentials, endpoint: server.url, forcePathStyle: true, maxAttempts: 1, region: "us-east-1" }),
+            );
+            const pending = adapter.headObject({ Bucket: "uploads", Key: "slow" }, { signal: controller.signal });
+
+            controller.abort();
+
+            await expect(pending).rejects.toThrow();
+        });
+
+        it("should hand out presigned URLs without checksum parameters, so a browser can use them", async () => {
+            expect.assertions(8);
+
+            s3 = createAwsLightFake();
+
+            const storage = createStorage();
+            const parts = await new FastS3ApiAdapter(storage.raw).getPresignedUrl({
+                Bucket: "uploads",
+                expiresIn: 600,
+                Key: "k",
+                PartNumber: 2,
+                UploadId: "u1",
+            });
+            const urls = [
+                parts,
+                await storage.getReadUrl("k", { expiresIn: 600 }),
+                await storage.getUploadUrl("k", { contentLength: 4, contentType: "text/plain", expiresIn: 600 }),
+            ];
+
+            for (const url of urls) {
+                const { searchParams } = new URL(url);
+
+                // `x-amz-checksum-mode` only asks a GET to report the object's checksum; a PUT must not
+                // carry a checksum a browser could not have computed.
+                expect([...searchParams.keys()].filter((name) => /checksum/iu.test(name) && name !== "x-amz-checksum-mode")).toStrictEqual([]);
+                expect(searchParams.get("X-Amz-Signature")).toMatch(/^[\da-f]{64}$/u);
+            }
+
+            expect(new URL(parts).searchParams.get("partNumber")).toBe("2");
+            expect(new URL(parts).searchParams.get("uploadId")).toBe("u1");
+        });
+
+        it("should hand out part URLs for clientDirectUpload that the bucket accepts", async () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+
+            const file = (await createStorage({ clientDirectUpload: true }).create({
+                contentType: "text/plain",
+                metadata: {},
+                originalName: "a.txt",
+                size: 5,
+            })) as { partsUrls?: string[] };
+
+            expect(new URL(file.partsUrls?.[0] as string).searchParams.get("partNumber")).toBe("1");
+
+            // A client PUTs the part with no credentials of its own.
+            await expect(fetch(file.partsUrls?.[0] as string, { body: "hello", method: "PUT" })).resolves.toHaveProperty("ok", true);
+        });
+
+        it("should sign a POST policy that the bucket enforces", async () => {
+            expect.assertions(7);
+
+            s3 = createAwsLightFake();
+
+            // A custom endpoint signs POST policies only when told the service accepts them.
+            expect(new Files({ adapter: createStorage() }).capabilities.signedUploadPost).toBe(false);
+
+            const files = new Files({ adapter: createStorage({ acl: "public-read", uploadPost: true }) });
+            const signed = await files.signedUpload("in/up.txt", { contentType: "text/plain", maxSize: 8 });
+            const { fields } = signed as { fields: Record<string, string> };
+            const accept = (body: string, changed: Record<string, string> = {}) =>
+                acceptS3Post({ ...fields, ...changed }, Buffer.from(body), { bucket: "uploads", secretAccessKey: "secret" });
+
+            expect(signed).toMatchObject({ method: "POST", url: `${server.url}/uploads` });
+            expect(accept("fits")).toMatchObject({ contentType: "text/plain", key: "in/up.txt" });
+            // The size range, the type, the key and the ACL are all signed.
+            expect(() => accept("too large!")).toThrow("EntityTooLarge");
+            expect(() => accept("fits", { "Content-Type": "text/html" })).toThrow("AccessDenied");
+            expect(() => accept("fits", { key: "other.txt" })).toThrow("AccessDenied");
+            expect(() => accept("fits", { acl: "private" })).toThrow("AccessDenied");
+        });
+
+        it("should refuse a POST policy with an invalid size range or lifetime", async () => {
+            expect.assertions(2);
+
+            const storage = createStorage({ uploadPost: true });
+
+            await expect(storage.getUploadPost("k", { maxSize: 1, minSize: 2 })).rejects.toThrow("Invalid size range");
+            await expect(storage.getUploadPost("k", { expiresIn: 8 * 24 * 3600 })).rejects.toThrow("expiresIn");
+        });
+
+        it("should fail the startup check for a missing bucket", async () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+            s3.state.override = (request, key) => (key === "" && request.method === "HEAD" ? new Response(null, { status: 404 }) : undefined);
+
+            const storage = createStorage();
+
+            await expect(storage.ensureReady()).rejects.toThrow();
+            expect(storage.isReady).toBe(false);
+        });
+
+        it("should only claim conditional support for AWS itself unless told to", () => {
+            expect.assertions(2);
+
+            expect(new Files({ adapter: createStorage() }).capabilities.conditional.read).toBe(false);
+            expect(new Files({ adapter: createStorage({ endpoint: undefined, region: "us-east-1" }) }).capabilities.conditional.read).toBe(true);
+        });
+
+        it("should reject a missing bucket at construction", () => {
+            expect.assertions(1);
+
+            vi.stubEnv("S3_BUCKET", "");
+            vi.stubEnv("AWS_S3_BUCKET", "");
+
+            expect(() => new FastS3Storage({ credentials, endpoint: server.url, region: "us-east-1" })).toThrow("S3 bucket is not defined");
+
+            vi.unstubAllEnvs();
+        });
+    });
+
+    describe("fast-s3 meta storage", () => {
+        it("should keep records in the upload bucket and answer a lost conditional save with undefined", async () => {
+            expect.assertions(4);
+
+            s3 = createAwsLightFake();
+
+            const storage = createStorage();
+            const id = await upload(storage, "hello");
+            const meta = storage as unknown as { meta: FastS3MetaStorage };
+
+            expect(meta.meta).toBeInstanceOf(FastS3MetaStorage);
+            expect(s3.objects.has(`${id}.META`)).toBe(true);
+
+            const record = await meta.meta.get(id);
+
+            await expect(meta.meta.saveIfVersion(id, record, '"stale-etag"')).resolves.toBeUndefined();
+            await expect(meta.meta.saveIfVersion(id, record, getMetaVersion(record) as string)).resolves.toBeDefined();
+        });
+
+        it("should keep records in the bucket named by metaStorageConfig, and in the upload bucket by default", () => {
+            expect.assertions(2);
+
+            s3 = createAwsLightFake();
+
+            const metaOf = (storage: FastS3Storage): FastS3MetaStorage => (storage as unknown as { meta: FastS3MetaStorage }).meta;
+
+            expect(metaOf(createStorage()).bucket).toBe("uploads");
+            expect(metaOf(createStorage({ metaStorageConfig: { bucket: "uploads-meta" } })).bucket).toBe("uploads-meta");
+        });
+
+        it("should share the storage's client unless the meta config selects another service", async () => {
+            expect.assertions(3);
+
+            s3 = createAwsLightFake();
+
+            const shared = createStorage() as unknown as { meta: FastS3MetaStorage; raw: S3Client };
+            const separate = createStorage({ metaStorageConfig: { endpoint: server.url } }) as unknown as { meta: FastS3MetaStorage; raw: S3Client };
+
+            expect(shared.meta.client).toBe(shared.raw);
+            expect(separate.meta.client).not.toBe(separate.raw);
+            await expect(separate.meta.close()).resolves.toBeUndefined();
+        });
+    });
+
+    describe("fast-s3 client lifecycle", () => {
+        it("should close the client it created, and leave a supplied one open", async () => {
+            expect.assertions(2);
+
+            const created = createStorage();
+            const closeCreated = vi.spyOn(created.raw, "close");
+
+            await created.close();
+
+            expect(closeCreated).toHaveBeenCalledTimes(1);
+
+            const supplied = new S3Client({ credentials, endpoint: server.url, forcePathStyle: true, region: "us-east-1" });
+            const closeSupplied = vi.spyOn(supplied, "close");
+
+            await createStorage({ client: supplied }).close();
+
+            expect(closeSupplied).not.toHaveBeenCalled();
+
+            await supplied.close();
+        });
+    });
+});

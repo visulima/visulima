@@ -1,0 +1,144 @@
+# Fast S3 Storage
+
+> **Just need ad-hoc uploads?** Wrap this adapter in the [`Files` facade](../files-facade.mdx) for a one-liner API. The reference below shows direct adapter usage — pick that path when you're hosting an upload server.
+
+## Overview
+
+`FastS3Storage` is a Node.js S3 adapter over the [`@platformatic/fast-s3`](https://github.com/platformatic/fast-s3) client. The client takes the AWS SDK's inputs and returns its outputs, but builds on [`undici`](https://undici.nodejs.org) and generates its requests per operation, so a small request costs a fraction of the SDK's CPU. Upload logic, metadata records and limits are shared with [`S3Storage`](./amazon-s3.mdx) — read that page for the details this one links to.
+
+| Feature                                                  | `S3Storage`                    | `AwsLightStorage`                      | `FastS3Storage`                |
+| -------------------------------------------------------- | ------------------------------ | -------------------------------------- | ------------------------------ |
+| Runtime                                                  | Node.js                        | Node.js, Bun, Cloudflare Workers, …    | Node.js ≥ 22.19                |
+| Peer dependency                                          | `@aws-sdk/*`                   | `aws4fetch`                            | `@platformatic/fast-s3`        |
+| Credentials                                              | AWS credential chain or static | static keys (+ optional session token) | AWS credential chain or static |
+| Resumable multipart uploads, range reads                 | ✅                             | ✅                                     | ✅                             |
+| `getReadUrl()` / `getUploadUrl()`                        | ✅ presigned                   | ❌ `METHOD_NOT_ALLOWED`                | ✅ presigned                   |
+| `clientDirectUpload`                                     | ✅                             | ✅                                     | ✅                             |
+| `acl`                                                    | ✅                             | ❌                                     | ✅                             |
+| Local-directory metadata (`metaStorageConfig.directory`) | ✅                             | ✅                                     | ✅                             |
+
+Choose it over `S3Storage` when the process serves many small requests (listing, metadata records, ranged reads) and CPU matters more than the SDK's breadth. The published benchmarks (6–8x faster small-object requests, about 30x faster presigning) were measured by the client's authors on a laptop over loopback; large objects gain little, and a real network mostly shows as lower CPU use rather than lower latency. Measure your own workload before switching.
+
+## Installation
+
+```sh
+npm install @platformatic/fast-s3
+```
+
+```sh
+yarn add @platformatic/fast-s3
+```
+
+```sh
+pnpm add @platformatic/fast-s3
+```
+
+**Requires Node.js 22.19 or later** and ES modules, which is also the minimum of `@visulima/storage` itself. The client is built on `undici` for Node.js; on Bun and edge runtimes use [`AwsLightStorage`](./aws-light.mdx).
+
+## Provider setup
+
+Bucket creation, the [minimum IAM policy](./amazon-s3.mdx#2-grant-the-minimum-iam-permissions), [CORS](./amazon-s3.mdx#3-cors-only-for-browser-direct-traffic) and the [abort-incomplete-multipart lifecycle rule](./amazon-s3.mdx#4-lifecycle-rule-for-abandoned-multipart-uploads) are the same as for Amazon S3. Credentials and region are found as in the AWS SDK: the options, the environment, the shared config files, then the default credential chain.
+
+## Configuration
+
+`FastS3StorageOptions` = the [common storage options](./amazon-s3.mdx#common-storage-options) + the client's options (`region`, `credentials`, `endpoint`, `forcePathStyle`, `dispatcher`, `requestChecksumCalculation`, `onRequest`, …; see the [client reference](https://github.com/platformatic/fast-s3#client-options)) + these:
+
+| Option               | Type                                                  | Default                                | Description                                                                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bucket`             | `string`                                              | `S3_BUCKET` or `AWS_S3_BUCKET` env var | Bucket name. Required.                                                                                                                                                                                           |
+| `maxAttempts`        | `number`                                              | `1`                                    | The client's own retries. Off by default: the storage retries through `retryConfig`, and the client's retries underneath would multiply with it (a failing call would be sent `maxRetries × maxAttempts` times). |
+| `client`             | `S3Client`                                            | created from the options               | A client to share. The storage doesn't close a client it was given.                                                                                                                                              |
+| `acl`                | `string`                                              | —                                      | Canned ACL of the uploaded objects (`private`, `public-read`, …), also signed into POST policies.                                                                                                                |
+| `clientDirectUpload` | `boolean`                                             | `false`                                | Return SigV4 presigned part URLs (`partsUrls`) the client `PUT`s to directly; they expire with `expiration.maxAge` (default 6 h).                                                                                |
+| `partSize`           | `number \| string`                                    | `"16MB"`                               | Only used by `clientDirectUpload`; must be ≥ 5 MB.                                                                                                                                                               |
+| `metaStorageConfig`  | `FastS3MetaStorageOptions \| LocalMetaStorageOptions` | metadata in the same bucket            | `{ bucket?, prefix?, suffix? }` overrides for the metadata bucket; setting its own `credentials`, `endpoint`, `profile` or `region` gives it its own client. `{ directory }` keeps the records on local disk.    |
+| `conditional`        | `boolean \| Partial<ConditionalSupport>`              | `true` without `endpoint`              | As for [`S3Storage`](./amazon-s3.mdx#conditional-requests): `false` by default with a custom `endpoint`; set `true`, or an object (`{ copy: true, read: true }`), for a service that honours the headers.        |
+| `uploadPost`         | `boolean`                                             | `true` without `endpoint`              | Sign browser-form POST policies for `Files.signedUpload(key, { maxSize })`. `false` by default with a custom `endpoint`; set `true` for a service that accepts POST uploads (Cloudflare R2 does not).            |
+
+### Minimal example
+
+```ts
+import { FastS3Storage } from "@visulima/storage/provider/fast-s3";
+
+const storage = new FastS3Storage({
+    bucket: "my-uploads",
+    region: "eu-central-1",
+});
+```
+
+### S3-compatible services
+
+Set `endpoint` and, for a service without bucket-in-hostname support, `forcePathStyle: true`. With an endpoint and no region the client signs for `us-east-1`; set `region` when the service expects another one (`"auto"` for R2).
+
+```ts
+// MinIO
+new FastS3Storage({
+    bucket: "b",
+    endpoint: "http://localhost:9000",
+    forcePathStyle: true,
+    credentials: { accessKeyId, secretAccessKey },
+});
+
+// A service that rejects the SDK-style default checksums (R2, some older gateways)
+new FastS3Storage({
+    bucket: "b",
+    endpoint: "https://<account-id>.r2.cloudflarestorage.com",
+    region: "auto",
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
+    credentials: { accessKeyId, secretAccessKey },
+});
+```
+
+MinIO and SeaweedFS run in the package's live test suite (`pnpm run test:live`); other services are untested.
+
+## Metadata storage
+
+Records are `<id>.META` objects in the bucket, exactly as with [`S3Storage`](./amazon-s3.mdx#metadata-storage): shared by every instance, written with `If-Match` conditional saves, hidden from `list()`, kept after an upload completes. By default they share the storage's connection pool. Use `metaStorageConfig: { bucket: "my-uploads-meta" }` for a separate bucket, or pass your own `metaStorage` (KV, SQL, Redis, …).
+
+## Behaviour & limits
+
+Identical to [`S3Storage`](./amazon-s3.mdx#behaviour--limits): sequential chunks of ≥ 5 MiB (except the last), at most 10,000 parts, `md5` checksums, range reads, native `listDirectory()`, server-side copy, [custom-filename](./amazon-s3.mdx#custom-filename) and [purge](./amazon-s3.mdx#expiration-and-purge) rules, and the same `retryConfig` defaults. Differences:
+
+- **Streamed request bodies are not retried** by the client, and it doesn't send `Expect: 100-continue`, so a rejected upload's body may be sent anyway.
+- **Presigned URLs** (`getReadUrl()`, `getUploadUrl()`, `clientDirectUpload`) carry no checksum parameter a browser would have to compute. A presigned `GET` adds `x-amz-checksum-mode`, which only asks S3 to report the object's checksum.
+- **Request bodies are `aws-chunked`** under the default `requestChecksumCalculation: "WHEN_SUPPORTED"`, as with the current AWS SDK. A service that can't decode them needs `"WHEN_REQUIRED"`.
+- `storage.raw` is the `S3Client`: call any of the 115 S3 operations, `presign()` or `createPresignedPost()` on it directly.
+- `storage.close()` closes the client it created (and waits for pending requests).
+
+### Node.js and `fetch`
+
+The client's HTTP stack, `undici` 8, installs its own dispatcher for the process's global `fetch` when it loads. On Node.js 22 and on Node.js 24 up to at least 24.16, whose bundled `undici` it doesn't match, the global `fetch` would then reject any request that sets an explicit `Content-Length` header (`TypeError: fetch failed`, cause `invalid content-length header`). The provider puts the dispatcher back right after loading the client, which is safe because the client builds its own `Agent` and never uses the global one. The provider module therefore loads the client with a top-level `await import()`; import it with `import`, not `require`.
+
+## Using it with the handlers
+
+```ts
+import { createServer } from "node:http";
+import { FastS3Storage } from "@visulima/storage/provider/fast-s3";
+import { Rest } from "@visulima/storage/handler/http/node";
+
+const storage = new FastS3Storage({ bucket: "my-uploads", region: "eu-central-1" });
+
+createServer(new Rest({ storage }).handle).listen(3000);
+```
+
+**Files facade**
+
+```ts
+import { Files } from "@visulima/storage";
+
+const files = new Files({ adapter: storage });
+
+await files.upload("reports/2025.pdf", pdfBytes, { contentType: "application/pdf" });
+const url = await files.url("reports/2025.pdf", { expiresIn: 600 });
+```
+
+## Troubleshooting
+
+| Symptom                                               | Cause / fix                                                                                                                 |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `Cannot find package '@platformatic/fast-s3'`         | It's an optional peer dependency: install it.                                                                               |
+| Uploads fail with a `4xx` on an S3-compatible service | The service may not accept the default checksums (`aws-chunked` bodies): set `requestChecksumCalculation: "WHEN_REQUIRED"`. |
+| `NoSuchBucket` / `404` on every request               | Bucket name wrong, or `endpoint` / `region` points to another account. The startup check is a `HEAD` on the bucket.         |
+| A failing call is sent several times                  | `maxAttempts` was raised above `1` on top of `retryConfig`; keep one of the two.                                            |
+| `409 FILE_CONFLICT` / `400 … at least 5 MiB`          | Same as [S3](./amazon-s3.mdx#troubleshooting): upload chunks sequentially, ≥ 5 MiB each except the last.                    |
