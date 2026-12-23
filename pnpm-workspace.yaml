@@ -826,14 +826,27 @@ minimumReleaseAgeExclude:
   # Renovate security update: fastify@5.7.4
   - fastify@5.7.4
 
+auditConfig:
+  ignoreGhsas:
+    # domutils <= 4.0.2: nested-document ReDoS and quadratic traversal, fixed only in 4.1.0.
+    # The 1 and 2 copies (htmlparser2 3 and 7, under diffable-html and mjml's posthtml-parser)
+    # are floored there in overrides. The 3.2.2 copy stays: domutils 4 dropped the `isTag` family
+    # of re-exports that cheerio, cheerio-select and css-select call, so juice's CSS inlining
+    # (`inlineCss` in @visulima/email, an optional peer) throws on it. It is reachable only
+    # through that inlining of deeply nested HTML and costs time, not data. Re-check when
+    # cheerio and css-select release against domutils 4.
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
+    - GHSA-qx47-vpjg-465w
+    - GHSA-f3vc-4w2g-4762
+    - GHSA-5pwf-qwq7-cwxj
+    - GHSA-pvqx-4ghw-x6gp
+
 overrides:
-  # domutils <= 4.0.2 has six advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr, GHSA-qx47-vpjg-465w,
-  # GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp: nested-document ReDoS and
-  # quadratic traversal), fixed only in 4.1.0. `pnpm audit` fails every PR's lint jobs on them,
-  # through htmlparser2 under mjml, storybook's test runner and eslint-plugin-html.
+  # domutils 1 and 2 (htmlparser2 3 and 7) have no other consumers and run unchanged on 4.1.0;
+  # the 3 copy stays, see auditConfig.
   domutils@1: '>=4.1.0 <5'
   domutils@2: '>=4.1.0 <5'
-  domutils@3: '>=4.1.0 <5'
   # Pin the two packages we patch to a single version. Lock-file maintenance re-resolves
   # everything to the newest match, which moved picomatch past the patched version and orphaned
   # the version-keyed patch (ERR_PNPM_UNUSED_PATCH). Pinning also collapses the duplicate
