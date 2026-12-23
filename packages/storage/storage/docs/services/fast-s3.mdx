@@ -111,6 +111,10 @@ Identical to [`S3Storage`](./amazon-s3.mdx#behaviour--limits): sequential chunks
 
 The client's HTTP stack, `undici` 8, installs its own dispatcher for the process's global `fetch` when it loads. On Node.js 22 and on Node.js 24 up to at least 24.16, whose bundled `undici` it doesn't match, the global `fetch` would then reject any request that sets an explicit `Content-Length` header (`TypeError: fetch failed`, cause `invalid content-length header`). The provider puts the dispatcher back right after loading the client, which is safe because the client builds its own `Agent` and never uses the global one. It loads the client and restores the dispatcher in one synchronous step, so a dispatcher that your application installs (a proxy, say) is never overwritten.
 
+### Metadata on another service
+
+With `metaStorageConfig` pointing at another `endpoint`, the records can go to a different service than the objects. Keys that end in the metadata suffix stay reserved in the storage's bucket anyway, because two endpoints can reach one service and a presigned URL for a record would expose it. Set `metaStorageConfig.separateService: true` when the records really live elsewhere and that service has a bucket of the same name.
+
 ## Using it with the handlers
 
 ```ts

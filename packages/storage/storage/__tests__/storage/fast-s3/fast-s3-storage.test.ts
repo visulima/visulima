@@ -347,20 +347,21 @@ describe("fast-s3", () => {
             await expect(storage.getUploadUrl("k.META")).rejects.toThrow("META");
         });
 
-        it("should only reserve metadata keys where the records live next to the objects", async () => {
+        it("should keep metadata keys reserved unless the records are said to live on another service", async () => {
             expect.assertions(5);
 
             s3 = createAwsLightFake();
 
-            // Same bucket name, another service: its records are not in this bucket.
-            const elsewhere = createStorage({ metaStorageConfig: { endpoint: server.url.replace("127.0.0.1", "localhost") } });
+            // Another host name can still be the same service, so only the option lifts the guard.
+            const alias = server.url.replace("127.0.0.1", "localhost");
 
-            await expect(elsewhere.getReadUrl("k.META")).resolves.toContain("k.META");
             await expect(createStorage().getReadUrl("k.META")).rejects.toThrow("META");
-            await expect(createStorage({ metaStorageConfig: { endpoint: server.url } }).getReadUrl("k.META")).rejects.toThrow("META");
-            // The same service written another way, or with another region, is still the same service.
-            await expect(createStorage({ metaStorageConfig: { endpoint: `${server.url}/` } }).getReadUrl("k.META")).rejects.toThrow("META");
-            await expect(createStorage({ metaStorageConfig: { endpoint: server.url, region: "eu-west-1" } }).getReadUrl("k.META")).rejects.toThrow("META");
+            await expect(createStorage({ metaStorageConfig: { endpoint: alias } }).getReadUrl("k.META")).rejects.toThrow("META");
+            await expect(createStorage({ metaStorageConfig: { endpoint: `${server.url}/`, region: "eu-west-1" } }).getReadUrl("k.META")).rejects.toThrow(
+                "META",
+            );
+            await expect(createStorage({ metaStorageConfig: { endpoint: alias, separateService: true } }).getReadUrl("k.META")).resolves.toContain("k.META");
+            await expect(createStorage({ metaStorageConfig: { separateService: true } }).getReadUrl("k.META")).resolves.toContain("k.META");
         });
 
         it("should fail the startup check for a missing bucket", async () => {

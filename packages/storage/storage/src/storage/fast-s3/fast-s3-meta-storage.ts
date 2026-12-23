@@ -15,6 +15,9 @@ class FastS3MetaStorage<T extends File = File> extends S3AdapterMetaStorage<T> {
 
     protected readonly adapter: FastS3ApiAdapter;
 
+    /** Whether the records live on another service than the storage's objects, see the option. */
+    public readonly separateService: boolean;
+
     /** Whether this meta storage created the client, and so has to close it. */
     private readonly ownsClient: boolean;
 
@@ -23,13 +26,14 @@ class FastS3MetaStorage<T extends File = File> extends S3AdapterMetaStorage<T> {
     public constructor(public config: FastS3MetaStorageOptions) {
         super(config);
 
-        const { bucket = process.env.S3_BUCKET || process.env.AWS_S3_BUCKET, client, retry, ...clientConfig } = config;
+        const { bucket = process.env.S3_BUCKET || process.env.AWS_S3_BUCKET, client, retry, separateService = false, ...clientConfig } = config;
 
         if (!bucket) {
             throw new Error("S3 bucket is not defined");
         }
 
         this.bucket = bucket;
+        this.separateService = separateService;
         this.ownsClient = client === undefined;
         this.retry = retry ?? (async (operation) => operation());
         this.adapter = new FastS3ApiAdapter(client ?? createClient(clientConfig));

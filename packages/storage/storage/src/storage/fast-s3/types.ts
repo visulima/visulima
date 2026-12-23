@@ -29,6 +29,14 @@ export type FastS3MetaStorageOptions = FastS3ClientConfig &
          * @internal
          */
         retry?: <T>(operation: () => Promise<T>) => Promise<T>;
+
+        /**
+         * Set it when the records live on another service than the storage's objects and that service has
+         * a bucket of the same name: a key ending in the metadata suffix is then an ordinary object of the
+         * storage's bucket. Left unset, such keys stay reserved, since two endpoints can reach one service
+         * and a presigned URL for a record would expose it.
+         */
+        separateService?: boolean;
     };
 
 export type FastS3StorageOptions = {
