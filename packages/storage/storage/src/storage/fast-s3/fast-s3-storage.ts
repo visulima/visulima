@@ -162,6 +162,8 @@ class FastS3Storage extends S3BaseStorage {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertNotMetaKey(key);
+
         return this.s3Api.client.presign(
             "getObject",
             {
@@ -185,7 +187,8 @@ class FastS3Storage extends S3BaseStorage {
                 ...(options?.contentType && { ContentType: options.contentType }),
                 ...(options?.contentLength !== undefined && { ContentLength: options.contentLength }),
             },
-            { expiresIn: options?.expiresIn ?? 3600 },
+            // The client leaves `content-type` unsigned by default, so S3 would store whatever type the uploader sends.
+            { expiresIn: options?.expiresIn ?? 3600, ...(options?.contentType && { signableHeaders: ["content-type"] }) },
         );
     }
 

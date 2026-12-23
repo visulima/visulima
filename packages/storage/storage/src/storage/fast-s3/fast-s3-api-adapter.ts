@@ -2,6 +2,7 @@ import type { Readable } from "node:stream";
 
 import type { S3Client } from "@platformatic/fast-s3";
 
+import { ERRORS, throwErrorCode } from "../../utils/errors";
 import type { MultipartUpload, Part, S3ApiOperations, S3CallOptions } from "../aws/s3-api";
 import { resolvePostPolicyLimits } from "../aws/s3-post-policy";
 import type { UploadPostOptions, UploadPostPolicy } from "../types";
@@ -328,6 +329,11 @@ class FastS3ApiAdapter implements S3ApiOperations {
     /** Signs a browser-form POST policy for `key`. */
     public async presignPost(bucket: string, key: string, options?: UploadPostOptions & { acl?: string }): Promise<UploadPostPolicy> {
         const { expiresIn, maxSize, minSize } = resolvePostPolicyLimits(options ?? {});
+
+        // The client reads a trailing `${filename}` as "any name under this prefix", which would let the uploader pick the key.
+        if (key.includes("${")) {
+            throwErrorCode(ERRORS.INVALID_FILE_NAME, `Invalid file id: "${key}"`);
+        }
 
         // Every field is a condition of the signed policy: the browser can not change the key, type or ACL.
         return this.client.createPresignedPost({

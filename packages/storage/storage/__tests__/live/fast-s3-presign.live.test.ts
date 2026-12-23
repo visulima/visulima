@@ -42,12 +42,17 @@ describe.runIf(LIVE).each([
     });
 
     it("should store an object sent to a presigned PUT URL with its content type and length", async () => {
-        expect.assertions(3);
+        expect.assertions(4);
 
         const { files } = await setup();
         const signed = await files.signedUpload("docs/b.txt", { contentLength: 5, contentType: "text/plain", expiresIn: 600 });
 
         expect(signed.method).toBe("PUT");
+
+        // The content type is part of the signature, so another one is refused.
+        const refused = await fetch(signed.url, { body: "world", headers: { "Content-Type": "text/html" }, method: "PUT" });
+
+        expect(refused.status).toBe(403);
 
         const response = await fetch(signed.url, { body: "world", headers: (signed as { headers: Record<string, string> }).headers, method: "PUT" });
 

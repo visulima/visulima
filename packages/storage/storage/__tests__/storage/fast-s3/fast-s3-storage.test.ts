@@ -328,6 +328,25 @@ describe("fast-s3", () => {
             await expect(storage.getUploadPost("k", { expiresIn: 8 * 24 * 3600 })).rejects.toThrow("expiresIn");
         });
 
+        it("should refuse a POST policy for a key the uploader could extend", async () => {
+            expect.assertions(1);
+
+            // eslint-disable-next-line no-template-curly-in-string
+            await expect(createStorage({ uploadPost: true }).getUploadPost("in/${filename}")).rejects.toThrow("Invalid file id");
+        });
+
+        it("should sign the content type of an upload URL, and refuse to sign a metadata key", async () => {
+            expect.assertions(4);
+
+            const storage = createStorage();
+            const url = new URL(await storage.getUploadUrl("k", { contentType: "text/plain" }));
+
+            expect(url.searchParams.get("X-Amz-SignedHeaders")?.split(";")).toContain("content-type");
+            expect(new URL(await storage.getUploadUrl("k")).searchParams.get("X-Amz-SignedHeaders")?.split(";")).not.toContain("content-type");
+            await expect(storage.getReadUrl("k.META")).rejects.toThrow("META");
+            await expect(storage.getUploadUrl("k.META")).rejects.toThrow("META");
+        });
+
         it("should fail the startup check for a missing bucket", async () => {
             expect.assertions(2);
 
