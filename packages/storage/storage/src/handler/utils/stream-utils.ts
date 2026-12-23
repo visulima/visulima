@@ -145,7 +145,11 @@ export const createRangeLimitedStream = (sourceStream: Readable, start: number, 
     sourceStream.pipe(passThrough);
 
     sourceStream.on("error", (error) => {
-        passThrough.destroy(error);
+        // Once the range is complete the source is destroyed on purpose; a body that reports its
+        // early destruction as an error (undici's "Request aborted") must not fail the response.
+        if (!finished) {
+            passThrough.destroy(error);
+        }
     });
 
     // When the consumer cancels (e.g. the client aborts a 206 download) only the returned stream is

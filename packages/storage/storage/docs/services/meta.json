@@ -5,6 +5,7 @@
         "capabilities",
         "amazon-s3",
         "aws-light",
+        "fast-s3",
         "alibaba-oss",
         "azure",
         "backblaze-b2",

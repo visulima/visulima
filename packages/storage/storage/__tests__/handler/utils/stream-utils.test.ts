@@ -43,6 +43,39 @@ describe("stream-utils", () => {
             expect(source.destroyed).toBe(true);
         });
 
+        it("completes when the source reports its early destruction as an error", async () => {
+            expect.assertions(1);
+
+            // Like a body whose destroy() before its end is an "aborted" error: once the range is
+            // complete the source is destroyed on purpose, and that error is not the caller's.
+            const source = new Readable({
+                destroy(error, callback) {
+                    callback(error ?? new Error("Request aborted"));
+                },
+                read() {
+                    this.push(Buffer.from("Hello, World!"));
+                },
+            });
+            const limited = createRangeLimitedStream(source, 7, 11);
+
+            const content = await collect(limited);
+
+            expect(content.toString()).toBe("World");
+        });
+
+        it("still fails when the source errors before the range is complete", async () => {
+            expect.assertions(1);
+
+            const source = new Readable({
+                read() {
+                    this.push(Buffer.from("Hel"));
+                    this.destroy(new Error("connection reset"));
+                },
+            });
+
+            await expect(collect(createRangeLimitedStream(source, 0, 100))).rejects.toThrow("connection reset");
+        });
+
         it("returns the full content when range covers entire stream", async () => {
             expect.assertions(1);
 

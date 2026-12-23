@@ -256,14 +256,14 @@ On resume the facade reloads the upload by `uploadId` and continues from the off
 
 The token only holds the upload id and the offset. The provider session (S3 `UploadId` and parts, GCS resumable-session URI, Azure staged blocks, the partial file on disk) stays in the adapter's **metadata store**, so cross-process resume needs a metadata store both processes can reach:
 
-| Adapter                        | `resumable` | Session kept in                                      | Across processes                                                     |
-| ------------------------------ | ----------- | ---------------------------------------------------- | -------------------------------------------------------------------- |
-| `S3Storage`, `AwsLightStorage` | `true`      | Multipart upload (`UploadId`, parts via `ListParts`) | Yes, with the default bucket-backed meta store                       |
-| `GCStorage`                    | `true`      | Resumable session URI                                | Yes, with the default bucket-backed meta store                       |
-| `AzureStorage`                 | `true`      | Staged blocks, keyed by offset                       | Yes, with the default container-backed meta store                    |
-| `DiskStorage`                  | `true`      | The partial file plus its `.META` record             | Yes, when both processes use the same `directory` (or `metaStorage`) |
-| `MemoryStorage`                | `true`      | The adapter instance                                 | No: resumes only through the same `MemoryStorage` instance           |
-| Every other adapter            | `false`     | — (objects are stored in one request)                | No: a resume token rejects with `METHOD_NOT_ALLOWED`                 |
+| Adapter                                         | `resumable` | Session kept in                                      | Across processes                                                     |
+| ----------------------------------------------- | ----------- | ---------------------------------------------------- | -------------------------------------------------------------------- |
+| `S3Storage`, `AwsLightStorage`, `FastS3Storage` | `true`      | Multipart upload (`UploadId`, parts via `ListParts`) | Yes, with the default bucket-backed meta store                       |
+| `GCStorage`                                     | `true`      | Resumable session URI                                | Yes, with the default bucket-backed meta store                       |
+| `AzureStorage`                                  | `true`      | Staged blocks, keyed by offset                       | Yes, with the default container-backed meta store                    |
+| `DiskStorage`                                   | `true`      | The partial file plus its `.META` record             | Yes, when both processes use the same `directory` (or `metaStorage`) |
+| `MemoryStorage`                                 | `true`      | The adapter instance                                 | No: resumes only through the same `MemoryStorage` instance           |
+| Every other adapter                             | `false`     | — (objects are stored in one request)                | No: a resume token rejects with `METHOD_NOT_ALLOWED`                 |
 
 Adapters with `resumable: false` include OneDrive, SharePoint, Box, Dropbox, Google Drive, WebDAV, FTP, SFTP, Firebase, Supabase, Vercel Blob, Netlify Blobs, UploadThing, PocketBase, Bunny, Cloudinary and Bun S3. A control still pauses and aborts the upload in-process there.
 
@@ -339,7 +339,7 @@ if (upload.method === "POST") {
 - `{ method: "PUT", url, headers }` — no size limit requested; the same URL `signedUploadUrl()` returns, plus the headers the client has to send (`Content-Type`, `Content-Length`) so the signature matches.
 - `{ method: "POST", url, fields }` — `maxSize` / `minSize` requested; post `multipart/form-data` with every field, then the file.
 
-Size limits are never silently dropped: on an adapter without POST policy support (`files.capabilities.signedUploadPost === false`) a `maxSize` / `minSize` rejects with `UploadError(METHOD_NOT_ALLOWED)` instead of signing an unbounded upload. Today the S3 adapter (`S3Storage`, including S3-compatible endpoints) and `AwsLightStorage` sign POST policies. An `expiresIn` above `files.capabilities.signedUrlMaxExpiresIn` (7 days for SigV4) rejects with `BAD_REQUEST`, for `url()` and `signedUploadUrl()` too.
+Size limits are never silently dropped: on an adapter without POST policy support (`files.capabilities.signedUploadPost === false`) a `maxSize` / `minSize` rejects with `UploadError(METHOD_NOT_ALLOWED)` instead of signing an unbounded upload. Today the S3 adapters (`S3Storage`, including S3-compatible endpoints, `FastS3Storage` and `AwsLightStorage`) sign POST policies. An `expiresIn` above `files.capabilities.signedUrlMaxExpiresIn` (7 days for SigV4) rejects with `BAD_REQUEST`, for `url()` and `signedUploadUrl()` too.
 
 > **Why a new method instead of changing `signedUploadUrl()`?** Turning `signedUploadUrl()`'s `Promise<string>` into a union would break every caller that treats the result as a URL string. `signedUploadUrl()` keeps its contract unchanged; `signedUpload()` is the object-returning form, and the only one that accepts `maxSize` / `minSize`.
 

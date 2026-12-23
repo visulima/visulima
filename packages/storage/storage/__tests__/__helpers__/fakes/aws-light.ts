@@ -16,6 +16,7 @@ export const createAwsLightFake = () => {
 
     const xml = (body: string): Response => new Response(`<?xml version="1.0" encoding="UTF-8"?>${body}`);
     const missing = (code = "NoSuchKey"): Response => new Response(`<Error><Code>${code}</Code></Error>`, { status: 404 });
+    const preconditionFailed = (): Response => new Response("<Error><Code>PreconditionFailed</Code></Error>", { status: 412 });
 
     const fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
         const request = input instanceof Request ? input : new Request(input, init);
@@ -31,6 +32,9 @@ export const createAwsLightFake = () => {
         }
 
         const uploadId = url.searchParams.get("uploadId");
+        // The conditional headers of this request, evaluated against the object stored under `target`.
+        const holds = (target: string): boolean =>
+            bucket.holds(target, { ifMatch: request.headers.get("if-match"), ifNoneMatch: request.headers.get("if-none-match") });
 
         if (key === "") {
             if (url.searchParams.has("uploads")) {
@@ -83,6 +87,11 @@ export const createAwsLightFake = () => {
             }
 
             if (request.method === "POST") {
+                // A failed predicate leaves the multipart upload in place, as S3 does.
+                if (bucket.uploads.has(uploadId) && !holds(key)) {
+                    return preconditionFailed();
+                }
+
                 const body = await request.text();
                 const requested = [...body.matchAll(/<PartNumber>(\d+)<\/PartNumber>/g)].map(([, number]) => Number(number));
                 const completed = bucket.complete(uploadId, requested);
@@ -99,13 +108,20 @@ export const createAwsLightFake = () => {
             const source = request.headers.get("x-amz-copy-source");
 
             if (source !== null) {
-                return bucket.copy(decodeURIComponent(source.slice("uploads/".length)), key) ? xml("<CopyObjectResult/>") : missing();
+                const sourceKey = decodeURIComponent(source.slice("uploads/".length));
+
+                if (
+                    bucket.objects.has(sourceKey) &&
+                    (!bucket.holds(sourceKey, { ifMatch: request.headers.get("x-amz-copy-source-if-match") }) || !holds(key))
+                ) {
+                    return preconditionFailed();
+                }
+
+                return bucket.copy(sourceKey, key) ? xml("<CopyObjectResult/>") : missing();
             }
 
-            const ifMatch = request.headers.get("if-match");
-
-            if (ifMatch !== null && bucket.objects.get(key)?.etag !== ifMatch) {
-                return new Response("<Error><Code>PreconditionFailed</Code></Error>", { status: 412 });
+            if (!holds(key)) {
+                return preconditionFailed();
             }
 
             const object = bucket.put(key, Buffer.from(await request.arrayBuffer()), {
@@ -117,6 +133,10 @@ export const createAwsLightFake = () => {
         }
 
         if (request.method === "DELETE") {
+            if (!holds(key)) {
+                return preconditionFailed();
+            }
+
             bucket.objects.delete(key);
 
             return new Response(null, { status: 204 });
@@ -126,6 +146,10 @@ export const createAwsLightFake = () => {
 
         if (!read) {
             return request.method === "HEAD" ? new Response(null, { status: 404 }) : missing();
+        }
+
+        if (!holds(key)) {
+            return preconditionFailed();
         }
 
         return new Response(request.method === "HEAD" ? null : read.body, {

@@ -1,14 +1,17 @@
 import { Readable } from "node:stream";
+import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 
 import { parseBytes } from "@visulima/humanizer";
 
 import { detectFileTypeFromStream } from "../../utils/detect-file-type";
 import { ERRORS, throwErrorCode } from "../../utils/errors";
+import { toHttpDate } from "../../utils/headers";
 import mapValues from "../../utils/primitives/map-values";
 import toMilliseconds from "../../utils/primitives/to-milliseconds";
 import toSeconds from "../../utils/primitives/to-seconds";
 import type { RetryConfig } from "../../utils/retry";
 import { createRetryWrapper } from "../../utils/retry";
+import type { HttpError } from "../../utils/types";
 import LocalMetaStorage from "../local/local-meta-storage";
 import type MetaStorage from "../meta-storage";
 import { getMetaVersion, setMetaVersion } from "../meta-storage";
@@ -843,12 +846,73 @@ export abstract class S3BaseStorage<TFile extends S3CompatibleFile = S3Compatibl
     }
 
     /**
-     * Gets file stream (abstract - must be implemented by subclasses due to stream differences).
+     * The status of an error from an S3 client that reports it in `$metadata` (the AWS SDK, and
+     * `@platformatic/fast-s3`). Other errors fall to the base; aws-light maps its own.
      */
-    public abstract override getStream(
-        query: FileQuery,
-        options?: OperationOptions,
-    ): Promise<{ headers?: Record<string, string>; size?: number; stream: Readable }>;
+    public override normalizeError(error: Error): HttpError {
+        const { $metadata, Code } = error as Error & { $metadata?: { httpStatusCode?: number }; Code?: string };
+
+        if ($metadata) {
+            return {
+                code: Code || error.name,
+                message: error.message,
+                name: error.name,
+                statusCode: $metadata.httpStatusCode || 500,
+            };
+        }
+
+        return super.normalizeError(error);
+    }
+
+    /**
+     * With `clientDirectUpload` an update answers with fresh presigned part URLs.
+     */
+    public override async update({ id }: FileQuery, metadata: Partial<TFile>): Promise<TFile> {
+        if (this.config.clientDirectUpload) {
+            const file = await this.getMeta(id);
+
+            return this.buildPresigned({ ...file, ...metadata });
+        }
+
+        return super.update({ id }, metadata);
+    }
+
+    /**
+     * Gets a file's stream, or the byte `range` of it. The body is returned as it arrives, so the
+     * consumer's pace sets the pace of the read: a proxy that subscribed inside `read()` re-added
+     * its listeners on every pull and pushed each chunk once per listener.
+     */
+    public override async getStream(
+        { id }: FileQuery,
+        options?: OperationOptions & { range?: { end?: number; start: number } },
+    ): Promise<{ headers?: Record<string, string>; size?: number; stream: Readable }> {
+        return this.instrumentOperation("getStream", async () => {
+            const s3Api = this.getS3Api();
+            const key = await this.readableName(id);
+            const rangeHeader = buildRangeHeader(options?.range);
+            const { Body, ContentLength, ContentType, ETag, LastModified } = await this.runOperation(options, (signal) =>
+                s3Api.getObject(
+                    {
+                        Bucket: this.bucket,
+                        Key: key,
+                        ...(rangeHeader !== undefined && { Range: rangeHeader }),
+                    },
+                    { signal },
+                ),
+            );
+
+            return {
+                headers: {
+                    "Content-Length": ContentLength?.toString() ?? "0",
+                    "Content-Type": ContentType as string,
+                    ...(ETag && { ETag }),
+                    ...(LastModified && { "Last-Modified": toHttpDate(LastModified) }),
+                },
+                size: Number(ContentLength),
+                stream: Body instanceof ReadableStream ? Readable.fromWeb(Body as unknown as NodeReadableStream<Uint8Array>) : (Body as Readable),
+            };
+        });
+    }
 
     /**
      * Builds presigned URLs for client uploads.
@@ -1079,7 +1143,24 @@ export abstract class S3BaseStorage<TFile extends S3CompatibleFile = S3Compatibl
     protected isMetaKey(key: string): boolean {
         const { prefix, suffix } = this.meta;
 
-        return "bucket" in this.meta && this.meta.bucket === this.bucket && (prefix !== "" || suffix !== "") && key.startsWith(prefix) && key.endsWith(suffix);
+        return (
+            "bucket" in this.meta &&
+            this.meta.bucket === this.bucket &&
+            this.metaSharesBackend() &&
+            (prefix !== "" || suffix !== "") &&
+            key.startsWith(prefix) &&
+            key.endsWith(suffix)
+        );
+    }
+
+    /**
+     * Whether a bucket of the meta storage's name is the storage's own bucket. A provider whose meta
+     * storage can talk to another service or account overrides it: the same bucket name there is
+     * another bucket, so its keys are ordinary objects.
+     */
+    // eslint-disable-next-line class-methods-use-this
+    protected metaSharesBackend(): boolean {
+        return true;
     }
 
     /**

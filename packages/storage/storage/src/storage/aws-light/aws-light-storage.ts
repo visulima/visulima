@@ -1,14 +1,9 @@
-import { Readable } from "node:stream";
-import type { ReadableStream as NodeReadableStream } from "node:stream/web";
-
 import type { AwsClient } from "aws4fetch";
 
-import { toHttpDate } from "../../utils/headers";
 import type { HttpError } from "../../utils/types";
 import { S3BaseStorage } from "../aws/s3-base-storage";
-import { buildRangeHeader } from "../aws/s3-utils";
-import type { OperationOptions, UploadPostOptions, UploadPostPolicy } from "../types";
-import type { FileInit, FileQuery } from "../utils/file";
+import type { UploadPostOptions, UploadPostPolicy } from "../types";
+import type { FileInit } from "../utils/file";
 import AwsLightApiAdapter from "./aws-light-api-adapter";
 import AwsLightFile from "./aws-light-file";
 import AwsLightMetaStorage from "./aws-light-meta-storage";
@@ -131,52 +126,6 @@ class AwsLightStorage extends S3BaseStorage {
         }
 
         return super.normalizeError(error);
-    }
-
-    public override async update({ id }: FileQuery, metadata: Partial<AwsLightFile>): Promise<AwsLightFile> {
-        if (this.config.clientDirectUpload) {
-            const file = await this.getMeta(id);
-
-            return this.buildPresigned({ ...file, ...metadata });
-        }
-
-        return super.update({ id }, metadata);
-    }
-
-    public override async getStream(
-        { id }: FileQuery,
-        options?: OperationOptions & { range?: { end?: number; start: number } },
-    ): Promise<{ headers?: Record<string, string>; size?: number; stream: Readable }> {
-        return this.instrumentOperation("getStream", async () => {
-            const s3Api = this.getS3Api();
-            const key = await this.readableName(id);
-            const rangeHeader = buildRangeHeader(options?.range);
-            const { Body, ContentLength, ContentType, ETag, LastModified } = await this.runOperation(options, (signal) =>
-                s3Api.getObject(
-                    {
-                        Bucket: this.bucket,
-                        Key: key,
-                        ...(rangeHeader !== undefined && { Range: rangeHeader }),
-                    },
-                    { signal },
-                ),
-            );
-
-            // Returned as-is: a proxy that subscribed inside read() re-added its listeners on every
-            // pull and pushed each chunk once per listener.
-            const stream: Readable = Body instanceof ReadableStream ? Readable.fromWeb(Body as unknown as NodeReadableStream<Uint8Array>) : (Body as Readable);
-
-            return {
-                headers: {
-                    "Content-Length": ContentLength?.toString() ?? "0",
-                    "Content-Type": ContentType as string,
-                    ...(ETag && { ETag }),
-                    ...(LastModified && { "Last-Modified": toHttpDate(LastModified) }),
-                },
-                size: Number(ContentLength),
-                stream,
-            };
-        });
     }
 
     public override get raw(): AwsClient {

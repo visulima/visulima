@@ -22,7 +22,8 @@ export const acceptS3Post = (
     body: Buffer,
     { bucket, now = new Date(), secretAccessKey }: { bucket: string; now?: Date; secretAccessKey: string },
 ): { body: Buffer; contentType?: string; key: string } => {
-    const { Policy: policy, "X-Amz-Signature": signature, ...signed } = fields;
+    // S3 reads form field and condition names case-insensitively (`Policy` and `policy`, `X-Amz-Date` and `x-amz-date`).
+    const { policy, "x-amz-signature": signature, ...signed } = Object.fromEntries(Object.entries(fields).map(([name, value]) => [name.toLowerCase(), value]));
     const [, day = "", region = "", service = ""] = (signed["x-amz-credential"] ?? "").split("/");
     const signingKey = hmac(hmac(hmac(hmac(`AWS4${secretAccessKey}`, day), region), service), "aws4_request");
 
@@ -57,7 +58,8 @@ export const acceptS3Post = (
             continue;
         }
 
-        const [[name, value]] = Object.entries(condition as Record<string, string>) as [[string, string]];
+        const [[conditionName, value]] = Object.entries(condition as Record<string, string>) as [[string, string]];
+        const name = conditionName.toLowerCase();
 
         if (name === "bucket" ? value !== bucket : signed[name] !== value) {
             throw new S3PostError(403, "AccessDenied");
@@ -70,5 +72,5 @@ export const acceptS3Post = (
         throw new S3PostError(403, "AccessDenied");
     }
 
-    return { body, contentType: signed["Content-Type"], key: signed.key as string };
+    return { body, contentType: signed["content-type"], key: signed.key as string };
 };

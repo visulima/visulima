@@ -35,12 +35,14 @@ export interface S3PostPolicyInput {
 }
 
 /**
- * Signs an S3 browser-form POST policy (SigV4) for one object. S3 checks the `content-length-range`
- * condition itself and answers `EntityTooLarge` / `EntityTooSmall` (400) before storing anything,
- * so the size range holds even against a client that lies about its body.
- * @see https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-HTTPPOSTConstructPolicy.html
+ * Applies the defaults to a POST policy's lifetime and size range and rejects values S3 would refuse.
+ * @throws {UploadError} BAD_REQUEST for an `expiresIn` outside 1 s - 7 days, or an invalid size range
  */
-export const createS3PostPolicy = (input: S3PostPolicyInput): UploadPostPolicy => {
+export const resolvePostPolicyLimits = (input: {
+    expiresIn?: number;
+    maxSize?: number;
+    minSize?: number;
+}): { expiresIn: number; maxSize: number; minSize: number } => {
     const expiresIn = input.expiresIn ?? 3600;
     const minSize = input.minSize ?? 0;
     const maxSize = input.maxSize ?? MAX_SINGLE_UPLOAD_SIZE;
@@ -52,6 +54,18 @@ export const createS3PostPolicy = (input: S3PostPolicyInput): UploadPostPolicy =
     if (!Number.isSafeInteger(minSize) || !Number.isSafeInteger(maxSize) || minSize < 0 || maxSize < minSize || maxSize > MAX_SINGLE_UPLOAD_SIZE) {
         throwErrorCode(ERRORS.BAD_REQUEST, `Invalid size range ${String(minSize)}-${String(maxSize)}`);
     }
+
+    return { expiresIn, maxSize, minSize };
+};
+
+/**
+ * Signs an S3 browser-form POST policy (SigV4) for one object. S3 checks the `content-length-range`
+ * condition itself and answers `EntityTooLarge` / `EntityTooSmall` (400) before storing anything,
+ * so the size range holds even against a client that lies about its body.
+ * @see https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-HTTPPOSTConstructPolicy.html
+ */
+export const createS3PostPolicy = (input: S3PostPolicyInput): UploadPostPolicy => {
+    const { expiresIn, maxSize, minSize } = resolvePostPolicyLimits(input);
 
     const now = input.now ?? new Date();
     const date = amzDate(now);
