@@ -110,7 +110,6 @@
                 "es-toolkit",
                 "fastest-levenshtein",
                 "file-type",
-                "html-to-text",
                 "http-errors",
                 "http-status-codes",
                 "ical-generator",

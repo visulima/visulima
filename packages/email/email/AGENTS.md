@@ -14,7 +14,8 @@ This file provides guidance to AI coding agents when working with code in this d
 - **Provider contract:** see `src/providers/provider.ts`. New adapters should be authored with `defineProvider(...)` and live under `src/providers/<name>/`.
 - **Optional peer deps are the norm.** Every heavyweight integration is an optional peer: `nodemailer` (>=7), `@react-email/render`, `@vue-email/render`, `handlebars`, `mjml`, `pkijs`, `asn1js`, `@opentelemetry/api`. Only import them from inside the matching subpath module so consumers who don't use that provider/engine don't pay for the dep. Mirror any new optional integration in both `peerDependencies` and `peerDependenciesMeta` (with `optional: true`).
     - Reminder (per `project_api_platform_zod_v4_blocker` memory): packem inlines optional-peer type namespaces — if d.ts emit breaks for a new optional peer, treat that peer as non-optional rather than fighting the bundler.
-- **Hard dependencies (always installed):** `html-to-text`, `ical-generator`, `lru-cache`, `mime`. Don't move these to peers without a migration plan.
+- **Hard dependencies (always installed):** `ical-generator`, `lru-cache`, `mime`. Don't move these to peers without a migration plan.
+- **Bundled:** `html-to-text` is a devDependency that packem inlines into `dist`. Its latest release still ranges `htmlparser2` 10, which installs a `domutils` with open advisories, and an override in this workspace does not reach consumers. The `html-to-text@10>htmlparser2` override in `pnpm-workspace.yaml` decides which parser is bundled. Move it back to `dependencies` once a release ranges `htmlparser2` 12.
 - **Crypto module** (`./crypto`): DKIM signer + S/MIME sign/encrypt — depends on the optional `pkijs` + `asn1js` peers. Keep the public surface in `src/crypto/index.ts` in sync with `dist/crypto/index.d.ts` consumers.
 
 ## Related

@@ -27,7 +27,7 @@ describe(MailMessage, () => {
                 from: { email: "sender@example.com" },
                 html: "<h1>Test</h1>",
                 subject: "Test",
-                text: undefined, // May be undefined if htmlToText conversion fails
+                text: "TEST",
                 to: { email: "user@example.com" },
             });
         });

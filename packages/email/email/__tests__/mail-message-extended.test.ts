@@ -706,7 +706,7 @@ describe("mailMessage - extended fluent builder", () => {
             expect(mockConsole.log).toHaveBeenCalledTimes(3);
         });
 
-        it("logs view rendering and warns when auto-text conversion fails", async () => {
+        it("logs view rendering and the text generated from it", async () => {
             expect.assertions(2);
 
             const mockConsole = makeConsole();
@@ -715,7 +715,7 @@ describe("mailMessage - extended fluent builder", () => {
             await new MailMessage().setLogger(mockConsole).from("sender@example.com").to("user@example.com").subject("Test").view(renderer, "template");
 
             expect(mockConsole.log).toHaveBeenCalledWith("[MailMessage] Rendering template", { autoText: true });
-            expect(mockConsole.warn).toHaveBeenCalledWith("[MailMessage] Failed to auto-generate text from HTML template", expect.anything());
+            expect(mockConsole.warn).not.toHaveBeenCalled();
         });
 
         it("logs view rendering failure", async () => {

@@ -96,6 +96,28 @@ describe("mailMessage - auto-text generation", () => {
             expect(built.text).toBe("existing text");
         });
 
+        it("warns and goes on without text when the conversion fails", async () => {
+            expect.assertions(2);
+
+            htmlToTextMock.mockImplementation(() => {
+                throw new Error("conversion failed");
+            });
+
+            const mockConsole = makeConsole();
+
+            const message = await new MailMessage()
+                .setLogger(mockConsole)
+                .from("sender@example.com")
+                .to("user@example.com")
+                .subject("Test")
+                .view(renderer, "template");
+
+            const built = await message.build();
+
+            expect(built.text).toBeUndefined();
+            expect(mockConsole.warn).toHaveBeenCalledWith("[MailMessage] Failed to auto-generate text from HTML template", expect.anything());
+        });
+
         it("skips text content when the conversion returns empty", async () => {
             expect.assertions(1);
 

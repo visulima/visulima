@@ -353,9 +353,7 @@ describe("template-engines", () => {
                 const result = htmlToText("<h1>Title</h1><p>Content</p>");
 
                 expect(mockHtmlToText.convert).toHaveBeenCalledWith("<h1>Title</h1><p>Content</p>", {
-                    longWordSplit: undefined,
                     preserveNewlines: false,
-                    selectors: undefined,
                     wordwrap: 80,
                 });
                 expect(result).toBe("Plain text content");
@@ -399,19 +397,6 @@ describe("template-engines", () => {
                     wordwrap: 40,
                 });
                 expect(result).toBe("Wrapped text");
-            });
-
-            it("should throw EmailError when html-to-text is not installed", () => {
-                expect.assertions(2);
-
-                const error = new Error("Cannot find module 'html-to-text'");
-
-                mockHtmlToText.convert.mockImplementation(() => {
-                    throw error;
-                });
-
-                expect(() => htmlToText("<p>test</p>")).toThrow(EmailError);
-                expect(() => htmlToText("<p>test</p>")).toThrow("html-to-text is not installed. Please install it: pnpm add html-to-text");
             });
 
             it("should throw EmailError for conversion errors", () => {
