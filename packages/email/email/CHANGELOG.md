@@ -1,3 +1,9 @@
+## @visulima/email [4.2.5](https://github.com/visulima/visulima/compare/@visulima/email@4.2.4...@visulima/email@4.2.5) (2026-12-24)
+
+### Bug Fixes
+
+* **email:** bundle html-to-text, fix its call ([#1045](https://github.com/visulima/visulima/issues/1045)) ([251eac8](https://github.com/visulima/visulima/commit/251eac8439c0731eb3015feba494a7e2df7adfe3))
+
 ## @visulima/email [4.2.4](https://github.com/visulima/visulima/compare/@visulima/email@4.2.3...@visulima/email@4.2.4) (2026-12-22)
 
 ### Miscellaneous Chores
