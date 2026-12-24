@@ -398,7 +398,6 @@
         "test:watch": "vitest"
     },
     "dependencies": {
-        "html-to-text": "catalog:prod",
         "ical-generator": "catalog:prod",
         "lru-cache": "catalog:prod",
         "mime": "catalog:prod"
@@ -438,6 +437,7 @@
         "fallow": "catalog:lint",
         "fast-xml-parser": "^5.12.1",
         "handlebars": "catalog:dev",
+        "html-to-text": "catalog:prod",
         "jsx-email": "^3.2.1",
         "juice": "^12.2.9",
         "liquidjs": "^10.31.0",

@@ -1,4 +1,5 @@
 // @ts-expect-error - html-to-text doesn't have type definitions
+// eslint-disable-next-line import/no-extraneous-dependencies -- a devDependency on purpose: packem bundles it, see AGENTS.md
 import { convert } from "html-to-text";
 
 import EmailError from "../errors/email-error";
@@ -14,7 +15,7 @@ import EmailError from "../errors/email-error";
  * @param options.selectors Custom selectors for formatting specific HTML elements.
  * @param options.wordwrap The word wrap limit (number of characters) or false to disable.
  * @returns The converted plain text string.
- * @throws {EmailError} When html-to-text is not installed or conversion fails.
+ * @throws {EmailError} When the conversion fails.
  */
 const htmlToText = (
     html: string,
@@ -34,16 +35,13 @@ const htmlToText = (
 ): string => {
     try {
         return convert(html, {
-            longWordSplit: options?.longWordSplit,
+            // The converter merges these two over its defaults and throws on an explicit `undefined`.
+            ...options?.longWordSplit && { longWordSplit: options.longWordSplit },
             preserveNewlines: options?.preserveNewlines ?? false,
-            selectors: options?.selectors,
+            ...options?.selectors && { selectors: options.selectors },
             wordwrap: options?.wordwrap ?? 80,
         });
     } catch (error) {
-        if (error instanceof Error && error.message.includes("Cannot find module")) {
-            throw new EmailError("html-to-text", "html-to-text is not installed. Please install it: pnpm add html-to-text", { cause: error });
-        }
-
         throw new EmailError("html-to-text", `Failed to convert HTML to text: ${(error as Error).message}`, { cause: error });
     }
 };
