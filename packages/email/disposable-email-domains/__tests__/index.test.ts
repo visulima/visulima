@@ -108,6 +108,27 @@ describe(isDisposableEmail, () => {
     });
 
     describe(isDisposableDomain, () => {
+        it("finds the parent of a very long domain in linear time", () => {
+            expect.assertions(3);
+
+            const customDomains = new Set(["custom.example"]);
+            const start = performance.now();
+
+            expect(isDisposableDomain(`${"a.".repeat(50_000)}custom.example`, { customDomains })).toBe(true);
+            expect(isDisposableDomain(`${"a.".repeat(50_000)}other.example`, { customDomains })).toBe(false);
+            expect(performance.now() - start).toBeLessThan(500);
+        });
+
+        it.each([
+            ["a Unicode name that is longer than its form in DNS", `${`${"\u{20000}".repeat(54)}.`.repeat(3)}custom.example`, true],
+            ["a dot in front", ".custom.example", true],
+            ["a dot at the end", "custom.example.", false],
+            ["a name that only ends like it", "mycustom.example", false],
+        ])("matches the parents of %s", (_, domain, expected) => {
+            expect.assertions(1);
+            expect(isDisposableDomain(domain, { customDomains: new Set(["custom.example"]) })).toBe(expected);
+        });
+
         it("should check a bare domain without an email wrapper", () => {
             expect.assertions(3);
             expect(isDisposableDomain("10minutemail.com")).toBe(true);

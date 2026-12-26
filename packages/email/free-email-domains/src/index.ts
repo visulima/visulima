@@ -27,6 +27,13 @@ interface FreeEmailOptions {
 const TRAILING_DOT_REGEX = /\.$/;
 
 /**
+ * The longest parent domain that is looked up. DNS allows 253 characters, which
+ * can be more than 400 in Unicode. Without a limit, a long name with many dots
+ * takes quadratic time.
+ */
+const MAX_PARENT_LENGTH = 1024;
+
+/**
  * Cached Set of domain strings for O(1) lookup performance.
  *
  * Only the Set is retained long-term; the intermediate array produced while
@@ -222,21 +229,25 @@ const normalizeOptions = (options?: Set<string> | FreeEmailOptions): FreeEmailOp
 
 /**
  * Checks if a domain (or any of its parent domains) is present in the given set.
- * Implements wildcard/subdomain matching, e.g. `mail.gmail.com` matches `gmail.com`.
+ * Implements wildcard/subdomain matching, e.g. `sub.33mail.com` matches `33mail.com`.
  * @param normalizedDomain The already lowercased/trimmed domain.
- * @param domainParts The domain split on `.`.
  * @param set The set to match against.
  * @returns True if the domain or a parent domain is in the set.
  */
-const matchesWithParents = (normalizedDomain: string, domainParts: string[], set: Set<string>): boolean => {
+const matchesWithParents = (normalizedDomain: string, set: Set<string>): boolean => {
     if (set.has(normalizedDomain)) {
         return true;
     }
 
-    for (let index = 1; index < domainParts.length; index += 1) {
-        if (set.has(domainParts.slice(index).join("."))) {
+    // From the shortest parent to the longest, so the limit never hides a short one.
+    let index = normalizedDomain.lastIndexOf(".");
+
+    while (index !== -1 && normalizedDomain.length - index <= MAX_PARENT_LENGTH) {
+        if (set.has(normalizedDomain.slice(index + 1))) {
             return true;
         }
+
+        index = index === 0 ? -1 : normalizedDomain.lastIndexOf(".", index - 1);
     }
 
     return false;
@@ -263,19 +274,18 @@ const isFreeDomain = (domain: string, options?: Set<string> | FreeEmailOptions):
     const { allowDomains, customDomains } = normalizeOptions(options);
 
     const normalizedDomain = domain.toLowerCase().trim();
-    const domainParts = normalizedDomain.split(".");
 
     // Allowlist wins: a domain (or any parent) on the allowlist is never treated as free.
-    if (allowDomains && allowDomains.size > 0 && matchesWithParents(normalizedDomain, domainParts, allowDomains)) {
+    if (allowDomains && allowDomains.size > 0 && matchesWithParents(normalizedDomain, allowDomains)) {
         return false;
     }
 
     // Custom domains use the same wildcard/subdomain semantics as the built-in list.
-    if (customDomains && customDomains.size > 0 && matchesWithParents(normalizedDomain, domainParts, customDomains)) {
+    if (customDomains && customDomains.size > 0 && matchesWithParents(normalizedDomain, customDomains)) {
         return true;
     }
 
-    return matchesWithParents(normalizedDomain, domainParts, getDomainSet());
+    return matchesWithParents(normalizedDomain, getDomainSet());
 };
 
 /**

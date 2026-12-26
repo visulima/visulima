@@ -16,8 +16,9 @@ interface NameResult {
 
 const SEPARATOR_REGEX = /[.\-_]/;
 const CAMEL_CASE_REGEX = /^[a-z]+(?:[A-Z][a-z]+)+$/;
-// eslint-disable-next-line sonarjs/slow-regex -- anchored single-pass match, no catastrophic backtracking
-const TRAILING_DIGITS_REGEX = /\d+$/;
+// The lookbehind lets a match start only at the first digit of a run. Without it, a long run that is not at the
+// end takes quadratic time.
+const TRAILING_DIGITS_REGEX = /(?<!\d)\d+$/;
 const HAS_DIGIT_REGEX = /\d/;
 
 const capitalize = (value: string): string => {

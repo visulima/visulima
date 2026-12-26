@@ -52,6 +52,15 @@ describe(sift3Distance, () => {
 });
 
 describe(parseName, () => {
+    it("stays linear on a long run of digits that is not at the end", () => {
+        expect.assertions(2);
+
+        const start = performance.now();
+
+        expect(parseName(`${"1".repeat(100_000)}a@example.com`).firstName).toBeUndefined();
+        expect(performance.now() - start).toBeLessThan(500);
+    });
+
     it("parses separator-delimited names with high confidence", () => {
         expect.assertions(1);
 
