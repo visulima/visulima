@@ -1,3 +1,14 @@
+## @visulima/pagination [7.0.3](https://github.com/visulima/visulima/compare/@visulima/pagination@7.0.2...@visulima/pagination@7.0.3) (2026-12-26)
+
+### Bug Fixes
+
+* release fixes for hostile input ([#1070](https://github.com/visulima/visulima/issues/1070)) ([fd2dd34](https://github.com/visulima/visulima/commit/fd2dd344ac5c33cdf63a70842d11fbd0f34c4b7b))
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+* improve npm search metadata ([#979](https://github.com/visulima/visulima/issues/979)) ([3f4ed10](https://github.com/visulima/visulima/commit/3f4ed1087286a57b5abbccbb481e352e8a9d4f58))
+
 ## @visulima/pagination [7.0.2](https://github.com/visulima/visulima/compare/@visulima/pagination@7.0.1...@visulima/pagination@7.0.2) (2026-10-03)
 
 ### Bug Fixes
