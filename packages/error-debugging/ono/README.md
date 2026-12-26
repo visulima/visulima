@@ -111,16 +111,12 @@ const ono = new Ono();
 const html = await ono.toHTML(error, {
     cspNonce: "your-nonce",
     theme: "dark",
-    solutionFinders: [
-        /* custom finders */
-    ],
+    solutionFinders: [/* custom finders */],
 });
 
 // ANSI terminal output
 const { errorAnsi, solutionBox } = await ono.toANSI(error, {
-    solutionFinders: [
-        /* custom finders */
-    ],
+    solutionFinders: [/* custom finders */],
 });
 ```
 
@@ -319,6 +315,7 @@ Creates an HTTP handler for opening files in editors.
 - **options**: `OpenInEditorOptions` (optional)
     - `projectRoot?: string` - Project root directory
     - `allowOutsideProject?: boolean` - Allow opening files outside project
+    - `allowedHosts?: string[]` - Host names besides `localhost` that the server is opened under
 
 Returns an Express/Node.js compatible request handler.
 
@@ -541,6 +538,9 @@ Options:
 
 - `projectRoot?: string` — defaults to `process.cwd()`
 - `allowOutsideProject?: boolean` — defaults to `false`
+- `allowedHosts?: string[]` — host names (without port) the dev server is opened under besides `localhost`, e.g. `["shop.test"]`. If a proxy in front of the server replaces the `Host` header, list the name or IP address you open in the browser
+
+The endpoint starts a program on your machine, so it answers `403` to requests from other origins and for unknown host names. Under a network IP address or an allowed host name it also needs an `Origin` header, which the button of the error page sends. Only the editors of the editor selector can be requested; for any other editor set the `LAUNCH_EDITOR` environment variable. Mount it in development only.
 
 ### Editor selector
 
