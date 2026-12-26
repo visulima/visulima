@@ -1,3 +1,9 @@
+## @visulima/storage [3.2.2](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.1...@visulima/storage@3.2.2) (2026-12-26)
+
+### Bug Fixes
+
+* **storage:** keep keys in their folder ([#1063](https://github.com/visulima/visulima/issues/1063)) ([b2ae6b1](https://github.com/visulima/visulima/commit/b2ae6b1647038b0cf26d7502566fee22bc96c619))
+
 ## @visulima/storage [3.2.1](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.0...@visulima/storage@3.2.1) (2026-12-26)
 
 ### Bug Fixes
