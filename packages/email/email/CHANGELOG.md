@@ -1,3 +1,9 @@
+## @visulima/email [4.2.8](https://github.com/visulima/visulima/compare/@visulima/email@4.2.7...@visulima/email@4.2.8) (2026-12-26)
+
+### Bug Fixes
+
+* release fixes for hostile input ([#1070](https://github.com/visulima/visulima/issues/1070)) ([fd2dd34](https://github.com/visulima/visulima/commit/fd2dd344ac5c33cdf63a70842d11fbd0f34c4b7b))
+
 ## @visulima/email [4.2.7](https://github.com/visulima/visulima/compare/@visulima/email@4.2.6...@visulima/email@4.2.7) (2026-12-26)
 
 ### Bug Fixes
