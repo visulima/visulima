@@ -1,3 +1,9 @@
+## @visulima/storage [3.2.3](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.2...@visulima/storage@3.2.3) (2026-12-26)
+
+### Bug Fixes
+
+* **storage:** keep files on copy and move ([#1064](https://github.com/visulima/visulima/issues/1064)) ([522954c](https://github.com/visulima/visulima/commit/522954c6f1889152d6d1a7a0349237aa0ed6cfb7))
+
 ## @visulima/storage [3.2.2](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.1...@visulima/storage@3.2.2) (2026-12-26)
 
 ### Bug Fixes
