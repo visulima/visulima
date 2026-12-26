@@ -1,3 +1,13 @@
+## @visulima/content-safety [2.0.1](https://github.com/visulima/visulima/compare/@visulima/content-safety@2.0.0...@visulima/content-safety@2.0.1) (2026-12-26)
+
+### Bug Fixes
+
+* **content-safety:** report original positions ([#1052](https://github.com/visulima/visulima/issues/1052)) ([3c1b089](https://github.com/visulima/visulima/commit/3c1b0893ca36778c609797bb96c0b69f98312530))
+
+### Miscellaneous Chores
+
+* improve npm search metadata ([#979](https://github.com/visulima/visulima/issues/979)) ([3f4ed10](https://github.com/visulima/visulima/commit/3f4ed1087286a57b5abbccbb481e352e8a9d4f58))
+
 ## @visulima/content-safety [2.0.0](https://github.com/visulima/visulima/compare/@visulima/content-safety@1.0.1...@visulima/content-safety@2.0.0) (2026-10-15)
 
 ### ⚠ BREAKING CHANGES

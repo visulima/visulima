@@ -1,6 +1,6 @@
 {
     "name": "@visulima/content-safety",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "description": "Multi-language banned-word and profanity detection for 19 languages, with word-boundary matching and match positions.",
     "keywords": [
         "arabic",
