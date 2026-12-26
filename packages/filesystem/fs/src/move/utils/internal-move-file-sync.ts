@@ -1,8 +1,7 @@
 import { copyFileSync, mkdirSync, renameSync, unlinkSync } from "node:fs";
 
-import { dirname, resolve } from "@visulima/path";
-
 import isAccessibleSync from "../../is-accessible-sync";
+import { dirname, resolve } from "../../utils/path";
 import type { InternalOptions } from "../types";
 import validateSameDirectory from "./validate-same-directory";
 

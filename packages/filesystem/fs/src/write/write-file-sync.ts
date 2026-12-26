@@ -1,15 +1,13 @@
 import type { Stats } from "node:fs";
 import { chmodSync, chownSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync as nodeWriteFileSync } from "node:fs";
 
-import { dirname } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import { F_OK } from "../constants";
 import AlreadyExistsError from "../error/already-exists-error";
 import isAccessibleSync from "../is-accessible-sync";
 import type { WriteFileOptions } from "../types";
 import assertValidFileContents from "../utils/assert-valid-file-contents";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { dirname, toPath } from "../utils/path";
 import temporaryPath from "./utils/temporary-path";
 import toUint8Array from "./utils/to-uint-8-array";
 

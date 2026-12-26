@@ -27,8 +27,9 @@ const WINDOWS_SPECIAL_NAMES_REGEX = /^(?:con|prn|aux|nul|com\d|lpt\d)$/i;
 // Windows forbidden characters: < > : " / \ | ? *
 const WINDOWS_FORBIDDEN_CHARS_REGEX = /[<>:"/\\|?*]/g;
 
-// Unix forbidden characters: / and \0 (null)
-const UNIX_FORBIDDEN_CHARS_REGEX = /\//g;
+// / is forbidden on Unix. \ is legal there, but it is a separator on Windows and in path libraries that
+// normalize separators, so a name that keeps it can turn into a path.
+const UNIX_FORBIDDEN_CHARS_REGEX = /[/\\]/g;
 
 // Characters to trim (spaces, periods, tabs) - using Set for O(1) lookup
 const TRIM_CHARS = new Set<string>(["\t", " ", "."]);
@@ -249,7 +250,7 @@ export interface SanitizeOptions {
     /**
      * Target filesystem type for sanitization rules
      * - "win32": Windows filesystem rules (reserved names, Windows forbidden chars, no trailing periods/spaces)
-     * - "unix": Unix/Linux filesystem rules (only / and null forbidden)
+     * - "unix": Unix/Linux filesystem rules (replaces / and \, removes null; \ is legal on Unix but is a separator elsewhere)
      * - "darwin": macOS filesystem rules (same as unix)
      * - "fat32": FAT32 filesystem rules (Windows rules + no leading/trailing spaces/periods in name part)
      * - "auto": Automatically detect from process.platform
@@ -307,10 +308,9 @@ export const sanitize = (name: string, options?: Partial<SanitizeOptions>): stri
     }
 
     // Replace forbidden characters based on filesystem type
-    sanitized
-        = fileSystemType === "win32" || fileSystemType === "fat32"
-            ? sanitized.replaceAll(WINDOWS_FORBIDDEN_CHARS_REGEX, (char) => REPLACEMENT_CHARACTERS[char] ?? "")
-            : sanitized.replaceAll(UNIX_FORBIDDEN_CHARS_REGEX, REPLACEMENT_CHARACTERS["/"] ?? "");
+    const forbiddenCharacters = fileSystemType === "unix" ? UNIX_FORBIDDEN_CHARS_REGEX : WINDOWS_FORBIDDEN_CHARS_REGEX;
+
+    sanitized = sanitized.replaceAll(forbiddenCharacters, (char) => REPLACEMENT_CHARACTERS[char] ?? "");
 
     // Trim whitespace
     sanitized = sanitized.trim();

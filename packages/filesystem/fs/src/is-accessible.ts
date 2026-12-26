@@ -1,9 +1,8 @@
 import { access } from "node:fs/promises";
 
-import { toPath } from "@visulima/path/utils";
-
 import { F_OK } from "./constants";
 import assertValidFileOrDirectoryPath from "./utils/assert-valid-file-or-directory-path";
+import { toPath } from "./utils/path";
 
 /**
  * Asynchronously tests a user's permissions for the file or directory specified by path.

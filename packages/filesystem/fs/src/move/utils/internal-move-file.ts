@@ -1,8 +1,7 @@
 import { copyFile, mkdir, rename, unlink } from "node:fs/promises";
 
-import { dirname, resolve } from "@visulima/path";
-
 import isAccessible from "../../is-accessible";
+import { dirname, resolve } from "../../utils/path";
 import type { InternalOptions } from "../types";
 import validateSameDirectory from "./validate-same-directory";
 

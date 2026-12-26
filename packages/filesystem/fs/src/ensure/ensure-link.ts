@@ -1,9 +1,7 @@
 import { link, lstat } from "node:fs/promises";
 
-import { dirname, toNamespacedPath } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { dirname, toNamespacedPath, toPath } from "../utils/path";
 // eslint-disable-next-line unicorn/prevent-abbreviations
 import ensureDir from "./ensure-dir";
 import isStatsIdentical from "./utils/is-stats-identical";

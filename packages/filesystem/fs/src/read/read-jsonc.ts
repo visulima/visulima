@@ -1,11 +1,11 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { codeFrame, indexToLineColumn } from "@visulima/error";
-import { toPath } from "@visulima/path/utils";
 import type { ParseError } from "jsonc-parser";
 import { parse, printParseErrorCode } from "jsonc-parser";
 
 import JsonError from "../error/json-error";
 import type { CodeFrameOptions, CompressionType, ReadJsoncOptions } from "../types";
+import { toPath } from "../utils/path";
 import readFile from "./read-file";
 
 const throwIfJsoncErrors = (errors: ParseError[], input: string, filePath: string, codeFrameOptions?: CodeFrameOptions): void => {

@@ -6,12 +6,10 @@
 import type { Dirent, Stats } from "node:fs";
 import { readdir, realpath, stat } from "node:fs/promises";
 
-import { basename, join, normalize, resolve } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import WalkError from "../error/walk-error";
 import type { WalkEntry, WalkOptions } from "../types";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { basename, join, normalize, resolve, toPath } from "../utils/path";
 import globToRegExp from "./utils/glob-to-regexp";
 import createWalkEntry from "./utils/walk-entry";
 import walkInclude from "./utils/walk-include";
@@ -135,7 +133,7 @@ export default async function* walk(directory: URL | string, options: WalkOption
             if (entry.isSymbolicLink()) {
                 if (followSymlinks) {
                     // `normalize` because `realpath` is the one path here that does not
-                    // come from `@visulima/path`: on Windows it returns backslashes,
+                    // come from `utils/path`: on Windows it returns backslashes,
                     // while every other yielded path is POSIX-normalised. Leaving it raw
                     // emits the same file under two spellings, breaks the no-backslash
                     // guarantee the entries carry, and stops `visited` from matching a

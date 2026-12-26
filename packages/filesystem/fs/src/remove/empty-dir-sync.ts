@@ -1,11 +1,9 @@
 // eslint-disable-next-line unicorn/prevent-abbreviations
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 
-import { join } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import type { RetryOptions } from "../types";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { join, toPath } from "../utils/path";
 import buildRmOptions from "./utils/build-rm-options";
 
 /**

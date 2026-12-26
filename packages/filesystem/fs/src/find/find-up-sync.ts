@@ -1,11 +1,9 @@
 import type { PathLike } from "node:fs";
 import { lstatSync, statSync } from "node:fs";
 
-import { dirname, isAbsolute, parse, resolve } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import { FIND_UP_STOP } from "../constants";
 import type { FindUpNameSync, FindUpOptions } from "../types";
+import { dirname, isAbsolute, parse, resolve, toPath } from "../utils/path";
 
 /**
  * Synchronously finds a file or directory by walking up parent directories.

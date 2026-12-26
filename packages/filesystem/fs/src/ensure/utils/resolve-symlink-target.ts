@@ -1,4 +1,4 @@
-import { dirname, resolve } from "@visulima/path";
+import { dirname, resolve } from "../../utils/path";
 
 // eslint-disable-next-line sonarjs/function-return-type -- mirrors input variance (URL|string)
 const resolveSymlinkTarget = (target: URL | string, linkName: URL | string): URL | string => {
