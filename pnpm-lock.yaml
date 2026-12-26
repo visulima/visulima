@@ -1978,7 +1978,7 @@ importers:
         specifier: catalog:prod
         version: 12.1.0(openapi-types@13.1.1)
       '@visulima/fs':
-        specifier: 7.0.4
+        specifier: 7.0.5
         version: link:../../filesystem/fs
       '@visulima/yaml':
         specifier: 2.0.1
@@ -6324,10 +6324,10 @@ importers:
         version: 3.0.0
       '@visulima/fs':
         specifier: 7.0.4
-        version: link:../../filesystem/fs
+        version: 7.0.4(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/humanizer':
         specifier: 4.0.3
-        version: link:../../data-manipulation/humanizer
+        version: 4.0.3
       '@visulima/packem':
         specifier: catalog:dev
         version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
@@ -8882,7 +8882,7 @@ importers:
         specifier: catalog:prod
         version: 2.1.0
       '@visulima/fs':
-        specifier: 7.0.4
+        specifier: 7.0.5
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.1
@@ -9003,7 +9003,7 @@ importers:
   packages/tooling/tsconfig:
     dependencies:
       '@visulima/fs':
-        specifier: 7.0.4
+        specifier: 7.0.5
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.1
@@ -17349,6 +17349,32 @@ packages:
         optional: true
       smol-toml:
         optional: true
+
+  '@visulima/fs@7.0.4':
+    resolution: {integrity: sha512-oC4LVG8HsWGbYp7hh5F7LHnv2tCHtbdWTKs5TkFLSgKwyn3tjMtTCwI6BsSqXvx0rny/zYM5ceyJmBAqIiZjbQ==}
+    engines: {node: ^22.14.0 || >=24.10.0}
+    os: [darwin, linux, win32]
+    peerDependencies:
+      '@visulima/yaml': 2.0.1
+      ini: ^7.0.0
+      json5: ^2.2.3
+      jsonc-parser: ^3.3.1
+      smol-toml: ^1.8.1
+    peerDependenciesMeta:
+      '@visulima/yaml':
+        optional: true
+      ini:
+        optional: true
+      json5:
+        optional: true
+      jsonc-parser:
+        optional: true
+      smol-toml:
+        optional: true
+
+  '@visulima/humanizer@4.0.3':
+    resolution: {integrity: sha512-ucNQAPyX8wJ91hZhrySzS1VLS/5XxLAS6boQVD5dso2TXYYgT7alxVOpGhElEdsMiBED/222fa+7ega9G54Mgw==}
+    engines: {node: ^22.14.0 || >=24.10.0}
 
   '@visulima/interactive-manager@1.0.1':
     resolution: {integrity: sha512-a/FwmIoD4LTKokjCsAlYWrJuEdAnLowHNaRdtzIx83XOoCYE6vFnSPwz6zpxdZIsv6V6rcJgs67Z1ZdBhE5ZqA==}
@@ -39349,6 +39375,17 @@ snapshots:
       json5: 2.2.3
       jsonc-parser: 3.3.1
       smol-toml: 1.9.1
+
+  '@visulima/fs@7.0.4(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
+    dependencies:
+      '@visulima/path': 5.0.1
+    optionalDependencies:
+      ini: 7.0.0
+      json5: 2.2.3
+      jsonc-parser: 3.3.1
+      smol-toml: 1.9.1
+
+  '@visulima/humanizer@4.0.3': {}
 
   '@visulima/interactive-manager@1.0.1': {}
 
