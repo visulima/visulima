@@ -1,3 +1,9 @@
+## @visulima/fs [7.0.6](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.5...@visulima/fs@7.0.6) (2026-12-26)
+
+### Bug Fixes
+
+* **fs:** keep the mode of rewritten files ([#1059](https://github.com/visulima/visulima/issues/1059)) ([c04377c](https://github.com/visulima/visulima/commit/c04377c578df2c4d4677581a2156a0c4a1019478))
+
 ## @visulima/fs [7.0.5](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.4...@visulima/fs@7.0.5) (2026-12-26)
 
 ### Bug Fixes
