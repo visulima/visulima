@@ -1,3 +1,13 @@
+## @visulima/free-email-domains [2.0.1](https://github.com/visulima/visulima/compare/@visulima/free-email-domains@2.0.0...@visulima/free-email-domains@2.0.1) (2026-12-26)
+
+### Bug Fixes
+
+* release fixes for hostile input ([#1070](https://github.com/visulima/visulima/issues/1070)) ([fd2dd34](https://github.com/visulima/visulima/commit/fd2dd344ac5c33cdf63a70842d11fbd0f34c4b7b))
+
+### Miscellaneous Chores
+
+* improve npm search metadata ([#979](https://github.com/visulima/visulima/issues/979)) ([3f4ed10](https://github.com/visulima/visulima/commit/3f4ed1087286a57b5abbccbb481e352e8a9d4f58))
+
 ## @visulima/free-email-domains [2.0.0](https://github.com/visulima/visulima/compare/@visulima/free-email-domains@1.0.2...@visulima/free-email-domains@2.0.0) (2026-10-15)
 
 ### ⚠ BREAKING CHANGES
