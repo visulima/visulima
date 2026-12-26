@@ -1,3 +1,18 @@
+## @visulima/redact [5.0.1](https://github.com/visulima/visulima/compare/@visulima/redact@5.0.0...@visulima/redact@5.0.1) (2026-12-26)
+
+### Bug Fixes
+
+* **redact:** mask values that slipped through ([#1065](https://github.com/visulima/visulima/issues/1065)) ([a0526e3](https://github.com/visulima/visulima/commit/a0526e3b171d400acd60467771e385aa5c31cb48))
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+* point every Discord link at the anolilab server ([#858](https://github.com/visulima/visulima/issues/858)) ([a1008ad](https://github.com/visulima/visulima/commit/a1008adea7b0be4a59ce545b143ee1cfb8b94ec9))
+
+### Tests
+
+* **bench:** use vitest 5 test-context bench ([424a875](https://github.com/visulima/visulima/commit/424a87567a935ae96d1b7d5c8af9f16e2b854fdc))
+
 ## @visulima/redact [5.0.0](https://github.com/visulima/visulima/compare/@visulima/redact@4.0.0...@visulima/redact@5.0.0) (2026-09-03)
 
 ### ⚠ BREAKING CHANGES
