@@ -332,7 +332,11 @@ const parseDuration = (value: string, options?: ParseDurationOptions): number | 
         // so a bare "e" after a number stays available as a unit (eu "5e" = 5 days).
         // An unsigned exponent must be followed by whitespace: eu "5e2h" is
         // 5 days and 2 months, not 500 months. duration() always signs it.
-        durationRegex = new RegExp(String.raw`(-?\d*\.?\d+(?:e(?:[+-]\d+|\d+(?=\s)))?)\s*(${regexKeys})`, "gi");
+        //
+        // The dot is required between the two digit runs, so a run cannot be split in several ways, and a
+        // run without a unit is skipped as a whole (last alternative) instead of being retried from each
+        // of its digits. Without either, a long number takes cubic time.
+        durationRegex = new RegExp(String.raw`(-?(?:\d+(?:\.\d+)?|\.\d+)(?:e(?:[+-]\d+|\d+(?=\s)))?)\s*(${regexKeys})|\d+`, "gi");
 
         UNIT_REGEX_CACHE.set(currentUnitMap, durationRegex);
     }

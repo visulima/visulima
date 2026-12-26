@@ -7,6 +7,7 @@ import { durationLanguage as caDurationLanguage } from "../../src/language/ca";
 import { durationLanguage as ckbDurationLanguage } from "../../src/language/ckb";
 import { durationLanguage as cyDurationLanguage } from "../../src/language/cy";
 import { durationLanguage as deDurationLanguage } from "../../src/language/de";
+import { durationLanguage as enDurationLanguage } from "../../src/language/en";
 import { durationLanguage as euDurationLanguage } from "../../src/language/eu";
 import { durationLanguage as foDurationLanguage } from "../../src/language/fo";
 import { durationLanguage as frDurationLanguage } from "../../src/language/fr";
@@ -1021,6 +1022,41 @@ describe(parseDuration, () => {
         expect(parseDuration("1.500.000 Sekunden", { language: deDurationLanguage })).toBe(1_500_000_000);
         expect(parseDuration("1.500,5 Sekunden", { language: deDurationLanguage })).toBe(1_500_500);
         expect(parseDuration("1,5 Stunden", { language: deDurationLanguage })).toBe(5_400_000);
+    });
+
+    it.each([
+        ["digits", `${"1".repeat(1600)}!`],
+        ["digits with a sign", `-${"1".repeat(1600)}!`],
+        ["a fraction", `1.${"1".repeat(1600)}!`],
+        ["an exponent", `1e+${"1".repeat(1600)}!`],
+    ])("should reject %s without a unit in linear time", (_, input) => {
+        expect.assertions(2);
+
+        const start = performance.now();
+
+        expect(parseDuration(input)).toBeUndefined();
+        expect(performance.now() - start).toBeLessThan(250);
+    });
+
+    it.each([
+        ["1.5h", 5_400_000],
+        [".5h", 1_800_000],
+        ["-.5h", -1_800_000],
+        ["1h.5m", 3_630_000],
+        ["10h", 36_000_000],
+        ["1.h", undefined],
+        ["1..5h", undefined],
+        ["1.2.3h", undefined],
+    ])("should read the number of %s", (input, expected) => {
+        expect.assertions(1);
+
+        expect(parseDuration(input)).toBe(expected);
+    });
+
+    it("should read a number that follows a unit ending in a digit", () => {
+        expect.assertions(1);
+
+        expect(parseDuration("1m25h", { language: { ...enDurationLanguage, unitMap: { h: "h", m2: "m" } } })).toBe(18_060_000);
     });
 
     it("should reject a long malformed grouped number in linear time", () => {
