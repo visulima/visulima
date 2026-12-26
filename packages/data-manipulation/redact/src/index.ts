@@ -1,8 +1,10 @@
 // eslint-disable-next-line import/no-extraneous-dependencies,e18e/ban-dependencies
 import { deleteProperty, getProperty, hasProperty, setProperty } from "dot-prop";
 
-import stringAnonymize from "./string-anonymizer";
+import type { TextPiece } from "./string-anonymizer";
+import stringAnonymize, { stringAnonymizePieces } from "./string-anonymizer";
 import type { Censor, InternalAnonymize, RedactOptions, Rules } from "./types";
+import filterStack from "./utils/filter-stack";
 import parseUrlParameters from "./utils/parse-url-parameters";
 import wildcard from "./utils/wildcard";
 
@@ -45,6 +47,15 @@ const applyMatch = (copy: Record<string, unknown>, key: string, modifier: Intern
     }
 };
 
+// A key such as `user[password]`, which names a URL parameter, is not a path. It resolves nowhere.
+const hasPath = (value: Record<string, unknown>, path: string): boolean => {
+    try {
+        return hasProperty(value, path);
+    } catch {
+        return false;
+    }
+};
+
 const recursivelyFilterAttributes = (
     copy: Record<string, unknown>,
     examinedObjects: WeakMap<object, unknown>,
@@ -67,7 +78,7 @@ const recursivelyFilterAttributes = (
     const directPathModifiers: InternalAnonymize[] = [];
 
     for (const modifier of rules) {
-        if (!modifier.wildcard && !modifier.deep && hasProperty(copy, modifier.key)) {
+        if (!modifier.wildcard && !modifier.deep && hasPath(copy, modifier.key)) {
             // Resolves on this node (a top-level key or a dotted path) — apply here, do not recurse.
             directPathModifiers.push(modifier);
         } else {
@@ -108,9 +119,12 @@ const recursivelyFilterAttributes = (
     // specific dotted rule (e.g. "user.password") still wins over a broad rule applied while
     // recursing — preserving the original "more specific dotted rule wins" behaviour.
     for (const modifier of directPathModifiers) {
-        if (!hasProperty(copy, modifier.key)) {
+        if (!hasPath(copy, modifier.key)) {
             continue;
         }
+
+        // For `error.message`: the error, whose stack repeats the message.
+        const parent: unknown = modifier.key.endsWith(".message") ? getProperty(copy, modifier.key.slice(0, -".message".length)) : undefined;
 
         if (modifier.remove) {
             deleteProperty(copy, modifier.key);
@@ -124,6 +138,11 @@ const recursivelyFilterAttributes = (
 
             setProperty(copy, modifier.key, resolveReplacement(modifier, getProperty(copy, modifier.key), modifierIdentifier));
         }
+
+        if (parent instanceof Error) {
+            // eslint-disable-next-line @typescript-eslint/no-use-before-define
+            rebuildStack(parent, true, options);
+        }
     }
 };
 
@@ -135,33 +154,163 @@ const findUrlModifier = (rules: InternalAnonymize[], name: string): InternalAnon
     return rules.find((modifier) => modifier.key === lowerName || (Boolean(modifier.wildcard) && wildcard(lowerName, modifier.key)));
 };
 
-const filterUrl = (input: string, rules: InternalAnonymize[], options?: RedactOptions): string => {
-    const parsedUrlParameters = parseUrlParameters(input);
-    const filtered: string[] = [];
+const URL_VALUE_END_REGEX = /[#;/?:@&=\s]/;
+const EMPTY_URL_PARAMETER_REGEX = /[#;/?:@&][^#;/?:@&=\s]+=/g;
 
-    for (const parsedUrlParameter of parsedUrlParameters) {
-        const { key, value } = parsedUrlParameter;
+const filterUrlText = (text: string, modifier: InternalAnonymize | undefined, rules: InternalAnonymize[], options?: RedactOptions): string => {
+    if (modifier) {
+        return String(resolveReplacement(modifier, text, undefined));
+    }
+
+    return stringAnonymize(text, rules, options);
+};
+
+/**
+ * Cuts the text behind the name of a parameter at every delimiter that can end the value, and behind each
+ * parameter without a value in it. A wildcard rule masks a whole piece, as in `?next=/reset-token/x`.
+ */
+const cutUrlText = (text: string, rules: InternalAnonymize[]): TextPiece[] => {
+    const pieces: TextPiece[] = [];
+    let start = text.search(URL_VALUE_END_REGEX);
+
+    if (start === -1) {
+        return pieces;
+    }
+
+    const add = (end: number): void => {
+        const piece = text.slice(start, end);
+        const modifier = findUrlModifier(rules, piece);
+
+        pieces.push({ replacement: modifier && ((value) => String(resolveReplacement(modifier, value, undefined))), start, text: piece });
+    };
+
+    EMPTY_URL_PARAMETER_REGEX.lastIndex = start;
+
+    for (let match = EMPTY_URL_PARAMETER_REGEX.exec(text); match !== null; match = EMPTY_URL_PARAMETER_REGEX.exec(text)) {
+        add(match.index + 1);
+        start = match.index + match[0].length;
+    }
+
+    add(text.length);
+
+    return pieces;
+};
+
+/**
+ * Filters the value of a URL parameter and the text behind it.
+ * @param value Value of the parameter.
+ * @param next Text behind it.
+ * @param delimiter The end of `next` that starts another parameter, or an empty string. It is kept even when a
+ * match covers it.
+ * @param keyModifier Rule for the name of the parameter.
+ * @param rules All rules.
+ * @param options Options of `redact`.
+ */
+const filterUrlValue = (
+    value: string,
+    next: string,
+    delimiter: string,
+    keyModifier: InternalAnonymize | undefined,
+    rules: InternalAnonymize[],
+    options?: RedactOptions,
+): string => {
+    const maskedValue = keyModifier ? filterUrlText(value, keyModifier, rules, options) : "";
+
+    if (keyModifier && next === delimiter) {
+        return maskedValue + next;
+    }
+
+    // The name may be harmless and the value not (`?jwt=...&card=...`), so the pattern rules still apply.
+    // A match can go on in the text behind the value, as in `?card=4111 1111 1111 1111`.
+    const text = value + next;
+    const rest = stringAnonymizePieces(text, cutUrlText(text, rules), keyModifier ? value.length : 0, rules, options);
+
+    return maskedValue + rest + (rest.endsWith(delimiter) ? "" : delimiter);
+};
+
+const filterUrl = (input: string, rules: InternalAnonymize[], options?: RedactOptions): string => {
+    const segments = parseUrlParameters(input);
+    let output = "";
+
+    for (let index = 0; index < segments.length; index += 1) {
+        const { key, value } = segments[index] as { key: string | undefined; value: string };
 
         if (key === undefined) {
-            const foundModifier = findUrlModifier(rules, value);
-
             // Non-parameter segments are the prose/text surrounding the query string. Run them
             // through the string anonymizer so pattern/NLP rules (credit cards, SSNs, tokens, ...)
             // still redact secrets that merely happen to sit next to a URL, instead of the whole
             // string being routed away from `stringAnonymize` by the presence of "http://".
-            filtered.push(foundModifier ? String(resolveReplacement(foundModifier, value, undefined)) : stringAnonymize(value, rules, options));
+            output += filterUrlText(value, findUrlModifier(rules, value), rules, options);
         } else {
-            const foundModifier = findUrlModifier(rules, key);
+            const next = segments[index + 1]?.value ?? "";
+            const delimiter = index + 2 < segments.length ? next.slice(-1) : "";
 
-            if (foundModifier) {
-                filtered.push(`${key}=${String(resolveReplacement(foundModifier, value, undefined))}`);
-            } else {
-                filtered.push(`${key}=${value}`);
-            }
+            output += `${key}=${filterUrlValue(value, next, delimiter, findUrlModifier(rules, key), rules, options)}`;
+            index += 1;
         }
     }
 
-    return filtered.join("");
+    return output;
+};
+
+// A string outside JSON: a URL goes through the parameter-aware path, anything else through the
+// pattern rules.
+const filterText = (input: string, rules: InternalAnonymize[], options?: RedactOptions): string => {
+    if (urlProtocolRegex.test(input)) {
+        return filterUrl(input, rules, options);
+    }
+
+    // `options` is forwarded whole rather than field-by-field, so a new option never has to be
+    // remembered at two call sites. `rules` here is already `prepareModifiers`-filtered, so
+    // stringAnonymize re-applying `options.exclude` to it is a no-op.
+    return stringAnonymize(input, rules, options);
+};
+
+const isPlainObjectOrArray = (value: unknown): boolean => Array.isArray(value) || (value as { constructor?: unknown } | undefined)?.constructor === Object;
+
+// What `new Error(message)` makes of it.
+const coerceMessage = (message: unknown): string => {
+    if (message === undefined) {
+        return "";
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- same conversion as the Error constructor
+    return String(message);
+};
+
+// What each copied error had before filtering, the rules of the place it was found at first, and the stack
+// last built from it.
+const errorSources = new WeakMap<
+    Error,
+    { builtMessage?: string; builtStack: string; hasMessageRule: boolean; message: string; rules: InternalAnonymize[]; stack: string }
+>();
+
+// The stack repeats the message, so it is built from the original again whenever a rule changed the message.
+// A stack that is not the last built one was masked or removed by a rule of its own, and stays that way.
+const rebuildStack = (copy: Error, hasMessageRule: boolean, options?: RedactOptions): void => {
+    const source = errorSources.get(copy);
+
+    if (!source || source.builtStack !== copy.stack) {
+        return;
+    }
+
+    const message = coerceMessage(copy.message);
+
+    if (source.builtMessage === message && (source.hasMessageRule || !hasMessageRule)) {
+        return;
+    }
+
+    source.builtMessage = message;
+    source.hasMessageRule ||= hasMessageRule;
+    source.builtStack = filterStack(
+        source.stack,
+        source.message,
+        message,
+        (text) => filterText(text, source.rules, options),
+        source.hasMessageRule,
+    );
+    // eslint-disable-next-line no-param-reassign
+    copy.stack = source.builtStack;
 };
 
 const recursiveFilter = (
@@ -192,9 +341,18 @@ const recursiveFilter = (
 
     if (typeof input === "object" && !Array.isArray(input)) {
         if (input instanceof Error) {
-            const copy = new Error(input.message);
+            const { message: inputMessage } = input as { message?: unknown };
+            const rawMessage = coerceMessage(inputMessage);
+            const copy = new Error(rawMessage);
 
             Object.defineProperties(copy, {
+                // Enumerable for the walk below, so that it is filtered like any other property.
+                message: {
+                    configurable: true,
+                    enumerable: true,
+                    value: Object.prototype.propertyIsEnumerable.call(input, "message") && isPlainObjectOrArray(inputMessage) ? inputMessage : rawMessage,
+                    writable: true,
+                },
                 name: {
                     configurable: true,
                     enumerable: false,
@@ -217,7 +375,8 @@ const recursiveFilter = (
                 copy.code = input.code;
             }
 
-            const errorKeys = Object.keys(input);
+            // `message` and `stack` are on the copy already.
+            const errorKeys = Object.keys(input).filter((key) => key !== "message" && key !== "stack");
 
             for (const key of errorKeys) {
                 // @ts-expect-error we're literally iterating through attributes, these will exist
@@ -226,7 +385,34 @@ const recursiveFilter = (
             }
 
             saveCopy(input, copy);
+
+            const messagePath = identifier ? `${identifier}.message` : "message";
+            const stackPath = identifier ? `${identifier}.stack` : "stack";
+
+            if (typeof input.stack === "string") {
+                errorSources.set(copy, { builtStack: input.stack, hasMessageRule: false, message: rawMessage, rules, stack: input.stack });
+            } else {
+                copy.stack = recursiveFilter(input.stack, examinedObjects, saveCopy, rules, options, stackPath) as undefined;
+            }
+
+            const unruledStack = copy.stack;
+
             recursivelyFilterAttributes(copy as unknown as Record<string, unknown>, examinedObjects, saveCopy, rules, options, identifier);
+
+            Object.defineProperty(copy, "message", { configurable: true, enumerable: false, value: copy.message, writable: true });
+
+            // The walk applies a plain rule for `stack`. A wildcard or deep rule only reaches enumerable properties there.
+            const stackRule = copy.stack !== undefined && copy.stack === unruledStack ? rules.findLast((modifier) => modifierMatchesKey(modifier, "stack", stackPath)) : undefined;
+
+            rebuildStack(
+                copy,
+                rules.some((modifier) => modifierMatchesKey(modifier, "message", messagePath)),
+                options,
+            );
+
+            if (stackRule) {
+                applyMatch(copy as unknown as Record<string, unknown>, "stack", stackRule, stackPath);
+            }
 
             return copy;
         }
@@ -308,28 +494,26 @@ const recursiveFilter = (
         // only ever sees a real string.
         const stringInput = input;
 
+        let parsed: unknown;
+
         try {
-            const parsed: unknown = JSON.parse(stringInput);
-
-            if (typeof parsed === "object" && parsed !== null) {
-                const filtered = recursiveFilter(parsed, examinedObjects, saveCopy, rules, options, identifier);
-
-                return JSON.stringify(filtered);
-            }
-            // non-object JSON scalars (number/boolean/null/string) fall through to URL/stringAnonymize below
+            parsed = JSON.parse(stringInput);
         } catch {
             // not JSON — fall through to URL/stringAnonymize
         }
 
-        // check if it's an url with parameters
-        if (urlProtocolRegex.test(stringInput)) {
-            return filterUrl(stringInput, rules, options);
+        if (typeof parsed === "object" && parsed !== null) {
+            // An error while filtering must not hand back the raw string. A logger must not crash on such a
+            // payload either, for example when it is nested too deeply or a censor cannot handle a value.
+            try {
+                return JSON.stringify(recursiveFilter(parsed, examinedObjects, saveCopy, rules, options, identifier));
+            } catch {
+                return "<REDACTED>";
+            }
         }
+        // non-object JSON scalars (number/boolean/null/string) fall through to URL/stringAnonymize below
 
-        // `options` is forwarded whole rather than field-by-field, so a new option never has to be
-        // remembered at two call sites. `rules` here is already `prepareModifiers`-filtered, so
-        // stringAnonymize re-applying `options.exclude` to it is a no-op.
-        return stringAnonymize(stringInput, rules, options);
+        return filterText(stringInput, rules, options);
     }
 
     if (Array.isArray(input)) {

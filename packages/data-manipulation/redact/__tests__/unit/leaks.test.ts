@@ -1,0 +1,909 @@
+import { describe, expect, it } from "vitest";
+
+import type { Rules } from "../../src";
+import { credentialRules, piiRules, redact, standardRules, stringAnonymize } from "../../src";
+
+// eslint-disable-next-line no-secrets/no-secrets -- fake token
+const JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJlLXNlY3JldA";
+
+const CARD_OR_TOKEN_MASK_REGEX = /<(?:CREDITCARD|TOKEN)>/;
+const DIGIT_GROUP_REGEX = /\d{4}/;
+const ADDRESS_REST_REGEX = /@|lll/;
+const ADDRESS_OR_CARD_REGEX = /bob|4111/;
+const LETTER_RUN_REGEX = /l{4}/;
+const leftoverCardDigits = /1111|1234/;
+const leftoverCardGroup = /\d{4}-\d{4}/;
+
+describe("overlapping matches", () => {
+    it("masks the part of a later match that sticks out of an earlier one", () => {
+        expect.assertions(2);
+
+        const rules = [
+            { deep: true, key: "ip", pattern: String.raw`\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b` },
+            { deep: true, key: "word", pattern: "1 abc" },
+        ];
+
+        expect(stringAnonymize("ip 10.0.0.1 abc end", rules)).toBe("ip <IP> end");
+        expect(stringAnonymize("ip 10.0.0.1 end", rules)).toBe("ip <IP> end");
+    });
+
+    it("keeps the output when the later match lies inside the earlier one", () => {
+        expect.assertions(1);
+
+        const rules = [
+            { deep: true, key: "outer", pattern: "abcdef" },
+            { deep: true, key: "inner", pattern: "cd" },
+            { deep: true, key: "other", pattern: "zz" },
+            { deep: true, key: "other", pattern: "yy" },
+        ];
+
+        expect(stringAnonymize("abcdef zz yy", rules)).toBe("<OUTER> <OTHER> <OTHER1>");
+    });
+});
+
+describe("credit card next to other numbers", () => {
+    const card = "4111 1111 1111 1234";
+    const prefixes = ["2024-06-10 ", "2024-06-10T10:00:00Z ", "10:30 ", "10:30:15 ", "10.0.0.1 ", "987654 ", "1234 ", "2024-06-10-"];
+    const separators = [" ", "-"];
+
+    it.each([
+        ["piiRules", piiRules],
+        ["standardRules", standardRules],
+        ["credentialRules and piiRules", [...credentialRules, ...piiRules]],
+    ])("leaves no card digit behind with %s", (_name, rules) => {
+        expect.assertions(32);
+
+        for (const prefix of prefixes) {
+            for (const separator of separators) {
+                const output = stringAnonymize(prefix + card.replaceAll(" ", separator), rules);
+
+                expect(output).not.toMatch(leftoverCardDigits);
+                expect(output).not.toMatch(leftoverCardGroup);
+            }
+        }
+    });
+
+    it("keeps the exact masking of a lone card and of a card inside text", () => {
+        expect.assertions(2);
+
+        expect(stringAnonymize("card 4111 1111 1111 1111 here", piiRules)).toBe("card <CREDITCARD> here");
+        expect(stringAnonymize("4111-1111-1111-1111", piiRules)).toBe("<CREDITCARD>");
+    });
+
+    it.each(["user42 4111 1111 1111 1111", "v2-4111-1111-1111-1111", "card1 4111111111111111"])("masks a card that follows a word ending in a digit: %s", (input) => {
+        expect.assertions(2);
+
+        const output = stringAnonymize(input, piiRules);
+
+        expect(output).not.toMatch(leftoverCardDigits);
+        expect(output).toContain("<CREDITCARD>");
+    });
+
+    it("masks every one of several cards in a row", () => {
+        expect.assertions(4);
+
+        for (const rules of [piiRules, standardRules]) {
+            const spaced = redact("4111 1111 1111 1111 5500 0000 0000 0004 3400 0000 0000 0009 5500 0000 0000 0004", rules);
+            const dashed = redact("4111-1111-1111-1111-5500-0000-0000-0004-3400-0000-0000-0009", rules);
+
+            expect(spaced).not.toMatch(DIGIT_GROUP_REGEX);
+            expect(dashed).not.toMatch(DIGIT_GROUP_REGEX);
+        }
+    });
+
+    it("stays linear on digit runs that fail to match", () => {
+        expect.assertions(1);
+
+        const start = Date.now();
+
+        // Every run ends in a letter, so each start position scans its whole run before it fails.
+        stringAnonymize(`${"1 ".repeat(12)}${"1".repeat(2000)}a `.repeat(100), piiRules.filter((rule) => typeof rule === "object" && rule.key === "creditcard"));
+
+        expect(Date.now() - start).toBeLessThan(2000);
+    });
+});
+
+describe("error objects", () => {
+    it("applies the string rules to message and stack", () => {
+        expect.assertions(4);
+
+        const error = new Error(`login failed token ${JWT} card 4111111111111111`);
+        const output = redact(error, standardRules);
+
+        expect(output.message).not.toContain("eyJ");
+        expect(output.message).not.toContain("4111");
+        expect(output.stack).not.toContain("eyJ");
+        expect(output.stack).not.toContain("4111");
+    });
+
+    it("keeps a harmless message and stack byte-identical", () => {
+        expect.assertions(2);
+
+        const error = new Error("something broke");
+        const output = redact(error, credentialRules);
+
+        expect(output.message).toBe(error.message);
+        expect(output.stack).toBe(error.stack);
+    });
+
+    it("filters an enumerable message and stack instead of copying them raw", () => {
+        expect.assertions(3);
+
+        class FieldError extends Error {
+            public override message = `login failed token ${JWT}`;
+        }
+
+        const error = new FieldError();
+
+        Object.defineProperty(error, "stack", { configurable: true, enumerable: true, value: `Error: leaked ${JWT}`, writable: true });
+
+        const output = redact(error, standardRules);
+
+        expect(output.message).not.toContain("eyJ");
+        expect(output.stack).not.toContain("eyJ");
+        expect(output.stack).toBe("Error: leaked <TOKEN>");
+    });
+
+    it("coerces a message that is not a string like the Error constructor", () => {
+        expect.assertions(4);
+
+        const error = new Error("x") as Error & { message: unknown };
+
+        error.message = undefined;
+
+        expect(redact(error, standardRules).message).toBe("");
+
+        error.message = 42;
+
+        expect(redact(error, ["nothing"]).message).toBe("42");
+
+        error.message = null;
+
+        expect(redact(error, ["nothing"]).message).toBe("null");
+
+        error.message = Symbol("s");
+
+        expect(() => redact(error, ["nothing"])).not.toThrow();
+    });
+
+    it("filters an enumerable message that is an object like any other object", () => {
+        expect.assertions(2);
+
+        const withMessage = (value: unknown): Error => Object.defineProperty(new Error("x"), "message", { enumerable: true, value });
+
+        expect(redact(withMessage({ password: "hunter2", user: "ann" }), ["password"]).message).toStrictEqual({ password: "<PASSWORD>", user: "ann" });
+        expect(redact(withMessage(new URL("https://a.example/b")), ["password"]).message).toBe("https://a.example/b");
+    });
+
+    it("filters a message that is a JSON string like any other JSON string", () => {
+        expect.assertions(3);
+
+        const output = redact(new Error("{\"password\":\"hunter2\",\"user\":\"ann\"}"), ["password"]);
+
+        expect(output.message).toBe("{\"password\":\"<PASSWORD>\",\"user\":\"ann\"}");
+        expect(output.stack).not.toContain("hunter2");
+        expect(redact(new Error("plain text"), ["password"]).message).toBe("plain text");
+    });
+});
+
+describe("url parameter values", () => {
+    it("runs the pattern rules on values whose key matches no rule", () => {
+        expect.assertions(2);
+
+        const output = redact(`GET https://api.test/cb?jwt=${JWT}&card=4111111111111111`, standardRules);
+
+        expect(output).not.toContain("eyJ");
+        expect(output).not.toContain("4111");
+    });
+
+    it("masks an address that is not encoded", () => {
+        expect.assertions(3);
+
+        const rules = piiRules.filter((rule) => typeof rule === "object" && rule.key === "email");
+
+        expect(redact("https://api.test/cb?contact=bob@corp.com&b=1", rules)).toBe("https://api.test/cb?contact=<EMAIL>&b=1");
+        expect(redact("https://api.test/cb?password=a:b@c&next=/a?token=x/y", ["password", "token"])).toBe(
+            ["https://api.test/cb?password=<PASSWORD>", "next=/a?token=<TOKEN>"].join("&"),
+        );
+        expect(redact("https://api.test/cb?contact=bob@corp.com", standardRules)).not.toContain("bob");
+    });
+
+    it.each([
+        ["contact=bob@corp.com;b=1", "contact=<EMAIL>;b=1"],
+        ["contact=bob@corp.com?x=1", "contact=<EMAIL>?x=1"],
+        ["contact=bob@corp.com/a=b", "contact=<EMAIL>/a=b"],
+        ["token=ab/cd==&b=1", "token=<TOKEN>&b=1"],
+        ["next=/a?token=xyz", "next=/a?token=<TOKEN>"],
+    ])("reads a value up to the next parameter: %s", (query, expected) => {
+        expect.assertions(1);
+
+        const rules = [...piiRules.filter((rule) => typeof rule === "object" && rule.key === "email"), { key: "token", replacement: "<TOKEN>" }];
+
+        expect(redact(`https://api.test/cb?${query}`, rules)).toBe(`https://api.test/cb?${expected}`);
+    });
+
+    it.each([
+        ["next=/reset-token/hunter2 200", "next=<*TOKEN*>"],
+        ["next=/reset-token/ hunter2", "next=<*TOKEN*>"],
+        ["next=https://y.test/token/hunter2", "next=https<*TOKEN*>"],
+        ["a=b=token-hunter2", "a=b<*TOKEN*>"],
+        ["token=a/token/ hunter2", "token=<*TOKEN*>"],
+        ["contact=bob@corp.com&b=1", "contact=bob@corp.com&b=1"],
+    ])("applies a wildcard rule to text inside a value: %s", (query, expected) => {
+        expect.assertions(1);
+
+        expect(redact(`https://x.test/login?${query}`, ["*token*"])).toBe(`https://x.test/login?${expected}`);
+    });
+
+    it("applies the pattern rules to a value together with the text behind it", () => {
+        expect.assertions(2);
+
+        expect(redact("https://api.test/cb?card=4111 1111 1111 1111 ok", piiRules)).not.toMatch(leftoverCardDigits);
+        expect(redact("https://api.test/cb?contact=bob@corp.com&hunter2", piiRules)).not.toContain("hunter2");
+    });
+
+    it.each([
+        ["pin=abc;4111 1111 1111 1111 ok", "pin=<PIN> ok"],
+        ["pin=4111 1111 1111 1111 ok", "pin=<PIN> ok"],
+        ["pin=bob@corp.com&hunter2", "pin=<PIN>"],
+        ["pin=a:b@c some text", "pin=<PIN> some text"],
+        ["pin=abc 4111 1111 1111 1111", "pin=<PIN> <CREDITCARD>"],
+        ["pin=bob@corp.com sent a mail to ann@corp.com today", "pin=<PIN> sent a mail to <EMAIL> today"],
+        ["pin=1234567890 failed for account 2345678901 with status 500", "pin=<PIN> failed for account <BANKACC> with status 500"],
+    ])("masks what a match covers behind a masked value: %s", (query, expected) => {
+        expect.assertions(1);
+
+        expect(redact(`https://x/cb?${query}`, ["pin", ...piiRules])).toBe(`https://x/cb?${expected}`);
+    });
+
+    it.each([
+        ["pin=Bearer aaa/Bearer bbb", "pin=<PIN>"],
+        ["q=Bearer aaa/Bearer bbb", "q=<TOKEN>"],
+    ])("searches the text behind a value on its own as well: %s", (query, expected) => {
+        expect.assertions(1);
+
+        expect(redact(`https://x/cb?${query}`, ["pin", ...credentialRules])).toBe(`https://x/cb?${expected}`);
+    });
+
+    it.each([
+        ["pin=abc&John x", "pin=<PIN>&<FIRSTNAME> x"],
+        ["q=abc&John x", "q=abc&<FIRSTNAME> x"],
+        ["q=abc&John&b=1", "q=abc&<FIRSTNAME>&b=1"],
+    ])("finds a name that a scanner only knows without the value in front of it: %s", (query, expected) => {
+        expect.assertions(1);
+
+        const nlp = (input: string): { start: number; tag: string; text: string }[] => {
+            if (input.startsWith("&John")) {
+                return [{ start: 1, tag: "firstname", text: "John" }];
+            }
+
+            return [];
+        };
+
+        expect(redact(`https://x/cb?${query}`, ["pin", "firstname"], { nlp })).toBe(`https://x/cb?${expected}`);
+    });
+
+    it("masks a name that starts in a masked value when the scanner reports a wrong offset", () => {
+        expect.assertions(1);
+
+        const nlp = (): { start: number; tag: string; text: string }[] => [{ start: -1, tag: "firstname", text: "Mary Smith" }];
+
+        expect(redact("https://x/cb?pin=abc:Mary Smith ok", ["pin", "firstname"], { nlp })).toBe("https://x/cb?pin=<PIN> ok");
+    });
+
+    it.each([
+        ["callback https://app/cb#token_type=bearer Bearer abcdefXYZ123 sent", standardRules, "abcdefXYZ123"],
+        ["https://app/cb?token=Bearer Bearer abcdefXYZ123 sent", standardRules, "abcdefXYZ123"],
+        ["https://h/?x=ab:1:2:3:4:5:6:7:8 end", piiRules, ":8"],
+        ["https://h/?port=80:00:1A:2B:3C:4D:5E end", piiRules, "5E"],
+        ["https://h/?pin=1234 5678 9012 end", ["pin", { key: "code", pattern: String.raw`\d{4} \d{4}` }], "9012"],
+        ["https://h/?q=abc /secret-1 end", [{ key: "code", pattern: String.raw`^\s*\/secret-\d` }], "secret-1"],
+        ["https://h/?q=ab:x1&b=2", [{ key: "code", pattern: String.raw`(?<!b):x\d` }], "x1"],
+    ] as [string, Rules, string][])("finds what the text in front of it hides: %s", (input, rules, secret) => {
+        expect.assertions(2);
+
+        const output = redact(input, rules);
+
+        expect(output).not.toContain(secret);
+        expect(output.endsWith(input.slice(-3))).toBe(true);
+    });
+
+    it("keeps two matches apart whose text and position read the same together", () => {
+        expect.assertions(1);
+
+        const first = "https://h/?q=abcdefg ";
+        const input = `${first.padEnd(11 + 20)}hunter21 `.padEnd(11 + 120);
+
+        // "hunter21" at 20 and "hunter2" at 120
+        expect(redact(`${input}hunter2 end`, [{ key: "code", pattern: String.raw`hunter\d+` }])).not.toContain("hunter");
+    });
+
+    it("applies a wildcard rule behind a parameter without a value inside the value", () => {
+        expect.assertions(1);
+
+        expect(redact("https://h/?next=bob1@corp1.com==/token/hunter2 end", ["=/token*"])).not.toContain("hunter2");
+    });
+
+    it("ends a masked value at the quote behind a URL in a JSON text", () => {
+        expect.assertions(1);
+
+        expect(redact("log {\"url\":\"http://h/?password=abc\",\"status\":500,\"user\":\"bob\"} end", ["password"])).toContain("\"user\":\"bob\"} end");
+    });
+
+    it("calls a censor once for each match behind a masked value", () => {
+        expect.assertions(1);
+
+        let calls = 0;
+        const counter = (): string => {
+            calls += 1;
+
+            return `#${String(calls)}`;
+        };
+
+        expect(redact("https://x/cb?pin=abc hello 4111 ok", ["pin", { deep: true, key: "card", pattern: String.raw`\d{4}`, replacement: counter }])).toBe(
+            "https://x/cb?pin=<PIN> hello #1 ok",
+        );
+    });
+
+    it("stays linear on a run of delimiters", () => {
+        expect.assertions(1);
+
+        const start = performance.now();
+
+        redact(`https://api.test/cb?a=${":".repeat(200_000)}`, ["token"]);
+
+        expect(performance.now() - start).toBeLessThan(1000);
+    });
+
+    it("leaves a harmless value alone", () => {
+        expect.assertions(1);
+
+        expect(redact("https://api.test/cb?page=abc&sort=up", credentialRules)).toBe("https://api.test/cb?page=abc&sort=up");
+    });
+});
+
+describe("json strings", () => {
+    const throwing = [
+        {
+            key: "password",
+            replacement: () => {
+                throw new Error("boom");
+            },
+        },
+    ];
+
+    it("does not hand back the raw string when a censor throws", () => {
+        expect.assertions(2);
+
+        expect(redact("{\"password\":\"hunter2\"}", throwing)).toBe("<REDACTED>");
+        expect(() => redact({ password: "hunter2" }, throwing)).toThrow("boom");
+    });
+
+    it.each([
+        ["fails on the value", (value: unknown) => (value as string).slice(-4)],
+        ["returns a value that JSON does not know", () => 1n],
+    ])("does not throw for a JSON string when a censor %s", (_, replacement) => {
+        expect.assertions(1);
+
+        expect(redact("{\"card\":4111}", [{ key: "card", replacement }])).toBe("<REDACTED>");
+    });
+
+    it("filters a JSON string with a rule whose key is not a path", () => {
+        expect.assertions(2);
+
+        expect(redact("{\"user\":\"ann\",\"mail\":\"bob@corp.com\"}", ["user[password]", ...piiRules])).toBe("{\"user\":\"ann\",\"mail\":\"<EMAIL>\"}");
+        expect(redact("https://a.example/?user[password]=hunter2", ["user[password]"])).toBe("https://a.example/?user[password]=<USER[PASSWORD]>");
+    });
+
+    it("replaces a document that is nested too deep to walk", () => {
+        expect.assertions(1);
+
+        const depth = 200_000;
+
+        expect(redact(`{"password":"hunter2","x":${"[".repeat(depth)}${"]".repeat(depth)}}`, credentialRules)).toBe("<REDACTED>");
+    });
+});
+
+describe("email pattern", () => {
+    it("stays linear on a long string without an address", () => {
+        expect.assertions(1);
+
+        const start = performance.now();
+
+        redact(new Error(`Unexpected input: ${"a".repeat(100_000)}`), [...piiRules]);
+
+        expect(performance.now() - start).toBeLessThan(2000);
+    });
+
+    it.each(["a@x.example+b@y.example", `${"l".repeat(80)}@x.example`, "a@x.example,b@y.example"])("masks %s in full", (input) => {
+        expect.assertions(1);
+
+        expect(redact(input, [...piiRules])).not.toMatch(ADDRESS_REST_REGEX);
+    });
+});
+
+describe("stack frames", () => {
+    it.each([
+        ["text after a message that was shortened", "login failed", "Error: login failed at bob@corp.example\n    at f (/a.ts:1:2)", "Error: login failed at <EMAIL>\n    at f (/a.ts:1:2)"],
+        ["a message that also occurs in a frame", "load", "init@https://cdn.example.com/app.js:10:30\nload@https://cdn.example.com/app.js:20:5", undefined],
+        ["top-level frames of another engine", "x", "global code@https://cdn.example.com/app.js:20:5", undefined],
+    ])("handles %s", (_, message, stack, expected) => {
+        expect.assertions(1);
+
+        const error = new Error(message);
+
+        error.stack = stack;
+
+        expect(redact(error, standardRules).stack).toBe(expected ?? stack);
+    });
+
+    it("keeps the frames readable under rules that match code locations", () => {
+        expect.assertions(3);
+
+        const error = new Error(`login failed for ${JWT}`);
+        const frames = "\n    at login (/srv/app.example/src/auth.ts:10:15)\n    at https://cdn.example.com/app.js?v=1:10:30";
+
+        error.stack = `Error: ${error.message}${frames}`;
+
+        expect(redact(error, standardRules).stack).toBe(`Error: login failed for <TOKEN>${frames}`);
+
+        error.message = "changed later";
+
+        expect(redact(error, standardRules).stack).toBe(`Error: login failed for <TOKEN>${frames}`);
+
+        error.stack = `no frames ${JWT}`;
+
+        expect(redact(error, standardRules).stack).toBe("no frames <TOKEN>");
+    });
+
+    it("keeps a multi-line message that contains a frame-like line in the header", () => {
+        expect.assertions(3);
+
+        const error = new Error(`first 4111111111111111\n    at fake ${JWT}`);
+        const frames = "\n    at login (/srv/app.ts:10:15)";
+
+        error.stack = `Error: ${error.message}${frames}`;
+
+        const output = redact(error, standardRules).stack as string;
+
+        expect(output).not.toContain("4111");
+        expect(output).not.toContain("eyJ");
+        expect(output.endsWith(frames)).toBe(true);
+    });
+
+    it("filters a section appended to the stack", () => {
+        expect.assertions(3);
+
+        const error = new Error("outer");
+        const frames = "\n    at login (/srv/app.ts:10:15)";
+
+        error.stack = `Error: outer${frames}\nCaused by: Error: card 4111111111111111${frames}`;
+
+        const output = redact(error, standardRules).stack as string;
+
+        expect(output).not.toContain("4111");
+        expect(output).toContain("Caused by: Error: card <CREDITCARD>");
+        expect(output.startsWith(`Error: outer${frames}\n`)).toBe(true);
+    });
+
+    it("keeps a stack without header, as other engines write it, verbatim", () => {
+        expect.assertions(1);
+
+        const error = new Error("boom");
+        const stack = "login@https://cdn.example.com/assets/app.js:10:30\n@https://cdn.example.com/assets/app.js:20:5\nforEach@[native code]";
+
+        error.stack = stack;
+
+        expect(redact(error, standardRules).stack).toBe(stack);
+    });
+
+    it("filters a header line that only looks like a frame of another engine", () => {
+        expect.assertions(1);
+
+        const error = new Error("boom");
+
+        error.stack = "Error: contact bob@example.com:25";
+
+        expect(redact(error, standardRules).stack).not.toContain("bob@example.com");
+    });
+});
+
+const elapsed = (run: () => unknown): number => {
+    const start = performance.now();
+
+    run();
+
+    return performance.now() - start;
+};
+
+describe("patterns that stay linear", () => {
+    it.each([
+        ["a domain chain without a valid end", `${"a.".repeat(20_000)}1`],
+        ["a chain of token headers", "-eyJ".repeat(10_000)],
+        ["a chain of token starts", "eyJ.".repeat(10_000)],
+        ["a long run of digit groups", "1 ".repeat(20_000)],
+        ["a long run of address starts", ":a@".repeat(13_000)],
+    ])("handles %s of 40 KB quickly", (_, input) => {
+        expect.assertions(3);
+
+        expect(elapsed(() => redact(input, [...credentialRules, ...piiRules]))).toBeLessThan(1000);
+        expect(elapsed(() => redact(new Error(input), standardRules))).toBeLessThan(1500);
+        expect(elapsed(() => redact(`https://x.example/?a=${input}`, standardRules))).toBeLessThan(1500);
+    });
+
+    it("reads a long domain chain in full when it starts at its beginning", () => {
+        expect.assertions(2);
+
+        expect(redact(`${"x.".repeat(300)}com`, [...piiRules])).toBe("<DOMAIN>");
+        expect(redact(`${"x".repeat(70)}.a.example.com`, [...piiRules])).toBe(`${"x".repeat(70)}.<DOMAIN>`);
+    });
+
+    it("reads a long token header in full when it starts at its beginning", () => {
+        expect.assertions(2);
+
+        expect(redact(`eyJ${"a".repeat(600)}.b.c`, credentialRules)).toBe("<TOKEN>");
+        expect(redact(`a-${JWT}`, credentialRules)).toBe("a-<TOKEN>");
+    });
+
+    it("masks a local part of up to 256 characters after another address", () => {
+        expect.assertions(2);
+
+        const email = piiRules.filter((rule) => rule.key === "email");
+
+        expect(redact(`alice@corp.com-${"l".repeat(80)}@corp.com`, email)).not.toMatch(LETTER_RUN_REGEX);
+        expect(redact(`alice@corp.com-${"l".repeat(250)}@corp.com`, email)).not.toMatch(LETTER_RUN_REGEX);
+    });
+
+    it("does not throw on a number of millions of digits", () => {
+        expect.assertions(2);
+
+        const creditcard = piiRules.filter((rule) => rule.key === "creditcard");
+
+        expect(() => redact("1".repeat(6_000_000), creditcard)).not.toThrow();
+        expect(() => redact("1 ".repeat(1_000_000), creditcard)).not.toThrow();
+    });
+});
+
+describe("stack lines", () => {
+    const frames = [
+        "    at Object.<anonymous> (/Users/jane/projects/my-app/src/server/handlers/auth.ts:10:15)",
+        "    at async Promise.all (index 0)",
+        "    at new Foo (file:///srv/app.example/src/auth.ts:10:15)",
+        "    at https://cdn.example.com/app.js?v=1:10:30",
+        "    at Module._compile (node:internal/modules/cjs/loader:1554:14)",
+        "    at eval (eval at <anonymous> (http://localhost:3000/main.js:1:1), <anonymous>:1:1)",
+        "    at http://localhost:5173/src/main.ts?t=1700000:1234:56",
+        String.raw`    at f (C:\Users\jane\app\src\auth.ts:10:15)`,
+        "    at /home/runner/work/project/project/node_modules/.pnpm/vitest@3.2.4/node_modules/vitest/dist/chunks/runtime.js:98:5",
+        "    at webpack-internal:///./src/pages/index.tsx:42:13",
+        "    at f (/srv/app.example/src/auth.ts:10:15)",
+        "login@https://cdn.example.com/assets/app.js:10:30",
+        "@http://127.0.0.1:8080/static/js/main.chunk.js:123:45",
+        "forEach@[native code]",
+        "promise callback*init@https://example.com/a.js:5:3",
+        "global code@http://localhost:3000/_next/static/chunks/main.js:1:2",
+        "module code@file:///srv/app.example/a.mjs:3:4",
+    ];
+
+    it.each(frames)("keeps %s byte-identical", (frame) => {
+        expect.assertions(1);
+
+        const error = new Error("boom");
+
+        error.stack = `Error: boom\n${frame}`;
+
+        expect(redact(error, standardRules).stack).toBe(`Error: boom\n${frame}`);
+    });
+
+    it.each([
+        ["a connection string", `    at ${["postgres:", "//admin:hunter2@db.internal:5432"].join("")}`, "hunter2"],
+        ["a card number", "    at pay 4111111111111111", "4111"],
+        ["a token", `    at login (${JWT})`, "eyJ"],
+        ["an address", "login@bob@corp.example:25", "bob@"],
+    ])("masks %s in a line that only looks like a frame", (_, line, secret) => {
+        expect.assertions(1);
+
+        const error = new Error("boom");
+
+        error.stack = `Error: boom\n${line}\n    at f (/a.ts:1:2)`;
+
+        expect(redact(error, standardRules).stack).not.toContain(secret);
+    });
+
+    it("filters the whole line when the message ends inside it", () => {
+        expect.assertions(2);
+
+        const error = new Error(`login failed for ${JWT}`);
+
+        error.stack = `Error: ${error.message}\n    at f (/a.ts:1:2)`;
+        error.message = `login failed for ${JWT.slice(0, 30)}`;
+
+        const { stack } = redact(error, standardRules);
+
+        expect(stack).not.toContain("c2lnbmF0dXJl");
+        expect(stack).toBe("Error: login failed for <TOKEN>\n    at f (/a.ts:1:2)");
+    });
+
+    it("replaces every occurrence of the message that ends a line", () => {
+        expect.assertions(1);
+
+        const error = new Error(`card 4111111111111111`);
+        const frame = "\n    at f (/a.ts:1:2)";
+
+        error.stack = `Error: ${error.message}${frame}\nCaused by: Error: ${error.message}${frame}\nlast: ${error.message}`;
+
+        expect(redact(error, standardRules).stack).toBe(`Error: card <CREDITCARD>${frame}\nCaused by: Error: card <CREDITCARD>${frame}\nlast: card <CREDITCARD>`);
+    });
+
+    it("stays linear for a long repeating message", () => {
+        expect.assertions(1);
+
+        const error = new Error("a".repeat(20_000));
+
+        error.stack = "a".repeat(40_000);
+
+        expect(elapsed(() => redact(error, standardRules))).toBeLessThan(1500);
+    });
+});
+
+describe("jwt pattern", () => {
+    it.each([600, 20_000])("masks a token with a header of %d characters after a dash", (length) => {
+        expect.assertions(1);
+
+        const header = `eyJ${"x5c-".repeat(length / 4)}`;
+
+        expect(redact(`session-${header}.payload.signature end`, [...credentialRules])).toBe("session-<TOKEN> end");
+    });
+
+    it("masks a token behind another run that only starts like one", () => {
+        expect.assertions(1);
+
+        expect(redact("a-eyJb-eyJhbGci.eyJzdWIi.c2ln", [...credentialRules])).toBe("a-<TOKEN>");
+    });
+});
+
+describe("stack locations", () => {
+    const filterStackOf = (message: string, stack: string, rules = standardRules): string | undefined => {
+        const error = new Error(message);
+
+        error.stack = stack;
+
+        return redact(error, rules).stack;
+    };
+
+    it.each([
+        "    at pay (/var/www/app/releases/20240610123456/dist/server.js:10:15)",
+        "    at main.ts?t=1718000000000:12:34",
+        // eslint-disable-next-line no-secrets/no-secrets -- a hashed file name
+        "    at refreshToken (https://cdn.example.com/chunks/0123456789abcdef0123456789abcdef.js:1:200)",
+        "    at new Promise (<anonymous>)",
+        "    at async Promise.all (index 0)",
+        "checkPassword@https://cdn.example.com/app.js:1:200",
+        "login@https://example.com/app.js line 10 > eval:1:5",
+    ])("keeps the frame %s", (frame) => {
+        expect.assertions(1);
+
+        expect(filterStackOf("x", `Error: x\n${frame}`, [...standardRules, "*token*", "*password*"])).toBe(`Error: x\n${frame}`);
+    });
+
+    it.each(["/srv/app/src/index.js:10", "file:///srv/app/src/config.mjs:3", String.raw`C:\app\index.js:10`])("keeps the place of a syntax error: %s", (place) => {
+        expect.assertions(1);
+
+        const stack = `${place}\nconst = 1;\n      ^\n\nSyntaxError: Unexpected token\n    at compile (node:vm:117:7)`;
+
+        expect(filterStackOf("Unexpected token", stack)).toBe(stack);
+    });
+
+    it.each(["    at row 3: 4111 1111 1111 1111", "    at 4111111111111111", `x@${JWT}`])("masks text that only looks like a frame: %s", (line) => {
+        expect.assertions(1);
+
+        expect(filterStackOf("x", `Error: x\n${line}`)).toMatch(CARD_OR_TOKEN_MASK_REGEX);
+    });
+
+    it("does not cut a secret where the message starts in the middle of it", () => {
+        expect.assertions(1);
+
+        expect(filterStackOf("1111 1111", "Error: card 4111 1111 1111 1111")).toBe("Error: card <CREDITCARD>");
+    });
+
+    it.each([["error.message"], [{ key: "error.message", remove: true }], [{ key: "error.message", replacement: () => "<X>" }]])(
+        "applies a dotted rule for the message to the stack: %j",
+        (rule) => {
+            expect.assertions(3);
+
+            const { error } = redact({ error: new Error("login with hunter2") }, [rule]);
+            const { a } = redact({ a: { error: new Error("login with hunter2") } }, [rule]);
+
+            expect(`${error.message} ${error.stack ?? ""}`).not.toContain("hunter2");
+            expect(error.stack).toContain("\n    at ");
+            expect(`${a.error.message} ${a.error.stack ?? ""}`).not.toContain("hunter2");
+        },
+    );
+
+    it.each([
+        "Caused by: Error: login bob@corp.com card 4111111111111111: connect ECONNREFUSED ::1:5432",
+        "bob@corp.com logged in at 10:20:30",
+        "  at card 4111111111111111 on 10:20:30",
+        "https://api.test/cb?card=4111111111111111&at=10:20:30",
+        "/login?card=4111111111111111&at=10:30",
+        "/pay?card=4111111111111111:5",
+        "    at f (https://api.test/cb?card=4111111111111111:10:20)",
+        "    at f (https://api.test/cb#card=4111111111111111:10:20)",
+        "    at f (https://api.test/cb?v=1;card=4111111111111111:10:20)",
+        "card 4111111111111111@https://shop.test/pay at 10:20:30",
+        "//admin:4111111111111111@db.internal:5432",
+        ["https://admin:4111111111111111", "cdn.example.com/app.js:1:2"].join("@"),
+    ])("masks text that ends like a location: %s", (line) => {
+        expect.assertions(1);
+
+        expect(filterStackOf("outer", `Error: outer\n    at f (/a.ts:1:2)\n${line}\n    at f (/a.ts:1:2)`)).not.toMatch(ADDRESS_OR_CARD_REGEX);
+    });
+
+    it.each([
+        "https://cdn.example.com/app.js:10:30",
+        "http://localhost:8000/node_modules/chai/chai.js:239:31",
+        "global code@https://cdn.example.com/app.js:1:2",
+        "async*load@webpack-internal:///./src/a.ts:3:4",
+        "    at Object.<anonymous> (/Users/My Name/app/a.js:1:2)",
+        "    at eval (eval at <anonymous> (file:///srv/a.js:1:2), <anonymous>:1:1)",
+        "    at get value [as value] (node:internal/util:1:2)",
+        "    at /srv/node_modules/.pnpm/@scope+a@1.2.3/a.js:1:2",
+        "    at fn (address at index.android.bundle:1:1234)",
+        "    at my handler (/srv/app.js:10:20)",
+        "    at fn (node_modules/@scope/x/a.js:10:30)",
+        "fn@blob:https://cdn.example.com/1111-2222:1:2",
+        "http://localhost:5173/src/a.ts?t=1700000000000:10:30",
+        // eslint-disable-next-line no-secrets/no-secrets -- the parameters of a dev server
+        "    at Foo (http://localhost:8081/index.bundle//&platform=ios&dev=true&hot=false&transform.engine=hermes&app=com.app:123456:25)",
+        "    at setup (webpack-internal:///./src/App.vue?vue&type=script&setup=true&lang=js:10:25)",
+        "    at render (webpack-internal:///./src/App.vue?vue&type=template&id=7ba5bd90:10:25)",
+        "    at Page (http://localhost:3000/_next/static/chunks/app/page.js?ts=1712:10:5)",
+    ])("keeps the location %s", (line) => {
+        expect.assertions(1);
+
+        expect(filterStackOf("outer", `Error: outer\n${line}`)).toBe(`Error: outer\n${line}`);
+    });
+
+    it.each([["message"], ["error.message"]])("applies the rule %s to the message of an earlier stack", (rule) => {
+        expect.assertions(1);
+
+        const error = new Error("Failed: hunter2");
+
+        error.stack = "Error: hunter2\n    at f (/a.ts:1:2)";
+
+        const output = rule === "message" ? redact(error, [rule]) : redact({ error }, [rule]).error;
+
+        expect(output.stack).toBe(`Error: <${rule.toUpperCase()}>\n    at f (/a.ts:1:2)`);
+    });
+
+    it("filters the stack once when a dotted rule applies as well", () => {
+        expect.assertions(1);
+
+        const error = new Error("boom");
+
+        error.stack = "Error: boom\n    at f (/a.ts:1:2)\nCaused by: secret1";
+
+        const rules = ["error.message", { deep: true, key: "secret", pattern: String.raw`secret\d`, replacement: (value: unknown) => `[${String(value)}]` }];
+
+        expect(redact({ error }, rules).error.stack).toBe("Error: <ERROR.MESSAGE>\n    at f (/a.ts:1:2)\nCaused by: [secret1]");
+    });
+
+    it.each([
+        ["timeout", "Error: user hunter2: timeout\n    at f (/a.ts:1:2)", "Error: <MESSAGE>\n    at f (/a.ts:1:2)"],
+        [
+            "fetch failed",
+            "Error: hunter2\n    at f (/a.ts:1:2)\nCaused by: Error: fetch failed",
+            "Error: <MESSAGE>\n    at f (/a.ts:1:2)\nCaused by: Error: <MESSAGE>",
+        ],
+        ["bad", "TypeError [ERR_X]: bad\n    at f (/a.ts:1:2)", "TypeError [ERR_X]: <MESSAGE>\n    at f (/a.ts:1:2)"],
+        ["a\n    at f (/b.ts:1:2)\nhunter2", "Error: a\n    at f (/b.ts:1:2)\nhunter2\n    at g (/a.ts:1:2)", "Error: <MESSAGE>\n    at g (/a.ts:1:2)"],
+        ["hunter2", "fn@https://x.example/a.js:1:2\n", "fn@https://x.example/a.js:1:2\n"],
+        ["hunter2: bad", "hunter2: bad\n    at f (/a.ts:1:2)", "<MESSAGE>\n    at f (/a.ts:1:2)"],
+        ["login failed", "Error: login failed\nuser hunter2\n    at f (/a.ts:1:2)", "Error: <MESSAGE>\n    at f (/a.ts:1:2)"],
+    ])("masks the whole header under a rule for the message: %j", (message, stack, expected) => {
+        expect.assertions(1);
+
+        expect(filterStackOf(message, stack, ["message"])).toBe(expected);
+    });
+
+    it("keeps the masks of the first place when a second place has other rules", () => {
+        expect.assertions(1);
+
+        const error = new Error("boom");
+
+        error.stack = "Error: boom\n    at f (/a.ts:1:2)\nCaused by: hunter2";
+
+        const output = redact({ a: { error }, b: { error, secret: "x" } }, [{ key: "secret", pattern: String.raw`hunter\d` }, "error.message"]);
+
+        expect(output.a.error.stack).toBe("Error: <ERROR.MESSAGE>\n    at f (/a.ts:1:2)\nCaused by: <SECRET>");
+    });
+
+    it("does not add a name that the stack does not hold", () => {
+        expect.assertions(1);
+
+        const error = Object.assign(new Error("new"), { name: "hunter2" });
+
+        error.stack = "Error: old\n    at f (/a.ts:1:2)";
+
+        expect(redact({ error }, ["error.message", "error.name"]).error.stack).toBe("Error: <ERROR.MESSAGE>\n    at f (/a.ts:1:2)");
+    });
+
+    describe("rules for the stack", () => {
+        const secretError = (): Error => new Error("hunter2");
+
+        it.each([
+            [["stack"], "<STACK>"],
+            [[{ key: "stack", remove: true }], undefined],
+            [[{ key: "stack", replacement: () => "censored" }], "censored"],
+            [[{ deep: true, key: "stack" }], "<STACK>"],
+            [[{ key: "*stack*" }], "<*STACK*>"],
+            [["message", "stack"], "<STACK>"],
+            [["stack", "message"], "<STACK>"],
+            [[{ key: "stack", remove: true }, "message"], undefined],
+        ])("applies %j", (rules, expected) => {
+            expect.assertions(1);
+
+            expect(redact(secretError(), rules as Rules).stack).toBe(expected);
+        });
+
+        it.each([
+            [["error.stack"], "<ERROR.STACK>"],
+            [["error.stack", "error.message"], "<ERROR.STACK>"],
+            [["error.message", "error.stack"], "<ERROR.STACK>"],
+            [[{ key: "error.stack", remove: true }, "error.message"], undefined],
+            [[{ deep: true, key: "stack" }, "error.message"], "<STACK>"],
+        ])("applies %j to an error in a property and in a cause", (rules, expected) => {
+            expect.assertions(2);
+
+            expect(redact({ error: secretError() }, rules as Rules).error.stack).toBe(expected);
+
+            // Only an enumerable cause is copied. A deep rule needs no path.
+            const outer = Object.assign(new Error("outer"), { cause: { error: secretError() } });
+            const causeRules = rules.map((rule) => {
+                if (typeof rule === "string") {
+                    return { key: `cause.${rule}`, replacement: `<${rule.toUpperCase()}>` };
+                }
+
+                return "deep" in rule ? rule : { ...rule, key: `cause.${rule.key}` };
+            });
+
+            expect(redact(outer, causeRules).cause.error.stack).toBe(expected);
+        });
+
+        it("applies a rule that reaches the stack through a circular reference", () => {
+            expect.assertions(1);
+
+            const error = Object.assign(new Error("hunter2"), { self: undefined });
+
+            error.self = error;
+
+            expect(redact(error, ["self.stack", "self.message"]).stack).toBe("<SELF.STACK>");
+        });
+    });
+
+    it("filters a stack that is not a string", () => {
+        expect.assertions(1);
+
+        const error = Object.assign(new Error("boom"), { stack: { password: "hunter2" } as unknown as string });
+
+        expect(redact(error, ["password"]).stack).toStrictEqual({ password: "<PASSWORD>" });
+    });
+
+    it("applies a rule that matches across lines between two stack locations", () => {
+        expect.assertions(1);
+
+        const stack = "Error: changed BEGIN\nabcd\nEND\n    at f (/a.ts:1:2)\nCaused by: BEGIN\nefgh\nEND\n    at g (/b.ts:3:4)";
+
+        expect(filterStackOf("original", stack, [{ deep: true, key: "block", pattern: String.raw`BEGIN\n[a-z\n]+END` }])).toBe(
+            "Error: changed <BLOCK>\n    at f (/a.ts:1:2)\nCaused by: <BLOCK>\n    at g (/b.ts:3:4)",
+        );
+    });
+
+    it.each([["message"], [{ deep: true, key: "message" }], [{ key: "*message*" }], [{ key: "message", remove: true }]])("applies a rule for the message to the stack: %j", (rule) => {
+        expect.assertions(1);
+
+        const error = redact(new Error("hunter2"), [rule as string]);
+
+        expect(`${error.message} ${error.stack ?? ""}`).not.toContain("hunter2");
+    });
+});

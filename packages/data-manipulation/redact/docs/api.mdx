@@ -285,8 +285,9 @@ the core cannot know which types a given engine handles.
 
 `start` must be the index of `text` within `input` — the mask is applied at that offset, so a
 match reported at the wrong position redacts the wrong occurrence. Where two matches overlap,
-the one starting earlier wins (the longer one on a tie) and the other is dropped, which is why
-rule order decides between `email` and `url` on the same address.
+the one starting earlier (the longer one on a tie) supplies the mask, and a later one that sticks
+out of it extends the mask over the text it adds. This is why rule order decides between `email`
+and `url` on the same address.
 
 Any engine works, including your own:
 

@@ -89,8 +89,9 @@ export type NlpMatch = {
  * @param logger Optional debug logger forwarded from {@link RedactOptions}.
  * @returns Every entity found, in any order. `start` must be the index of `text` within
  * `input`: the mask is applied at that offset, so a match reported at the wrong position would
- * redact the wrong occurrence. Overlapping matches are resolved in favour of the first by
- * `start` (longest wins on a tie), and the rest are dropped.
+ * redact the wrong occurrence. Where matches overlap, the first by `start` (longest wins on a
+ * tie) supplies the mask; a later one that sticks out of it extends the mask over the text it
+ * adds, so nothing of it stays in clear.
  */
 export type NlpScanner = (input: string, types: string[], logger?: { debug: (message?: unknown, ...optionalParameters: unknown[]) => void }) => NlpMatch[];
 

@@ -23,7 +23,14 @@ const credentialRules: Rules = [
     { deep: true, key: "token", pattern: String.raw`Bearer\s[0-9a-zA-Z\-_.~+/]+` },
     { deep: true, key: "crypto", pattern: String.raw`\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\b` },
     { deep: true, key: "crypto", pattern: String.raw`\b0x[a-fA-F0-9]{40}\b` },
-    { deep: true, key: "token", pattern: String.raw`\beyJ[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\b` },
+    // In a run of token characters only the first "eyJ" can start a match: a later one is followed by the
+    // same text, so it matches only if the first one does. The lookbehind checks that, and without it a
+    // string of "-eyJ" takes quadratic time.
+    {
+        deep: true,
+        key: "token",
+        pattern: String.raw`\beyJ(?<=(?<![0-9a-zA-Z_\-])(?:(?:(?!-eyJ)[0-9a-zA-Z_\-])*-)?eyJ)[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\b`,
+    },
     { deep: true, key: "token", pattern: String.raw`\bxox[baprs]-[0-9a-zA-Z]{10,48}\b` },
     { deep: true, key: "auth" },
     { deep: true, key: "bearer" },
@@ -62,16 +69,28 @@ const piiRules: Rules = [
         // The terminal label allows the full 63-character DNS limit, not the 6 that `domain` and
         // `url` use: a long TLD (`.technology`, `.international`) would otherwise leave the whole
         // address unredacted for callers who dropped those two rules.
-        pattern: String.raw`[A-Za-z0-9._%+-]+@((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}\b`,
+        // The local part is read in full from its first character. From any later one, which only counts
+        // right after another match, it is limited to 256, well above the 64 an address allows, because an
+        // address can follow other text without a break. Without the
+        // limit a long string without an "@" takes quadratic time.
+        pattern: String.raw`(?:(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+|[A-Za-z0-9._%+-]{1,256})@((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}\b`,
     },
     { deep: true, key: "id", pattern: String.raw`\b\d{3}-\d{3}-\d{3}\b` },
-    // Linearized credit-card pattern: the original `(?:\d[ -]*?){13,16}` combined a
-    // counted group with an unbounded lazy inner quantifier, a polynomial-backtracking
-    // shape (ReDoS) on attacker-influenced input. This bounded alternative matches
-    // 13-19 digits optionally separated by single spaces/hyphens without nested quantifiers.
-    { deep: true, key: "creditcard", pattern: String.raw`\b\d(?:[ -]?\d){12,18}\b` },
+    // Linearized credit-card pattern: the original `(?:\d[ -]*?){13,16}` combined a counted group
+    // with an unbounded lazy inner quantifier, a polynomial-backtracking shape (ReDoS) on
+    // attacker-influenced input. This one has no nested quantifier. The limit is far above any real
+    // text; without one the engine throws a RangeError from a few million digits. A date, another
+    // number or another card in front of a card becomes part of the match, so it must not be low.
+    { deep: true, key: "creditcard", pattern: String.raw`\b\d(?:[ -]?\d){12,100000}\b` },
     { deep: true, key: "dl", pattern: String.raw`\b([A-Za-z]{1,2}\s{0,1})?\d{5,6}\b` },
-    { deep: true, key: "domain", pattern: String.raw`\b((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,6}\b` },
+    // A chain of labels is read in full when it starts at its beginning. From a start after a "." or
+    // "-", which only counts when an earlier start failed, it is limited to the 127 labels a name
+    // allows. Without the limit a long chain without a valid end takes quadratic time.
+    {
+        deep: true,
+        key: "domain",
+        pattern: String.raw`\b(?:(?<![.-])(?:(?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+|(?<=[.-])(?:(?!-)[A-Za-z0-9-]{1,63}(?<!-)\.){1,127})[A-Za-z]{2,6}\b`,
+    },
     { deep: true, key: "id", pattern: String.raw`\b[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-4[A-Fa-f0-9]{3}-[89ABab][A-Fa-f0-9]{3}-[A-Fa-f0-9]{12}\b` },
     { deep: true, key: "ip", pattern: String.raw`\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b` },
     { deep: true, key: "ip", pattern: String.raw`\b(?:[A-Fa-f0-9]{1,4}:){7}[A-Fa-f0-9]{1,4}\b` },

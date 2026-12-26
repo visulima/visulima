@@ -49,11 +49,11 @@ const resolveMask = (maskMaps: Record<string, Map<string, string>>, documentTerm
     return maskText(maskMaps, text, tag);
 };
 
-const replaceWithMasks = (documentTerms: IDocumentTerm[], output: string): string => {
+const replaceWithMasks = (documentTerms: IDocumentTerm[], output: string, from: number): string => {
     const maskMaps: Record<string, Map<string, string>> = {};
 
     let result = "";
-    let cursor = 0;
+    let cursor = from;
 
     // Terms arrive sorted by start (longest first on ties). Masking is applied AT each recorded
     // offset by slicing, rather than by `String.replace(text, mask)`: a string needle rewrites
@@ -74,11 +74,14 @@ const replaceWithMasks = (documentTerms: IDocumentTerm[], output: string): strin
         // the span is trusted for anything — including the overlap test below, which would
         // otherwise silently drop a match carrying a negative offset.
         if (Number.isInteger(start) && start >= 0 && output.slice(start, start + text.length) === text) {
-            // A span beginning inside text already masked is an overlapping match for the same
-            // value (e.g. `email` and `url` both matching an address). The first one wins —
-            // which is why rule order decides — and the rest are dropped rather than allowed to
-            // re-match some later, unrelated occurrence.
+            // A span beginning inside text already masked overlaps an earlier match (e.g. `email`
+            // and `url` both matching an address). The first one wins — which is why rule order
+            // decides — and the later one never gets a mask of its own, so numbering is
+            // unchanged. If it sticks out past the earlier span, the masked region is extended
+            // over the rest: the first mask swallows it, so no matched character stays in clear.
             if (start < cursor) {
+                cursor = Math.max(cursor, start + text.length);
+
                 continue;
             }
 
@@ -92,16 +95,16 @@ const replaceWithMasks = (documentTerms: IDocumentTerm[], output: string): strin
         // the first would leave a later one — possibly the intended one — in the clear, and
         // skipping would leave them all. Mask every remaining occurrence instead: over-masking
         // is the only safe direction for a redaction library.
-        let at = output.indexOf(text, cursor);
-
-        if (at === -1) {
-            continue;
-        }
-
-        const mask = resolveMask(maskMaps, documentTerm);
+        // An occurrence that starts in front of the cursor and ends behind it only extends the masked region.
+        let at = output.indexOf(text, Math.max(0, cursor - text.length + 1));
+        let mask: string | undefined;
 
         while (at !== -1) {
-            result += output.slice(cursor, at) + mask;
+            if (at >= cursor) {
+                mask ??= resolveMask(maskMaps, documentTerm);
+                result += output.slice(cursor, at) + mask;
+            }
+
             cursor = at + text.length;
             at = output.indexOf(text, cursor);
         }
@@ -113,7 +116,7 @@ const replaceWithMasks = (documentTerms: IDocumentTerm[], output: string): strin
 const createUniqueAndSortedTerms = (processedTerms: IDocumentTerm[]): IDocumentTerm[] => {
     const uniqueProcessedTerms: IDocumentTerm[] = [
         // eslint-disable-next-line unicorn/no-array-reduce
-        ...processedTerms.reduce((map, term) => map.set(term.text + String(term.start) + term.tag, term), new Map<string, IDocumentTerm>()).values(),
+        ...processedTerms.reduce((map, term) => map.set(`${String(term.start)}:${term.tag}:${term.text}`, term), new Map<string, IDocumentTerm>()).values(),
     ];
 
     return uniqueProcessedTerms.toSorted((a, b) => {
@@ -169,9 +172,9 @@ const processDocument = (input: string, typesToAnonymize: string[], stringAnonym
     // No scanner injected means no NLP pass — and no natural-language library in the bundle.
     // NLP matches are collected before the regex ones so that, where both find the same span,
     // the sort (stable, start-ascending) keeps the entity label.
-    createUniqueAndSortedTerms([...options?.nlp?.(input, typesToAnonymize, options.logger) ?? [], ...processWithRegex(stringAnonymizeModifiers, input)]);
+    [...options?.nlp?.(input, typesToAnonymize, options.logger) ?? [], ...processWithRegex(stringAnonymizeModifiers, input)];
 
-const stringAnonymize = (input: string, modifiers: Rules, options?: RedactOptions): string => {
+const splitModifiers = (modifiers: Rules, options?: RedactOptions): { patternModifiers: StringAnonymize[]; typesToAnonymize: string[] } => {
     const patternModifiers: StringAnonymize[] = [];
     const typesToAnonymize: string[] = [];
 
@@ -194,13 +197,48 @@ const stringAnonymize = (input: string, modifiers: Rules, options?: RedactOption
         typesToAnonymize.push((typeof modifier === "object" ? modifier.key : String(modifier)).toLowerCase());
     }
 
-    let output = input;
-
-    const documentTerms = processDocument(input, typesToAnonymize, patternModifiers, options);
-
-    output = replaceWithMasks(documentTerms, output);
-
-    return output;
+    return { patternModifiers, typesToAnonymize };
 };
+
+/** A part of a text that is searched on its own as well, or masked as a whole when it has a `replacement`. */
+type TextPiece = { replacement?: Censor; start: number; text: string };
+
+/**
+ * Masks a text that consists of pieces, such as a URL parameter and the text behind it. The text is searched as
+ * a whole, for a match that crosses the end of a piece, and each piece on its own, because the text around a
+ * piece can change what is found in it. All matches count, so a wider search never uncovers anything.
+ * @param input Text to mask.
+ * @param pieces Pieces of the text.
+ * @param from Index the result starts at. The caller masks the text in front of it by itself, and the part
+ * behind it that a match from there covers is left out.
+ * @param modifiers Rules to apply.
+ * @param options Options of `redact`.
+ */
+const stringAnonymizePieces = (input: string, pieces: TextPiece[], from: number, modifiers: Rules, options?: RedactOptions): string => {
+    const { patternModifiers, typesToAnonymize } = splitModifiers(modifiers, options);
+    const terms = processDocument(input, typesToAnonymize, patternModifiers, options);
+
+    for (const { replacement, start, text } of pieces) {
+        if (replacement) {
+            terms.push({ replacement, start, tag: "", text });
+        } else {
+            for (const term of processDocument(text, typesToAnonymize, patternModifiers, options)) {
+                terms.push({ ...term, start: term.start + start });
+            }
+        }
+    }
+
+    return replaceWithMasks(createUniqueAndSortedTerms(terms), input, from);
+};
+
+const stringAnonymize = (input: string, modifiers: Rules, options?: RedactOptions): string => {
+    const { patternModifiers, typesToAnonymize } = splitModifiers(modifiers, options);
+
+    return replaceWithMasks(createUniqueAndSortedTerms(processDocument(input, typesToAnonymize, patternModifiers, options)), input, 0);
+};
+
+export type { TextPiece };
+
+export { stringAnonymizePieces };
 
 export default stringAnonymize;
