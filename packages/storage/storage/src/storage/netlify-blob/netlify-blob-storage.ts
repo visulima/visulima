@@ -403,6 +403,9 @@ class NetlifyBlobStorage extends BaseStorage<NetlifyBlobFile> {
      */
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<NetlifyBlobFile> {
         return this.instrumentOperation("copy", async () => {
+            // The check `saveMeta` makes, before the blob is written.
+            BaseStorage.assertSafeId(destination);
+
             const sourceFile = await this.getMeta(name);
 
             if (!sourceFile.pathname) {

@@ -396,6 +396,8 @@ class BunnyStorage extends BaseStorage<BunnyFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<BunnyFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(destination);
+
             const source = await this.get({ id: name }, options);
             const path = toBunnyPath(destination);
             const buffer = source.content;

@@ -341,6 +341,8 @@ class BunS3Storage extends BaseStorage<BunS3File> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<BunS3File> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(destination);
+
             const source = await this.get({ id: name }, options);
             const key = toKey(destination);
 

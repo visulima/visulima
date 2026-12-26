@@ -3,6 +3,7 @@ import { Readable } from "node:stream";
 import type { OperationOptions } from "../storage/types";
 import type { File as StorageFile } from "../storage/utils/file";
 import { ERRORS, throwErrorCode } from "../utils/errors";
+import { hasRelativeSegment } from "../utils/has-relative-segment";
 import type { BulkError, FileBody, FileObject } from "./types";
 
 export const DEFAULT_BULK_CONCURRENCY = 8;
@@ -122,7 +123,7 @@ export const toFileObject = (file: StorageFile, fallbackKey?: string): FileObjec
  * `key: "../admin/secret"`), so we fail closed before any adapter call.
  */
 export const assertNoRelativeSegments = (value: string, label: string): void => {
-    if (value.split("/").some((segment) => segment === "." || segment === "..")) {
+    if (hasRelativeSegment(value)) {
         throwErrorCode(ERRORS.INVALID_FILE_NAME, `${ERRORS.INVALID_FILE_NAME}: ${label} must not contain "." or ".." path segments: "${value}"`);
     }
 };

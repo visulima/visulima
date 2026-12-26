@@ -616,6 +616,7 @@ class AzureStorage extends BaseStorage {
      */
     public async copy(name: string, destination: string, options?: CopyConditionalOptions & OperationOptions & { storageClass?: string }): Promise<AzureFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(destination);
             this.assertNotMetaKey(destination);
 
             const sourceName = await this.storedName(name);

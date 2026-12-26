@@ -138,7 +138,12 @@ describe("diskStorage: names of metadata records", () => {
         }
     });
 
-    it.each([".", "./", "dir/..", "tenant-b"])("should not delete, replace or move the directory a forged record names as %s", async (name) => {
+    it.each([
+        [".", "Invalid file"],
+        ["./", "Invalid file"],
+        ["dir/..", "Invalid file"],
+        ["tenant-b", "is a directory"],
+    ])("should not delete, replace or move the directory a forged record names as %s", async (name, reason) => {
         expect.assertions(4);
 
         const storage = await createStorage();
@@ -149,7 +154,7 @@ describe("diskStorage: names of metadata records", () => {
 
         await expect(storage.delete({ id: "forged" })).rejects.toMatchObject(invalidName);
         await expect(storage.move("forged", "stolen")).rejects.toMatchObject(invalidName);
-        await expect(storage.create(init("forged"))).rejects.toThrow("is a directory");
+        await expect(storage.create(init("forged"))).rejects.toThrow(reason);
         await expect(readFile(join(directory, "tenant-b/kept"), "utf8")).resolves.toBe("abc");
     });
 
@@ -160,7 +165,7 @@ describe("diskStorage: names of metadata records", () => {
 
         await upload(storage, "x", "a.txt");
 
-        await expect(storage.create(init("x", "sub/.."))).rejects.toThrow("is a directory");
+        await expect(storage.create(init("x", "sub/.."))).rejects.toMatchObject(invalidName);
         await expect(storage.copy("x", "sub/..")).rejects.toMatchObject(invalidName);
         await expect(storage.move("x", "sub/..")).rejects.toMatchObject(invalidName);
         await expect(storage.get({ id: "x" })).resolves.toMatchObject({ content: Buffer.from("abc") });

@@ -469,6 +469,8 @@ class DropboxStorage extends BaseStorage<DropboxFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<DropboxFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(destination);
+
             const sourcePath = this.keyToPath(name);
             const targetPath = this.keyToPath(destination);
 
@@ -491,6 +493,8 @@ class DropboxStorage extends BaseStorage<DropboxFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<DropboxFile> {
         return this.instrumentOperation("move", async () => {
+            this.assertStaysInFolder(destination);
+
             const sourcePath = this.keyToPath(name);
             const targetPath = this.keyToPath(destination);
 

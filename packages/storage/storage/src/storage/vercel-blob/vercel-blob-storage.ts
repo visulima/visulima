@@ -387,6 +387,8 @@ class VercelBlobStorage extends BaseStorage<VercelBlobFile> {
      */
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<VercelBlobFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(destination);
+
             const sourceFile = await this.getMeta(name);
 
             if (!sourceFile.url) {

@@ -337,6 +337,35 @@ describe("gcs against an in-memory GCS", () => {
         await expect(storage.copy("a", "/records/report.META")).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
     });
 
+    it("should copy to the exact name, and to another bucket only in the form `/<bucket>/<name>`", async () => {
+        expect.assertions(8);
+
+        const storage = createStorage();
+        const id = await upload(storage, "abc");
+        const copiedTo = async (destination: string): Promise<string | undefined> => {
+            const calls = vi.spyOn(storage as unknown as { makeRequest: (request: { url: string }) => Promise<unknown> }, "makeRequest");
+
+            calls.mockResolvedValue({ data: { done: true } });
+
+            await storage.copy(id, destination).catch(() => undefined);
+
+            const url = calls.mock.calls.find(([request]) => request.url.includes("/rewriteTo/"))?.[0].url;
+
+            calls.mockRestore();
+
+            return url?.slice(url.indexOf("/rewriteTo/") + "/rewriteTo/".length);
+        };
+
+        await expect(copiedTo("a#b?c.txt")).resolves.toBe("b/uploads/o/a%23b%3Fc.txt");
+        await expect(copiedTo("gs://other/a.txt")).resolves.toBe("b/uploads/o/gs%3A%2F%2Fother%2Fa.txt");
+        await expect(copiedTo("/other/c/d.txt")).resolves.toBe("b/other/o/c%2Fd.txt");
+        await expect(copiedTo("../other/a.txt")).resolves.toBeUndefined();
+        await expect(copiedTo("/other/../uploads/a.txt")).resolves.toBeUndefined();
+        await expect(copiedTo("/../a.txt")).resolves.toBeUndefined();
+        await expect(copiedTo("//other/a.txt")).resolves.toBeUndefined();
+        await expect(copiedTo("/other")).resolves.toBeUndefined();
+    });
+
     it("should treat such names as ordinary objects when the metadata is stored elsewhere", async () => {
         expect.assertions(3);
 

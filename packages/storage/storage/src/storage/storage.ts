@@ -15,6 +15,7 @@ import { isSingleMediaType } from "../utils/content-type";
 // @ts-expect-error - UploadError is used for type checking in error handling
 import type { ErrorResponses, UploadError } from "../utils/errors";
 import { ErrorMap, ERRORS, throwErrorCode } from "../utils/errors";
+import { leavesFolder } from "../utils/has-relative-segment";
 import { toHttpDate } from "../utils/headers";
 import Locker from "../utils/locker";
 import toMilliseconds from "../utils/primitives/to-milliseconds";
@@ -534,12 +535,27 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
      * @param file File object to validate.
      * @returns Promise resolving to undefined if file is valid, throws ValidationError otherwise.
      * @throws {ValidationError} If validation fails
-     * @throws {UploadError} INVALID_FILE_NAME when the file's name is that of a metadata record
+     * @throws {UploadError} INVALID_FILE_NAME when the file's name leaves its folder or is that of a metadata record
      */
     public async validate(file: TFile): Promise<void> {
         await this.validation.verify(file);
 
+        // Not a configurable validator, so no option replaces it: no adapter can store such a name safely.
+        this.assertStaysInFolder(file.name);
+
         this.assertNotMetaKey(file.name);
+    }
+
+    /**
+     * Refuses a name with a `..` segment, or one that addresses a folder.
+     * @param name Name to store an upload under.
+     * @throws {UploadError} INVALID_FILE_NAME
+     */
+    // eslint-disable-next-line class-methods-use-this
+    protected assertStaysInFolder(name: string): void {
+        if (leavesFolder(name)) {
+            throwErrorCode(ERRORS.INVALID_FILE_NAME, `Invalid file name: "${name}"`);
+        }
     }
 
     /**
@@ -776,7 +792,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
     }
 
     /**
-     * Rejects ids containing `..` segments, null bytes, or absolute paths — defense-in-depth
+     * Rejects ids containing `..` segments or ending in `.`, null bytes, or absolute paths — defense-in-depth
      * so any MetaStorage / facade / handler that uses `id` as part of a filesystem path or
      * cross-bucket lookup can't be escaped. Public so the `Files` facade and Fetch handlers
      * can validate user-supplied keys before any adapter call.
@@ -790,9 +806,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
             id.includes("\0") ||
             id.includes("../") ||
             id.includes("..\\") ||
-            id === ".." ||
-            id.startsWith("../") ||
-            id.startsWith("..\\") ||
+            leavesFolder(id) ||
             isAbsolute(id) ||
             /^[A-Z]:[/\\]/i.test(id)
         ) {

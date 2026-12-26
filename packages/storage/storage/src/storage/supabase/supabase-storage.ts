@@ -349,6 +349,8 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<SupabaseFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(destination);
+
             const meta = await this.findMeta(name);
             const source = meta?.path ?? name;
             const target = destination;
@@ -376,6 +378,8 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<SupabaseFile> {
         return this.instrumentOperation("move", async () => {
+            this.assertStaysInFolder(destination);
+
             const meta = await this.findMeta(name);
             const source = meta?.path ?? name;
 

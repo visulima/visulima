@@ -394,17 +394,23 @@ class GCStorage extends BaseStorage<GCSFile> {
                 totalBytesRewritten: number;
             }
 
-            // A relative destination is a name in the same bucket, "/<bucket>/<name>" one in another bucket.
-            const resolvedUrl = new URL(encodeURI(destination), `file:///${this.bucket}/`);
-            const [, bucket = this.bucket, ...pathSegments] = resolvedUrl.pathname.split("/");
-            const filename = decodeURIComponent(pathSegments.join("/"));
+            // "/<bucket>/<name>" is a name in another bucket, anything else one in the same bucket.
+            const [bucket = "", ...segments] = destination.startsWith("/") ? destination.slice(1).split("/") : [this.bucket, destination];
+            const filename = segments.join("/");
+
+            if (!bucket || !filename) {
+                throwErrorCode(ERRORS.INVALID_FILE_NAME, `Invalid file name: "${destination}"`);
+            }
+
+            this.assertStaysInFolder(bucket);
+            this.assertStaysInFolder(filename);
 
             // The records may lie in the destination's bucket even when that is not the files' own.
             if (this.isMetaKey(filename, bucket)) {
                 throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${destination}" is reserved for upload metadata`);
             }
 
-            const url = `${this.objectUrl(await this.storedName(name))}/rewriteTo/b/${bucket}/o/${encodeURIComponent(filename)}`;
+            const url = `${this.objectUrl(await this.storedName(name))}/rewriteTo/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(filename)}`;
 
             let progress = {} as CopyProgress;
 

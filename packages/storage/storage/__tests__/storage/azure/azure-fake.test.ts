@@ -392,6 +392,19 @@ describe("azure storage against an in-memory container", () => {
         expect(azure.blobs.get(key)?.metadata).toStrictEqual(record);
     });
 
+    it.each(["meta/", "./meta/"])("should recognize a record's name in the form its URL resolves to, with the prefix %s", async (prefix) => {
+        expect.assertions(4);
+
+        const storage = createStorage({ metaStorageConfig: { prefix } });
+        const id = await upload(storage, "abc");
+        const invalidName = { UploadErrorCode: ERRORS.INVALID_FILE_NAME };
+
+        await expect(storage.copy(id, `meta/${id}.META`)).rejects.toMatchObject(invalidName);
+        await expect(storage.copy(id, `./meta/${id}.META`)).rejects.toMatchObject(invalidName);
+        await expect(storage.getUploadUrl(`./meta/${id}.META`)).rejects.toMatchObject(invalidName);
+        await expect(storage.copy(id, `./files/${id}.META`)).resolves.toBeDefined();
+    });
+
     it("should not write an upload an earlier release began under a record's name", async () => {
         expect.assertions(2);
 

@@ -338,6 +338,8 @@ class CloudinaryStorage extends BaseStorage<CloudinaryFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<CloudinaryFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(destination);
+
             const meta = await this.findMeta(name);
             const source = meta?.path ?? name;
 
@@ -368,6 +370,8 @@ class CloudinaryStorage extends BaseStorage<CloudinaryFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<CloudinaryFile> {
         return this.instrumentOperation("move", async () => {
+            this.assertStaysInFolder(destination);
+
             const meta = await this.findMeta(name);
             const source = meta?.path ?? name;
 
