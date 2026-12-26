@@ -1,3 +1,9 @@
+## @visulima/storage [3.3.0](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.4...@visulima/storage@3.3.0) (2026-12-26)
+
+### Features
+
+* **storage:** let served files run scripts on request ([#1068](https://github.com/visulima/visulima/issues/1068)) ([2629062](https://github.com/visulima/visulima/commit/262906202d6d1238c2a871d1cd8fbed97a46aa4c))
+
 ## @visulima/storage [3.2.4](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.3...@visulima/storage@3.2.4) (2026-12-26)
 
 
