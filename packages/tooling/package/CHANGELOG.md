@@ -1,3 +1,14 @@
+## @visulima/package [6.0.5](https://github.com/visulima/visulima/compare/@visulima/package@6.0.4...@visulima/package@6.0.5) (2026-12-26)
+
+### Bug Fixes
+
+* **package:** read lockfiles with any dependency name ([#1053](https://github.com/visulima/visulima/issues/1053)) ([0d3b7a3](https://github.com/visulima/visulima/commit/0d3b7a32fe14b3deabc88d0ef754faf3d4f77cc7))
+
+
+### Dependencies
+
+* **@visulima/fs:** upgraded to 7.0.5
+
 ## @visulima/package [6.0.4](https://github.com/visulima/visulima/compare/@visulima/package@6.0.3...@visulima/package@6.0.4) (2026-12-26)
 
 
