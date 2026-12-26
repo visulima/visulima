@@ -7,7 +7,7 @@
     "targetDefaults": {
         "build": {
             "dependsOn": ["^build"],
-            "inputs": ["production", "^production"],
+            "inputs": ["default", "^production"],
             "outputs": ["{projectRoot}/dist"],
             "cache": true
         },
