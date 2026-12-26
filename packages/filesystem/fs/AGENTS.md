@@ -34,5 +34,5 @@ Package-wide `prettier:fix` has previously caused eslint regressions elsewhere. 
 
 ## Related
 
-- `@visulima/path` — used internally for all path math (see its AGENTS.md for the `sep` gotcha).
+- `@visulima/path` — used through `src/utils/path.ts` only, for Windows paths. Import path functions from there: `@visulima/path` reads `\` as a separator on POSIX too, where it is part of a file name.
 - `@visulima/find-cache-dir` — consumer of `findUp` / `isAccessible`.

@@ -1,3 +1,16 @@
+## @visulima/pail [6.0.2](https://github.com/visulima/visulima/compare/@visulima/pail@6.0.1...@visulima/pail@6.0.2) (2026-12-26)
+
+### Miscellaneous Chores
+
+* **deps:** fold in the open renovate security bumps ([5ea4d15](https://github.com/visulima/visulima/commit/5ea4d1536847236c7b5221ff386ab713da9f28a0)), closes [994-#1002](https://github.com/visulima/994-/issues/1002)
+* **deps:** tighten the basic-ftp peer and audit notes ([63717eb](https://github.com/visulima/visulima/commit/63717eb9762670f2fc77ac5cd9d0a35a58cf2a5e))
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+
+
+### Dependencies
+
+* **@visulima/colorize:** upgraded to 3.0.1
+
 ## @visulima/pail [6.0.1](https://github.com/visulima/visulima/compare/@visulima/pail@6.0.0...@visulima/pail@6.0.1) (2026-11-11)
 
 ### Bug Fixes

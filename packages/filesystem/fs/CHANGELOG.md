@@ -1,3 +1,15 @@
+## @visulima/fs [7.0.4](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.3...@visulima/fs@7.0.4) (2026-12-26)
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+* drop the CodiumAI header and bump vite to 7.3.8 ([#1041](https://github.com/visulima/visulima/issues/1041)) ([10ec61e](https://github.com/visulima/visulima/commit/10ec61e6b5f2ee5c867d321956dbecf88ef77861))
+
+
+### Dependencies
+
+* **@visulima/yaml:** upgraded to 2.0.1
+
 ## @visulima/fs [7.0.3](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.2...@visulima/fs@7.0.3) (2026-12-09)
 
 ### Bug Fixes

@@ -1,3 +1,14 @@
+## @visulima/tui-kit [1.0.36](https://github.com/visulima/visulima/compare/@visulima/tui-kit@1.0.35...@visulima/tui-kit@1.0.36) (2026-12-26)
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+
+
+### Dependencies
+
+* **@visulima/colorize:** upgraded to 3.0.1
+
 ## @visulima/tui-kit [1.0.35](https://github.com/visulima/visulima/compare/@visulima/tui-kit@1.0.34...@visulima/tui-kit@1.0.35) (2026-11-11)
 
 ### Miscellaneous Chores

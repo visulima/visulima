@@ -1,11 +1,9 @@
 import type { PathLike } from "node:fs";
 import { lstat, stat } from "node:fs/promises";
 
-import { dirname, isAbsolute, parse, resolve } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import { FIND_UP_STOP } from "../constants";
 import type { FindUpName, FindUpOptions } from "../types";
+import { dirname, isAbsolute, parse, resolve, toPath } from "../utils/path";
 
 /**
  * Asynchronously finds a file or directory by walking up parent directories.

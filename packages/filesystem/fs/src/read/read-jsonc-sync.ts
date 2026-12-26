@@ -1,8 +1,8 @@
-import { toPath } from "@visulima/path/utils";
 import type { ParseError } from "jsonc-parser";
 import { parse } from "jsonc-parser";
 
 import type { CompressionType, ReadJsoncOptions } from "../types";
+import { toPath } from "../utils/path";
 import readFileSync from "./read-file-sync";
 import { throwIfJsoncErrors } from "./read-jsonc";
 

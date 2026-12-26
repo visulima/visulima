@@ -2,11 +2,9 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, rm } from "node:fs/promises";
 
-import { join } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import type { RetryOptions } from "../types";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { join, toPath } from "../utils/path";
 import buildRmOptions from "./utils/build-rm-options";
 
 /**

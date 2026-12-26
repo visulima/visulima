@@ -10,8 +10,7 @@
 
 import { cwd as baseCwd } from "node:process";
 
-import { toPath } from "@visulima/path/utils";
-
+import { toPath } from "../utils/path";
 import type { InternalOptions, Options } from "./types";
 import internalMoveFile from "./utils/internal-move-file";
 import internalMoveFileSync from "./utils/internal-move-file-sync";

@@ -1,11 +1,9 @@
 import type { symlink } from "node:fs";
 import { lstatSync, readlinkSync, statSync, symlinkSync } from "node:fs";
 
-import { dirname, resolve, toNamespacedPath } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import { AlreadyExistsError } from "../error";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { dirname, resolve, toNamespacedPath, toPath } from "../utils/path";
 // eslint-disable-next-line unicorn/prevent-abbreviations
 import ensureDirSync from "./ensure-dir-sync";
 import { getFileInfoType } from "./utils/get-file-info-type";

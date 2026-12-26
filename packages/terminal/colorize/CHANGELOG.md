@@ -1,3 +1,18 @@
+## @visulima/colorize [3.0.1](https://github.com/visulima/visulima/compare/@visulima/colorize@3.0.0...@visulima/colorize@3.0.1) (2026-12-26)
+
+### Bug Fixes
+
+* **colorize:** accept only own style names ([#1046](https://github.com/visulima/visulima/issues/1046)) ([14f727f](https://github.com/visulima/visulima/commit/14f727f2ea350962f2b172283edc8f0780b7e7f1))
+
+### Miscellaneous Chores
+
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+* improve npm search metadata ([#979](https://github.com/visulima/visulima/issues/979)) ([3f4ed10](https://github.com/visulima/visulima/commit/3f4ed1087286a57b5abbccbb481e352e8a9d4f58))
+
+### Tests
+
+* **bench:** use vitest 5 test-context bench ([424a875](https://github.com/visulima/visulima/commit/424a87567a935ae96d1b7d5c8af9f16e2b854fdc))
+
 ## @visulima/colorize [3.0.0](https://github.com/visulima/visulima/compare/@visulima/colorize@2.2.0...@visulima/colorize@3.0.0) (2026-10-15)
 
 ### ⚠ BREAKING CHANGES

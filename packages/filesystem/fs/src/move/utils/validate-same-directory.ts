@@ -1,4 +1,4 @@
-import { dirname } from "@visulima/path";
+import { dirname } from "../../utils/path";
 
 class SameDirectoryError extends Error {
     public constructor(source: string, destination: string) {

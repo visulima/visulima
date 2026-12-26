@@ -1,15 +1,13 @@
 import type { Stats } from "node:fs";
 import { chmod, chown, mkdir, readFile, rename, stat as nodeStat, unlink, writeFile as nodeWriteFile } from "node:fs/promises";
 
-import { dirname } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import { F_OK } from "../constants";
 import AlreadyExistsError from "../error/already-exists-error";
 import isAccessible from "../is-accessible";
 import type { WriteFileOptions } from "../types";
 import assertValidFileContents from "../utils/assert-valid-file-contents";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { dirname, toPath } from "../utils/path";
 import temporaryPath from "./utils/temporary-path";
 import toUint8Array from "./utils/to-uint-8-array";
 

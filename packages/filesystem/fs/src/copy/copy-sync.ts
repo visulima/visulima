@@ -1,9 +1,8 @@
 import { cpSync } from "node:fs";
 
-import { toPath } from "@visulima/path/utils";
-
 import AlreadyExistsError from "../error/already-exists-error";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { toPath } from "../utils/path";
 import type { CopyFilterSync, CopyOptions } from "./types";
 
 /**

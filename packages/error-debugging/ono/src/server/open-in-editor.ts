@@ -5,9 +5,9 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { isAbsolute, normalize, relative, resolve as resolvePath } from "@visulima/path";
 import launchEditorMiddleware from "launch-editor-middleware";
 
+import Editors from "../../../../../shared/utils/editors";
 import { getProcessPlatform } from "../utils/process";
-
-const SAFE_EDITOR_NAME_REGEX = /^[\w.+-]+$/;
+import isTrustedRequest from "./is-trusted-request";
 
 type EditorPayload = {
     column?: number;
@@ -20,21 +20,31 @@ type RequestBody = Record<string, unknown>;
 
 type UniversalHandler = (request: IncomingMessage & { body?: RequestBody }, response: ServerResponse, next?: (error?: unknown) => void) => Promise<void>;
 
-const respond400 = (response: ServerResponse & { status?: (code: number) => ServerResponse & { send: (body: string) => void } }) => {
+const respondWithError = (
+    response: ServerResponse & { status?: (code: number) => ServerResponse & { send: (body: string) => void } },
+    statusCode: 400 | 403,
+    message = "Failed to open editor",
+) => {
     if (typeof response.status === "function") {
-        response.status(400).send("Failed to open editor");
+        response.status(statusCode).send(message);
 
         return;
     }
 
-    response.statusCode = 400;
-    response.end("Failed to open editor");
+    response.statusCode = statusCode;
+    response.end(message);
 };
 
 // Backwards-compat named factories (breaking changes allowed, but keep minimal aliases)
 type NodeHttpHandler = (request: IncomingMessage & { body?: RequestBody }, response: ServerResponse) => Promise<void>;
 
 export type OpenInEditorOptions = {
+    /**
+     * Host names, without port, that the developer opens this server under besides `localhost` and its
+     * subdomains, e.g. `["shop.test"]`. List a host name or IP address here as well when a proxy in front
+     * of the server replaces the `Host` header.
+     */
+    allowedHosts?: string[];
     allowOutsideProject?: boolean;
     projectRoot?: string;
 };
@@ -43,6 +53,8 @@ export type OpenInEditorOptions = {
  * Single universal handler factory for Node HTTP and Connect/Express.
  * Accepts POST JSON or GET query (?file&amp;line&amp;column&amp;editor).
  * Enforces projectRoot unless allowOutsideProject is true.
+ * Refuses requests from other origins and for unknown host names, and starts only the editors the
+ * editor selector offers; any other `editor` value falls back to the detected editor.
  * @example
  * ```typescript
  * const openInEditor = createOpenInEditorMiddleware({ projectRoot: process.cwd() })
@@ -170,17 +182,24 @@ export const createOpenInEditorMiddleware = (options: OpenInEditorOptions = {}):
 
     return async function universalHandler(request: IncomingMessage & { body?: RequestBody }, response: ServerResponse, next?: (error?: unknown) => void) {
         try {
+            if (!isTrustedRequest(request, options.allowedHosts ?? [])) {
+                respondWithError(response, 403, "Refused a request from another origin or for a host name that is not in allowedHosts");
+
+                return;
+            }
+
             const payload = await parseRequestBody(request);
             const projectRoot = options.projectRoot ?? process.cwd();
             const absPath = validateFilePath(payload.file, projectRoot, options.allowOutsideProject ?? false);
 
             if (!absPath) {
-                respond400(response);
+                respondWithError(response, 400);
 
                 return;
             }
 
-            const safeEditor = payload.editor && SAFE_EDITOR_NAME_REGEX.test(payload.editor) ? payload.editor : undefined;
+            // The name ends up as the program to start, so only known editors may pass.
+            const safeEditor = typeof payload.editor === "string" && Object.hasOwn(Editors, payload.editor) ? payload.editor : undefined;
 
             const mw = launchEditorMiddleware(safeEditor, projectRoot);
 
@@ -210,7 +229,7 @@ export const createOpenInEditorMiddleware = (options: OpenInEditorOptions = {}):
                 });
             });
         } catch {
-            respond400(response);
+            respondWithError(response, 400);
         }
     };
 };

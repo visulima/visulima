@@ -3,14 +3,11 @@ const walkInclude = (path: string, extensions?: string[], match?: RegExp[], skip
         return false;
     }
 
-    // Glob patterns use forward slashes; normalize backslash separators on Windows.
-    const matchPath = path.includes("\\") ? path.replaceAll("\\", "/") : path;
-
-    if (match && !match.some((pattern): boolean => pattern.test(matchPath))) {
+    if (match && !match.some((pattern): boolean => pattern.test(path))) {
         return false;
     }
 
-    return !skip?.some((pattern): boolean => pattern.test(matchPath));
+    return !skip?.some((pattern): boolean => pattern.test(path));
 };
 
 export default walkInclude;

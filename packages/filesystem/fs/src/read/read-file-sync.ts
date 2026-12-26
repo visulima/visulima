@@ -1,10 +1,9 @@
 import { readFileSync as nodeReadFileSync } from "node:fs";
 import { brotliDecompressSync, unzipSync } from "node:zlib";
 
-import { toPath } from "@visulima/path/utils";
-
 import type { ContentType, ReadFileOptions } from "../types";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { toPath } from "../utils/path";
 import mapReadError from "./utils/map-read-error";
 
 type DecompressionMethod = (buffer: Buffer) => Buffer;

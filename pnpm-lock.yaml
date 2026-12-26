@@ -1978,10 +1978,10 @@ importers:
         specifier: catalog:prod
         version: 12.1.0(openapi-types@13.1.1)
       '@visulima/fs':
-        specifier: 7.0.3
+        specifier: 7.0.4
         version: link:../../filesystem/fs
       '@visulima/yaml':
-        specifier: 2.0.0
+        specifier: 2.0.1
         version: link:../../data-manipulation/yaml
       comment-parser:
         specifier: catalog:prod
@@ -2022,7 +2022,7 @@ importers:
         version: 5.28.5(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@10.2.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(uglify-js@3.19.3)
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(0c0341bb2ce497943934fedca4ca786b)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -2107,10 +2107,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2125,7 +2125,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -2185,10 +2185,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2206,7 +2206,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -2266,10 +2266,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2284,7 +2284,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -2347,10 +2347,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2368,7 +2368,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -2490,10 +2490,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2514,7 +2514,7 @@ importers:
         version: 2.16.2
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -2586,10 +2586,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2610,7 +2610,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -2698,10 +2698,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2716,7 +2716,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -2799,10 +2799,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2820,7 +2820,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -2889,10 +2889,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -2910,7 +2910,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -3004,10 +3004,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3028,10 +3028,10 @@ importers:
         version: 26.6.12
       '@visulima/colorize':
         specifier: 3.0.0
-        version: link:../../terminal/colorize
+        version: 3.0.0
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -3188,10 +3188,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3206,7 +3206,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -3282,10 +3282,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3300,7 +3300,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -3379,10 +3379,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3418,10 +3418,10 @@ importers:
         version: link:../../error-debugging/error
       '@visulima/fs':
         specifier: 7.0.3
-        version: link:../../filesystem/fs
+        version: 7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -3529,10 +3529,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3547,7 +3547,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -3611,10 +3611,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3629,7 +3629,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -3705,10 +3705,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3723,7 +3723,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/tabular':
         specifier: 4.1.0
         version: link:../../terminal/tabular
@@ -3820,10 +3820,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -3874,7 +3874,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(56bc0f7c730cb4a9327bbe5e58e6d260)
+        version: 4.0.8(ef12b648a8fce7764cbcbbaefc47b632)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -4335,10 +4335,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -4356,7 +4356,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(92340f29936e2ebd4e7ed2d3797c5427)
+        version: 4.0.8(6b6f2288f020b671f5879b51e8cb530b)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -4426,10 +4426,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -4447,7 +4447,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -4558,10 +4558,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -4579,10 +4579,10 @@ importers:
         version: 26.6.12
       '@visulima/colorize':
         specifier: 3.0.0
-        version: link:../../terminal/colorize
+        version: 3.0.0
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/browser':
         specifier: catalog:test
         version: 5.1.2(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
@@ -4707,7 +4707,7 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -4743,7 +4743,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/path':
         specifier: 5.0.1
         version: link:../../filesystem/path
@@ -4857,7 +4857,7 @@ importers:
         specifier: '>=2.0.8'
         version: 3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       '@visulima/colorize':
-        specifier: 3.0.0
+        specifier: 3.0.1
         version: link:../../terminal/colorize
       '@visulima/interactive-manager':
         specifier: 1.0.1
@@ -4886,10 +4886,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -4922,7 +4922,7 @@ importers:
         version: link:../inspector
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/redact':
         specifier: 5.0.0
         version: link:../../data-manipulation/redact
@@ -5111,10 +5111,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -5129,7 +5129,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -5211,10 +5211,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -5256,7 +5256,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/path':
         specifier: 5.0.1
         version: link:../../filesystem/path
@@ -5730,10 +5730,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -5748,10 +5748,10 @@ importers:
         version: 26.6.12
       '@visulima/fs':
         specifier: 7.0.3
-        version: link:../fs
+        version: 7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/path':
         specifier: 5.0.1
         version: link:../path
@@ -5845,9 +5845,9 @@ importers:
         version: link:../../error-debugging/error
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(0c0341bb2ce497943934fedca4ca786b)
       '@visulima/yaml':
-        specifier: 2.0.0
+        specifier: 2.0.1
         version: link:../../data-manipulation/yaml
       '@vitest/coverage-v8':
         specifier: catalog:test
@@ -6007,10 +6007,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -6028,7 +6028,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -6107,10 +6107,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -6134,7 +6134,7 @@ importers:
         version: link:../../error-debugging/error
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/workflow':
         specifier: 4.0.0
         version: link:../../workflow/workflow
@@ -6234,10 +6234,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anthropic-ai/claude-agent-sdk':
         specifier: ^0.3.353
         version: 0.3.353(@anthropic-ai/sdk@1.23.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(@cfworker/json-schema@4.1.9)(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
@@ -6323,14 +6323,14 @@ importers:
         specifier: catalog:dev
         version: 3.0.0
       '@visulima/fs':
-        specifier: 7.0.3
+        specifier: 7.0.4
         version: link:../../filesystem/fs
       '@visulima/humanizer':
         specifier: 4.0.3
         version: link:../../data-manipulation/humanizer
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/path':
         specifier: 5.0.1
         version: link:../../filesystem/path
@@ -6459,10 +6459,10 @@ importers:
         version: 28.0.0(13a226561f34118a275ba7f976e7189b)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -6513,7 +6513,7 @@ importers:
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(ea2c0deec8e54dab265aed4eadb087dc)
+        version: 4.0.8(202642ec1dcdb86ca3dc4e4c7fdac4dc)
       '@visulima/storage':
         specifier: 3.1.0
         version: 3.1.0(c510dc3c824b122f9e3377043461e798)
@@ -7383,10 +7383,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -7404,7 +7404,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/path':
         specifier: 5.0.1
         version: link:../../filesystem/path
@@ -7485,10 +7485,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -7503,10 +7503,10 @@ importers:
         version: 26.6.12
       '@visulima/colorize':
         specifier: 3.0.0
-        version: link:../colorize
+        version: 3.0.0
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/path':
         specifier: 5.0.1
         version: link:../../filesystem/path
@@ -7598,7 +7598,7 @@ importers:
   packages/terminal/cerebro:
     dependencies:
       '@visulima/colorize':
-        specifier: 3.0.0
+        specifier: 3.0.1
         version: link:../colorize
       '@visulima/tabular':
         specifier: 4.1.0
@@ -7615,10 +7615,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -7645,9 +7645,9 @@ importers:
         version: link:../../filesystem/find-cache-dir
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/pail':
-        specifier: 6.0.1
+        specifier: 6.0.2
         version: link:../../error-debugging/pail
       '@visulima/path':
         specifier: 5.0.1
@@ -7820,10 +7820,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@cloudflare/vitest-plugin':
         specifier: catalog:test
         version: 1.13.0(@types/node@26.6.12)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -7841,7 +7841,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(92340f29936e2ebd4e7ed2d3797c5427)
+        version: 4.0.8(6b6f2288f020b671f5879b51e8cb530b)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -8023,10 +8023,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -8041,7 +8041,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -8159,10 +8159,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -8177,7 +8177,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -8259,10 +8259,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -8280,7 +8280,7 @@ importers:
         version: link:../ansi
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/string':
         specifier: 3.1.4
         version: link:../../data-manipulation/string
@@ -8349,10 +8349,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -8370,7 +8370,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -8440,10 +8440,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -8458,7 +8458,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -8522,10 +8522,10 @@ importers:
         version: 28.0.0(69ed489ac8036249834b8922a4758b78)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -8540,7 +8540,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -8606,10 +8606,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -8627,10 +8627,10 @@ importers:
         version: 26.6.12
       '@visulima/colorize':
         specifier: 3.0.0
-        version: link:../colorize
+        version: 3.0.0
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/string':
         specifier: 3.1.4
         version: link:../../data-manipulation/string
@@ -8731,7 +8731,7 @@ importers:
         specifier: 5.0.0
         version: link:../ansi
       '@visulima/colorize':
-        specifier: 3.0.0
+        specifier: 3.0.1
         version: link:../colorize
       '@visulima/spinner':
         specifier: 1.0.1
@@ -8772,7 +8772,7 @@ importers:
         version: 19.3.4
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/tui':
         specifier: 5.0.1
         version: 5.0.1(@shikijs/langs@4.6.1)(@shikijs/themes@4.6.1)(ai@7.1.15(zod@4.6.7))(react-reconciler@0.34.0(react@19.3.1))(react@19.3.1)(shiki@4.6.1)
@@ -8817,10 +8817,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -8835,7 +8835,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -8882,13 +8882,13 @@ importers:
         specifier: catalog:prod
         version: 2.1.0
       '@visulima/fs':
-        specifier: 7.0.3
+        specifier: 7.0.4
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.1
         version: link:../../filesystem/path
       '@visulima/yaml':
-        specifier: 2.0.0
+        specifier: 2.0.1
         version: link:../../data-manipulation/yaml
       json5:
         specifier: catalog:prod
@@ -8926,7 +8926,7 @@ importers:
         version: 2.4.4
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(0c0341bb2ce497943934fedca4ca786b)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -9003,7 +9003,7 @@ importers:
   packages/tooling/tsconfig:
     dependencies:
       '@visulima/fs':
-        specifier: 7.0.3
+        specifier: 7.0.4
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.1
@@ -9023,10 +9023,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -9041,7 +9041,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -9128,10 +9128,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -9152,7 +9152,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -9256,10 +9256,10 @@ importers:
         version: 11.0.0(prettier@3.10.3)
       '@anolilab/semantic-release-pnpm':
         specifier: catalog:dev
-        version: 8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2)
       '@anolilab/semantic-release-preset':
         specifier: catalog:dev
-        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@packages+data-manipulation+yaml)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
+        version: 13.4.43(@anolilab/semantic-release-pnpm@8.1.39(@visulima/yaml@2.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)(supports-color@10.2.2))(@semantic-release/npm@13.2.0(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3)))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(semantic-release@25.0.9(supports-color@10.2.2)(typescript@6.0.3))(smol-toml@1.9.1)(supports-color@10.2.2)
       '@arethetypeswrong/cli':
         specifier: catalog:dev
         version: 0.18.6
@@ -9277,7 +9277,7 @@ importers:
         version: 26.6.12
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(2c130e491944c07bf9522d813828947e)
+        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -39405,7 +39405,7 @@ snapshots:
       - jsonc-parser
       - smol-toml
 
-  '@visulima/packem-rollup@1.2.6(1939eb9bd0aac0b85d1fa72b61df9f78)':
+  '@visulima/packem-rollup@1.2.6(52563a7a048223c9a0d0f8006429d92c)':
     dependencies:
       '@babel/core': 8.1.5
       '@rollup/plugin-alias': 6.1.0(rollup@4.70.1)
@@ -39418,11 +39418,11 @@ snapshots:
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
       '@swc/types': 0.1.28
       '@visulima/find-cache-dir': 4.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/packem-share': 1.1.5(a281afda3b75bcd9a6410ed346556ee3)
+      '@visulima/packem-share': 1.1.5(67304b093e04eab7ea937be794e274c2)
       '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
+      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
       html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
       magic-string: 1.4.5
       oxc-resolver: 11.25.0
@@ -39458,7 +39458,7 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@visulima/packem-rollup@1.2.6(22b8b3d1df2d19a4864cf5e73a04026c)':
+  '@visulima/packem-rollup@1.2.6(63c6f81fcf8656c4a76955121718d8e2)':
     dependencies:
       '@babel/core': 8.1.5
       '@rollup/plugin-alias': 6.1.0(rollup@4.70.1)
@@ -39471,11 +39471,11 @@ snapshots:
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
       '@swc/types': 0.1.28
       '@visulima/find-cache-dir': 4.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/packem-share': 1.1.5(0c1402b3b169d572b0dff0d6ca4e6e71)
+      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@2.0.0)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
       '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
+      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
       html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
       magic-string: 1.4.5
       oxc-resolver: 11.25.0
@@ -39485,112 +39485,6 @@ snapshots:
       rollup-plugin-polyfill-node: 0.13.0(rollup@4.70.1)
       rollup-plugin-pure: 0.4.0(rollup@4.70.1)
       rollup-plugin-visualizer: 7.3.0(rolldown@1.5.1)(rollup@4.70.1)
-      rs-module-lexer: 2.9.0
-    optionalDependencies:
-      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
-      esbuild: 0.28.2
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@ts-macro/tsc'
-      - '@typescript/native-preview'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rolldown
-      - rotating-file-stream
-      - smol-toml
-      - typescript
-      - vite
-      - vue-tsc
-
-  '@visulima/packem-rollup@1.2.6(325545805f67aa69599df881053f93ea)':
-    dependencies:
-      '@babel/core': 8.1.5
-      '@rollup/plugin-alias': 6.1.0(rollup@4.70.1)
-      '@rollup/plugin-commonjs': 29.1.0(rollup@4.70.1)
-      '@rollup/plugin-dynamic-import-vars': 2.1.5(rollup@4.70.1)
-      '@rollup/plugin-inject': 5.0.5(rollup@4.70.1)
-      '@rollup/plugin-json': 6.2.0(rollup@4.70.1)
-      '@rollup/plugin-replace': 6.0.3(rollup@4.70.1)
-      '@rollup/plugin-wasm': 6.3.0(rollup@4.70.1)
-      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
-      '@swc/types': 0.1.28
-      '@visulima/find-cache-dir': 4.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
-      '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
-      html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
-      magic-string: 1.4.5
-      oxc-resolver: 11.25.0
-      oxc-transform: 0.157.0
-      rollup: 4.70.1
-      rollup-plugin-import-trace: 1.0.1(rollup@4.70.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
-      rollup-plugin-polyfill-node: 0.13.0(rollup@4.70.1)
-      rollup-plugin-pure: 0.4.0(rollup@4.70.1)
-      rollup-plugin-visualizer: 7.3.0(rolldown@1.5.1)(rollup@4.70.1)
-      rs-module-lexer: 2.9.0
-    optionalDependencies:
-      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
-      esbuild: 0.28.2
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@ts-macro/tsc'
-      - '@typescript/native-preview'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rolldown
-      - rotating-file-stream
-      - smol-toml
-      - typescript
-      - vite
-      - vue-tsc
-
-  '@visulima/packem-rollup@1.2.6(58774c3fcd1e0830d27d1c99cb514ec2)':
-    dependencies:
-      '@babel/core': 8.1.5
-      '@rollup/plugin-alias': 6.1.0(rollup@5.1.0)
-      '@rollup/plugin-commonjs': 29.1.0(rollup@5.1.0)
-      '@rollup/plugin-dynamic-import-vars': 2.1.5(rollup@5.1.0)
-      '@rollup/plugin-inject': 5.0.5(rollup@5.1.0)
-      '@rollup/plugin-json': 6.2.0(rollup@5.1.0)
-      '@rollup/plugin-replace': 6.0.3(rollup@5.1.0)
-      '@rollup/plugin-wasm': 6.3.0(rollup@5.1.0)
-      '@rollup/pluginutils': 5.6.0(rollup@5.1.0)
-      '@swc/types': 0.1.28
-      '@visulima/find-cache-dir': 4.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@5.1.0)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
-      '@visulima/path': 5.0.0
-      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@5.1.0)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@5.1.0)(smol-toml@1.9.1)(typescript@6.0.3)
-      html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
-      magic-string: 1.4.5
-      oxc-resolver: 11.25.0
-      oxc-transform: 0.157.0
-      rollup: 5.1.0
-      rollup-plugin-import-trace: 1.0.1(rollup@5.1.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
-      rollup-plugin-polyfill-node: 0.13.0(rollup@5.1.0)
-      rollup-plugin-pure: 0.4.0(rollup@5.1.0)
-      rollup-plugin-visualizer: 7.3.0(rolldown@1.5.1)(rollup@5.1.0)
       rs-module-lexer: 2.9.0
     optionalDependencies:
       '@swc/core': 1.16.31(@swc/helpers@0.5.24)
@@ -39670,22 +39564,42 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@visulima/packem-share@1.1.5(0c1402b3b169d572b0dff0d6ca4e6e71)':
+  '@visulima/packem-rollup@1.2.6(bbb57d54d3553b71466afe2a3c8de2d6)':
     dependencies:
-      '@visulima/colorize': 3.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@babel/core': 8.1.5
+      '@rollup/plugin-alias': 6.1.0(rollup@5.1.0)
+      '@rollup/plugin-commonjs': 29.1.0(rollup@5.1.0)
+      '@rollup/plugin-dynamic-import-vars': 2.1.5(rollup@5.1.0)
+      '@rollup/plugin-inject': 5.0.5(rollup@5.1.0)
+      '@rollup/plugin-json': 6.2.0(rollup@5.1.0)
+      '@rollup/plugin-replace': 6.0.3(rollup@5.1.0)
+      '@rollup/plugin-wasm': 6.3.0(rollup@5.1.0)
+      '@rollup/pluginutils': 5.6.0(rollup@5.1.0)
+      '@swc/types': 0.1.28
+      '@visulima/find-cache-dir': 4.0.0
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@12.1.3)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
+      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@2.0.0)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@5.1.0)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
       '@visulima/path': 5.0.0
-      '@visulima/tsconfig': 3.2.40(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@5.1.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@5.1.0)(smol-toml@1.9.1)(typescript@6.0.3)
+      html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
+      magic-string: 1.4.5
+      oxc-resolver: 11.25.0
+      oxc-transform: 0.157.0
+      rollup: 5.1.0
+      rollup-plugin-import-trace: 1.0.1(rollup@5.1.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      rollup-plugin-polyfill-node: 0.13.0(rollup@5.1.0)
+      rollup-plugin-pure: 0.4.0(rollup@5.1.0)
+      rollup-plugin-visualizer: 7.3.0(rolldown@1.5.1)(rollup@5.1.0)
+      rs-module-lexer: 2.9.0
+    optionalDependencies:
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
       esbuild: 0.28.2
-      hookable: 6.1.2
-      jiti: 2.7.0
-      rollup: 4.70.1
-      safe-stable-stringify: 3.0.1
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - '@sveltejs/kit'
+      - '@ts-macro/tsc'
+      - '@typescript/native-preview'
       - '@visulima/redact'
       - '@visulima/yaml'
       - elysia
@@ -39696,8 +39610,65 @@ snapshots:
       - json5
       - jsonc-parser
       - next
+      - rolldown
       - rotating-file-stream
       - smol-toml
+      - typescript
+      - vite
+      - vue-tsc
+
+  '@visulima/packem-rollup@1.2.6(f4b2be9861fe9d04191e5977fb5b7dfa)':
+    dependencies:
+      '@babel/core': 8.1.5
+      '@rollup/plugin-alias': 6.1.0(rollup@4.70.1)
+      '@rollup/plugin-commonjs': 29.1.0(rollup@4.70.1)
+      '@rollup/plugin-dynamic-import-vars': 2.1.5(rollup@4.70.1)
+      '@rollup/plugin-inject': 5.0.5(rollup@4.70.1)
+      '@rollup/plugin-json': 6.2.0(rollup@4.70.1)
+      '@rollup/plugin-replace': 6.0.3(rollup@4.70.1)
+      '@rollup/plugin-wasm': 6.3.0(rollup@4.70.1)
+      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
+      '@swc/types': 0.1.28
+      '@visulima/find-cache-dir': 4.0.0
+      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
+      '@visulima/path': 5.0.0
+      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
+      html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
+      magic-string: 1.4.5
+      oxc-resolver: 11.25.0
+      oxc-transform: 0.157.0
+      rollup: 4.70.1
+      rollup-plugin-import-trace: 1.0.1(rollup@4.70.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      rollup-plugin-polyfill-node: 0.13.0(rollup@4.70.1)
+      rollup-plugin-pure: 0.4.0(rollup@4.70.1)
+      rollup-plugin-visualizer: 7.3.0(rolldown@1.5.1)(rollup@4.70.1)
+      rs-module-lexer: 2.9.0
+    optionalDependencies:
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
+      esbuild: 0.28.2
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+      - '@sveltejs/kit'
+      - '@ts-macro/tsc'
+      - '@typescript/native-preview'
+      - '@visulima/redact'
+      - '@visulima/yaml'
+      - elysia
+      - express
+      - fastify
+      - hono
+      - ini
+      - json5
+      - jsonc-parser
+      - next
+      - rolldown
+      - rotating-file-stream
+      - smol-toml
+      - typescript
+      - vite
+      - vue-tsc
 
   '@visulima/packem-share@1.1.5(38cbff4c1df50ebabd83a8ee026e94b3)':
     dependencies:
@@ -39728,14 +39699,14 @@ snapshots:
       - rotating-file-stream
       - smol-toml
 
-  '@visulima/packem-share@1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)':
+  '@visulima/packem-share@1.1.5(67304b093e04eab7ea937be794e274c2)':
     dependencies:
       '@visulima/colorize': 3.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(rotating-file-stream@4.0.0)
+      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@12.1.3)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
       '@visulima/path': 5.0.0
-      '@visulima/tsconfig': 3.2.40(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      '@visulima/tsconfig': 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
       esbuild: 0.28.2
       hookable: 6.1.2
       jiti: 2.7.0
@@ -39757,14 +39728,43 @@ snapshots:
       - rotating-file-stream
       - smol-toml
 
-  '@visulima/packem-share@1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@5.1.0)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)':
+  '@visulima/packem-share@1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@2.0.0)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)':
     dependencies:
       '@visulima/colorize': 3.0.0
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(rotating-file-stream@4.0.0)
+      '@visulima/path': 5.0.0
+      '@visulima/tsconfig': 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      esbuild: 0.28.2
+      hookable: 6.1.2
+      jiti: 2.7.0
+      rollup: 4.70.1
+      safe-stable-stringify: 3.0.1
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+      - '@sveltejs/kit'
+      - '@visulima/redact'
+      - '@visulima/yaml'
+      - elysia
+      - express
+      - fastify
+      - hono
+      - ini
+      - json5
+      - jsonc-parser
+      - next
+      - rotating-file-stream
+      - smol-toml
+
+  '@visulima/packem-share@1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@2.0.0)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@5.1.0)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)':
+    dependencies:
+      '@visulima/colorize': 3.0.0
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@8.1.9)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
       '@visulima/path': 5.0.0
-      '@visulima/tsconfig': 3.2.40(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      '@visulima/tsconfig': 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
       esbuild: 0.28.2
       hookable: 6.1.2
       jiti: 2.7.0
@@ -39786,7 +39786,7 @@ snapshots:
       - rotating-file-stream
       - smol-toml
 
-  '@visulima/packem-share@1.1.5(a281afda3b75bcd9a6410ed346556ee3)':
+  '@visulima/packem-share@1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)':
     dependencies:
       '@visulima/colorize': 3.0.0
       '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
@@ -39815,17 +39815,17 @@ snapshots:
       - rotating-file-stream
       - smol-toml
 
-  '@visulima/packem@4.0.8(2c130e491944c07bf9522d813828947e)':
+  '@visulima/packem@4.0.8(0c0341bb2ce497943934fedca4ca786b)':
     dependencies:
       '@antfu/install-pkg': 2.1.0
       '@babel/core': 8.1.5
       '@clack/prompts': 1.9.0
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
       '@visulima/cerebro': 4.0.3(61ede71a9fd836d66fcbd92ba9882ad8)
-      '@visulima/packem-rollup': 1.2.6(1939eb9bd0aac0b85d1fa72b61df9f78)
-      '@visulima/packem-share': 1.1.5(a281afda3b75bcd9a6410ed346556ee3)
+      '@visulima/packem-rollup': 1.2.6(f4b2be9861fe9d04191e5977fb5b7dfa)
+      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
       '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@8.1.9)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
-      '@visulima/rollup-plugin-css': 3.0.6(709a9ff9e04bbd68424d381ffa4830f0)
+      '@visulima/rollup-plugin-css': 3.0.6(188e811bca4a3c710b2892370194dd46)
       '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
       '@visulima/tsconfig': 3.2.40(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
       browserslist: 4.29.6
@@ -39892,19 +39892,19 @@ snapshots:
       - smol-toml
       - vue-tsc
 
-  '@visulima/packem@4.0.8(56bc0f7c730cb4a9327bbe5e58e6d260)':
+  '@visulima/packem@4.0.8(202642ec1dcdb86ca3dc4e4c7fdac4dc)':
     dependencies:
       '@antfu/install-pkg': 2.1.0
       '@babel/core': 8.1.5
       '@clack/prompts': 1.9.0
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
-      '@visulima/cerebro': 4.0.3(@bomb.sh/tab@0.0.24(cac@7.1.1)(citty@0.2.2)(commander@15.1.0))(@visulima/boxen@packages+terminal+boxen)(@visulima/find-cache-dir@packages+filesystem+find-cache-dir)(@visulima/pail@6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(rotating-file-stream@4.0.0))(github-slugger@2.0.0)
-      '@visulima/packem-rollup': 1.2.6(325545805f67aa69599df881053f93ea)
-      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
-      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(rotating-file-stream@4.0.0)
-      '@visulima/rollup-plugin-css': 3.0.6(2fc673da87ac035a5b762d5c4a4553ee)
-      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
-      '@visulima/tsconfig': 3.2.40(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      '@visulima/cerebro': 4.0.3(95840aca86d631aea5b75b8e96bf7d25)
+      '@visulima/packem-rollup': 1.2.6(52563a7a048223c9a0d0f8006429d92c)
+      '@visulima/packem-share': 1.1.5(67304b093e04eab7ea937be794e274c2)
+      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@12.1.3)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
+      '@visulima/rollup-plugin-css': 3.0.6(1e48b6576d32bda2ce0eafeda4f40749)
+      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
+      '@visulima/tsconfig': 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
       browserslist: 4.29.6
       cjs-module-lexer: 2.3.0
       clean-css: 5.3.3
@@ -39923,6 +39923,83 @@ snapshots:
       package-manager-detector: 1.10.0
       rollup: 4.70.1
       rollup-plugin-license: 3.7.2(picomatch@4.0.7(patch_hash=ea8902f116e4acedcaf4a1cb84df7bf7c67c1c0f5f6b2dddd39096145d546349))(rollup@4.70.1)
+      rs-module-lexer: 2.9.0
+      tinyexec: 1.5.1
+      workerpool: 10.0.3
+    optionalDependencies:
+      '@arethetypeswrong/core': 0.18.5
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
+      '@tailwindcss/node': 4.3.5
+      '@tailwindcss/oxide': 4.3.5
+      cssnano: 10.2.0(postcss@8.5.35)
+      esbuild: 0.28.2
+      lightningcss: 1.33.0
+      postcss: 8.5.35
+      postcss-value-parser: 4.2.0
+      rolldown: 1.5.1
+      typedoc: 0.28.20(typescript@6.0.3)
+      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(typescript@6.0.3))
+      typedoc-plugin-rename-defaults: 0.7.3(typedoc@0.28.20(typescript@6.0.3))
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@bomb.sh/tab'
+      - '@csstools/css-parser-algorithms'
+      - '@csstools/css-tokenizer'
+      - '@csstools/postcss-slow-plugins'
+      - '@opentelemetry/api'
+      - '@sveltejs/kit'
+      - '@ts-macro/tsc'
+      - '@typescript/native-preview'
+      - '@visulima/boxen'
+      - '@visulima/css-style-inject'
+      - '@visulima/find-cache-dir'
+      - '@visulima/redact'
+      - '@visulima/yaml'
+      - elysia
+      - express
+      - fastify
+      - github-slugger
+      - hono
+      - ini
+      - json5
+      - jsonc-parser
+      - next
+      - picomatch
+      - rotating-file-stream
+      - smol-toml
+      - vue-tsc
+
+  '@visulima/packem@4.0.8(6b6f2288f020b671f5879b51e8cb530b)':
+    dependencies:
+      '@antfu/install-pkg': 2.1.0
+      '@babel/core': 8.1.5
+      '@clack/prompts': 1.9.0
+      '@rollup/pluginutils': 5.6.0(rollup@5.1.0)
+      '@visulima/cerebro': 4.0.3(61ede71a9fd836d66fcbd92ba9882ad8)
+      '@visulima/packem-rollup': 1.2.6(bbb57d54d3553b71466afe2a3c8de2d6)
+      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@2.0.0)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@5.1.0)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
+      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@8.1.9)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
+      '@visulima/rollup-plugin-css': 3.0.6(439ad6b2ec76325e573daa44181f1e67)
+      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@5.1.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@5.1.0)(smol-toml@1.9.1)(typescript@6.0.3)
+      '@visulima/tsconfig': 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      browserslist: 4.29.6
+      cjs-module-lexer: 2.3.0
+      clean-css: 5.3.3
+      defu: 6.1.7
+      estree-walker: 3.0.3
+      fastest-levenshtein: 1.0.16
+      hookable: 6.1.2
+      html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
+      jiti: 2.7.0
+      magic-string: 1.4.5
+      mime: 4.1.2
+      mlly: 1.8.2
+      oxc-parser: 0.157.0
+      oxc-resolver: 11.25.0
+      oxc-transform: 0.157.0
+      package-manager-detector: 1.10.0
+      rollup: 5.1.0
+      rollup-plugin-license: 3.7.2(picomatch@4.0.7(patch_hash=ea8902f116e4acedcaf4a1cb84df7bf7c67c1c0f5f6b2dddd39096145d546349))(rollup@5.1.0)
       rs-module-lexer: 2.9.0
       tinyexec: 1.5.1
       workerpool: 10.0.3
@@ -40046,96 +40123,19 @@ snapshots:
       - smol-toml
       - vue-tsc
 
-  '@visulima/packem@4.0.8(92340f29936e2ebd4e7ed2d3797c5427)':
-    dependencies:
-      '@antfu/install-pkg': 2.1.0
-      '@babel/core': 8.1.5
-      '@clack/prompts': 1.9.0
-      '@rollup/pluginutils': 5.6.0(rollup@5.1.0)
-      '@visulima/cerebro': 4.0.3(61ede71a9fd836d66fcbd92ba9882ad8)
-      '@visulima/packem-rollup': 1.2.6(58774c3fcd1e0830d27d1c99cb514ec2)
-      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@5.1.0)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
-      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@8.1.9)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
-      '@visulima/rollup-plugin-css': 3.0.6(4c9b53c8b7646e100ce51017abce3421)
-      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@5.1.0)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@5.1.0)(smol-toml@1.9.1)(typescript@6.0.3)
-      '@visulima/tsconfig': 3.2.40(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
-      browserslist: 4.29.6
-      cjs-module-lexer: 2.3.0
-      clean-css: 5.3.3
-      defu: 6.1.7
-      estree-walker: 3.0.3
-      fastest-levenshtein: 1.0.16
-      hookable: 6.1.2
-      html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
-      jiti: 2.7.0
-      magic-string: 1.4.5
-      mime: 4.1.2
-      mlly: 1.8.2
-      oxc-parser: 0.157.0
-      oxc-resolver: 11.25.0
-      oxc-transform: 0.157.0
-      package-manager-detector: 1.10.0
-      rollup: 5.1.0
-      rollup-plugin-license: 3.7.2(picomatch@4.0.7(patch_hash=ea8902f116e4acedcaf4a1cb84df7bf7c67c1c0f5f6b2dddd39096145d546349))(rollup@5.1.0)
-      rs-module-lexer: 2.9.0
-      tinyexec: 1.5.1
-      workerpool: 10.0.3
-    optionalDependencies:
-      '@arethetypeswrong/core': 0.18.5
-      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
-      '@tailwindcss/node': 4.3.5
-      '@tailwindcss/oxide': 4.3.5
-      cssnano: 10.2.0(postcss@8.5.35)
-      esbuild: 0.28.2
-      lightningcss: 1.33.0
-      postcss: 8.5.35
-      postcss-value-parser: 4.2.0
-      rolldown: 1.5.1
-      typedoc: 0.28.20(typescript@6.0.3)
-      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(typescript@6.0.3))
-      typedoc-plugin-rename-defaults: 0.7.3(typedoc@0.28.20(typescript@6.0.3))
-      typescript: 6.0.3
-    transitivePeerDependencies:
-      - '@bomb.sh/tab'
-      - '@csstools/css-parser-algorithms'
-      - '@csstools/css-tokenizer'
-      - '@csstools/postcss-slow-plugins'
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@ts-macro/tsc'
-      - '@typescript/native-preview'
-      - '@visulima/boxen'
-      - '@visulima/css-style-inject'
-      - '@visulima/find-cache-dir'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - express
-      - fastify
-      - github-slugger
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - picomatch
-      - rotating-file-stream
-      - smol-toml
-      - vue-tsc
-
-  '@visulima/packem@4.0.8(ea2c0deec8e54dab265aed4eadb087dc)':
+  '@visulima/packem@4.0.8(ef12b648a8fce7764cbcbbaefc47b632)':
     dependencies:
       '@antfu/install-pkg': 2.1.0
       '@babel/core': 8.1.5
       '@clack/prompts': 1.9.0
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
-      '@visulima/cerebro': 4.0.3(95840aca86d631aea5b75b8e96bf7d25)
-      '@visulima/packem-rollup': 1.2.6(22b8b3d1df2d19a4864cf5e73a04026c)
-      '@visulima/packem-share': 1.1.5(0c1402b3b169d572b0dff0d6ca4e6e71)
-      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@12.1.3)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
-      '@visulima/rollup-plugin-css': 3.0.6(738047cffe3efafaa4c3b62572728040)
-      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
-      '@visulima/tsconfig': 3.2.40(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      '@visulima/cerebro': 4.0.3(@bomb.sh/tab@0.0.24(cac@7.1.1)(citty@0.2.2)(commander@15.1.0))(@visulima/boxen@packages+terminal+boxen)(@visulima/find-cache-dir@packages+filesystem+find-cache-dir)(@visulima/pail@6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(rotating-file-stream@4.0.0))(github-slugger@2.0.0)
+      '@visulima/packem-rollup': 1.2.6(63c6f81fcf8656c4a76955121718d8e2)
+      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@2.0.0)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
+      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(rotating-file-stream@4.0.0)
+      '@visulima/rollup-plugin-css': 3.0.6(4c11f83f120a90e4742e3e378fd43b4c)
+      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
+      '@visulima/tsconfig': 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
       browserslist: 4.29.6
       cjs-module-lexer: 2.3.0
       clean-css: 5.3.3
@@ -40258,7 +40258,7 @@ snapshots:
 
   '@visulima/path@5.0.1': {}
 
-  '@visulima/rollup-plugin-css@3.0.6(2fc673da87ac035a5b762d5c4a4553ee)':
+  '@visulima/rollup-plugin-css@3.0.6(188e811bca4a3c710b2892370194dd46)':
     dependencies:
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-tokenizer': 4.0.3
@@ -40267,7 +40267,47 @@ snapshots:
       '@visulima/css-style-inject': 1.1.1
       '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
+      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
+      '@visulima/path': 5.0.0
+      mlly: 1.8.2
+      oxc-resolver: 11.25.0
+      p-queue: 10.0.0
+      rollup: 4.70.1
+      source-map-js: 1.3.0
+    optionalDependencies:
+      '@tailwindcss/node': 4.3.5
+      '@tailwindcss/oxide': 4.3.5
+      cssnano: 10.2.0(postcss@8.5.35)
+      lightningcss: 1.33.0
+      postcss: 8.5.35
+      postcss-value-parser: 4.2.0
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+      - '@sveltejs/kit'
+      - '@visulima/redact'
+      - '@visulima/yaml'
+      - elysia
+      - esbuild
+      - express
+      - fastify
+      - hono
+      - ini
+      - json5
+      - jsonc-parser
+      - next
+      - rotating-file-stream
+      - smol-toml
+
+  '@visulima/rollup-plugin-css@3.0.6(1e48b6576d32bda2ce0eafeda4f40749)':
+    dependencies:
+      '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
+      '@csstools/css-tokenizer': 4.0.3
+      '@csstools/postcss-slow-plugins': 3.0.0(postcss@8.5.35)
+      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
+      '@visulima/css-style-inject': 1.1.1
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/packem-share': 1.1.5(67304b093e04eab7ea937be794e274c2)
       '@visulima/path': 5.0.0
       mlly: 1.8.2
       oxc-resolver: 11.25.0
@@ -40338,16 +40378,16 @@ snapshots:
       - rotating-file-stream
       - smol-toml
 
-  '@visulima/rollup-plugin-css@3.0.6(4c9b53c8b7646e100ce51017abce3421)':
+  '@visulima/rollup-plugin-css@3.0.6(439ad6b2ec76325e573daa44181f1e67)':
     dependencies:
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-tokenizer': 4.0.3
       '@csstools/postcss-slow-plugins': 3.0.0(postcss@8.5.35)
       '@rollup/pluginutils': 5.6.0(rollup@5.1.0)
       '@visulima/css-style-inject': 1.1.1
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@packages+data-manipulation+yaml)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@5.1.0)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
+      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@2.0.0)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@5.1.0)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
       '@visulima/path': 5.0.0
       mlly: 1.8.2
       oxc-resolver: 11.25.0
@@ -40378,56 +40418,16 @@ snapshots:
       - rotating-file-stream
       - smol-toml
 
-  '@visulima/rollup-plugin-css@3.0.6(709a9ff9e04bbd68424d381ffa4830f0)':
+  '@visulima/rollup-plugin-css@3.0.6(4c11f83f120a90e4742e3e378fd43b4c)':
     dependencies:
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-tokenizer': 4.0.3
       '@csstools/postcss-slow-plugins': 3.0.0(postcss@8.5.35)
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
       '@visulima/css-style-inject': 1.1.1
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/packem-share': 1.1.5(a281afda3b75bcd9a6410ed346556ee3)
-      '@visulima/path': 5.0.0
-      mlly: 1.8.2
-      oxc-resolver: 11.25.0
-      p-queue: 10.0.0
-      rollup: 4.70.1
-      source-map-js: 1.3.0
-    optionalDependencies:
-      '@tailwindcss/node': 4.3.5
-      '@tailwindcss/oxide': 4.3.5
-      cssnano: 10.2.0(postcss@8.5.35)
-      lightningcss: 1.33.0
-      postcss: 8.5.35
-      postcss-value-parser: 4.2.0
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@sveltejs/kit'
-      - '@visulima/redact'
-      - '@visulima/yaml'
-      - elysia
-      - esbuild
-      - express
-      - fastify
-      - hono
-      - ini
-      - json5
-      - jsonc-parser
-      - next
-      - rotating-file-stream
-      - smol-toml
-
-  '@visulima/rollup-plugin-css@3.0.6(738047cffe3efafaa4c3b62572728040)':
-    dependencies:
-      '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
-      '@csstools/css-tokenizer': 4.0.3
-      '@csstools/postcss-slow-plugins': 3.0.0(postcss@8.5.35)
-      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
-      '@visulima/css-style-inject': 1.1.1
-      '@visulima/fs': 7.0.1(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
-      '@visulima/packem-share': 1.1.5(0c1402b3b169d572b0dff0d6ca4e6e71)
+      '@visulima/packem-share': 1.1.5(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(@visulima/yaml@2.0.0)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(esbuild@0.28.2)(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(rollup@4.70.1)(rotating-file-stream@4.0.0)(smol-toml@1.9.1)
       '@visulima/path': 5.0.0
       mlly: 1.8.2
       oxc-resolver: 11.25.0
@@ -40504,12 +40504,12 @@ snapshots:
       - json5
       - smol-toml
 
-  '@visulima/rollup-plugin-dts@2.1.3(@ts-macro/tsc@0.3.7(rollup@5.1.0)(typescript@6.0.3))(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@5.1.0)(smol-toml@1.9.1)(typescript@6.0.3)':
+  '@visulima/rollup-plugin-dts@2.1.3(@ts-macro/tsc@0.3.7(rollup@5.1.0)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@5.1.0)(smol-toml@1.9.1)(typescript@6.0.3)':
     dependencies:
       '@rollup/pluginutils': 5.6.0(rollup@5.1.0)
       '@ts-macro/tsc': 0.3.7(rollup@5.1.0)(typescript@6.0.3)
       '@visulima/path': 5.0.0
-      '@visulima/tsconfig': 3.2.40(@visulima/yaml@packages+data-manipulation+yaml)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      '@visulima/tsconfig': 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
       magic-string: 1.4.5
       obug: 3.0.0
       oxc-resolver: 11.25.0

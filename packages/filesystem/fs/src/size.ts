@@ -5,7 +5,7 @@ import { URL } from "node:url";
 import type { BrotliOptions, ZlibOptions } from "node:zlib";
 import { brotliCompressSync, createBrotliCompress, createGzip, gzipSync } from "node:zlib";
 
-import { toPath } from "@visulima/path/utils";
+import { toPath } from "./utils/path";
 
 /**
  * Input type for size calculation functions.

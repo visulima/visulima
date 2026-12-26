@@ -1,3 +1,14 @@
+## @visulima/storage [3.2.1](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.0...@visulima/storage@3.2.1) (2026-12-26)
+
+### Bug Fixes
+
+* **storage:** reserve the names of metadata files ([#1050](https://github.com/visulima/visulima/issues/1050)) ([69de310](https://github.com/visulima/visulima/commit/69de3102af1e73689d978e585a454cb57a08b9fa))
+
+
+### Dependencies
+
+* **@visulima/fs:** upgraded to 7.0.4
+
 ## @visulima/storage [3.2.0](https://github.com/visulima/visulima/compare/@visulima/storage@3.1.1...@visulima/storage@3.2.0) (2026-12-23)
 
 ### Features

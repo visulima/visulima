@@ -1,3 +1,18 @@
+## @visulima/yaml [2.0.1](https://github.com/visulima/visulima/compare/@visulima/yaml@2.0.0...@visulima/yaml@2.0.1) (2026-12-26)
+
+### Bug Fixes
+
+* **yaml:** do not read nested nodes twice ([#1049](https://github.com/visulima/visulima/issues/1049)) ([9455a1d](https://github.com/visulima/visulima/commit/9455a1d90042479a0c119bf29ef796159fb3fb8c))
+
+### Miscellaneous Chores
+
+* **deps:** bump js-yaml in /packages/data-manipulation/yaml/__bench__ ([#978](https://github.com/visulima/visulima/issues/978)) ([956307a](https://github.com/visulima/visulima/commit/956307ab3f7cf6af7d1d88b2a38cdacae9c416bf))
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+
+### Tests
+
+* **bench:** use vitest 5 test-context bench ([424a875](https://github.com/visulima/visulima/commit/424a87567a935ae96d1b7d5c8af9f16e2b854fdc))
+
 ## @visulima/yaml [2.0.0](https://github.com/visulima/visulima/compare/@visulima/yaml@1.0.0...@visulima/yaml@2.0.0) (2026-10-15)
 
 ### ⚠ BREAKING CHANGES

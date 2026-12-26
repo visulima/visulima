@@ -1,9 +1,8 @@
 import { cp } from "node:fs/promises";
 
-import { toPath } from "@visulima/path/utils";
-
 import AlreadyExistsError from "../error/already-exists-error";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { toPath } from "../utils/path";
 import type { CopyOptions } from "./types";
 
 /**

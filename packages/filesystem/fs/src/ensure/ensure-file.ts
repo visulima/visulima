@@ -1,9 +1,7 @@
 import { lstat, writeFile } from "node:fs/promises";
 
-import { dirname } from "@visulima/path";
-import { toPath } from "@visulima/path/utils";
-
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
+import { dirname, toPath } from "../utils/path";
 // eslint-disable-next-line unicorn/prevent-abbreviations
 import ensureDir from "./ensure-dir";
 import { getFileInfoType } from "./utils/get-file-info-type";
