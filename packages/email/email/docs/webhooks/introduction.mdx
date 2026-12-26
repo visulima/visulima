@@ -156,7 +156,8 @@ const message = await request.json(); // the SNS envelope
 
 const result = await verifySnsMessage(message);
 
-if (result.valid) {
+// AWS signs the messages of every topic, also of other accounts, so check that it is yours
+if (result.valid && message.TopicArn === "arn:aws:sns:us-east-1:123456789012:ses-events") {
     // For SES notifications, the SES event lives in JSON.parse(message.Message)
 }
 ```

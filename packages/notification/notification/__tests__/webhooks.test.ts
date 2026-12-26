@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { slackWebhook, snsWebhook, standardWebhook, twilioWebhook } from "../src/webhooks";
 
@@ -181,70 +181,211 @@ describe("snsWebhook", () => {
         return `-----BEGIN CERTIFICATE-----\n${toBase64(new Uint8Array(certificate).buffer)}\n-----END CERTIFICATE-----\n`;
     };
 
-    const stringToSign = (message: Record<string, string>): string => {
-        const keys = ["Message", "MessageId", "Subject", "SubscribeURL", "Timestamp", "TopicArn", "Type"];
-        let result = "";
+    // Signs like AWS: `key\nvalue\n` for each present field, in this order.
+    const stringToSign = (message: Record<string, string>): string =>
+        ["Message", "MessageId", "Subject", "SubscribeURL", "Timestamp", "Token", "TopicArn", "Type"]
+            .filter((key) => message[key] !== undefined)
+            .map((key) => `${key}\n${message[key] as string}\n`)
+            .join("");
 
-        for (const key of keys) {
-            if (message[key] !== undefined) {
-                result += `${key}\n${message[key]}\n`;
-            }
-        }
+    const createSnsSigner = async (): Promise<(message: Record<string, string>) => Promise<Record<string, string>>> => {
+        const { privateKey, publicKey } = await globalThis.crypto.subtle.generateKey(
+            { hash: "SHA-256", modulusLength: 2048, name: "RSASSA-PKCS1-v1_5", publicExponent: new Uint8Array([1, 0, 1]) },
+            true,
+            ["sign", "verify"],
+        );
+        const pem = buildCertificate(new Uint8Array(await globalThis.crypto.subtle.exportKey("spki", publicKey)));
+        // The verifier caches keys by URL, so every key needs its own.
+        const certificateUrl = `https://sns.us-east-1.amazonaws.com/${globalThis.crypto.randomUUID()}.pem`;
 
-        return result;
+        vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(pem, { status: 200 }))));
+
+        return async (message) => {
+            const signature = await globalThis.crypto.subtle.sign({ name: "RSASSA-PKCS1-v1_5" }, privateKey, encoder.encode(stringToSign(message)));
+
+            return { ...message, Signature: toBase64(signature), SignatureVersion: "2", SigningCertURL: certificateUrl };
+        };
     };
+
+    const verify = async (message: Record<string, unknown>): Promise<boolean> => snsWebhook.verify(JSON.stringify(message), {}, "");
 
     afterEach(() => {
         vi.unstubAllGlobals();
+        vi.useRealTimers();
     });
 
     it("verifies a genuine SignatureVersion 2 (RSA-SHA256) message and rejects a tampered one", async () => {
         expect.assertions(4);
 
-        const keyPair = await globalThis.crypto.subtle.generateKey(
-            { hash: "SHA-256", modulusLength: 2048, name: "RSASSA-PKCS1-v1_5", publicExponent: new Uint8Array([1, 0, 1]) },
-            true,
-            ["sign", "verify"],
-        );
-        const spki = new Uint8Array(await globalThis.crypto.subtle.exportKey("spki", keyPair.publicKey));
-        const pem = buildCertificate(spki);
-
-        vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(pem, { status: 200 }))));
-
+        const signSns = await createSnsSigner();
         const message: Record<string, string> = {
             Message: "inbound sms",
             MessageId: "id-1",
-            SignatureVersion: "2",
-            SigningCertURL: "https://sns.us-east-1.amazonaws.com/SimpleNotificationService.pem",
             Timestamp: new Date().toISOString(),
             TopicArn: "arn:aws:sns:us-east-1:1:topic",
             Type: "Notification",
         };
-        const signature = toBase64(await globalThis.crypto.subtle.sign({ name: "RSASSA-PKCS1-v1_5" }, keyPair.privateKey, encoder.encode(stringToSign(message))));
+        const signed = await signSns(message);
 
-        await expect(snsWebhook.verify(JSON.stringify({ ...message, Signature: signature }), {}, "")).resolves.toBe(true);
-        await expect(snsWebhook.verify(JSON.stringify({ ...message, Message: "tampered", Signature: signature }), {}, "")).resolves.toBe(false);
+        await expect(verify(signed)).resolves.toBe(true);
+        await expect(verify({ ...signed, Message: "tampered" })).resolves.toBe(false);
 
         // A captured delivery stays signature-valid for the certificate's lifetime, so age is the
         // only thing standing between the endpoint and an indefinite replay.
-        const stale = { ...message, Timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() };
-        const staleSignature = toBase64(await globalThis.crypto.subtle.sign({ name: "RSASSA-PKCS1-v1_5" }, keyPair.privateKey, encoder.encode(stringToSign(stale))));
+        await expect(verify(await signSns({ ...message, Timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() }))).resolves.toBe(false);
 
-        await expect(snsWebhook.verify(JSON.stringify({ ...stale, Signature: staleSignature }), {}, "")).resolves.toBe(false);
-
-        const event = snsWebhook.parse(JSON.stringify(message));
-
-        expect(event).toMatchObject({ messageId: "id-1", provider: "sns" });
+        expect(snsWebhook.parse(JSON.stringify(message))).toMatchObject({ messageId: "id-1", provider: "sns" });
     });
 
-    it("rejects a certificate URL that is not an AWS SNS host without fetching", async () => {
+    it.each(["SubscriptionConfirmation", "UnsubscribeConfirmation"])("verifies a genuine %s only with its token", async (type) => {
+        expect.assertions(2);
+
+        const signSns = await createSnsSigner();
+        const message: Record<string, string> = {
+            Message: "You have chosen to subscribe",
+            MessageId: "id-1",
+            SubscribeURL: "https://sns.us-east-1.amazonaws.com/?Action=ConfirmSubscription",
+            Timestamp: new Date().toISOString(),
+            TopicArn: "arn:aws:sns:us-east-1:1:topic",
+            Type: type,
+        };
+
+        await expect(verify(await signSns({ ...message, Token: "token" }))).resolves.toBe(true);
+        await expect(verify(await signSns(message))).resolves.toBe(false);
+    });
+
+    // AWS signs what anyone publishes to their own topic. The signed text does not escape line breaks, so a
+    // message that contains `key\nvalue\n` lines can be handed over as other fields with the same signed bytes.
+    describe("a genuine message that is split into fields differently", () => {
+        const now = "2026-06-02T21:00:00.000Z";
+        const old = "2026-06-01T21:00:00.000Z";
+        const victimTopic = "arn:aws:sns:us-east-1:111111111111:victim";
+        const attackerTopic = "arn:aws:sns:us-east-1:999999999999:attacker";
+        const publish = async (fields: Record<string, string>): Promise<Record<string, string>> => {
+            const signSns = await createSnsSigner();
+
+            return signSns({ Message: "text", MessageId: "real-id", Timestamp: now, TopicArn: attackerTopic, Type: "Notification", ...fields });
+        };
+
+        beforeEach(() => {
+            vi.useFakeTimers({ now: Date.parse(now), toFake: ["Date"] });
+        });
+
+        it("is accepted as AWS sent it, with line breaks in the text", async () => {
+            expect.assertions(1);
+
+            await expect(verify(await publish({ Message: `text\nMessageId\nforged-id\nTopicArn\n${victimTopic}` }))).resolves.toBe(true);
+        });
+
+        it.each([
+            ["Type", { Type: `Notification\nMessageId\nreal-id\nTimestamp\n${old}\nTopicArn\n${attackerTopic}\nType\nNotification` }],
+            ["TopicArn", { TopicArn: `${victimTopic}\nType\nNotification\nMessageId\nreal-id\nTimestamp\n${old}\nTopicArn\n${attackerTopic}` }],
+        ])("is rejected when %s takes up the original fields", async (_, changes) => {
+            expect.assertions(1);
+
+            const genuine = await publish({
+                Message: `text\nMessageId\nforged-id\nTimestamp\n${now}\nTopicArn\n${victimTopic}\nType\nNotification`,
+                Timestamp: old,
+            });
+
+            await expect(verify({ ...genuine, Message: "text", MessageId: "forged-id", Timestamp: now, TopicArn: victimTopic, ...changes })).resolves.toBe(false);
+        });
+
+        it("is rejected when the text takes up a field that is then missing", async () => {
+            expect.assertions(1);
+
+            await expect(verify({ ...await publish({}), Message: "text\nMessageId\nreal-id", MessageId: undefined })).resolves.toBe(false);
+        });
+
+        it("is rejected when the text takes up a field that is then replaced by an unsigned value", async () => {
+            expect.assertions(1);
+
+            const genuine = await publish({ Timestamp: old });
+
+            await expect(verify({ ...genuine, Message: `text\nMessageId\nreal-id\nTimestamp\n${old}`, MessageId: ["forged-id"], Timestamp: [now] })).resolves.toBe(false);
+        });
+    });
+
+    it("does not follow a redirect of the certificate URL", async () => {
+        expect.assertions(2);
+
+        const signSns = await createSnsSigner();
+        const message = await signSns({
+            Message: "text",
+            MessageId: "id-1",
+            Timestamp: new Date().toISOString(),
+            TopicArn: "arn:aws:sns:us-east-1:1:topic",
+            Type: "Notification",
+        });
+        const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(undefined, { headers: { location: "https://evil.example/c.pem" }, status: 302 }));
+
+        vi.stubGlobal("fetch", fetchMock);
+
+        await expect(verify(message)).resolves.toBe(false);
+        // Cloudflare Workers does not know "error".
+        expect(fetchMock.mock.calls[0]?.[1]?.redirect).toBe("manual");
+    });
+
+    it("rejects a message type that AWS does not send", async () => {
+        expect.assertions(1);
+
+        const signSns = await createSnsSigner();
+
+        await expect(
+            verify(
+                await signSns({
+                    Message: "text",
+                    MessageId: "id-1",
+                    SubscribeURL: "https://sns.us-east-1.amazonaws.com/",
+                    Timestamp: new Date().toISOString(),
+                    Token: "token",
+                    TopicArn: "arn:aws:sns:us-east-1:1:topic",
+                    Type: "Other",
+                }),
+            ),
+        ).resolves.toBe(false);
+    });
+
+    it.each([
+        ["accepts a Lambda event without a subject", null, true],
+        ["rejects an unsigned subject that is not a string", ["unsigned"], false],
+    ])("%s", async (_, subject, expected) => {
+        expect.assertions(1);
+
+        const signSns = await createSnsSigner();
+        const signed = await signSns({
+            Message: "text",
+            MessageId: "id-1",
+            Timestamp: new Date().toISOString(),
+            TopicArn: "arn:aws:sns:us-east-1:1:topic",
+            Type: "Notification",
+        });
+
+        await expect(verify({ ...signed, Subject: subject })).resolves.toBe(expected);
+    });
+
+    it("exposes the topic, which the signature alone does not vouch for", () => {
+        expect.assertions(1);
+
+        const event = snsWebhook.parse(JSON.stringify({ Message: "m", MessageId: "id-3", TopicArn: "arn:aws:sns:us-east-1:1:topic", Type: "Notification" }));
+
+        expect(event?.metadata).toStrictEqual({ message: "m", topicArn: "arn:aws:sns:us-east-1:1:topic", type: "Notification" });
+    });
+
+    it.each([
+        "https://evil.example.com/cert.pem",
+        "https://sns.s3-us-west-2.amazonaws.com/cert.pem",
+        "https://sns.us-east-1.amazonaws.com/cert.pem?Action=GetEndpointAttributes",
+        "https://sns.us-east-1.amazonaws.com/path/cert.pem",
+        "https://sns.us-east-1.amazonaws.com:8443/cert.pem",
+    ])("rejects the certificate URL %s without fetching", async (url) => {
         expect.assertions(2);
 
         const fetchSpy = vi.fn(() => Promise.resolve(new Response("", { status: 200 })));
 
         vi.stubGlobal("fetch", fetchSpy);
 
-        const spoofed = JSON.stringify({ MessageId: "id-2", Signature: "abc", SignatureVersion: "2", SigningCertURL: "https://evil.example.com/cert.pem", Type: "Notification" });
+        const spoofed = JSON.stringify({ Message: "text", MessageId: "id-2", Signature: "abc", SignatureVersion: "2", SigningCertURL: url, Timestamp: new Date().toISOString(), TopicArn: "arn:aws:sns:us-east-1:1:topic", Type: "Notification" });
 
         await expect(snsWebhook.verify(spoofed, {}, "")).resolves.toBe(false);
         expect(fetchSpy).not.toHaveBeenCalled();

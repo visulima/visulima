@@ -21,12 +21,12 @@ if (ok) {
 
 ## Available verifiers
 
-| Verifier           | Scheme                                                                       |
-| ------------------ | ---------------------------------------------------------------------------- |
-| `twilioWebhook`    | `X-Twilio-Signature` — base64 HMAC-SHA1 of URL + sorted params.               |
-| `slackWebhook`     | v0 signing — hex HMAC-SHA256 of `v0:{ts}:{body}` + replay window.             |
-| `standardWebhook`  | [Standard Webhooks](https://www.standardwebhooks.com/) HMAC-SHA256.           |
-| `snsWebhook`       | SNS SignatureVersion 1 (RSA-SHA1) / 2 (RSA-SHA256) certificate verification.  |
+| Verifier          | Scheme                                                                       |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `twilioWebhook`   | `X-Twilio-Signature` — base64 HMAC-SHA1 of URL + sorted params.              |
+| `slackWebhook`    | v0 signing — hex HMAC-SHA256 of `v0:{ts}:{body}` + replay window.            |
+| `standardWebhook` | [Standard Webhooks](https://www.standardwebhooks.com/) HMAC-SHA256.          |
+| `snsWebhook`      | SNS SignatureVersion 1 (RSA-SHA1) / 2 (RSA-SHA256) certificate verification. |
 
 Each exposes `verify(payload, headers, secret) => Promise<boolean>` and `parse(body) => NotificationEvent | undefined`.
 
@@ -35,3 +35,14 @@ Each exposes `verify(payload, headers, secret) => Promise<boolean>` and `parse(b
 > the signature with Web Crypto. It performs a network `fetch` for the certificate (unlike the HMAC verifiers, which are
 > purely local), so allow outbound access to the SNS certificate host. `verifySnsMessage(parsedMessage)` is also exported for
 > callers that have already parsed the body.
+
+AWS signs the messages of every SNS topic, including topics of other AWS accounts, so a valid signature does not prove that
+the message comes from your topic. Compare the topic before you act on the event:
+
+```ts
+const event = (await snsWebhook.verify(rawBody, {}, "")) ? snsWebhook.parse(rawBody) : undefined;
+
+if (event?.metadata?.topicArn !== "arn:aws:sns:us-east-1:123456789012:my-topic") {
+    return new Response(null, { status: 403 });
+}
+```

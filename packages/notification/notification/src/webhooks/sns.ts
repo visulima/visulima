@@ -23,20 +23,32 @@ interface SnsMessage {
 
 /**
  * Host allow-list for the `SigningCertURL`: an `sns.REGION.amazonaws.com` host (optionally the
- * China partition). Matches the AWS SDK's validation, preventing an attacker from pointing the
- * verifier at a certificate they control.
+ * China partition), so an attacker cannot point the verifier at a certificate they control.
+ * `sns.s3-REGION.amazonaws.com` is not SNS but an S3 bucket named `sns`.
  */
-const CERT_HOST = /^sns\.[a-z0-9-]{3,}\.amazonaws\.com(?:\.cn)?$/iu;
+const CERT_HOST = /^sns\.(?!s3)[a-z0-9-]{3,}\.amazonaws\.com(?:\.cn)?$/iu;
 
-/**
- * Fields signed for a `Notification`, in canonical order.
- */
-const SIGNABLE_NOTIFICATION = ["Message", "MessageId", "Subject", "SubscribeURL", "Timestamp", "TopicArn", "Type"] as const;
+interface SignedFields {
+    /** The signed fields, in canonical order. */
+    keys: ReadonlyArray<string>;
+    /** Those of `keys` that AWS leaves out, or sends as `null` (Lambda events), when there is no value. */
+    optional: ReadonlyArray<string>;
+}
 
-/**
- * Fields signed for a `SubscriptionConfirmation` / `UnsubscribeConfirmation`, in canonical order.
- */
-const SIGNABLE_SUBSCRIPTION = ["Message", "MessageId", "SubscribeURL", "Timestamp", "Token", "TopicArn", "Type"] as const;
+const SUBSCRIPTION_FIELDS: SignedFields = {
+    keys: ["Message", "MessageId", "SubscribeURL", "Timestamp", "Token", "TopicArn", "Type"],
+    optional: [],
+};
+
+/** The fields AWS signs, for each message type it sends. */
+const SIGNED_FIELDS_BY_TYPE = new Map<string, SignedFields>([
+    [
+        "Notification",
+        { keys: ["Message", "MessageId", "Subject", "SubscribeURL", "Timestamp", "TopicArn", "Type"], optional: ["Subject", "SubscribeURL"] },
+    ],
+    ["SubscriptionConfirmation", SUBSCRIPTION_FIELDS],
+    ["UnsubscribeConfirmation", SUBSCRIPTION_FIELDS],
+]);
 
 /**
  * Per-URL cache of extracted signing public keys, so repeated deliveries from the same topic do
@@ -83,6 +95,9 @@ const certUrlOf = (message: SnsMessage): string | undefined => {
     return typeof url === "string" ? url : undefined;
 };
 
+/** A certificate is a plain file at the root. Other paths and queries on the host are API calls. */
+const CERT_PATH = /^\/[\w-]+\.pem$/u;
+
 /**
  * Validates that a `SigningCertURL` is an HTTPS `.pem` on an AWS SNS host.
  * @param url The certificate URL.
@@ -92,7 +107,7 @@ const isValidCertUrl = (url: string): boolean => {
     try {
         const parsed = new URL(url);
 
-        return parsed.protocol === "https:" && parsed.pathname.endsWith(".pem") && CERT_HOST.test(parsed.hostname);
+        return parsed.protocol === "https:" && CERT_HOST.test(parsed.host) && CERT_PATH.test(parsed.pathname) && parsed.search === "" && parsed.hash === "";
     } catch {
         return false;
     }
@@ -100,19 +115,34 @@ const isValidCertUrl = (url: string): boolean => {
 
 /**
  * Builds the canonical string-to-sign: each present signable key as `key\nvalue\n`, in order.
+ *
+ * The format does not escape line breaks, so the same signed bytes can be split into fields in several
+ * ways. AWS puts line breaks only into `Message`. With every other field on one line and no field
+ * missing, the split is unique. A field that is skipped here would also reach the caller unsigned.
  * @param message The SNS envelope.
- * @param keys The ordered signable keys for the message type.
- * @returns The string AWS signed.
+ * @returns The string AWS signed, or `undefined` for a message AWS does not send.
  */
-const buildStringToSign = (message: SnsMessage, keys: ReadonlyArray<string>): string => {
+const buildStringToSign = (message: SnsMessage): string | undefined => {
+    const fields = SIGNED_FIELDS_BY_TYPE.get(message.Type ?? "");
+
+    if (fields === undefined) {
+        return undefined;
+    }
+
     let result = "";
 
-    for (const key of keys) {
-        const value = message[key];
+    for (const key of fields.keys) {
+        const value = message[key] ?? undefined;
 
-        if (typeof value === "string") {
-            result += `${key}\n${value}\n`;
+        if (value === undefined && fields.optional.includes(key)) {
+            continue;
         }
+
+        if (typeof value !== "string" || (key !== "Message" && value.includes("\n"))) {
+            return undefined;
+        }
+
+        result += `${key}\n${value}\n`;
     }
 
     return result;
@@ -132,7 +162,8 @@ const loadSpki = async (url: string): Promise<Bytes | undefined> => {
 
     // This runs on the webhook request path; without a timeout an unreachable certificate host
     // holds the handler open until the platform's own (much longer) default fires.
-    const response = await globalThis.fetch(url, { signal: AbortSignal.timeout(CERT_FETCH_TIMEOUT_MS) });
+    // Not "error": Cloudflare Workers refuses that value. A redirect is not `ok`, so it is refused below.
+    const response = await globalThis.fetch(url, { redirect: "manual", signal: AbortSignal.timeout(CERT_FETCH_TIMEOUT_MS) });
 
     if (!response.ok) {
         return undefined;
@@ -162,6 +193,9 @@ const loadSpki = async (url: string): Promise<Bytes | undefined> => {
  * canonical string-to-sign, fetches (and caches) the signing certificate, and checks the RSA
  * signature with Web Crypto. Returns `false` on any malformed input, disallowed host, stale
  * `Timestamp`, fetch failure or signature mismatch. Edge-safe — `fetch` + Web Crypto only.
+ *
+ * AWS signs the messages of every topic, so a valid signature does not say whose message it is. Compare
+ * `TopicArn` with the topic you subscribed to before you act on the message.
  * @param message The parsed SNS envelope.
  * @returns `true` when the signature is valid.
  */
@@ -185,8 +219,11 @@ export const verifySnsMessage = async (message: SnsMessage): Promise<boolean> =>
         return false;
     }
 
-    const keys = message.Type === "Notification" ? SIGNABLE_NOTIFICATION : SIGNABLE_SUBSCRIPTION;
-    const stringToSign = buildStringToSign(message, keys);
+    const stringToSign = buildStringToSign(message);
+
+    if (stringToSign === undefined) {
+        return false;
+    }
 
     try {
         const spki = await loadSpki(url);
@@ -211,7 +248,8 @@ export const verifySnsMessage = async (message: SnsMessage): Promise<boolean> =>
  * certificate, extracts its RSA public key and checks the signature — all with `fetch` + Web
  * Crypto, so it runs on edge runtimes. `headers` and `secret` are unused (SNS is asymmetric).
  * Callers handling `SubscriptionConfirmation` should confirm by requesting the `SubscribeURL`
- * from the parsed metadata.
+ * from the parsed metadata. A valid signature only proves that AWS sent the message: compare the
+ * `topicArn` of the parsed metadata with your own topic first.
  */
 export const snsWebhook: WebhookVerifier = {
     parse: (body: string): NotificationEvent | undefined => {
@@ -221,7 +259,7 @@ export const snsWebhook: WebhookVerifier = {
             return undefined;
         }
 
-        const metadata: Record<string, unknown> = { type: envelope.Type };
+        const metadata: Record<string, unknown> = { topicArn: envelope.TopicArn, type: envelope.Type };
 
         if (envelope.Type === "SubscriptionConfirmation" || envelope.Type === "UnsubscribeConfirmation") {
             metadata.subscribeUrl = envelope.SubscribeURL;

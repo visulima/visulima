@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 import { createHmac, createPrivateKey, createSign, generateKeyPairSync, sign as cryptoSign } from "node:crypto";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import RequiredOptionError from "../../src/errors/required-option-error";
 import {
@@ -285,6 +285,10 @@ describe("webhooks", () => {
     });
 
     describe(verifySnsMessage, () => {
+        afterEach(() => {
+            vi.unstubAllGlobals();
+        });
+
         // Throwaway self-signed cert (CN=sns.amazonaws.com) and its key — fixtures only, never real.
         const certificatePem = [
             "-----BEGIN CERTIFICATE-----",
@@ -311,16 +315,20 @@ describe("webhooks", () => {
         const privateKeyDerBase64
             = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDewrzA6F2Y4Qk4o6iYlsWzGvJ6iVHKPbq/CO6ZxxQnE85xXjBfrR539KQ7zqfk+EYqE1L1oHZxc+irGCkWX8qERTrrj9336aqRLVeNJCU/6vH1oi6F3ZIZj4YCDp8GAhDElsStX3G4Uwu/Xr+/JJ5KeEscN1CDXPWPAtFhAYL91uyYfhJFQITm2ImHyaxNCW+EqRD1MJeB7Rwww4X5wRod9Ahhg2mc2x/rqtDx343mKLPhAKHvohnMVoPYUYK3mE64QYs2bmmcvpVoU+ilh4eKBuX241s7meDzhPFAxgcMTYSy3/B8Y8PKFeOmSJSFn30cqHaW34Xj2ErbbDf52k27AgMBAAECggEAH7rPVg8DHf6X6KhvIGUBfhSNi2S58LvAOOvVyLOxrCtHEaDf9RDcsSt4pUg3ZAb1P5MHExOrK1feQVisqZI1b4fI77rLXD+9WvaBbQpEAAnAM0PJqqm34MovxWU9w4ZRyx7KnwNkWGQD3VtqpphZr7PYxwkd/8gi9h7pog6sEOnjKZr70Knw6NmaroQvDw9SWzRkew5YRN+olUpi/tRvaTQop5sYAXm8uXEbNiI3JNiqz41iMpWLLVCKZ932fMxCovcbU9Vizq6xd/Bu7mVJp+RFSWQHAGS7IHSOSba763mJ+QhPb12wcL4E3aMasD2IPQaXWPyabB4BresTSG/UsQKBgQD58tl4IBEPfro7KqnQnvfknoKUbADEr7jF3FYVnKwfMI9oM+QA6Wy2fWTd+MAK39qTQPtL2QBqf3umN52ttMXzGFtTuOcBTIqqqZcW91vkVyPCgD5mPwvUsjYF2hraYpcMU+KlprNlLpl8a4DNCC1TIrCjeJ4tknCPGes3ZjuMaQKBgQDkJ2FgC03bEm7Hrsu746TZ5Gbw08+42EtjVHuw/smdAtmlejlSQLKb6a8172dFnw9rPSc2HQA/hnPQszQOMilxjq8rXueQkcJS8AxL4osuH0gGfGUMjzJULqs8EviS+ZXZ5sGbB8ng/r8+2A5U2YBNLFKWOMZ5yFR1zNYstvdUgwKBgQCs+ENInyBPUcq88TxNNAWmv47r+YXalyROQLmOATsX5noHiYlqnB7wdvxbpC36GInhR6HgDk78ZDaEg45pzGUEYsGowZeTTY3UpsH5UbrU3PzROAB2r4CXc7BxAkt8/6c6D78UFbWl+saa1KZwvQzosGP+7JTCQsoELdKaJvRkqQKBgFxuk+WsTrt9SUI+z61sOaJJBWd1+Ibjog847++yGY4x1GlVDhoDuhiuYNySBB3RphaFLPigYTRbTVp075b8vYuTCeahSWFpm/er5t9rhYWHCNAP34RqEzLFwXvSF8C7uvkPosojKqerrWFReOTpRTB+z2qqz8YQ4h7jgLWW3rbvAoGAVb3bzeAvmf8Pia1Ewbf5MbRoafca78rDbWLb3fbW91MYsD3WcGM1YrMO77SQoPZmlcUcc54KttEYtYBa+d5MYqYIIDp1J959cCcrgxCX38G2BAFAaCetDmEvbGRCv6Bs4wtbbkWjRhGy3pSenQyVXf3LeGNPOKfOqdubbbKO68o=";
 
-        const buildSignedMessage = (): Record<string, string> => {
+        const buildSignedMessage = (fields: Record<string, string> = {}): Record<string, string> => {
             const message: Record<string, string> = {
                 Message: "delivery notification",
                 MessageId: "1234",
                 Timestamp: "2026-06-02T21:00:00.000Z",
                 TopicArn: "arn:aws:sns:us-east-1:000:topic",
                 Type: "Notification",
+                ...fields,
             };
 
-            const stringToSign = ["Message", "MessageId", "Timestamp", "TopicArn", "Type"].map((key) => `${key}\n${message[key] ?? ""}\n`).join("");
+            const stringToSign = ["Message", "MessageId", "SubscribeURL", "Timestamp", "Token", "TopicArn", "Type"]
+                .filter((key) => message[key] !== undefined)
+                .map((key) => `${key}\n${message[key] ?? ""}\n`)
+                .join("");
 
             const privateKey = createPrivateKey({ format: "der", key: Buffer.from(privateKeyDerBase64, "base64"), type: "pkcs8" });
             const signature = createSign("RSA-SHA1").update(stringToSign, "utf8").sign(privateKey, "base64");
@@ -352,6 +360,80 @@ describe("webhooks", () => {
             expect(result.valid).toBe(false);
         });
 
+        it.each([
+            ["a Lambda event without a subject", { Subject: null }, true],
+            ["a subject that is not a string", { Subject: ["unsigned"] }, false],
+            ["a message id moved into the text", { Message: "delivery notification\nMessageId\n1234", MessageId: undefined }, false],
+            ["a timestamp moved into the topic", { TopicArn: "arn:aws:sns:us-east-1:000:topic\nType\nNotification" }, false],
+        ])("handles %s", async (_, changes, expected) => {
+            expect.assertions(2);
+
+            const message = { ...buildSignedMessage(), ...changes };
+            const result = await verifySnsMessage(message as Parameters<typeof verifySnsMessage>[0], { certificateResolver: resolver });
+
+            expect(result.valid).toBe(expected);
+            expect(result.reason).toBe(expected ? undefined : "malformed-message");
+        });
+
+        it("rejects a genuine message whose text was split into other fields", async () => {
+            expect.assertions(2);
+
+            const genuine = buildSignedMessage({
+                Message: "forged\nMessageId\nforged-id\nTimestamp\n2030-01-01T00:00:00.000Z\nTopicArn\narn:victim\nType\nNotification",
+            });
+            const forged = {
+                ...genuine,
+                Message: "forged",
+                MessageId: "forged-id",
+                Timestamp: "2030-01-01T00:00:00.000Z",
+                TopicArn: `arn:victim\nType\nNotification\nMessageId\n1234\nTimestamp\n${genuine.Timestamp as string}\nTopicArn\n${genuine.TopicArn as string}`,
+            };
+
+            await expect(verifySnsMessage(genuine, { certificateResolver: resolver })).resolves.toStrictEqual({ valid: true });
+            await expect(verifySnsMessage(forged, { certificateResolver: resolver })).resolves.toStrictEqual({ reason: "malformed-message", valid: false });
+        });
+
+        it("accepts a subscription confirmation only with its token", async () => {
+            expect.assertions(2);
+
+            const confirmation = buildSignedMessage({ SubscribeURL: "https://sns.us-east-1.amazonaws.com/?confirm", Token: "token", Type: "SubscriptionConfirmation" });
+            const withoutToken = buildSignedMessage({ SubscribeURL: "https://sns.us-east-1.amazonaws.com/?confirm", Type: "SubscriptionConfirmation" });
+
+            await expect(verifySnsMessage(confirmation, { certificateResolver: resolver })).resolves.toStrictEqual({ valid: true });
+            await expect(verifySnsMessage(withoutToken, { certificateResolver: resolver })).resolves.toStrictEqual({ reason: "malformed-message", valid: false });
+        });
+
+        it("accepts the event record of a Lambda function", async () => {
+            expect.assertions(1);
+
+            const { SigningCertURL, ...message } = buildSignedMessage();
+
+            await expect(verifySnsMessage({ ...message, SigningCertUrl: SigningCertURL, Subject: null } as never, { certificateResolver: resolver })).resolves.toStrictEqual({ valid: true });
+        });
+
+        it("loads the certificate without following a redirect", async () => {
+            expect.assertions(3);
+
+            const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(certificatePem)).mockResolvedValueOnce(new Response(undefined, { headers: { location: "https://evil.example/c.pem" }, status: 302 }));
+
+            vi.stubGlobal("fetch", fetchMock);
+
+            await expect(verifySnsMessage(buildSignedMessage())).resolves.toStrictEqual({ valid: true });
+            await expect(verifySnsMessage(buildSignedMessage())).rejects.toThrow("status 302");
+
+            // Cloudflare Workers does not know "error".
+            expect(fetchMock.mock.calls.map(([, init]) => init?.redirect)).toStrictEqual(["manual", "manual"]);
+        });
+
+        it("rejects a type that is an inherited property name", async () => {
+            expect.assertions(1);
+
+            await expect(verifySnsMessage({ ...buildSignedMessage(), Type: "constructor" }, { certificateResolver: resolver })).resolves.toStrictEqual({
+                reason: "unknown-message-type",
+                valid: false,
+            });
+        });
+
         it("rejects a message without a signature", async () => {
             expect.assertions(2);
 
@@ -372,10 +454,19 @@ describe("webhooks", () => {
         });
 
         it("rejects non-SNS AWS hosts (signature-bypass / SSRF surface)", () => {
-            expect.assertions(3);
+            expect.assertions(4);
+            expect(isValidSigningCertUrl("https://sns.s3-us-west-2.amazonaws.com/x.pem")).toBe(false);
             expect(isValidSigningCertUrl("https://amazonaws.com/x.pem")).toBe(false);
             expect(isValidSigningCertUrl("https://attacker.s3.amazonaws.com/x.pem")).toBe(false);
             expect(isValidSigningCertUrl("https://sns.us-east-1.amazonaws.com.evil.com/x.pem")).toBe(false);
+        });
+
+        it("rejects URLs of an SNS host that are not a certificate file", () => {
+            expect.assertions(4);
+            expect(isValidSigningCertUrl("https://sns.us-east-1.amazonaws.com/")).toBe(false);
+            expect(isValidSigningCertUrl("https://sns.us-east-1.amazonaws.com/?Action=GetEndpointAttributes&x=.pem")).toBe(false);
+            expect(isValidSigningCertUrl("https://sns.us-east-1.amazonaws.com/cert.pem?Action=GetEndpointAttributes")).toBe(false);
+            expect(isValidSigningCertUrl("https://sns.us-east-1.amazonaws.com/cert.pem#x")).toBe(false);
         });
 
         it("rejects non-https, embedded credentials, and explicit ports", () => {
