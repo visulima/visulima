@@ -393,17 +393,21 @@ describe("azure storage against an in-memory container", () => {
     });
 
     it.each(["meta/", "./meta/", "meta\\"])("should recognize a record's name in the form its URL resolves to, with the prefix %s", async (prefix) => {
-        expect.assertions(6);
+        expect.assertions(11);
 
         const storage = createStorage({ metaStorageConfig: { prefix } });
         const id = await upload(storage, "abc");
         const invalidName = { UploadErrorCode: ERRORS.INVALID_FILE_NAME };
 
         await expect(storage.copy(id, `meta/${id}.META`)).rejects.toMatchObject(invalidName);
-        await expect(storage.copy(id, `./meta/${id}.META`)).rejects.toMatchObject(invalidName);
-        await expect(storage.getUploadUrl(`./meta/${id}.META`)).rejects.toMatchObject(invalidName);
-        await expect(storage.copy(id, `meta\\${id}.META`)).rejects.toMatchObject(invalidName);
-        await expect(storage.getUploadUrl(`meta\\${id}.META`)).rejects.toMatchObject(invalidName);
+
+        for (const name of [`./meta/${id}.META`, `meta\\${id}.META`, String.raw`x\y/../meta/${id}.META`, `../files/meta/${id}.META`]) {
+            await expect(storage.copy(id, name)).rejects.toMatchObject(invalidName);
+
+            await expect(storage.getUploadUrl(name)).rejects.toMatchObject(invalidName);
+        }
+
+        await expect(storage.getUploadUrl("../other/a.txt")).rejects.toMatchObject(invalidName);
         await expect(storage.copy(id, `./files/${id}.META`)).resolves.toBeDefined();
     });
 

@@ -464,6 +464,8 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertStaysInFolder(key);
+
         const expiresIn = Math.min(options?.expiresIn ?? this.defaultUrlExpiresIn, MAX_SIGNED_URL_SECONDS);
 
         const { data, error } = await this.storageClient.from(this.bucket).createSignedUrl(key, expiresIn, {
@@ -478,6 +480,8 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
     }
 
     public override async getUploadUrl(key: string, options?: { contentLength?: number; contentType?: string; expiresIn?: number }): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (options?.contentType !== undefined || options?.contentLength !== undefined) {
             return throwErrorCode(
                 ERRORS.BAD_REQUEST,

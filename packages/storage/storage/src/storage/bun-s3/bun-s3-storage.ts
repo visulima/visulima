@@ -436,6 +436,8 @@ class BunS3Storage extends BaseStorage<BunS3File> {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertStaysInFolder(key);
+
         return this.client.file(toKey(key)).presign({
             ...(options?.responseContentDisposition && { contentDisposition: options.responseContentDisposition }),
             ...(options?.expiresIn !== undefined && { expiresIn: options.expiresIn }),
@@ -445,6 +447,8 @@ class BunS3Storage extends BaseStorage<BunS3File> {
     }
 
     public override async getUploadUrl(key: string, options?: { contentLength?: number; contentType?: string; expiresIn?: number }): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (options?.contentLength !== undefined) {
             return throwErrorCode(
                 ERRORS.BAD_REQUEST,

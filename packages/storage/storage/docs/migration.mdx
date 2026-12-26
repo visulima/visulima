@@ -12,7 +12,7 @@ description: "Upgrade notes for @visulima/storage, including the security fix th
 Several storage SDKs put a key into a URL as it is, and the URL resolves `..` and `%2e%2e`. A key could therefore leave the prefix of `Files`, or a name the folder it was meant for.
 
 - **Names with a `..` segment, or ending in a `.` segment, are refused** with `INVALID_FILE_NAME` on every adapter, also in an encoded form such as `%2e%2e/x`, and no custom validation can allow them. `Files` refuses `.` segments anywhere in a key. Names such as `a..b`, `.env` or `100%.txt` stay valid.
-- **`copy` and `move` of the adapters check the destination** in the same way.
+- **`copy`, `move`, `getReadUrl` and `getUploadUrl` of the adapters check the name** in the same way. On Azure, a URL for `../other/x` gave access to the container `other`.
 - **GCS takes the destination of `copy` and `move` literally.** `/<bucket>/<name>` is still a name in another bucket, anything else is a name in the same bucket. `a#b` and `a?b` used to be cut to `a`, and `./x` became `x`.
 - A file that is already stored under a refused name has to be renamed with the tools of the provider.
 

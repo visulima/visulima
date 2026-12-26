@@ -6,16 +6,20 @@ import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Files } from "../../src/files/files";
+import S3Storage from "../../src/storage/aws/s3-storage";
 import AzureStorage from "../../src/storage/azure/azure-storage";
 import BunS3Storage from "../../src/storage/bun-s3/bun-s3-storage";
 import type { BunS3StorageOptions } from "../../src/storage/bun-s3/types";
 import BunnyStorage from "../../src/storage/bunny/bunny-storage";
 import CloudinaryStorage from "../../src/storage/cloudinary/cloudinary-storage";
 import DropboxStorage from "../../src/storage/dropbox/dropbox-storage";
+import FastS3Storage from "../../src/storage/fast-s3/fast-s3-storage";
+import FirebaseStorage from "../../src/storage/firebase/firebase-storage";
 import GCStorage from "../../src/storage/gcs/gcs-storage";
 import DiskStorage from "../../src/storage/local/disk-storage";
 import MemoryMetaStorage from "../../src/storage/memory/memory-meta-storage";
 import NetlifyBlobStorage from "../../src/storage/netlify-blob/netlify-blob-storage";
+import PocketBaseStorage from "../../src/storage/pocketbase/pocketbase-storage";
 import { BaseStorage } from "../../src/storage/storage";
 import SupabaseStorage from "../../src/storage/supabase/supabase-storage";
 import type { BaseStorageOptions } from "../../src/storage/types";
@@ -147,6 +151,31 @@ describe("relative path segments in names", () => {
             await expect(storage.move("users/7/a.png", destination)).rejects.toThrow(refusal);
             expect(requests).toStrictEqual([]);
         });
+    });
+
+    // A signed URL for `../other/x` would give access to another folder, on Azure even to another container.
+    it.each([
+        ["azure", AzureStorage, ["getReadUrl", "getUploadUrl"]],
+        ["bun-s3", BunS3Storage, ["getReadUrl", "getUploadUrl"]],
+        ["bunny", BunnyStorage, ["getReadUrl"]],
+        ["cloudinary", CloudinaryStorage, ["getReadUrl"]],
+        ["dropbox", DropboxStorage, ["getReadUrl"]],
+        ["fast-s3", FastS3Storage, ["getReadUrl", "getUploadUrl"]],
+        ["firebase", FirebaseStorage, ["getReadUrl", "getUploadUrl"]],
+        ["pocketbase", PocketBaseStorage, ["getReadUrl"]],
+        ["s3", S3Storage, ["getReadUrl", "getUploadUrl"]],
+        ["supabase", SupabaseStorage, ["getReadUrl", "getUploadUrl"]],
+    ] as [string, { prototype: BaseStorage }, ("getReadUrl" | "getUploadUrl")[]][])("should not build a URL that leaves the folder on %s", async (_, Storage, methods) => {
+        expect.hasAssertions();
+
+        // Without a constructor call there is no client, so the key has to be refused before anything uses one.
+        const storage = Object.create(Storage.prototype) as BaseStorage;
+
+        for (const method of methods) {
+            for (const key of ["../other/x", "users/7/../8/x", "users/7/%2e%2e/8/x", "users/7/.."]) {
+                await expect(storage[method](key)).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+            }
+        }
     });
 
     it("should refuse a Netlify destination that has no valid record before the blob is written", async () => {

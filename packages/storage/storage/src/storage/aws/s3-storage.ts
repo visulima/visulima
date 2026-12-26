@@ -143,6 +143,8 @@ class S3Storage extends S3BaseStorage {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertStaysInFolder(key);
+
         const command = new GetObjectCommand({
             Bucket: this.bucket,
             Key: key,
@@ -154,6 +156,7 @@ class S3Storage extends S3BaseStorage {
     }
 
     public override async getUploadUrl(key: string, options?: { contentLength?: number; contentType?: string; expiresIn?: number }): Promise<string> {
+        this.assertStaysInFolder(key);
         this.assertNotMetaKey(key);
 
         const command = new PutObjectCommand({

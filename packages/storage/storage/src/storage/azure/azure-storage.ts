@@ -747,6 +747,8 @@ class AzureStorage extends BaseStorage {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertStaysInFolder(key);
+
         const blobClient = this.containerClient.getBlobClient(this.getFullPath(key));
 
         if (this.signer) {
@@ -795,6 +797,8 @@ class AzureStorage extends BaseStorage {
      * unenforceable `contentType`/`contentLength` override is supplied.
      */
     public override async getUploadUrl(key: string, options?: { contentLength?: number; contentType?: string; expiresIn?: number }): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (options?.contentType !== undefined || options?.contentLength !== undefined) {
             return throwErrorCode(
                 ERRORS.BAD_REQUEST,
