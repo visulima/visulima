@@ -111,6 +111,23 @@ redact("https://api.example.com/v1?access_token=abc&page=2", ["access_token"]);
 // "https://api.example.com/v1?access_token=<ACCESS_TOKEN>&page=2"
 ```
 
+The `message` and the `stack` of an `Error` are filtered like any other string. Lines of a stack that hold only a
+code location, such as `    at login (/app/auth.js:10:5)`, stay as they are:
+
+```typescript
+import { redact, standardRules } from "@visulima/redact";
+
+redact(new Error("login failed, card 4111111111111111"), standardRules).message;
+// "login failed, card <CREDITCARD>"
+```
+
+The value of a URL parameter goes on to the next `&`, `#`, space or parameter. The pattern rules also apply to
+parameters whose name matches no rule. A censor function of a rule for the parameter's name gets the whole value, one of a
+pattern rule only the text that matched.
+
+A JSON string with an object or array that cannot be filtered, because it is nested too deeply or a censor function
+throws, becomes `<REDACTED>`.
+
 Inputs are never mutated, so frozen and sealed objects are safe, and circular references are
 preserved in the copy rather than throwing.
 
@@ -318,6 +335,19 @@ class UserRepository {
     }
 }
 ```
+
+## Changed After 5.0.0 (security fix)
+
+Up to 5.0.0, some values that the rules match stayed readable. Logs written before the upgrade still contain them.
+
+- **Errors:** rules for the key `message`, and all pattern rules, now apply to the message and the stack. A rule for the key `stack` still masks or removes the whole stack.
+- **URLs:** a censor function of a rule for a parameter's name gets the whole value. One that keeps the last four characters can therefore show other characters than before.
+- **Overlapping matches:** the first mask covers both. Several card numbers in a row become one mask.
+- **Access logs:** a number in a URL and a number right behind it can be masked together as one card number, such as an id and the status code.
+- **JSON strings** with an object or array that cannot be filtered become `<REDACTED>`. Before, the original string came back.
+
+Two limits remain. A secret inside a stack line that has the full shape of a code location stays readable. An object that
+is referenced from several places is filtered once, with the rules that apply at the first place.
 
 ## Next Steps
 
