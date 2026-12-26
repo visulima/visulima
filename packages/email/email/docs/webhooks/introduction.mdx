@@ -162,11 +162,19 @@ if (result.valid && message.TopicArn === "arn:aws:sns:us-east-1:123456789012:ses
 }
 ```
 
-Injecting a resolver (e.g. for tests or caching):
+Injecting a resolver (e.g. for tests or caching). It replaces the default fetcher together with its URL check, so check the URL yourself. Otherwise anyone can point the message at a certificate of their own and sign it:
 
 ```typescript
+import { isValidSigningCertUrl, verifySnsMessage } from "@visulima/email/webhooks";
+
 const result = await verifySnsMessage(message, {
-    certificateResolver: (url) => certificateCache.get(url) ?? fetchPem(url),
+    certificateResolver: (url) => {
+        if (!isValidSigningCertUrl(url)) {
+            throw new Error("Not an SNS signing certificate URL");
+        }
+
+        return certificateCache.get(url) ?? fetchPem(url);
+    },
 });
 ```
 
