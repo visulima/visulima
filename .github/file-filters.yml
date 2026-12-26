@@ -22,6 +22,7 @@ packages:
     - "**/tsconfig*.json"
     - "pnpm-lock.yaml"
     - "package.json"
+    - "nx.json"
     - "packages/**"
     - ".github/file-filters.yml"
     - ".github/workflows/test.yml"
