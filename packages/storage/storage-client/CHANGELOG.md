@@ -1,3 +1,17 @@
+## @visulima/storage-client [1.0.10](https://github.com/visulima/visulima/compare/@visulima/storage-client@1.0.9...@visulima/storage-client@1.0.10) (2026-12-26)
+
+### Bug Fixes
+
+* **storage-client:** keep requests on the endpoint ([#1060](https://github.com/visulima/visulima/issues/1060)) ([75d85f6](https://github.com/visulima/visulima/commit/75d85f6acacac35b86ed1b19d8dc68bebd51a0aa))
+
+### Miscellaneous Chores
+
+* **deps:** keep safe-stable-stringify on 2.x ([#1048](https://github.com/visulima/visulima/issues/1048)) ([6172ebf](https://github.com/visulima/visulima/commit/6172ebf585323fcb884aa3c3458681ea1b372444))
+* **deps:** patch node-forge, nitro and svelte ([#1032](https://github.com/visulima/visulima/issues/1032)) ([77d19bd](https://github.com/visulima/visulima/commit/77d19bd8b2c9a14efd7da28f29c0b84b582a092b))
+* **deps:** update all dependencies and clear audit findings ([#1042](https://github.com/visulima/visulima/issues/1042)) ([3ae300c](https://github.com/visulima/visulima/commit/3ae300cc200bd8b57a9f4739ec0110347f42daa7))
+* remove apps/web, Rust toolchain and taze ([91f36a5](https://github.com/visulima/visulima/commit/91f36a53703b91d4d5aa6c81e3a87f1e31702ae5))
+* **storage:** port svelte example to kit 3 ([125d358](https://github.com/visulima/visulima/commit/125d358e1990a08848b56c0924f0d073e740d17f))
+
 ## @visulima/storage-client [1.0.9](https://github.com/visulima/visulima/compare/@visulima/storage-client@1.0.8...@visulima/storage-client@1.0.9) (2026-10-07)
 
 ### Bug Fixes
