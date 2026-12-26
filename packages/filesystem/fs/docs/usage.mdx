@@ -54,6 +54,18 @@ await writeJson("compact.json", data, { spaces: 0 });
 await writeJson("deeply/nested/path/file.json", data);
 ```
 
+### Permissions of Rewritten Files
+
+`writeFile`, `writeJson` and their sync variants replace a file in one step. The new file keeps the permission bits of the old one, and its owner and group as far as the process may set them. A file with mode `0600` stays private, and a script stays executable. The setuid, setgid and sticky bits are not carried over.
+
+Pass `mode` to set the permissions yourself:
+
+```typescript
+import { writeFile } from "@visulima/fs";
+
+await writeFile("credentials.json", token, { mode: 0o600 });
+```
+
 ## YAML Operations
 
 Requires `yaml` peer dependency:
