@@ -1,3 +1,9 @@
+## @visulima/fs [7.0.5](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.4...@visulima/fs@7.0.5) (2026-12-26)
+
+### Bug Fixes
+
+* **fs:** keep backslashes in POSIX file names ([#1055](https://github.com/visulima/visulima/issues/1055)) ([8e37623](https://github.com/visulima/visulima/commit/8e37623864b957a7192768609e65e581b98cd8ac))
+
 ## @visulima/fs [7.0.4](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.3...@visulima/fs@7.0.4) (2026-12-26)
 
 ### Miscellaneous Chores
