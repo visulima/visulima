@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createInboundRouter } from "../src/inbound/router";
 import type { InboundMessage } from "../src/inbound/types";
@@ -363,6 +363,18 @@ describe(createTwilioReceiver, () => {
         expect(received?.from.id).toBe("+15555550100");
         expect(response.headers.get("content-type")).toContain("text/xml");
         await expect(response.text()).resolves.toContain("<Message>got it</Message>");
+    });
+
+    it("does not pass on a message with a parameter added in front of the signed ones", async () => {
+        expect.assertions(2);
+
+        const onMessage = vi.fn<() => undefined>();
+        const channel = createTwilioReceiver({ authToken, onMessage });
+        const signed = await signedRequest({ Body: "hello", From: "+15555550100", MessageSid: "SM1", To: "+15555550111" });
+        const response = await channel.handle(new Request(url, { body: `From=%2B15555559999&Body=forged&${await signed.text()}`, headers: signed.headers, method: "POST" }));
+
+        expect(response.status).toBe(401);
+        expect(onMessage).not.toHaveBeenCalled();
     });
 
     it("drops XML-illegal control characters from the reply", async () => {

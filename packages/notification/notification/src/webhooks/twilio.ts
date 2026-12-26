@@ -23,18 +23,36 @@ const STATUS_MAP: Record<string, NotificationEventType> = {
 /**
  * Builds the Twilio signature base string: the request URL with each form parameter
  * appended in Unicode code-unit key order as `key + value` (no separators), matching
- * Twilio's reference implementations (a plain `sort()`, not locale collation).
+ * Twilio's reference implementations (a plain `sort()`, not locale collation). Every value of a
+ * repeated parameter counts, each different one once, also in sorted order. Otherwise someone could
+ * put a value of their own next to a signed one, and code that reads the other one would trust it.
  * @param url The full request URL Twilio signed (scheme, host, path and query).
  * @param parameters The decoded form body parameters.
  * @returns The string Twilio computes the HMAC over.
  */
-const buildSignatureBase = (url: string, parameters: Record<string, string>): string => {
+const buildSignatureBase = (url: string, parameters: URLSearchParams): string => {
+    // Collected in one pass: the body is not verified yet, and `getAll` for each key would take quadratic time.
+    const values = new Map<string, Set<string>>();
+
+    for (const [key, value] of parameters) {
+        const known = values.get(key);
+
+        if (known) {
+            known.add(value);
+        } else {
+            values.set(key, new Set([value]));
+        }
+    }
+
     // eslint-disable-next-line sonarjs/no-alphabetical-sort -- Twilio signs parameters in Unicode code-unit order; localeCompare would break signature verification
-    const keys = Object.keys(parameters).toSorted();
+    const keys = [...values.keys()].toSorted();
     let base = url;
 
     for (const key of keys) {
-        base += `${key}${parameters[key] ?? ""}`;
+        // eslint-disable-next-line sonarjs/no-alphabetical-sort -- see above
+        for (const value of [...values.get(key) ?? []].toSorted()) {
+            base += `${key}${value}`;
+        }
     }
 
     return base;
@@ -104,8 +122,7 @@ export const twilioWebhook: WebhookVerifier = {
             return false;
         }
 
-        const parameters = parseForm(payload);
-        const base = buildSignatureBase(url, parameters);
+        const base = buildSignatureBase(url, new URLSearchParams(payload));
         const expected = await hmacBase64(secret, base, "SHA-1");
 
         return timingSafeEqual(expected, provided);

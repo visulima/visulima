@@ -89,6 +89,42 @@ describe("twilioWebhook", () => {
 
         await expect(twilioWebhook.verify(body, headers, secret)).resolves.toBe(true);
     });
+
+    it("rejects a value that was added to a signed parameter", async () => {
+        expect.assertions(4);
+
+        const secret = "twilio-auth-token";
+        const url = "https://example.com/webhooks/twilio";
+        const body = "Body=hello&From=%2B15555550100";
+        const signature = toBase64(await sign(secret, `${url}BodyhelloFrom+15555550100`, "SHA-1"));
+        const headers = { "X-Twilio-Signature": signature, "x-twilio-signature-url": url };
+
+        await expect(twilioWebhook.verify(body, headers, secret)).resolves.toBe(true);
+        await expect(twilioWebhook.verify(`Body=forged&${body}`, headers, secret)).resolves.toBe(false);
+        await expect(twilioWebhook.verify(`${body}&Body=forged`, headers, secret)).resolves.toBe(false);
+        await expect(twilioWebhook.verify(`${body}&__proto__=forged`, headers, secret)).resolves.toBe(false);
+    });
+
+    it("accepts a repeated parameter that Twilio signed", async () => {
+        expect.assertions(1);
+
+        const secret = "twilio-auth-token";
+        const url = "https://example.com/webhooks/twilio";
+        // Twilio signs each different value once, in sorted order.
+        const signature = toBase64(await sign(secret, `${url}Tag1Tag2`, "SHA-1"));
+
+        await expect(twilioWebhook.verify("Tag=2&Tag=1&Tag=2", { "X-Twilio-Signature": signature, "x-twilio-signature-url": url }, secret)).resolves.toBe(true);
+    });
+
+    it("stays linear for a body of many parameters", async () => {
+        expect.assertions(2);
+
+        const body = Array.from({ length: 100_000 }, (_, index) => `p${String(index)}=`).join("&");
+        const start = performance.now();
+
+        await expect(twilioWebhook.verify(body, { "X-Twilio-Signature": "x", "x-twilio-signature-url": "https://example.com" }, "secret")).resolves.toBe(false);
+        expect(performance.now() - start).toBeLessThan(2000);
+    });
 });
 
 describe("standardWebhook", () => {
