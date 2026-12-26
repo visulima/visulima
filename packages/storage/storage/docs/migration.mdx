@@ -5,6 +5,38 @@ description: "Upgrade notes for @visulima/storage, including the security fix th
 
 # Migration Guide
 
+## Upgrading past 3.2.0: names of metadata records (security fix)
+
+The disk, GCS and Azure adapters keep the record of upload `<id>` at `<id>.META`, by default next to the files. An upload stored under such a name replaced the record, and on disk and GCS its bytes then decided which file a read or delete of `<id>` reached.
+
+- **These names are refused** with `INVALID_FILE_NAME` when an upload is created, written, copied or moved, as the S3 adapters already did. With the records in another place (`metaStorageConfig`, `metaStorage`) they stay ordinary names.
+- **Files stored under such a name earlier** can still be read, moved and deleted.
+- **`DiskStorage` no longer deletes, replaces or moves a directory** that a record names.
+
+### Check for records uploaded before the upgrade
+
+The upgrade does not repair a record that a client replaced earlier: one that names another file still reads or deletes that file. If clients can choose keys or file names, look for records that do not name their own file. Compare with the record's path, not with the `id` inside it, which the client could choose too:
+
+```js
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const directory = "./uploads";
+
+for (const path of await readdir(directory, { recursive: true })) {
+    if (path.endsWith(".META")) {
+        const id = path.slice(0, -".META".length).replaceAll("\\", "/");
+        const { name } = JSON.parse(await readFile(join(directory, path), "utf8"));
+
+        if (name !== id) {
+            console.log(`${path} names ${name}`);
+        }
+    }
+}
+```
+
+With a custom `filename`, compare `name` with the name that option gives instead of with `id`.
+
 ## Empty files are valid uploads
 
 A 0-byte file is now stored on every handler and adapter instead of being refused or left without an object:
