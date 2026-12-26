@@ -1,3 +1,9 @@
+## @visulima/email [4.2.7](https://github.com/visulima/visulima/compare/@visulima/email@4.2.6...@visulima/email@4.2.7) (2026-12-26)
+
+### Bug Fixes
+
+* **email:** do not log in without encryption ([#1067](https://github.com/visulima/visulima/issues/1067)) ([278be08](https://github.com/visulima/visulima/commit/278be08d880ca82600ee47f86033696d5d74a16d))
+
 ## @visulima/email [4.2.6](https://github.com/visulima/visulima/compare/@visulima/email@4.2.5...@visulima/email@4.2.6) (2026-12-26)
 
 ### Bug Fixes
