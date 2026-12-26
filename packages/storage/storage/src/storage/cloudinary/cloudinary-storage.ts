@@ -227,7 +227,7 @@ class CloudinaryStorage extends BaseStorage<CloudinaryFile> {
 
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<CloudinaryFile> {
         return this.instrumentOperation("delete", async () => {
-            const file = await this.findMeta(id);
+            const file = await this.findMetaOrSafeId(id);
 
             const key = file?.path ?? file?.name ?? id;
 
@@ -259,7 +259,7 @@ class CloudinaryStorage extends BaseStorage<CloudinaryFile> {
 
     public override async exists({ id }: FileQuery, options?: OperationOptions): Promise<boolean> {
         return this.instrumentOperation("exists", async () => {
-            const meta = await this.findMeta(id);
+            const meta = await this.findMetaOrSafeId(id);
 
             return (await this.statObject(meta?.path ?? id, options)) !== undefined;
         });
@@ -294,7 +294,7 @@ class CloudinaryStorage extends BaseStorage<CloudinaryFile> {
     public async get({ id }: FileQuery, options?: OperationOptions): Promise<FileReturn> {
         return this.instrumentOperation("get", async () => {
             let key = id;
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
 
             if (stored) {
                 await this.checkIfExpired(stored);
@@ -340,7 +340,7 @@ class CloudinaryStorage extends BaseStorage<CloudinaryFile> {
         return this.instrumentOperation("copy", async () => {
             this.assertStaysInFolder(destination);
 
-            const meta = await this.findMeta(name);
+            const meta = await this.findMetaOrSafeId(name);
             const source = meta?.path ?? name;
 
             const sourceUrl = await this.getReadUrl(source);
@@ -372,7 +372,13 @@ class CloudinaryStorage extends BaseStorage<CloudinaryFile> {
         return this.instrumentOperation("move", async () => {
             this.assertStaysInFolder(destination);
 
-            const meta = await this.findMeta(name);
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
+            const meta = await this.findMetaOrSafeId(name);
             const source = meta?.path ?? name;
 
             await this.runOperation(options, () =>

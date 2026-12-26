@@ -586,6 +586,12 @@ export abstract class S3BaseStorage<TFile extends S3CompatibleFile = S3Compatibl
         return this.instrumentOperation("move", async () => {
             S3BaseStorage.assertSafeId(destination);
 
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const { file, tracked } = await this.findUpload(name, options);
             const moved = await this.copyObject(file, destination, options);
             const s3Api = this.getS3Api();

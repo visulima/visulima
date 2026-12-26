@@ -10,6 +10,7 @@ import { DEFAULT_LOOKUP, TypeIs } from "type-is";
 import NoOpMetrics from "../metrics/no-op-metrics";
 import type { Cache } from "../utils/cache";
 import { NoOpCache } from "../utils/cache";
+import canBeSameName from "../utils/can-be-same-name";
 import { isFreshChunkedRecord, mergeChunkedProgress, withRecordedChunks } from "../utils/chunked-upload";
 import { isSingleMediaType } from "../utils/content-type";
 // @ts-expect-error - UploadError is used for type checking in error handling
@@ -888,6 +889,45 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
     }
 
     /**
+     * {@link BaseStorage.findMeta} for an ID that is the stored name itself when it has no metadata.
+     * @param id File ID of the upload.
+     * @returns The metadata, or `undefined` when there is none.
+     * @throws {UploadError} INVALID_FILE_NAME when an ID without metadata leaves its folder
+     */
+    protected async findMetaOrSafeId(id: string): Promise<TFile | undefined> {
+        const meta = await this.findMeta(id);
+
+        if (meta === undefined) {
+            this.assertStaysInFolder(id);
+        }
+
+        return meta;
+    }
+
+    /**
+     * The upload when a `move` has nothing to do because `destination` is its own ID. Called before a
+     * `move` changes anything: one that copies an object onto itself would then delete the only copy.
+     * @param name Source file name/ID of the move.
+     * @param destination Destination of the move.
+     * @returns The upload, or `undefined` when there is something to move.
+     * @throws {UploadError} INVALID_FILE_NAME when `destination` can be another spelling of the ID or the
+     * stored name, FILE_NOT_FOUND when it is the ID of an upload without metadata
+     */
+    protected async findUnmoved(name: string, destination: string): Promise<TFile | undefined> {
+        if (name === destination) {
+            return this.getMeta(name);
+        }
+
+        const meta = await this.findMeta(name);
+
+        if (canBeSameName(name, destination) || canBeSameName(meta?.name ?? name, destination)) {
+            throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${destination}" can be the same file as "${name}"`);
+        }
+
+        return undefined;
+    }
+
+    /**
      * The unfinished upload a `create` under `id` resumes. A completed one is not resumed: the
      * create starts a fresh upload that replaces it, so re-uploading a key stores the new content.
      * @param id File ID of the upload.
@@ -907,11 +947,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
      * @throws {UploadError} INVALID_FILE_NAME when an ID without metadata leaves its folder
      */
     protected async storedName(id: string): Promise<string> {
-        const meta = await this.findMeta(id);
-
-        if (meta === undefined) {
-            this.assertStaysInFolder(id);
-        }
+        const meta = await this.findMetaOrSafeId(id);
 
         return meta?.name ?? id;
     }
@@ -923,11 +959,9 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
      * @throws {UploadError} If the upload has expired (ERRORS.GONE), or an ID without metadata leaves its folder (INVALID_FILE_NAME).
      */
     protected async readableName(id: string): Promise<string> {
-        const meta = await this.findMeta(id);
+        const meta = await this.findMetaOrSafeId(id);
 
-        if (meta === undefined) {
-            this.assertStaysInFolder(id);
-        } else {
+        if (meta !== undefined) {
             await this.checkIfExpired(meta);
         }
 

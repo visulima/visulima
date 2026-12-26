@@ -551,6 +551,12 @@ class GoogleDriveStorage extends BaseStorage<GoogleDriveFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<GoogleDriveFile> {
         return this.instrumentOperation("move", async () => {
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const file = await this.copy(name, destination, options);
 
             await this.delete({ id: name }, options);

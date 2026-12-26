@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs";
 
+import canBeSameName from "../../utils/can-be-same-name";
 import { detectFileTypeFromBuffer } from "../../utils/detect-file-type";
 // @ts-expect-error - UploadError is used for type checking in error handling
 import type { UploadError } from "../../utils/errors";
@@ -14,6 +15,9 @@ import type { FileInit, FilePart, FileQuery, FileReturn } from "../utils/file";
 import { getFileStatus, hasContent, partMatch, updateMetadata, updateSize } from "../utils/file";
 import NetlifyBlobFile from "./netlify-blob-file";
 import type { NetlifyBlobStorageOptions } from "./types";
+
+/** The part of a key that reaches the server: the SDK puts it into a URL as it is, and the path ends at `#` or `?`. */
+const toRequestKey = (key: string): string => key.replace(/[?#].*$/su, "");
 
 /**
  * Netlify Blob storage based backend.
@@ -260,7 +264,7 @@ class NetlifyBlobStorage extends BaseStorage<NetlifyBlobFile> {
      */
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<NetlifyBlobFile> {
         return this.instrumentOperation("delete", async () => {
-            const meta = await this.findMeta(id);
+            const meta = await this.findMetaOrSafeId(id);
             // Without metadata, the blob is looked up by the ID as its key.
             const file = meta ?? (await this.findStoredObject(id, options));
 
@@ -485,6 +489,18 @@ class NetlifyBlobStorage extends BaseStorage<NetlifyBlobFile> {
      */
     public async move(name: string, destination: string, options?: OperationOptions): Promise<NetlifyBlobFile> {
         return this.instrumentOperation("move", async () => {
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
+            const { pathname = name } = (await this.findMeta(name)) ?? {};
+
+            if (canBeSameName(toRequestKey(pathname), toRequestKey(destination))) {
+                throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${destination}" can be the same file as "${name}"`);
+            }
+
             const copiedFile = await this.copy(name, destination, options);
 
             await this.delete({ id: name }, options);

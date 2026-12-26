@@ -202,7 +202,7 @@ class BunS3Storage extends BaseStorage<BunS3File> {
 
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<BunS3File> {
         return this.instrumentOperation("delete", async () => {
-            const file = await this.findMeta(id);
+            const file = await this.findMetaOrSafeId(id);
 
             const key = file?.bunS3Key ?? toKey(file?.name ?? id);
 
@@ -255,7 +255,7 @@ class BunS3Storage extends BaseStorage<BunS3File> {
 
     public async get({ id }: FileQuery, options?: OperationOptions): Promise<FileReturn> {
         return this.instrumentOperation("get", async () => {
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
 
             if (stored) {
                 await this.checkIfExpired(stored);
@@ -301,7 +301,7 @@ class BunS3Storage extends BaseStorage<BunS3File> {
         options?: OperationOptions,
     ): Promise<{ headers?: Record<string, string>; size?: number; stream: Readable }> {
         return this.instrumentOperation("getStream", async () => {
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
 
             if (stored) {
                 await this.checkIfExpired(stored);
@@ -371,6 +371,12 @@ class BunS3Storage extends BaseStorage<BunS3File> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<BunS3File> {
         return this.instrumentOperation("move", async () => {
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const file = await this.copy(name, destination, options);
 
             await this.delete({ id: name }, options);

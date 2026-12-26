@@ -272,7 +272,7 @@ class VercelBlobStorage extends BaseStorage<VercelBlobFile> {
      */
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<VercelBlobFile> {
         return this.instrumentOperation("delete", async () => {
-            const meta = await this.findMeta(id);
+            const meta = await this.findMetaOrSafeId(id);
             // Without metadata, the blob is looked up by the ID as its pathname.
             const file = meta ?? (await this.findStoredObject(id, options));
 
@@ -426,6 +426,12 @@ class VercelBlobStorage extends BaseStorage<VercelBlobFile> {
      */
     public async move(name: string, destination: string, options?: OperationOptions): Promise<VercelBlobFile> {
         return this.instrumentOperation("move", async () => {
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const copiedFile = await this.copy(name, destination, options);
 
             await this.delete({ id: name }, options);

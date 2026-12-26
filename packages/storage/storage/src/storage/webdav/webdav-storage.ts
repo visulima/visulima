@@ -448,6 +448,12 @@ class WebdavStorage extends BaseStorage<WebdavFile> {
         return this.instrumentOperation("move", async () => {
             BaseStorage.assertSafeId(destination);
 
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const sourceFile = await this.getMeta(name);
             const sourcePath = sourceFile.path ?? this.keyToPath(sourceFile.name || name);
             const targetPath = this.keyToPath(destination);
@@ -670,8 +676,10 @@ class WebdavStorage extends BaseStorage<WebdavFile> {
 
         // Not `propfind()`: it leaves out entries whose href a proxy did not rewrite.
         const xml = await response.text();
+        // A type under another status is one the server did not tell, such as a 403.
+        const found = [...xml.matchAll(PROPSTAT)].filter(([propstat]) => isSuccess(statusCodeOf(elementText(propstat, "status")) ?? 200)).join("");
 
-        if (!/<(?:[\w.-]+:)?resourcetype\b/iu.test(xml) || /<(?:[\w.-]+:)?collection\b/iu.test(xml)) {
+        if (!/<(?:[\w.-]+:)?resourcetype\b/iu.test(found) || /<(?:[\w.-]+:)?collection\b/iu.test(xml)) {
             throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${path}" is a folder, or the server does not tell`);
         }
 

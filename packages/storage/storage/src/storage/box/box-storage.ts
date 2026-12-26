@@ -512,6 +512,12 @@ class BoxStorage extends BaseStorage<BoxFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<BoxFile> {
         return this.instrumentOperation("move", async () => {
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             await this.authHandle.ensureReady();
 
             const sourceId = await this.resolveFileId(name, options);

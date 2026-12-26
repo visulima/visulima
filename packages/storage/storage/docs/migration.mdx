@@ -5,6 +5,15 @@ description: "Upgrade notes for @visulima/storage, including the security fix th
 
 # Migration Guide
 
+## Upgrading past 3.2.2: copy, move and dropped uploads (security fix)
+
+- **`copy` and `move` on WebDAV no longer replace a folder.** The server deleted the folder with all its files. Such a destination, and an empty one, is refused with `INVALID_FILE_NAME`. Overwriting a file takes three requests instead of one.
+- **A `move` onto itself keeps the file.** Called directly on an adapter, it copied the file and then deleted it. It does nothing now and returns the upload.
+- **A `move` to a name that can be the same file is refused** with `INVALID_FILE_NAME`: another spelling, such as `/a` or `./a` for `a`, `a%20b` for `a b`, a space at the end or another Unicode form of the same letters, and the stored name of an upload with a custom `filename`. On Netlify also `a#x` for `a`, because the SDK sends both to the same URL. With some providers these are one file, which the move then deleted. If yours keeps them apart, use `copy` and `delete`.
+- **An ID without upload metadata is checked on every adapter that uses it as a name**, before `get`, `delete`, `copy` or `move`. One that leaves its folder, such as `../other/x`, is refused with `INVALID_FILE_NAME`. On Cloudinary, Firebase, PocketBase and Supabase, `exists` throws for it as well.
+- **`move` on Firebase takes the destination literally.** `gs://other/x` used to be a name in another bucket.
+- **A client that drops an upload to a fetch handler** no longer ends the Node process, and a download that fails no longer leaves its file open.
+
 ## Upgrading past 3.2.1: relative segments and served types (security fix)
 
 ### Names stay in their folder

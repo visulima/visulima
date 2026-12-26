@@ -334,9 +334,9 @@ describe("webdav storage against an in-memory WebDAV server", () => {
     });
 
     describe("when something is at the destination of a copy or move", () => {
-        const answer = (type: string) => (): Response =>
+        const answer = (type: string, status = "200 OK") => (): Response =>
             new Response(
-                `<D:multistatus xmlns:D="DAV:"><D:response><D:href>/behind/a/proxy</D:href><D:propstat><D:prop>${type}</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>`,
+                `<D:multistatus xmlns:D="DAV:"><D:response><D:href>/behind/a/proxy</D:href><D:propstat><D:prop>${type}</D:prop><D:status>HTTP/1.1 ${status}</D:status></D:propstat></D:response></D:multistatus>`,
                 { status: 207 },
             );
 
@@ -360,6 +360,7 @@ describe("webdav storage against an in-memory WebDAV server", () => {
         it.each([
             ["a folder with an href of another path", answer("<D:resourcetype><D:collection/></D:resourcetype>"), ERRORS.INVALID_FILE_NAME],
             ["an answer that does not tell the type", answer(""), ERRORS.INVALID_FILE_NAME],
+            ["an answer that the type may not be read", answer("<D:resourcetype/>", "403 Forbidden"), ERRORS.INVALID_FILE_NAME],
             ["an answer that says there is nothing", () => new Response(null, { status: 404 }), ERRORS.PRECONDITION_FAILED],
         ])("should keep it: %s", async (_, propfind, code) => {
             expect.assertions(3);

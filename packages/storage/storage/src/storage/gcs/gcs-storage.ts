@@ -445,6 +445,17 @@ class GCStorage extends BaseStorage<GCSFile> {
      */
     public async move(name: string, destination: string, options?: OperationOptions): Promise<GCSFile> {
         return this.instrumentOperation("move", async () => {
+            // `copy` reads `/<bucket>/<name>` as a name in that bucket, which can be the own one.
+            const ownBucket = `/${this.bucket}/`;
+
+            if (!destination.startsWith("/") || destination.startsWith(ownBucket)) {
+                const unmoved = await this.findUnmoved(name, destination.startsWith("/") ? destination.slice(ownBucket.length) : destination);
+
+                if (unmoved) {
+                    return unmoved;
+                }
+            }
+
             const url = this.objectUrl(await this.storedName(name));
             const copiedFile = await this.copy(name, destination, options);
 

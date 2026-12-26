@@ -236,7 +236,7 @@ class PocketBaseStorage extends BaseStorage<PocketBaseFile> {
 
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<PocketBaseFile> {
         return this.instrumentOperation("delete", async () => {
-            const file = await this.findMeta(id);
+            const file = await this.findMetaOrSafeId(id);
 
             const key = file?.path ?? file?.name ?? id;
 
@@ -273,7 +273,7 @@ class PocketBaseStorage extends BaseStorage<PocketBaseFile> {
 
     public override async exists({ id }: FileQuery, options?: OperationOptions): Promise<boolean> {
         return this.instrumentOperation("exists", async () => {
-            const meta = await this.findMeta(id);
+            const meta = await this.findMetaOrSafeId(id);
             const key = meta?.path ?? id;
 
             await this.ensureAuth();
@@ -328,7 +328,7 @@ class PocketBaseStorage extends BaseStorage<PocketBaseFile> {
     public async get({ id }: FileQuery, options?: OperationOptions): Promise<FileReturn> {
         return this.instrumentOperation("get", async () => {
             // No metadata — treat `id` as a logical key.
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
 
             // Outside the lookup: an expired upload must answer GONE, not fall back to its record.
             if (stored) {
@@ -367,7 +367,9 @@ class PocketBaseStorage extends BaseStorage<PocketBaseFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<PocketBaseFile> {
         return this.instrumentOperation("copy", async () => {
-            const meta = await this.findMeta(name);
+            this.assertStaysInFolder(destination);
+
+            const meta = await this.findMetaOrSafeId(name);
             const source = meta?.path ?? name;
 
             await this.ensureAuth();
@@ -404,6 +406,14 @@ class PocketBaseStorage extends BaseStorage<PocketBaseFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<PocketBaseFile> {
         return this.instrumentOperation("move", async () => {
+            this.assertStaysInFolder(destination);
+
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const file = await this.copy(name, destination, options);
             const meta = await this.findMeta(name);
             const source = meta?.path ?? name;

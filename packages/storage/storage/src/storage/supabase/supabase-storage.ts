@@ -242,7 +242,7 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
 
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<SupabaseFile> {
         return this.instrumentOperation("delete", async () => {
-            const file = await this.findMeta(id);
+            const file = await this.findMetaOrSafeId(id);
 
             const path = file?.path ?? file?.name ?? id;
 
@@ -274,7 +274,7 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
 
     public override async exists({ id }: FileQuery, options?: OperationOptions): Promise<boolean> {
         return this.instrumentOperation("exists", async () => {
-            const meta = await this.findMeta(id);
+            const meta = await this.findMetaOrSafeId(id);
             const path = meta?.path ?? id;
 
             try {
@@ -313,7 +313,7 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
     public async get({ id }: FileQuery, options?: OperationOptions): Promise<FileReturn> {
         return this.instrumentOperation("get", async () => {
             let path = id;
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
 
             if (stored) {
                 await this.checkIfExpired(stored);
@@ -351,7 +351,7 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
         return this.instrumentOperation("copy", async () => {
             this.assertStaysInFolder(destination);
 
-            const meta = await this.findMeta(name);
+            const meta = await this.findMetaOrSafeId(name);
             const source = meta?.path ?? name;
             const target = destination;
 
@@ -380,7 +380,13 @@ class SupabaseStorage extends BaseStorage<SupabaseFile> {
         return this.instrumentOperation("move", async () => {
             this.assertStaysInFolder(destination);
 
-            const meta = await this.findMeta(name);
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
+            const meta = await this.findMetaOrSafeId(name);
             const source = meta?.path ?? name;
 
             const { error } = await this.runOperation(options, () => this.storageClient.from(this.bucket).move(source, destination));
