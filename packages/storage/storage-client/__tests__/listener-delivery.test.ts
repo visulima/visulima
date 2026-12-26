@@ -179,10 +179,11 @@ const frameworks: [string, Mount, Hooks][] = [
     ],
 ];
 
-const endpoint = "https://api.example.com/listener-upload";
 const createFile = (): File => new File(["test content"], "test.jpg");
 
-describe.each(frameworks)("%s listener hooks", (_name, mount, hooks) => {
+describe.each(frameworks)("%s listener hooks", (name, mount, hooks) => {
+    // Listeners observe every upload to their endpoint, so a shared one would also deliver the last events of the previous framework.
+    const endpoint = `https://api.example.com/${name}/listener-upload`;
     const originalXHR = globalThis.XMLHttpRequest;
 
     beforeEach(() => {
