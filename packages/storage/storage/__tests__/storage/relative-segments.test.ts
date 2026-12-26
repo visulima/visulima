@@ -19,10 +19,12 @@ import GCStorage from "../../src/storage/gcs/gcs-storage";
 import DiskStorage from "../../src/storage/local/disk-storage";
 import MemoryMetaStorage from "../../src/storage/memory/memory-meta-storage";
 import NetlifyBlobStorage from "../../src/storage/netlify-blob/netlify-blob-storage";
+import OneDriveStorage from "../../src/storage/onedrive/onedrive-storage";
 import PocketBaseStorage from "../../src/storage/pocketbase/pocketbase-storage";
 import { BaseStorage } from "../../src/storage/storage";
 import SupabaseStorage from "../../src/storage/supabase/supabase-storage";
 import type { BaseStorageOptions } from "../../src/storage/types";
+import UploadThingStorage from "../../src/storage/uploadthing/uploadthing-storage";
 import VercelBlobStorage from "../../src/storage/vercel-blob/vercel-blob-storage";
 import WebdavStorage from "../../src/storage/webdav/webdav-storage";
 import { ERRORS } from "../../src/utils/errors";
@@ -153,7 +155,8 @@ describe("relative path segments in names", () => {
         });
     });
 
-    // A signed URL for `../other/x` would give access to another folder, on Azure even to another container.
+    // A signed URL for `../other/x` would give access to another folder, on Azure even to another container,
+    // and one for an empty key to the whole container.
     it.each([
         ["azure", AzureStorage, ["getReadUrl", "getUploadUrl"]],
         ["bun-s3", BunS3Storage, ["getReadUrl", "getUploadUrl"]],
@@ -162,9 +165,11 @@ describe("relative path segments in names", () => {
         ["dropbox", DropboxStorage, ["getReadUrl"]],
         ["fast-s3", FastS3Storage, ["getReadUrl", "getUploadUrl"]],
         ["firebase", FirebaseStorage, ["getReadUrl", "getUploadUrl"]],
+        ["onedrive", OneDriveStorage, ["getReadUrl", "getUploadUrl"]],
         ["pocketbase", PocketBaseStorage, ["getReadUrl"]],
         ["s3", S3Storage, ["getReadUrl", "getUploadUrl"]],
         ["supabase", SupabaseStorage, ["getReadUrl", "getUploadUrl"]],
+        ["uploadthing", UploadThingStorage, ["getReadUrl"]],
     ] as [string, { prototype: BaseStorage }, ("getReadUrl" | "getUploadUrl")[]][])("should not build a URL that leaves the folder on %s", async (_, Storage, methods) => {
         expect.hasAssertions();
 
@@ -172,7 +177,7 @@ describe("relative path segments in names", () => {
         const storage = Object.create(Storage.prototype) as BaseStorage;
 
         for (const method of methods) {
-            for (const key of ["../other/x", "users/7/../8/x", "users/7/%2e%2e/8/x", "users/7/.."]) {
+            for (const key of ["", "/", "../other/x", "users/7/../8/x", "users/7/%2e%2e/8/x", "users/7/.."]) {
                 await expect(storage[method](key)).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
             }
         }

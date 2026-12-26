@@ -171,7 +171,7 @@ describe(OneDriveStorage, () => {
                 accessToken: "tok",
             });
 
-            await expect(storage.getUploadUrl("../../other/file.mp4")).rejects.toThrow(/path segments/);
+            await expect(storage.getUploadUrl("../../other/file.mp4")).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
         });
     });
 

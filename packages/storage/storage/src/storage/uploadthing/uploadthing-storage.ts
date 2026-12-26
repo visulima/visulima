@@ -390,6 +390,8 @@ class UploadThingStorage extends BaseStorage<UploadThingFile> {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (options?.responseContentDisposition !== undefined || options?.responseContentType !== undefined) {
             return throwErrorCode(
                 ERRORS.METHOD_NOT_ALLOWED,
@@ -423,6 +425,8 @@ class UploadThingStorage extends BaseStorage<UploadThingFile> {
     }
 
     private async resolveFetchUrl(key: string, options?: OperationOptions): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (this.acl === "public-read") {
             return `https://${this.appId}.ufs.sh/f/${encodeURIComponent(key)}`;
         }

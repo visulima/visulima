@@ -904,9 +904,14 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
      * from the ID), or the ID itself for an object without metadata.
      * @param id File ID of the upload.
      * @returns The stored name.
+     * @throws {UploadError} INVALID_FILE_NAME when an ID without metadata leaves its folder
      */
     protected async storedName(id: string): Promise<string> {
         const meta = await this.findMeta(id);
+
+        if (meta === undefined) {
+            this.assertStaysInFolder(id);
+        }
 
         return meta?.name ?? id;
     }
@@ -915,12 +920,14 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
      * {@link BaseStorage.storedName} for a read: an expired upload answers GONE instead of being served.
      * @param id File ID of the upload.
      * @returns The stored name.
-     * @throws {UploadError} If the upload has expired (ERRORS.GONE).
+     * @throws {UploadError} If the upload has expired (ERRORS.GONE), or an ID without metadata leaves its folder (INVALID_FILE_NAME).
      */
     protected async readableName(id: string): Promise<string> {
         const meta = await this.findMeta(id);
 
-        if (meta !== undefined) {
+        if (meta === undefined) {
+            this.assertStaysInFolder(id);
+        } else {
             await this.checkIfExpired(meta);
         }
 
