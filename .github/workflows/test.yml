@@ -372,6 +372,13 @@ jobs:
               with:
                   egress-policy: "audit"
 
+            # A filter that file-filters.yml does not define has an empty output, never 'false', and
+            # its jobs are skipped on every run, which would count as passed below.
+            - name: "Check that the path filters exist"
+              if: "needs.files-changed.outputs.packages == '' || needs.files-changed.outputs.tsconfig == '' || needs.files-changed.outputs.codecov == ''"
+              run: |
+                  echo "A path filter that test.yml uses is missing from .github/file-filters.yml." && exit 1
+
             - name: "Check for failures"
               if: "contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')"
               run: |
