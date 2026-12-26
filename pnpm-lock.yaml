@@ -6323,11 +6323,11 @@ importers:
         specifier: catalog:dev
         version: 3.0.0
       '@visulima/fs':
-        specifier: 7.0.4
-        version: 7.0.4(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+        specifier: 7.0.6
+        version: link:../../filesystem/fs
       '@visulima/humanizer':
-        specifier: 4.0.3
-        version: 4.0.3
+        specifier: 4.0.4
+        version: link:../../data-manipulation/humanizer
       '@visulima/packem':
         specifier: catalog:dev
         version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
@@ -6513,10 +6513,10 @@ importers:
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       '@visulima/packem':
         specifier: catalog:dev
-        version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
+        version: 4.0.8(9b5feb8c76cfa521e9032beedc0e892f)
       '@visulima/storage':
         specifier: 3.2.1
-        version: link:../storage
+        version: 3.2.1(93dcbbf81e7254d73e12dc1998879378)
       '@vitest/coverage-v8':
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
@@ -17343,32 +17343,6 @@ packages:
       smol-toml:
         optional: true
 
-  '@visulima/fs@7.0.4':
-    resolution: {integrity: sha512-oC4LVG8HsWGbYp7hh5F7LHnv2tCHtbdWTKs5TkFLSgKwyn3tjMtTCwI6BsSqXvx0rny/zYM5ceyJmBAqIiZjbQ==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-    os: [darwin, linux, win32]
-    peerDependencies:
-      '@visulima/yaml': 2.0.1
-      ini: ^7.0.0
-      json5: ^2.2.3
-      jsonc-parser: ^3.3.1
-      smol-toml: ^1.8.1
-    peerDependenciesMeta:
-      '@visulima/yaml':
-        optional: true
-      ini:
-        optional: true
-      json5:
-        optional: true
-      jsonc-parser:
-        optional: true
-      smol-toml:
-        optional: true
-
-  '@visulima/humanizer@4.0.3':
-    resolution: {integrity: sha512-ucNQAPyX8wJ91hZhrySzS1VLS/5XxLAS6boQVD5dso2TXYYgT7alxVOpGhElEdsMiBED/222fa+7ega9G54Mgw==}
-    engines: {node: ^22.14.0 || >=24.10.0}
-
   '@visulima/interactive-manager@1.0.1':
     resolution: {integrity: sha512-a/FwmIoD4LTKokjCsAlYWrJuEdAnLowHNaRdtzIx83XOoCYE6vFnSPwz6zpxdZIsv6V6rcJgs67Z1ZdBhE5ZqA==}
     engines: {node: ^22.14.0 || >=24.10.0}
@@ -17520,6 +17494,16 @@ packages:
       which-pm-runs:
         optional: true
 
+  '@visulima/pagination@7.0.2':
+    resolution: {integrity: sha512-GjvesqZP1OYx9pTU0BH48BoNdIkCn+ROYvlAiZX/QkWVywyaxfmQBDxAO8KBXfmjk9ZZizGs8ROw6Gl0Es0fBw==}
+    engines: {node: ^22.14.0 || >=24.10.0}
+    os: [darwin, linux, win32]
+    peerDependencies:
+      openapi-types: '>=12.1.3'
+    peerDependenciesMeta:
+      openapi-types:
+        optional: true
+
   '@visulima/pail@6.0.1':
     resolution: {integrity: sha512-5K0KNuO9C2sKsc8DG8D82Yji49vuCwMcW/n+34ObKpHzu+EZ1gJ/GvhAxBYO5S7LLPHOlRKltIaM1lu0Se4ucA==}
     engines: {node: ^22.14.0 || >=24.10.0}
@@ -17658,6 +17642,129 @@ packages:
       typescript:
         optional: true
       vue-tsc:
+        optional: true
+
+  '@visulima/storage@3.2.1':
+    resolution: {integrity: sha512-ub1AEKDdbqF3TnQN6sJU2jmLwtvYl4enqK68W2cksr8eQLsG+9FhLdXdRgD9S3BapwtjPAzRceZNj//x8qqZTg==}
+    engines: {node: ^22.14.0 || >=24.10.0}
+    peerDependencies:
+      '@anthropic-ai/claude-agent-sdk': '>=0.2.0'
+      '@aws-sdk/client-s3': '>=3.919.0'
+      '@aws-sdk/credential-providers': '>=3.919.0'
+      '@aws-sdk/s3-request-presigner': '>=3.919.0'
+      '@aws-sdk/signature-v4-crt': '>=3.919.0'
+      '@aws-sdk/types': '>=3.930.0'
+      '@azure/core-auth': '>=1.9.0'
+      '@azure/storage-blob': '>=12.28.0'
+      '@bunny.net/storage-sdk': '>=0.3.0'
+      '@googleapis/drive': '>=20.0.0'
+      '@microsoft/microsoft-graph-client': '>=3.0.0'
+      '@netlify/blobs': '>=10.3.1'
+      '@nuxt/kit': '>=4.2.1'
+      '@openai/agents': '>=0.11.0'
+      '@opentelemetry/api': '>=1.9.0'
+      '@platformatic/fast-s3': '>=0.2.0'
+      '@solidjs/start': '>=1.1.0'
+      '@supabase/storage-js': '>=2.105.0'
+      '@tanstack/ai': '>=0.16.0'
+      '@vercel/blob': '>=2.4.0'
+      ai: '>=5.0.0'
+      aws-crt: '>=1.27.3'
+      aws4fetch: '>=1.0.0'
+      basic-ftp: '>=6.2.6'
+      box-typescript-sdk-gen: '>=1.19.0'
+      cloudinary: '>=2.0.0'
+      dropbox: '>=10.34.0'
+      firebase-admin: '>=10.0.0'
+      gaxios: 8.4.0
+      google-auth-library: 10.7.0
+      hono: '>=4.0.0'
+      mediabunny: '>=1.23.0'
+      next: '>=15'
+      openai: '>=5.0.0'
+      pocketbase: '>=0.23.0'
+      sharp: '>=0.34.5'
+      ssh2-sftp-client: '>=11.0.0'
+      uploadthing: '>=7.0.0'
+      zod: '>=4.0.0'
+    peerDependenciesMeta:
+      '@anthropic-ai/claude-agent-sdk':
+        optional: true
+      '@aws-sdk/client-s3':
+        optional: true
+      '@aws-sdk/credential-providers':
+        optional: true
+      '@aws-sdk/s3-request-presigner':
+        optional: true
+      '@aws-sdk/signature-v4-crt':
+        optional: true
+      '@aws-sdk/types':
+        optional: true
+      '@azure/core-auth':
+        optional: true
+      '@azure/storage-blob':
+        optional: true
+      '@bunny.net/storage-sdk':
+        optional: true
+      '@googleapis/drive':
+        optional: true
+      '@microsoft/microsoft-graph-client':
+        optional: true
+      '@netlify/blobs':
+        optional: true
+      '@nuxt/kit':
+        optional: true
+      '@openai/agents':
+        optional: true
+      '@opentelemetry/api':
+        optional: true
+      '@platformatic/fast-s3':
+        optional: true
+      '@solidjs/start':
+        optional: true
+      '@supabase/storage-js':
+        optional: true
+      '@tanstack/ai':
+        optional: true
+      '@vercel/blob':
+        optional: true
+      ai:
+        optional: true
+      aws-crt:
+        optional: true
+      aws4fetch:
+        optional: true
+      basic-ftp:
+        optional: true
+      box-typescript-sdk-gen:
+        optional: true
+      cloudinary:
+        optional: true
+      dropbox:
+        optional: true
+      firebase-admin:
+        optional: true
+      gaxios:
+        optional: true
+      google-auth-library:
+        optional: true
+      hono:
+        optional: true
+      mediabunny:
+        optional: true
+      next:
+        optional: true
+      openai:
+        optional: true
+      pocketbase:
+        optional: true
+      sharp:
+        optional: true
+      ssh2-sftp-client:
+        optional: true
+      uploadthing:
+        optional: true
+      zod:
         optional: true
 
   '@visulima/string@3.1.1':
@@ -39114,6 +39221,18 @@ snapshots:
       '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@8.1.9)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
       github-slugger: 2.0.0
 
+  '@visulima/cerebro@4.0.3(8c230872022270e31bbb0025f7a2e076)':
+    dependencies:
+      '@visulima/colorize': 3.0.0
+      '@visulima/tabular': 4.1.0
+      fastest-levenshtein: 1.0.16
+    optionalDependencies:
+      '@bomb.sh/tab': 0.0.24(cac@7.1.1)(citty@0.2.2)(commander@15.1.0)
+      '@visulima/boxen': link:packages/terminal/boxen
+      '@visulima/find-cache-dir': link:packages/filesystem/find-cache-dir
+      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
+      github-slugger: 2.0.0
+
   '@visulima/cerebro@4.0.3(@bomb.sh/tab@0.0.24(cac@7.1.1)(citty@0.2.2)(commander@15.1.0))(@visulima/boxen@packages+terminal+boxen)(@visulima/find-cache-dir@packages+filesystem+find-cache-dir)(@visulima/pail@6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(rotating-file-stream@4.0.0))(github-slugger@2.0.0)':
     dependencies:
       '@visulima/colorize': 3.0.0
@@ -39205,17 +39324,6 @@ snapshots:
       jsonc-parser: 3.3.1
       smol-toml: 1.9.1
 
-  '@visulima/fs@7.0.4(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
-    dependencies:
-      '@visulima/path': 5.0.1
-    optionalDependencies:
-      ini: 7.0.0
-      json5: 2.2.3
-      jsonc-parser: 3.3.1
-      smol-toml: 1.9.1
-
-  '@visulima/humanizer@4.0.3': {}
-
   '@visulima/interactive-manager@1.0.1': {}
 
   '@visulima/is-ansi-color-supported@5.0.0': {}
@@ -39270,6 +39378,59 @@ snapshots:
       - ini
       - jsonc-parser
       - smol-toml
+
+  '@visulima/packem-rollup@1.2.6(15db25116feb082c6b6db49d2f3b098b)':
+    dependencies:
+      '@babel/core': 8.1.5
+      '@rollup/plugin-alias': 6.1.0(rollup@4.70.1)
+      '@rollup/plugin-commonjs': 29.1.0(rollup@4.70.1)
+      '@rollup/plugin-dynamic-import-vars': 2.1.5(rollup@4.70.1)
+      '@rollup/plugin-inject': 5.0.5(rollup@4.70.1)
+      '@rollup/plugin-json': 6.2.0(rollup@4.70.1)
+      '@rollup/plugin-replace': 6.0.3(rollup@4.70.1)
+      '@rollup/plugin-wasm': 6.3.0(rollup@4.70.1)
+      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
+      '@swc/types': 0.1.28
+      '@visulima/find-cache-dir': 4.0.0
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/packem-share': 1.1.5(2a8a66db96dbe08e32abcd1e6f22d890)
+      '@visulima/path': 5.0.0
+      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
+      html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
+      magic-string: 1.4.5
+      oxc-resolver: 11.25.0
+      oxc-transform: 0.157.0
+      rollup: 4.70.1
+      rollup-plugin-import-trace: 1.0.1(rollup@4.70.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      rollup-plugin-polyfill-node: 0.13.0(rollup@4.70.1)
+      rollup-plugin-pure: 0.4.0(rollup@4.70.1)
+      rollup-plugin-visualizer: 7.3.0(rolldown@1.5.1)(rollup@4.70.1)
+      rs-module-lexer: 2.9.0
+    optionalDependencies:
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
+      esbuild: 0.28.2
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+      - '@sveltejs/kit'
+      - '@ts-macro/tsc'
+      - '@typescript/native-preview'
+      - '@visulima/redact'
+      - '@visulima/yaml'
+      - elysia
+      - express
+      - fastify
+      - hono
+      - ini
+      - json5
+      - jsonc-parser
+      - next
+      - rolldown
+      - rotating-file-stream
+      - smol-toml
+      - typescript
+      - vite
+      - vue-tsc
 
   '@visulima/packem-rollup@1.2.6(63c6f81fcf8656c4a76955121718d8e2)':
     dependencies:
@@ -39482,6 +39643,35 @@ snapshots:
       - typescript
       - vite
       - vue-tsc
+
+  '@visulima/packem-share@1.1.5(2a8a66db96dbe08e32abcd1e6f22d890)':
+    dependencies:
+      '@visulima/colorize': 3.0.0
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
+      '@visulima/path': 5.0.0
+      '@visulima/tsconfig': 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      esbuild: 0.28.2
+      hookable: 6.1.2
+      jiti: 2.7.0
+      rollup: 4.70.1
+      safe-stable-stringify: 3.0.1
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+      - '@sveltejs/kit'
+      - '@visulima/redact'
+      - '@visulima/yaml'
+      - elysia
+      - express
+      - fastify
+      - hono
+      - ini
+      - json5
+      - jsonc-parser
+      - next
+      - rotating-file-stream
+      - smol-toml
 
   '@visulima/packem-share@1.1.5(38cbff4c1df50ebabd83a8ee026e94b3)':
     dependencies:
@@ -39830,6 +40020,83 @@ snapshots:
       - smol-toml
       - vue-tsc
 
+  '@visulima/packem@4.0.8(9b5feb8c76cfa521e9032beedc0e892f)':
+    dependencies:
+      '@antfu/install-pkg': 2.1.0
+      '@babel/core': 8.1.5
+      '@clack/prompts': 1.9.0
+      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
+      '@visulima/cerebro': 4.0.3(8c230872022270e31bbb0025f7a2e076)
+      '@visulima/packem-rollup': 1.2.6(15db25116feb082c6b6db49d2f3b098b)
+      '@visulima/packem-share': 1.1.5(2a8a66db96dbe08e32abcd1e6f22d890)
+      '@visulima/pail': 6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)
+      '@visulima/rollup-plugin-css': 3.0.6(eaa61442814a2ca7e4b82b13eed3a669)
+      '@visulima/rollup-plugin-dts': 2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)
+      '@visulima/tsconfig': 3.2.40(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(smol-toml@1.9.1)
+      browserslist: 4.29.6
+      cjs-module-lexer: 2.3.0
+      clean-css: 5.3.3
+      defu: 6.1.7
+      estree-walker: 3.0.3
+      fastest-levenshtein: 1.0.16
+      hookable: 6.1.2
+      html-minifier-next: 9.1.3(@swc/core@1.16.31(@swc/helpers@0.5.24))
+      jiti: 2.7.0
+      magic-string: 1.4.5
+      mime: 4.1.2
+      mlly: 1.8.2
+      oxc-parser: 0.157.0
+      oxc-resolver: 11.25.0
+      oxc-transform: 0.157.0
+      package-manager-detector: 1.10.0
+      rollup: 4.70.1
+      rollup-plugin-license: 3.7.2(picomatch@4.0.7(patch_hash=ea8902f116e4acedcaf4a1cb84df7bf7c67c1c0f5f6b2dddd39096145d546349))(rollup@4.70.1)
+      rs-module-lexer: 2.9.0
+      tinyexec: 1.5.1
+      workerpool: 10.0.3
+    optionalDependencies:
+      '@arethetypeswrong/core': 0.18.5
+      '@swc/core': 1.16.31(@swc/helpers@0.5.24)
+      '@tailwindcss/node': 4.3.5
+      '@tailwindcss/oxide': 4.3.5
+      cssnano: 10.2.0(postcss@8.5.35)
+      esbuild: 0.28.2
+      lightningcss: 1.33.0
+      postcss: 8.5.35
+      postcss-value-parser: 4.2.0
+      rolldown: 1.5.1
+      typedoc: 0.28.20(typescript@6.0.3)
+      typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(typescript@6.0.3))
+      typedoc-plugin-rename-defaults: 0.7.3(typedoc@0.28.20(typescript@6.0.3))
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@bomb.sh/tab'
+      - '@csstools/css-parser-algorithms'
+      - '@csstools/css-tokenizer'
+      - '@csstools/postcss-slow-plugins'
+      - '@opentelemetry/api'
+      - '@sveltejs/kit'
+      - '@ts-macro/tsc'
+      - '@typescript/native-preview'
+      - '@visulima/boxen'
+      - '@visulima/css-style-inject'
+      - '@visulima/find-cache-dir'
+      - '@visulima/redact'
+      - '@visulima/yaml'
+      - elysia
+      - express
+      - fastify
+      - github-slugger
+      - hono
+      - ini
+      - json5
+      - jsonc-parser
+      - next
+      - picomatch
+      - rotating-file-stream
+      - smol-toml
+      - vue-tsc
+
   '@visulima/packem@4.0.8(ef12b648a8fce7764cbcbbaefc47b632)':
     dependencies:
       '@antfu/install-pkg': 2.1.0
@@ -39907,6 +40174,10 @@ snapshots:
       - smol-toml
       - vue-tsc
 
+  '@visulima/pagination@7.0.2(openapi-types@13.1.1)':
+    optionalDependencies:
+      openapi-types: 13.1.1
+
   '@visulima/pail@6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@4.13.27)(rotating-file-stream@4.0.0)':
     dependencies:
       '@visulima/colorize': 3.0.0
@@ -39919,6 +40190,21 @@ snapshots:
       express: 5.3.0(supports-color@10.2.2)
       fastify: 5.12.10
       hono: 4.13.27
+      rotating-file-stream: 4.0.0
+
+  '@visulima/pail@6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)':
+    dependencies:
+      '@visulima/colorize': 3.0.0
+      '@visulima/interactive-manager': 1.0.1
+    optionalDependencies:
+      '@opentelemetry/api': 1.10.0
+      '@sveltejs/kit': 3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      '@visulima/redact': link:packages/data-manipulation/redact
+      elysia: 1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3)
+      express: 5.3.0(supports-color@10.2.2)
+      fastify: 5.12.10
+      hono: 5.0.3
+      next: 16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       rotating-file-stream: 4.0.0
 
   '@visulima/pail@6.0.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(@visulima/redact@packages+data-manipulation+redact)(elysia@1.4.34(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.4.0(supports-color@10.2.2))(openapi-types@13.1.1)(typescript@6.0.3))(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(hono@5.0.3)(next@16.5.3(@babel/core@8.1.9)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rotating-file-stream@4.0.0)':
@@ -40106,6 +40392,46 @@ snapshots:
       - rotating-file-stream
       - smol-toml
 
+  '@visulima/rollup-plugin-css@3.0.6(eaa61442814a2ca7e4b82b13eed3a669)':
+    dependencies:
+      '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
+      '@csstools/css-tokenizer': 4.0.3
+      '@csstools/postcss-slow-plugins': 3.0.0(postcss@8.5.35)
+      '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
+      '@visulima/css-style-inject': 1.1.1
+      '@visulima/fs': 7.0.1(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/package': 6.0.1(ini@7.0.0)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+      '@visulima/packem-share': 1.1.5(2a8a66db96dbe08e32abcd1e6f22d890)
+      '@visulima/path': 5.0.0
+      mlly: 1.8.2
+      oxc-resolver: 11.25.0
+      p-queue: 10.0.0
+      rollup: 4.70.1
+      source-map-js: 1.3.0
+    optionalDependencies:
+      '@tailwindcss/node': 4.3.5
+      '@tailwindcss/oxide': 4.3.5
+      cssnano: 10.2.0(postcss@8.5.35)
+      lightningcss: 1.33.0
+      postcss: 8.5.35
+      postcss-value-parser: 4.2.0
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+      - '@sveltejs/kit'
+      - '@visulima/redact'
+      - '@visulima/yaml'
+      - elysia
+      - esbuild
+      - express
+      - fastify
+      - hono
+      - ini
+      - json5
+      - jsonc-parser
+      - next
+      - rotating-file-stream
+      - smol-toml
+
   '@visulima/rollup-plugin-dts@2.1.3(@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3))(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(rolldown@1.5.1)(rollup@4.70.1)(smol-toml@1.9.1)(typescript@6.0.3)':
     dependencies:
       '@rollup/pluginutils': 5.6.0(rollup@4.70.1)
@@ -40174,6 +40500,58 @@ snapshots:
       - ini
       - json5
       - smol-toml
+
+  '@visulima/storage@3.2.1(93dcbbf81e7254d73e12dc1998879378)':
+    dependencies:
+      '@remix-run/multipart-parser': 1.1.3
+      '@visulima/pagination': 7.0.2(openapi-types@13.1.1)
+      file-type: 22.4.0(supports-color@10.2.2)
+      lru-cache: 11.6.3
+      mime: 4.1.2
+      nanoid: 6.0.2
+      openapi-types: 13.1.1
+      type-is: 3.0.0
+    optionalDependencies:
+      '@anthropic-ai/claude-agent-sdk': 0.3.353(@anthropic-ai/sdk@1.23.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.3(@cfworker/json-schema@4.1.9)(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
+      '@aws-sdk/client-s3': 3.1194.0
+      '@aws-sdk/credential-providers': 3.1194.0
+      '@aws-sdk/s3-request-presigner': 3.1194.0
+      '@aws-sdk/signature-v4-crt': 3.1194.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+      '@aws-sdk/types': 3.975.2
+      '@azure/core-auth': 1.11.0(supports-color@10.2.2)
+      '@azure/storage-blob': 12.34.0(supports-color@10.2.2)
+      '@bunny.net/storage-sdk': 0.3.2
+      '@googleapis/drive': 28.0.0(supports-color@10.2.2)
+      '@microsoft/microsoft-graph-client': 3.1.0(buffer@6.0.3)
+      '@netlify/blobs': 11.1.15(supports-color@10.2.2)
+      '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.1)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.70.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(webpack@5.114.1(@swc/core@1.16.31(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@10.2.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(uglify-js@3.19.3)))
+      '@openai/agents': 0.24.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(google-auth-library@11.4.1(supports-color@10.2.2))(supports-color@10.2.2)(undici@8.14.1)(ws@8.23.4)(zod@4.6.7)
+      '@opentelemetry/api': 1.10.0
+      '@platformatic/fast-s3': 0.2.0
+      '@solidjs/start': 2.2.5(@solidjs/router@1.0.1(solid-js@1.9.21))(crossws@0.4.17(srvx@1.0.11))(ocache@0.3.3)(solid-js@1.9.21)(supports-color@10.2.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      '@supabase/storage-js': 2.120.1
+      '@tanstack/ai': 1.15.0(@opentelemetry/api@1.10.0)(zod@4.6.7)
+      '@vercel/blob': 3.0.0
+      ai: 7.1.15(zod@4.6.7)
+      aws-crt: 1.33.6(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
+      aws4fetch: 1.0.20
+      basic-ftp: 6.2.6
+      box-typescript-sdk-gen: 1.19.1(supports-color@10.2.2)
+      cloudinary: 2.12.0
+      dropbox: 10.66.0
+      firebase-admin: 14.7.0(supports-color@10.2.2)
+      gaxios: 8.4.0(supports-color@10.2.2)
+      hono: 5.0.3
+      mediabunny: 1.66.8
+      next: 16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      openai: 7.80.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(google-auth-library@11.4.1(supports-color@10.2.2))(undici@8.14.1)(ws@8.23.4)(zod@4.6.7)
+      pocketbase: 0.29.0
+      sharp: 0.35.6(@types/node@26.6.12)
+      ssh2-sftp-client: 13.0.1
+      uploadthing: 7.7.4(express@5.3.0(supports-color@10.2.2))(fastify@5.12.10)(h3@1.15.11)(next@16.5.3(@babel/core@7.29.21(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(tailwindcss@4.3.5)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - supports-color
 
   '@visulima/string@3.1.1': {}
 
