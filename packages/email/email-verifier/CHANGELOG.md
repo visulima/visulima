@@ -1,3 +1,15 @@
+## @visulima/email-verifier [1.0.109](https://github.com/visulima/visulima/compare/@visulima/email-verifier@1.0.108...@visulima/email-verifier@1.0.109) (2026-12-26)
+
+### Bug Fixes
+
+* release fixes for hostile input ([#1070](https://github.com/visulima/visulima/issues/1070)) ([fd2dd34](https://github.com/visulima/visulima/commit/fd2dd344ac5c33cdf63a70842d11fbd0f34c4b7b))
+
+
+### Dependencies
+
+* **@visulima/disposable-email-domains:** upgraded to 2.0.65
+* **@visulima/free-email-domains:** upgraded to 2.0.1
+
 ## @visulima/email-verifier [1.0.108](https://github.com/visulima/visulima/compare/@visulima/email-verifier@1.0.107...@visulima/email-verifier@1.0.108) (2026-12-26)
 
 
