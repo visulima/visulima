@@ -3417,8 +3417,8 @@ importers:
         specifier: 6.1.1
         version: link:../../error-debugging/error
       '@visulima/fs':
-        specifier: 7.0.3
-        version: 7.0.3(@visulima/yaml@2.0.0)(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
+        specifier: 7.0.6
+        version: link:../../filesystem/fs
       '@visulima/packem':
         specifier: catalog:dev
         version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
@@ -6127,7 +6127,7 @@ importers:
         specifier: catalog:types
         version: 26.6.12
       '@visulima/email':
-        specifier: 4.2.5
+        specifier: 4.2.6
         version: link:../../email/email
       '@visulima/error':
         specifier: 6.1.1
