@@ -153,8 +153,7 @@ describe(fileProvider, () => {
         await expect(readdir(directory)).resolves.toHaveLength(0);
     });
 
-    // Windows has no POSIX permission bits: `stat` reports 666 and a read-only directory stays writable.
-    it.skipIf(process.platform === "win32")("writes files readable only by the owner", async () => {
+    it("writes files readable only by the owner", async () => {
         expect.assertions(1);
 
         const result = await fileProvider({ directory }).sendEmail(message);
@@ -165,7 +164,7 @@ describe(fileProvider, () => {
         expect(mode.toString(8).slice(-3)).toBe("600");
     });
 
-    it.skipIf(process.platform === "win32")("reports the provider as unavailable when the directory is read-only", async () => {
+    it("reports the provider as unavailable when the directory is read-only", async () => {
         expect.assertions(1);
 
         const readOnly = join(directory, "read-only");

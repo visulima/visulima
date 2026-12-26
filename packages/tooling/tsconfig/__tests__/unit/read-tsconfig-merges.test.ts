@@ -947,8 +947,7 @@ describe("parse-tsconfig merges", () => {
             });
 
             expect(readTsConfig(join(distribution, "tsconfig.json"), { tscCompatible: "5.4" }).compilerOptions?.[property]).toStrictEqual([
-                // The temporary directory has backslashes on Windows, tsc prints forward slashes.
-                resolve(distribution),
+                distribution,
                 join(distribution, "generated"),
             ]);
             expect(readTsConfig(join(distribution, "child.json"), { tscCompatible: "5.4" }).compilerOptions?.[property]).toStrictEqual([join(distribution, "base")]);
