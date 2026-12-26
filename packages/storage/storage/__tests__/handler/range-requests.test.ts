@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import RestFetch from "../../src/handler/rest/rest-fetch";
 import DiskStorage from "../../src/storage/local/disk-storage";
 import MemoryStorage from "../../src/storage/memory/memory-storage";
+import { HeaderUtilities } from "../../src/utils/headers";
 import { storageOptions } from "../__helpers__/config";
 import TestUploader from "../__helpers__/handler/test-uploader";
 
@@ -336,6 +337,48 @@ describe("range request functionality", () => {
             expect(response.headers.get("content-range")).toBe("bytes 0-99/1000");
             expect(response.headers.get("content-disposition")).toBe(`attachment; filename="bericht _.txt"; filename*=UTF-8''bericht%20%C3%BC.txt`);
             await expect(response.text()).resolves.toHaveLength(100);
+        });
+
+        it("should serve a file whose stored name holds a lone surrogate", async () => {
+            expect.assertions(3);
+
+            const rest = new RestFetch({ storage: new MemoryStorage() });
+            const created = await rest.fetch(
+                new Request("http://localhost/files", {
+                    body: "hello",
+                    // The escape is plain ASCII on the wire; JSON.parse turns it into half a surrogate pair.
+                    headers: { "content-length": "5", "content-type": "text/plain", "x-file-metadata": String.raw`{"name":"a\ud800.txt"}` },
+                    method: "POST",
+                }),
+            );
+            const { id } = (await created.json()) as { id: string };
+            const response = await rest.fetch(new Request(`http://localhost/files/${id}/download`, { headers: { range: "bytes=0-0" } }));
+
+            expect(response.status).toBe(206);
+            expect(response.headers.get("content-disposition")).toBe(`attachment; filename="a_.txt"; filename*=UTF-8''a%EF%BF%BD.txt`);
+            await expect(response.text()).resolves.toBe("h");
+        });
+
+        it("should not open the file when the Content-Disposition header can't be built", async () => {
+            expect.assertions(2);
+
+            const memory = new MemoryStorage();
+            const rest = new RestFetch({ storage: memory });
+            const created = await rest.fetch(
+                new Request("http://localhost/files", { body: "hello", headers: { "content-length": "5", "content-type": "text/plain" }, method: "POST" }),
+            );
+            const { id } = (await created.json()) as { id: string };
+            const getStreamSpy = vi.spyOn(memory, "getStream");
+
+            vi.spyOn(HeaderUtilities, "createContentDisposition").mockImplementation(() => {
+                throw new URIError("URI malformed");
+            });
+
+            const response = await rest.fetch(new Request(`http://localhost/files/${id}/download`, { headers: { range: "bytes=0-0" } }));
+
+            expect(response.status).toBe(500);
+            // An opened stream would have no response to consume or close it.
+            expect(getStreamSpy).not.toHaveBeenCalled();
         });
     });
 });

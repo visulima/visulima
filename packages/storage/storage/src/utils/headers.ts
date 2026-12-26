@@ -177,7 +177,9 @@ export const HeaderUtilities = {
             return header;
         }
 
-        const encoded = encodeURIComponent(filename).replaceAll(/['()*]/gu, (character) => `%${(character.codePointAt(0) ?? 0).toString(16).toUpperCase()}`);
+        // A lone surrogate has no UTF-8 form: encodeURIComponent throws on it, so it becomes U+FFFD.
+        const wellFormed = filename.toWellFormed();
+        const encoded = encodeURIComponent(wellFormed).replaceAll(/['()*]/gu, (character) => `%${(character.codePointAt(0) ?? 0).toString(16).toUpperCase()}`);
 
         return `${header}; filename*=UTF-8''${encoded}`;
     },

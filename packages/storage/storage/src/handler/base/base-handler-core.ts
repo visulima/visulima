@@ -499,14 +499,16 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
             // Not every adapter checks expiry on read; the metadata decides for all of them.
             await this.storage.checkIfExpired(fileMeta);
 
+            // Built before the file is opened: an error after that would leave a stream nothing closes.
+            const downloadHeaders = target.isDownloadRequest
+                ? { "Content-Disposition": HeaderUtilities.createContentDisposition({ filename: fileMeta.originalName || target.uuid, type: "attachment" }) }
+                : undefined;
+
             const response =
                 (await this.getTransformedResponse(target.uuid, searchParams)) ?? (await this.getStoredFileResponse(fileMeta, target.ext, hasRange));
 
-            if (target.isDownloadRequest) {
-                response.headers = {
-                    ...response.headers,
-                    "Content-Disposition": HeaderUtilities.createContentDisposition({ filename: fileMeta.originalName || target.uuid, type: "attachment" }),
-                };
+            if (downloadHeaders) {
+                response.headers = { ...response.headers, ...downloadHeaders };
             }
 
             return response;

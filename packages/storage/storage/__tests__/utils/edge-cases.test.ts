@@ -33,6 +33,18 @@ describe("headerUtilities edge cases", () => {
         );
     });
 
+    it("should replace a lone surrogate, which has no UTF-8 form, in filename*", () => {
+        expect.assertions(2);
+
+        expect(HeaderUtilities.createContentDisposition({ filename: "a\uD800.txt", type: "attachment" })).toBe(
+            `attachment; filename="a_.txt"; filename*=UTF-8''a%EF%BF%BD.txt`,
+        );
+        // A complete pair is one character and keeps its exact form.
+        expect(HeaderUtilities.createContentDisposition({ filename: "a\u{1F600}.txt", type: "attachment" })).toBe(
+            `attachment; filename="a__.txt"; filename*=UTF-8''a%F0%9F%98%80.txt`,
+        );
+    });
+
     it("should neutralise quotes, backslashes and line breaks in the fallback name", () => {
         expect.assertions(2);
 
