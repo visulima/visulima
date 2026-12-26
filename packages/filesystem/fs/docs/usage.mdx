@@ -458,6 +458,20 @@ await normalizeEOL("source.txt", "\r\n");
 normalizeEOLSync("file.txt", "\n");
 ```
 
+## File Names with Backslashes
+
+On Linux and macOS a backslash is an ordinary character of a file name, and every helper leaves it alone there: `readFile("a\\b.txt")` reads the file named `a\b.txt`, not `b.txt` in the directory `a`. On Windows a backslash separates directories, and returned paths use forward slashes.
+
+`sanitize` replaces a backslash on every platform, because other platforms and path libraries read it as a separator:
+
+```typescript
+import { sanitize } from "@visulima/fs";
+
+sanitize("..\\..\\etc", { filesystem: "unix" }); // contains no "/" and no "\\"
+```
+
+If your code builds paths with `\\` and also runs on Linux or macOS, use `/` or `join` instead.
+
 ## Next Steps
 
 <Cards>
