@@ -515,7 +515,16 @@ export const getRequestStream = (request: IncomingMessage | Request): Readable =
     // Check if it's a Web API Request with ReadableStream body
     if ("body" in request && request.body && typeof (request.body as ReadableStream).getReader === "function") {
         // Web API ReadableStream - convert to Node.js Readable
-        return Readable.fromWeb(request.body as unknown as NodeReadableStream);
+        const body = Readable.fromWeb(request.body as unknown as NodeReadableStream);
+
+        // The storage reads the body only once the upload is created or its metadata loaded. A client
+        // dropping before then emits 'error' with no listener, which crashes the process (as in #910).
+        // The reader still sees the failure through the stream's errored state.
+        body.on("error", () => {
+            // Reported to the reader through `body.errored`
+        });
+
+        return body;
     }
 
     // Check if request has body property with buffer data (converted Web API request)

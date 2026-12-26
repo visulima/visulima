@@ -1,6 +1,7 @@
 import type { Server } from "node:http";
 import { Agent, request as httpRequest } from "node:http";
 import type { AddressInfo, Socket } from "node:net";
+import { connect } from "node:net";
 
 import { createAdaptorServer } from "@hono/node-server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -137,6 +138,84 @@ describe("fetch handlers on @hono/node-server with a refused body", () => {
             expect(second.status).toBe(404);
         } finally {
             agent.destroy();
+        }
+    });
+});
+
+/**
+ * The handlers create the upload before the storage reads the body. A client dropping the connection
+ * in between failed the body with nothing listening, which ended the process.
+ */
+describe("fetch handlers on @hono/node-server with a client dropping before its body is read", () => {
+    const restHeaders = "Content-Type: application/pdf\r\nContent-Length: 1000\r\n";
+    const tusHeaders = `Tus-Resumable: ${TUS_RESUMABLE}\r\nUpload-Length: 1000\r\nContent-Type: application/offset+octet-stream\r\nContent-Length: 1000\r\n`;
+
+    it.each([
+        ["REST POST", Rest, "POST /files", restHeaders],
+        ["REST PUT", Rest, "PUT /files/report", restHeaders],
+        ["TUS POST with data", Tus, "POST /files", tusHeaders],
+    ])("should fail only that request for a %s", async (_name, Handler, requestLine, headers) => {
+        expect.assertions(2);
+
+        let dropped = (): void => {};
+        const clientGone = new Promise<void>((resolve) => {
+            dropped = resolve;
+        });
+        const storage = new MemoryStorage({
+            // The upload is being created until the server has seen the client go.
+            onCreate: async () => {
+                client.resetAndDestroy();
+                await clientGone;
+            },
+        });
+        const handler = new Handler({ storage });
+        let answered = (_response: Response): void => {};
+        const answer = new Promise<Response>((resolve) => {
+            answered = resolve;
+        });
+        const server = createAdaptorServer({
+            fetch: async (request: Request) => {
+                const response = await handler.fetch(request);
+
+                answered(response);
+
+                return response;
+            },
+        }) as Server;
+
+        server.on("connection", (socket: Socket) => {
+            socket.once("close", () => {
+                // One more turn, for the body to fail as well.
+                setTimeout(dropped, 10);
+            });
+        });
+
+        await new Promise<void>((resolve) => {
+            server.listen(0, "127.0.0.1", resolve);
+        });
+
+        const uncaught: Error[] = [];
+        const onUncaught = (error: Error): void => {
+            uncaught.push(error);
+        };
+        const client = connect((server.address() as AddressInfo).port, "127.0.0.1", () => {
+            client.write(`${requestLine} HTTP/1.1\r\nHost: localhost\r\n${headers}\r\n`);
+        });
+
+        process.on("uncaughtException", onUncaught);
+
+        try {
+            const response = await answer;
+
+            expect(response.ok).toBe(false);
+            expect(uncaught).toStrictEqual([]);
+        } finally {
+            process.off("uncaughtException", onUncaught);
+            await new Promise<void>((resolve) => {
+                server.close(() => {
+                    resolve();
+                });
+            });
         }
     });
 });

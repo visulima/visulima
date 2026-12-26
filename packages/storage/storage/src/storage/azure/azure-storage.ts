@@ -483,6 +483,11 @@ class AzureStorage extends BaseStorage {
                             body.on("error", () => {
                                 abortController.abort();
                             });
+
+                            // It may have failed before this listener was attached; 'error' doesn't fire again.
+                            if (body.errored) {
+                                abortController.abort();
+                            }
                         }
 
                         const transactionalContentMD5 = part.checksumAlgorithm === "md5" && part.checksum ? Buffer.from(part.checksum, "base64") : undefined;

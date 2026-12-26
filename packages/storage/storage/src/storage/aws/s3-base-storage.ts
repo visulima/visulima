@@ -446,6 +446,11 @@ export abstract class S3BaseStorage<TFile extends S3CompatibleFile = S3Compatibl
                 partBody.once("close", () => {
                     abandon();
                 });
+
+                // It may have failed before these listeners were attached; neither event fires again.
+                if (partBody.destroyed) {
+                    abandon(partBody.errored ?? undefined);
+                }
             }
 
             let ETag: string;

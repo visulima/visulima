@@ -360,6 +360,48 @@ describe("s3Storage against an in-memory S3", () => {
         expect(s3.objects.get("big.bin")?.body.equals(source)).toBe(true);
     });
 
+    it("should fail a part whose body broke off before the write, and release the upload", async () => {
+        expect.assertions(2);
+
+        const storage = createStorage();
+        const file = await storage.create({ contentType: "text/plain", metadata: {}, originalName: "a.txt", size: 5 });
+        const body = new Readable({ read() {} });
+
+        body.on("error", () => {});
+        body.destroy(new Error("client went away"));
+        await new Promise((resolve) => {
+            body.once("close", resolve);
+        });
+
+        // Like a server waiting for the announced length: only the abort ends the request.
+        vi.mocked(S3Client.prototype.send).mockImplementation((async (command: Parameters<typeof s3.send>[0], options?: { abortSignal?: AbortSignal }) => {
+            if (!(command instanceof UploadPartCommand)) {
+                return s3.send(command);
+            }
+
+            return new Promise((_resolve, reject) => {
+                const abort = (): void => {
+                    reject(new Error("aborted"));
+                };
+
+                if (options?.abortSignal?.aborted) {
+                    abort();
+                }
+
+                options?.abortSignal?.addEventListener("abort", abort);
+            });
+        }) as never);
+
+        await expect(storage.write({ body, contentLength: 5, id: file.id, start: 0 })).rejects.toThrow("client went away");
+
+        vi.mocked(S3Client.prototype.send).mockImplementation(s3.send as never);
+
+        await expect(storage.write({ body: Readable.from([Buffer.from("hello")]), contentLength: 5, id: file.id, start: 0 })).resolves.toHaveProperty(
+            "status",
+            "completed",
+        );
+    });
+
     it("should send a web ReadableStream part and reject a misplaced chunk", async () => {
         expect.assertions(3);
 

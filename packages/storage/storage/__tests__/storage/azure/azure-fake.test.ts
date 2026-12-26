@@ -529,6 +529,45 @@ describe("azure storage against an in-memory container", () => {
         expect(azure.blobs.get(file.id)?.body.toString()).toBe("0123456789ab");
     });
 
+    it("should abort a chunk whose body broke off before the write", async () => {
+        expect.assertions(1);
+
+        const container = azure.service.getContainerClient();
+
+        // Like a server waiting for the announced length: only the abort ends the request.
+        const stageBlock = async (_id: string, _body: unknown, _length: number, { abortSignal }: { abortSignal: AbortSignal }): Promise<never> =>
+            new Promise((_resolve, reject) => {
+                const abort = (): void => {
+                    reject(new Error("aborted"));
+                };
+
+                if (abortSignal.aborted) {
+                    abort();
+                }
+
+                abortSignal.addEventListener("abort", abort);
+            });
+
+        vi.spyOn(azure.service, "getContainerClient").mockReturnValue({
+            ...container,
+            getBlockBlobClient: (name: string) => {
+                return { ...container.getBlockBlobClient(name), stageBlock };
+            },
+        } as never);
+
+        const storage = createStorage();
+        const file = await storage.create({ contentType: "text/plain", metadata: {}, originalName: "a.txt", size: 5 });
+        const body = new Readable({ read() {} });
+
+        body.on("error", () => {});
+        body.destroy(new Error("client went away"));
+        await new Promise((resolve) => {
+            body.once("close", resolve);
+        });
+
+        await expect(storage.write({ body, contentLength: 5, id: file.id, start: 0 })).rejects.toThrow("aborted");
+    });
+
     it("should store and read back a non-Latin-1 name and metadata under any key", async () => {
         expect.assertions(3);
 

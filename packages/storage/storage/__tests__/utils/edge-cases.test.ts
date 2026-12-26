@@ -116,6 +116,28 @@ describe("request helpers", () => {
         await expect(read(getRequestStream({ body: new Uint8Array(Buffer.from("bytes")) } as never))).resolves.toBe("bytes");
         await expect(read(getRequestStream({ headers: {} } as never))).resolves.toBe("");
     });
+
+    it("should report a web body that failed before it was read to its reader", async () => {
+        expect.assertions(3);
+
+        const failure = new Error("client disconnected");
+        const failing = new ReadableStream({
+            start(controller) {
+                controller.error(failure);
+            },
+        });
+        const stream = getRequestStream(new Request("http://localhost", { body: failing, duplex: "half", method: "POST" } as RequestInit));
+
+        // An 'error' without a listener would crash the process.
+        expect(stream.listenerCount("error")).toBeGreaterThan(0);
+
+        await new Promise((resolve) => {
+            stream.once("close", resolve);
+        });
+
+        expect(stream.errored).toBe(failure);
+        await expect(stream.toArray()).rejects.toBe(failure);
+    });
 });
 
 describe("isRetryableError edge cases", () => {
