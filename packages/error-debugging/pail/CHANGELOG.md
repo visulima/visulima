@@ -1,3 +1,10 @@
+## @visulima/pail [6.0.3](https://github.com/visulima/visulima/compare/@visulima/pail@6.0.2...@visulima/pail@6.0.3) (2026-12-26)
+
+
+### Dependencies
+
+* **@visulima/redact:** upgraded to 5.0.1
+
 ## @visulima/pail [6.0.2](https://github.com/visulima/visulima/compare/@visulima/pail@6.0.1...@visulima/pail@6.0.2) (2026-12-26)
 
 ### Miscellaneous Chores
