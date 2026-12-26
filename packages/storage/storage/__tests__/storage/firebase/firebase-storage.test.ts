@@ -338,8 +338,21 @@ describe(FirebaseStorage, () => {
 
             const file = await storage.move("source.mp4", "renamed.mp4");
 
-            expect(gcsFile.move).toHaveBeenCalledWith("renamed.mp4");
+            expect(gcsFile.move).toHaveBeenCalledWith(gcsFile);
             expect(file.path).toBe("renamed.mp4");
+        });
+
+        it("keeps a destination that looks like an address in the same bucket", async () => {
+            expect.assertions(2);
+
+            const storage = makeStorage();
+
+            vi.spyOn(storage as unknown as { getMeta: () => Promise<unknown> }, "getMeta").mockRejectedValue(new UploadError(ERRORS.FILE_NOT_FOUND));
+
+            await storage.move("source.mp4", "gs://other/x.mp4");
+
+            expect(mockBucket.file).toHaveBeenLastCalledWith("gs://other/x.mp4");
+            expect(gcsFile.move).toHaveBeenCalledWith(gcsFile);
         });
     });
 

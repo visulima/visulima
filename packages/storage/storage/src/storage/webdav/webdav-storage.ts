@@ -413,6 +413,8 @@ class WebdavStorage extends BaseStorage<WebdavFile> {
 
     public async copy(name: string, destination: string, options?: CopyConditionalOptions & OperationOptions & { storageClass?: string }): Promise<WebdavFile> {
         return this.instrumentOperation("copy", async () => {
+            // An empty name is the root folder, which the server would delete to overwrite it.
+            BaseStorage.assertSafeId(destination);
             this.assertConditionSupported("copy", { ifMatch: options?.sourceIfMatch ?? options?.ifMatch, ifNoneMatch: options?.ifNoneMatch });
 
             const sourceFile = await this.getMeta(name);
@@ -444,6 +446,8 @@ class WebdavStorage extends BaseStorage<WebdavFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<WebdavFile> {
         return this.instrumentOperation("move", async () => {
+            BaseStorage.assertSafeId(destination);
+
             const sourceFile = await this.getMeta(name);
             const sourcePath = sourceFile.path ?? this.keyToPath(sourceFile.name || name);
             const targetPath = this.keyToPath(destination);
@@ -609,15 +613,21 @@ class WebdavStorage extends BaseStorage<WebdavFile> {
 
     /** Server-side COPY / MOVE with overwrite, creating missing parent collections of the target. */
     private async transfer(method: "COPY" | "MOVE", from: string, to: string, signal: AbortSignal | undefined, headers?: Record<string, string>): Promise<void> {
-        const send = async (): Promise<Response> =>
-            this.request(method, from, signal, { headers: { Destination: this.toUrl(to), Overwrite: "T", ...headers } });
+        const send = async (overwrite: "F" | "T"): Promise<Response> =>
+            this.request(method, from, signal, { headers: { Destination: this.toUrl(to), Overwrite: overwrite, ...headers } });
 
-        let response = await send();
+        let response = await send("F");
 
         if (response.status === 409) {
             await response.body?.cancel().catch(() => undefined);
             await this.ensureCollections(to, signal);
-            response = await send();
+            response = await send("F");
+        }
+
+        // Something is at the destination. To overwrite a folder, the server would delete all its content first.
+        if (response.status === 412 && headers?.Overwrite === undefined) {
+            await response.body?.cancel().catch(() => undefined);
+            response = await send((await this.isOverwritable(to, signal)) ? "T" : "F");
         }
 
         if (response.status === 404) {
@@ -635,6 +645,37 @@ class WebdavStorage extends BaseStorage<WebdavFile> {
         }
 
         await response.body?.cancel().catch(() => undefined);
+    }
+
+    /**
+     * Whether there is a file at `path` that a COPY or MOVE may overwrite, or nothing at all (`false`).
+     * Throws for a folder, and when the answer does not tell what it is.
+     */
+    private async isOverwritable(path: string, signal: AbortSignal | undefined): Promise<boolean> {
+        const response = await this.request("PROPFIND", path, signal, {
+            body: PROPFIND_BODY,
+            headers: { "Content-Type": "application/xml; charset=utf-8", Depth: "0" },
+        });
+
+        // nginx has no PROPFIND, and refuses to overwrite a folder by itself.
+        if (response.status === 404 || response.status === 405 || response.status === 501) {
+            await response.body?.cancel().catch(() => undefined);
+
+            return response.status !== 404;
+        }
+
+        if (response.status !== 207) {
+            throw await httpError(response, "PROPFIND", path);
+        }
+
+        // Not `propfind()`: it leaves out entries whose href a proxy did not rewrite.
+        const xml = await response.text();
+
+        if (!/<(?:[\w.-]+:)?resourcetype\b/iu.test(xml) || /<(?:[\w.-]+:)?collection\b/iu.test(xml)) {
+            throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${path}" is a folder, or the server does not tell`);
+        }
+
+        return true;
     }
 
     /** MKCOL every ancestor collection of `path`, top-down; 405 means it already exists. */

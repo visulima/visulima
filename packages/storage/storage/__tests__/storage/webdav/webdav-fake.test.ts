@@ -91,7 +91,7 @@ const handle = async (url: string, init: RequestInit = {}): Promise<Response> =>
 
             if (
                 failsCondition(path, headers.get("if-match"), null) ||
-                (headers.get("overwrite") === "F" && server.files.has(target)) ||
+                (headers.get("overwrite") === "F" && (server.files.has(target) || server.dirs.has(target))) ||
                 (tagged !== null && failsCondition(toPath(tagged[1] as string), tagged[2] as string, null))
             ) {
                 return new Response(null, { status: 412 });
@@ -99,6 +99,13 @@ const handle = async (url: string, init: RequestInit = {}): Promise<Response> =>
 
             if (!server.dirs.has(parent(target))) {
                 return new Response(null, { status: 409 });
+            }
+
+            // Like Apache mod_dav: a folder at the destination is deleted with its content (RFC 4918 §10.6).
+            if (server.dirs.delete(target)) {
+                for (const name of [...server.files.keys()].filter((key) => key.startsWith(`${target}/`))) {
+                    server.files.delete(name);
+                }
             }
 
             server.files.set(target, { ...source, etag: method === "COPY" ? nextETag() : source.etag });
@@ -292,6 +299,82 @@ describe("webdav storage against an in-memory WebDAV server", () => {
 
         await expect(storage.exists({ id })).resolves.toBe(false);
         expect(server.files.has("uploads/docs/a b.txt")).toBe(false);
+    });
+
+    it.each(["", "/", "//"])("should refuse to copy or move to the root folder: '%s'", async (destination) => {
+        expect.assertions(3);
+
+        const storage = createStorage();
+        const id = await upload(storage, "abc");
+
+        server.requests.length = 0;
+
+        await expect(storage.copy(id, destination)).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+        await expect(storage.move(id, destination)).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+        expect(server.requests.filter((request) => /^(?:COPY|MOVE)/u.test(request))).toStrictEqual([]);
+    });
+
+    it("should overwrite a file, but not a folder", async () => {
+        expect.assertions(5);
+
+        const storage = createStorage({ filename: (file) => file.originalName });
+        const id = await upload(storage, "abc", "a.txt");
+
+        await upload(storage, "old", "b.txt");
+        await upload(storage, "keep", "docs/c.txt");
+
+        await expect(storage.copy(id, "docs")).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+        await expect(storage.move(id, "docs/")).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+        expect(server.files.get("uploads/docs/c.txt")?.body.toString()).toBe("keep");
+
+        await storage.move(id, "b.txt");
+
+        expect(server.files.get("uploads/b.txt")?.body.toString()).toBe("abc");
+        expect(server.files.has("uploads/a.txt")).toBe(false);
+    });
+
+    describe("when something is at the destination of a copy or move", () => {
+        const answer = (type: string) => (): Response =>
+            new Response(
+                `<D:multistatus xmlns:D="DAV:"><D:response><D:href>/behind/a/proxy</D:href><D:propstat><D:prop>${type}</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>`,
+                { status: 207 },
+            );
+
+        it.each([
+            ["a server without PROPFIND", () => new Response(null, { status: 405 })],
+            ["a file with an href of another path", answer("<D:resourcetype/>")],
+        ])("should overwrite: %s", async (_, propfind) => {
+            expect.assertions(2);
+
+            const storage = createStorage({ filename: (file) => file.originalName });
+            const id = await upload(storage, "abc", "a.txt");
+
+            await upload(storage, "old", "b.txt");
+
+            server.reply.PROPFIND = propfind;
+
+            await expect(storage.copy(id, "b.txt")).resolves.toMatchObject({ name: "b.txt" });
+            expect(server.files.get("uploads/b.txt")?.body.toString()).toBe("abc");
+        });
+
+        it.each([
+            ["a folder with an href of another path", answer("<D:resourcetype><D:collection/></D:resourcetype>"), ERRORS.INVALID_FILE_NAME],
+            ["an answer that does not tell the type", answer(""), ERRORS.INVALID_FILE_NAME],
+            ["an answer that says there is nothing", () => new Response(null, { status: 404 }), ERRORS.PRECONDITION_FAILED],
+        ])("should keep it: %s", async (_, propfind, code) => {
+            expect.assertions(3);
+
+            const storage = createStorage({ filename: (file) => file.originalName });
+            const id = await upload(storage, "abc", "a.txt");
+
+            await upload(storage, "keep", "docs/c.txt");
+
+            server.reply.PROPFIND = propfind;
+
+            await expect(storage.copy(id, "docs", { retries: 0 })).rejects.toMatchObject({ UploadErrorCode: code });
+            await expect(storage.move(id, "docs", { retries: 0 })).rejects.toMatchObject({ UploadErrorCode: code });
+            expect(server.files.get("uploads/docs/c.txt")?.body.toString()).toBe("keep");
+        });
     });
 
     it("should reject chunked and partial writes", async () => {

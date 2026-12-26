@@ -325,7 +325,8 @@ class FirebaseStorage extends BaseStorage<FirebaseFile> {
             const meta = await this.findMeta(name);
             const source = meta?.path ?? name;
 
-            await this.runOperation(options, () => this.bucket.file(source).move(destination)).catch(toUploadError("move"));
+            // The SDK reads a string such as `gs://other/x` as a name in another bucket.
+            await this.runOperation(options, () => this.bucket.file(source).move(this.bucket.file(destination))).catch(toUploadError("move"));
 
             const file = new FirebaseFile({
                 contentType: "application/octet-stream",
