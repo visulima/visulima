@@ -1,3 +1,10 @@
+## @visulima/ono [3.0.5](https://github.com/visulima/visulima/compare/@visulima/ono@3.0.4...@visulima/ono@3.0.5) (2026-12-26)
+
+### Bug Fixes
+
+* **ono:** guard the open-in-editor endpoint ([#1056](https://github.com/visulima/visulima/issues/1056)) ([bca5e47](https://github.com/visulima/visulima/commit/bca5e4752f4aa14cd48abbb5aca12a9e74ec6095))
+* **ono:** publish installable dependencies ([#1051](https://github.com/visulima/visulima/issues/1051)) ([f281166](https://github.com/visulima/visulima/commit/f2811660b111b4cafb42eab2faa0d2c2fc44ce53))
+
 ## @visulima/ono [3.0.4](https://github.com/visulima/visulima/compare/@visulima/ono@3.0.3...@visulima/ono@3.0.4) (2026-12-22)
 
 
