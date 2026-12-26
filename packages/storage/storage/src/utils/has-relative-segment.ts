@@ -23,7 +23,7 @@ export const hasRelativeSegment = (value: string): boolean => toSegments(value).
 
 /**
  * Whether a name addresses something other than a file below its folder: it has a `..` segment, or it
- * ends in `.`, which is the folder itself. `x/..` is the folder `x` is in. A `.` in front of
+ * is empty or ends in `.`, which is the folder itself. `x/..` is the folder `x` is in. A `.` in front of
  * a file, as in `./x`, is harmless, and uploads of earlier releases can be stored under such a name.
  */
 export const leavesFolder = (value: string): boolean => {
@@ -31,6 +31,6 @@ export const leavesFolder = (value: string): boolean => {
 
     return (
         segments.some((segment) => LEAVING_SEGMENT_REGEX.test(segment)) ||
-        RELATIVE_SEGMENT_REGEX.test(segments.findLast((segment) => !EMPTY_SEGMENT_REGEX.test(segment)) ?? "")
+        RELATIVE_SEGMENT_REGEX.test(segments.findLast((segment) => !EMPTY_SEGMENT_REGEX.test(segment)) ?? ".")
     );
 };

@@ -5,6 +5,26 @@ description: "Upgrade notes for @visulima/storage, including the security fix th
 
 # Migration Guide
 
+## Upgrading past 3.2.1: relative segments and served types (security fix)
+
+### Names stay in their folder
+
+Several storage SDKs put a key into a URL as it is, and the URL resolves `..` and `%2e%2e`. A key could therefore leave the prefix of `Files`, or a name the folder it was meant for.
+
+- **Names with a `..` segment, or ending in a `.` segment, are refused** with `INVALID_FILE_NAME` on every adapter, also in an encoded form such as `%2e%2e/x`, and no custom validation can allow them. `Files` refuses `.` segments anywhere in a key. Names such as `a..b`, `.env` or `100%.txt` stay valid.
+- **`copy`, `move`, `getReadUrl` and `getUploadUrl` of the adapters check the name** in the same way. On Azure, a URL for `../other/x` gave access to the container `other`, and one for an empty name to the whole container.
+- **Reads of a name without upload metadata check it too** on Azure, GCS and the S3 adapters: `get`, `exists`, and the source of `copy` and `move` where the adapter looks it up. `exists` throws for such a name, it does not return `false`.
+- **GCS takes the destination of `copy` and `move` literally.** `/<bucket>/<name>` is still a name in another bucket, anything else is a name in the same bucket. `a#b` and `a?b` used to be cut to `a`, and `./x` became `x`.
+- A file that is already stored under a refused name has to be renamed with the tools of the provider.
+
+### Files are not served as pages
+
+An upload declared as `image/png` came back as `text/html` when its URL ended in `.html`.
+
+- **The extension of the URL only selects another image type.** It no longer changes the type of a file to anything else.
+- **A content type that names a second one**, such as `image/png; a=b, text/html`, gets `415`.
+- **Responses carry `X-Content-Type-Options: nosniff`**, and HTML, SVG, XML and multipart files also `Content-Security-Policy: sandbox`, which stops their scripts. If you serve pages of your own through the handler, their scripts no longer run. Serve them from another route.
+
 ## Upgrading past 3.2.0: names of metadata records (security fix)
 
 The disk, GCS and Azure adapters keep the record of upload `<id>` at `<id>.META`, by default next to the files. An upload stored under such a name replaced the record, and on disk and GCS its bytes then decided which file a read or delete of `<id>` reached.

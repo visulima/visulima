@@ -644,6 +644,8 @@ class OneDriveStorage extends BaseStorage<OneDriveFile> {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (options?.responseContentDisposition || options?.responseContentType) {
             return throwErrorCode(
                 ERRORS.METHOD_NOT_ALLOWED,
@@ -677,6 +679,8 @@ class OneDriveStorage extends BaseStorage<OneDriveFile> {
     }
 
     public override async getUploadUrl(key: string, options?: { contentLength?: number; contentType?: string; expiresIn?: number }): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (options?.contentLength !== undefined) {
             return throwErrorCode(
                 ERRORS.BAD_REQUEST,

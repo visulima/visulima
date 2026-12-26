@@ -499,6 +499,8 @@ class BunnyStorage extends BaseStorage<BunnyFile> {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (options?.responseContentDisposition !== undefined || options?.responseContentType !== undefined) {
             return throwErrorCode(
                 ERRORS.METHOD_NOT_ALLOWED,

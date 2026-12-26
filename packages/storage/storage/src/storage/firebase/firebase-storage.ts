@@ -377,6 +377,8 @@ class FirebaseStorage extends BaseStorage<FirebaseFile> {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (this.publicBaseUrl) {
             if (options?.responseContentDisposition !== undefined || options?.responseContentType !== undefined) {
                 return throwErrorCode(
@@ -405,6 +407,8 @@ class FirebaseStorage extends BaseStorage<FirebaseFile> {
     }
 
     public override async getUploadUrl(key: string, options?: { contentLength?: number; contentType?: string; expiresIn?: number }): Promise<string> {
+        this.assertStaysInFolder(key);
+
         if (options?.contentLength !== undefined) {
             return throwErrorCode(
                 ERRORS.BAD_REQUEST,

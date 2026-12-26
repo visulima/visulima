@@ -115,6 +115,7 @@ class FastS3Storage extends S3BaseStorage {
         key: string,
         options?: { expiresIn?: number; responseContentDisposition?: string; responseContentType?: string },
     ): Promise<string> {
+        this.assertStaysInFolder(key);
         this.assertNotMetaKey(key);
 
         return this.s3Api.client.presign(
@@ -130,6 +131,7 @@ class FastS3Storage extends S3BaseStorage {
     }
 
     public override async getUploadUrl(key: string, options?: { contentLength?: number; contentType?: string; expiresIn?: number }): Promise<string> {
+        this.assertStaysInFolder(key);
         this.assertNotMetaKey(key);
 
         return this.s3Api.client.presign(

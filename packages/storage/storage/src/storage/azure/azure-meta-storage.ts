@@ -18,10 +18,16 @@ const NUMERIC_FIELDS = ["bytesWritten", "expiredAt", "size"] as const;
 
 /**
  * The name a blob is stored under. The SDK encodes the name, but leaves `.` segments, which the URL then
- * resolves: `./meta/x` is the blob `meta/x`.
+ * resolves: `./meta/x` is the blob `meta/x`. After that, Azure turns `\` into `/`.
  */
-const resolveBlobName = (name: string): string =>
-    decodeURIComponent(new URL(`https://azure.invalid/${name.split("/").map((segment) => encodeURIComponent(segment)).join("/")}`).pathname.slice(1));
+const resolveBlobName = (name: string): string => {
+    const path = name
+        .split("/")
+        .map((segment) => encodeURIComponent(segment))
+        .join("/");
+
+    return decodeURIComponent(new URL(`https://azure.invalid/${path}`).pathname.slice(1)).replaceAll("\\", "/");
+};
 
 class AzureMetaStorage<T extends File = File> extends MetaStorage<T> {
     /** Uses `If-Match` ETag conditions. */
@@ -153,15 +159,16 @@ class AzureMetaStorage<T extends File = File> extends MetaStorage<T> {
      * @param name Full name of the blob.
      */
     public isMetaBlob(container: Pick<ContainerClient, "accountName" | "containerName">, name: string): boolean {
-        const blobName = resolveBlobName(name);
+        // `.\meta\x` has a `.` segment only once Azure has turned the `\`, so the second reading counts too.
+        const readings = [resolveBlobName, (value: string) => resolveBlobName(resolveBlobName(value))];
 
         return (
             container.accountName === this.containerClient.accountName &&
             container.containerName === this.containerClient.containerName &&
             (this.prefix !== "" || this.suffix !== "") &&
-            // With a letter behind it, because a `.` at the end of the prefix is a segment only without the id.
-            blobName.startsWith(resolveBlobName(`${this.prefix}x`).slice(0, -1)) &&
-            blobName.endsWith(this.suffix)
+            // With a letter behind the prefix, because a `.` at its end is a segment only without the id.
+            readings.some((read) => read(name).startsWith(read(`${this.prefix}x`).slice(0, -1))) &&
+            resolveBlobName(name).endsWith(this.suffix.replaceAll("\\", "/"))
         );
     }
 
