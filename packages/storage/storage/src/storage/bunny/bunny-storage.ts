@@ -285,7 +285,7 @@ class BunnyStorage extends BaseStorage<BunnyFile> {
 
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<BunnyFile> {
         return this.instrumentOperation("delete", async () => {
-            const file = await this.findMeta(id);
+            const file = await this.findMetaOrSafeId(id);
 
             const path = file?.bunnyPath ?? toBunnyPath(file?.name ?? id);
 
@@ -352,7 +352,7 @@ class BunnyStorage extends BaseStorage<BunnyFile> {
 
     public async get({ id }: FileQuery, options?: OperationOptions): Promise<FileReturn> {
         return this.instrumentOperation("get", async () => {
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
 
             // Outside the try: an expired upload must answer GONE, not fall back to its object.
             if (stored) {
@@ -432,6 +432,12 @@ class BunnyStorage extends BaseStorage<BunnyFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<BunnyFile> {
         return this.instrumentOperation("move", async () => {
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const file = await this.copy(name, destination, options);
 
             await this.delete({ id: name }, options);

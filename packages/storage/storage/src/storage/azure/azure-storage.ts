@@ -387,6 +387,12 @@ class AzureStorage extends BaseStorage {
      */
     public async move(name: string, destination: string, options?: OperationOptions): Promise<AzureFile> {
         return this.instrumentOperation("move", async () => {
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const source = this.getFullPath(await this.storedName(name));
             const copiedFile = await this.copy(name, destination, options);
 

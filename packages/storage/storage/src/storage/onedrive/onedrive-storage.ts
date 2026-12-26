@@ -422,7 +422,7 @@ class OneDriveStorage extends BaseStorage<OneDriveFile> {
 
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<OneDriveFile> {
         return this.instrumentOperation("delete", async () => {
-            const file = await this.findMeta(id);
+            const file = await this.findMetaOrSafeId(id);
 
             const key = file?.name ?? id;
 
@@ -470,7 +470,7 @@ class OneDriveStorage extends BaseStorage<OneDriveFile> {
     public async get({ id }: FileQuery, options?: OperationOptions): Promise<FileReturn> {
         return this.instrumentOperation("get", async () => {
             // No metadata: direct path lookup.
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
 
             // Outside the catch, so an expired upload answers GONE instead of falling back to the path lookup.
             if (stored) {
@@ -501,6 +501,8 @@ class OneDriveStorage extends BaseStorage<OneDriveFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<OneDriveFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(name);
+
             const parentPath = this.parentReferencePath(destination);
             const newName = baseName(destination);
             const body = {
@@ -550,6 +552,14 @@ class OneDriveStorage extends BaseStorage<OneDriveFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<OneDriveFile> {
         return this.instrumentOperation("move", async () => {
+            this.assertStaysInFolder(name);
+
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const parentPath = this.parentReferencePath(destination);
             const newName = baseName(destination);
 

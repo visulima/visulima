@@ -212,7 +212,7 @@ class FirebaseStorage extends BaseStorage<FirebaseFile> {
 
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<FirebaseFile> {
         return this.instrumentOperation("delete", async () => {
-            const file = await this.findMeta(id);
+            const file = await this.findMetaOrSafeId(id);
 
             const path = file?.path ?? file?.name ?? id;
 
@@ -239,7 +239,7 @@ class FirebaseStorage extends BaseStorage<FirebaseFile> {
 
     public override async exists({ id }: FileQuery, options?: OperationOptions): Promise<boolean> {
         return this.instrumentOperation("exists", async () => {
-            const meta = await this.findMeta(id);
+            const meta = await this.findMetaOrSafeId(id);
             const path = meta?.path ?? id;
 
             const [exists] = await this.runOperation(options, () => this.bucket.file(path).exists());
@@ -265,7 +265,7 @@ class FirebaseStorage extends BaseStorage<FirebaseFile> {
     public async get({ id }: FileQuery, options?: OperationOptions): Promise<FileReturn> {
         return this.instrumentOperation("get", async () => {
             let path = id;
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
 
             if (stored) {
                 await this.checkIfExpired(stored);
@@ -300,7 +300,9 @@ class FirebaseStorage extends BaseStorage<FirebaseFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<FirebaseFile> {
         return this.instrumentOperation("copy", async () => {
-            const meta = await this.findMeta(name);
+            this.assertStaysInFolder(destination);
+
+            const meta = await this.findMetaOrSafeId(name);
             const source = meta?.path ?? name;
 
             await this.runOperation(options, () => this.bucket.file(source).copy(this.bucket.file(destination))).catch(toUploadError("copy"));
@@ -322,7 +324,15 @@ class FirebaseStorage extends BaseStorage<FirebaseFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<FirebaseFile> {
         return this.instrumentOperation("move", async () => {
-            const meta = await this.findMeta(name);
+            this.assertStaysInFolder(destination);
+
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
+            const meta = await this.findMetaOrSafeId(name);
             const source = meta?.path ?? name;
 
             // The SDK reads a string such as `gs://other/x` as a name in another bucket.

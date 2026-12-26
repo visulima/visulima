@@ -225,7 +225,7 @@ class UploadThingStorage extends BaseStorage<UploadThingFile> {
 
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<UploadThingFile> {
         return this.instrumentOperation("delete", async () => {
-            const file = await this.findMeta(id);
+            const file = await this.findMetaOrSafeId(id);
 
             const key = file?.customId ?? file?.name ?? id;
 
@@ -271,7 +271,7 @@ class UploadThingStorage extends BaseStorage<UploadThingFile> {
 
     public async get({ id }: FileQuery, options?: OperationOptions): Promise<FileReturn> {
         return this.instrumentOperation("get", async () => {
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
             let key = id;
 
             if (stored) {
@@ -305,6 +305,8 @@ class UploadThingStorage extends BaseStorage<UploadThingFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<UploadThingFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(destination);
+
             const source = await this.get({ id: name }, options);
             const blob = new Blob([new Uint8Array(source.content)], { type: source.contentType });
             const utfile = new UTFile([blob], basename(destination), {
@@ -338,6 +340,12 @@ class UploadThingStorage extends BaseStorage<UploadThingFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<UploadThingFile> {
         return this.instrumentOperation("move", async () => {
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const file = await this.copy(name, destination, options);
 
             await this.delete({ id: name }, options);

@@ -301,6 +301,12 @@ class SftpStorage extends BaseStorage<SftpFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<SftpFile> {
         return this.instrumentOperation("move", async () => {
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
+
             const sourceFile = await this.getMeta(name);
             const sourcePath = sourceFile.path ?? this.keyToPath(sourceFile.name || name);
             const targetPath = this.keyToPath(destination);

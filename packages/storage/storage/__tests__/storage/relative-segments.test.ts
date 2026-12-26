@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Files } from "../../src/files/files";
 import S3Storage from "../../src/storage/aws/s3-storage";
+import AwsLightStorage from "../../src/storage/aws-light/aws-light-storage";
 import AzureStorage from "../../src/storage/azure/azure-storage";
 import BunS3Storage from "../../src/storage/bun-s3/bun-s3-storage";
 import type { BunS3StorageOptions } from "../../src/storage/bun-s3/types";
@@ -15,18 +16,21 @@ import CloudinaryStorage from "../../src/storage/cloudinary/cloudinary-storage";
 import DropboxStorage from "../../src/storage/dropbox/dropbox-storage";
 import FastS3Storage from "../../src/storage/fast-s3/fast-s3-storage";
 import FirebaseStorage from "../../src/storage/firebase/firebase-storage";
+import FtpStorage from "../../src/storage/ftp/ftp-storage";
 import GCStorage from "../../src/storage/gcs/gcs-storage";
 import DiskStorage from "../../src/storage/local/disk-storage";
 import MemoryMetaStorage from "../../src/storage/memory/memory-meta-storage";
 import NetlifyBlobStorage from "../../src/storage/netlify-blob/netlify-blob-storage";
 import OneDriveStorage from "../../src/storage/onedrive/onedrive-storage";
 import PocketBaseStorage from "../../src/storage/pocketbase/pocketbase-storage";
+import SftpStorage from "../../src/storage/sftp/sftp-storage";
 import { BaseStorage } from "../../src/storage/storage";
 import SupabaseStorage from "../../src/storage/supabase/supabase-storage";
 import type { BaseStorageOptions } from "../../src/storage/types";
 import UploadThingStorage from "../../src/storage/uploadthing/uploadthing-storage";
 import VercelBlobStorage from "../../src/storage/vercel-blob/vercel-blob-storage";
 import WebdavStorage from "../../src/storage/webdav/webdav-storage";
+import canBeSameName from "../../src/utils/can-be-same-name";
 import { ERRORS } from "../../src/utils/errors";
 
 describe("relative path segments in names", () => {
@@ -180,6 +184,143 @@ describe("relative path segments in names", () => {
             for (const key of ["", "/", "../other/x", "users/7/../8/x", "users/7/%2e%2e/8/x", "users/7/.."]) {
                 await expect(storage[method](key)).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
             }
+        }
+    });
+
+    it.each([
+        ["bun-s3", BunS3Storage, ["get", "delete", "copy", "move"]],
+        ["bunny", BunnyStorage, ["get", "delete", "copy", "move"]],
+        ["cloudinary", CloudinaryStorage, ["get", "delete", "copy", "move"]],
+        ["dropbox", DropboxStorage, ["get", "delete", "copy", "move"]],
+        ["firebase", FirebaseStorage, ["get", "delete", "copy", "move"]],
+        ["gcs", GCStorage, ["get", "copy", "move"]],
+        ["netlify", NetlifyBlobStorage, ["delete"]],
+        ["onedrive", OneDriveStorage, ["get", "delete", "copy", "move"]],
+        ["pocketbase", PocketBaseStorage, ["get", "delete", "copy", "move"]],
+        ["s3", S3Storage, ["get", "delete", "copy", "move"]],
+        ["supabase", SupabaseStorage, ["get", "delete", "copy", "move"]],
+        ["uploadthing", UploadThingStorage, ["get", "delete", "copy", "move"]],
+        ["vercel", VercelBlobStorage, ["delete"]],
+    ] as [string, { prototype: BaseStorage }, ("copy" | "delete" | "get" | "move")[]][])("should not use an id without a record that leaves the folder on %s", async (_, Storage, methods) => {
+        expect.hasAssertions();
+
+        // Without a client, so the id has to be refused before anything uses one.
+        const storage = Object.assign(Object.create(Storage.prototype) as BaseStorage, {
+            findMeta: async () => undefined,
+            instrumentOperation: async (_name: string, operation: () => Promise<unknown>) => operation(),
+        }) as BaseStorage;
+        const invalidName = { UploadErrorCode: ERRORS.INVALID_FILE_NAME };
+
+        for (const method of methods) {
+            for (const id of ["", "../other/x", "users/7/../8/x", "users/7/%2e%2e/8/x"]) {
+                await expect(method === "copy" || method === "move" ? storage[method](id, "mine/x") : storage[method]({ id })).rejects.toMatchObject(invalidName);
+            }
+        }
+    });
+
+    it.each([
+        ["aws-light", AwsLightStorage],
+        ["azure", AzureStorage],
+        ["bun-s3", BunS3Storage],
+        ["bunny", BunnyStorage],
+        ["cloudinary", CloudinaryStorage],
+        ["dropbox", DropboxStorage],
+        ["firebase", FirebaseStorage],
+        ["ftp", FtpStorage],
+        ["gcs", GCStorage],
+        ["netlify", NetlifyBlobStorage],
+        ["onedrive", OneDriveStorage],
+        ["pocketbase", PocketBaseStorage],
+        ["s3", S3Storage],
+        ["sftp", SftpStorage],
+        ["supabase", SupabaseStorage],
+        ["uploadthing", UploadThingStorage],
+        ["vercel", VercelBlobStorage],
+        ["webdav", WebdavStorage],
+    ] as [string, { prototype: BaseStorage }][])("should refuse to move an upload to another spelling of its own name on %s", async (_, Storage) => {
+        const destinations = ["./x/a b", "x//a b", "x/a%20b", "x/a b/"];
+
+        expect.assertions(destinations.length * 2 + 1);
+
+        const record = { id: "id", name: "x/a b" };
+        // Without a client, so any request, such as the delete after the copy, would fail in another way.
+        const storage = Object.assign(Object.create(Storage.prototype) as BaseStorage, {
+            findMeta: async () => record,
+            getMeta: async () => record,
+            instrumentOperation: async (_name: string, operation: () => Promise<unknown>) => operation(),
+        }) as BaseStorage;
+
+        for (const destination of destinations) {
+            await expect(storage.move("id", destination)).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+            await expect(storage.move("x/a b", destination)).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+        }
+
+        await expect(storage.move("id", "id")).resolves.toBe(record);
+    });
+
+    it("should refuse a Netlify move to a key that the SDK sends to the same URL", async () => {
+        expect.assertions(1);
+
+        const storage = Object.assign(Object.create(NetlifyBlobStorage.prototype) as NetlifyBlobStorage, {
+            findMeta: async () => {
+                return { id: "a", name: "a", pathname: "a" };
+            },
+            instrumentOperation: async (_name: string, operation: () => Promise<unknown>) => operation(),
+        });
+
+        await expect(storage.move("a", "a#x")).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+    });
+
+    it.each([
+        ["tenant#7/a.pdf", "tenant#7/b.pdf"],
+        ["a?1.txt", "a?2.txt"],
+        ["100% a.txt", "100% b.txt"],
+        ["a.txt", "A.txt"],
+        ["x/a", "xa"],
+    ])("should tell %s from %s", (first, second) => {
+        expect.assertions(1);
+
+        expect(canBeSameName(first, second)).toBe(false);
+    });
+
+    it.each([
+        ["Report%20%231.pdf", "Report #1.pdf"],
+        ["100% a%20b.txt", "100% a b.txt"],
+        [String.raw`x\a`, "x/a"],
+        ["caf\u00E9.txt", "cafe\u0301.txt"],
+    ])("should take %s and %s for one name", (first, second) => {
+        expect.assertions(1);
+
+        expect(canBeSameName(first, second)).toBe(true);
+    });
+
+    it("should not copy a GCS object onto itself through the name of its own bucket", async () => {
+        expect.assertions(1);
+
+        const record = { id: "a", name: "a" };
+        const storage = Object.assign(Object.create(GCStorage.prototype) as GCStorage, {
+            bucket: "own",
+            getMeta: async () => record,
+            instrumentOperation: async (_name: string, operation: () => Promise<unknown>) => operation(),
+        });
+
+        await expect(storage.move("a", "/own/a")).resolves.toBe(record);
+    });
+
+    it("should keep the record of a file on disk that is moved to another spelling of its ID", async () => {
+        expect.assertions(2);
+
+        const directory = await mkdtemp(join(tmpdir(), "relative-segments-"));
+
+        try {
+            const storage = new DiskStorage({ directory });
+
+            await storage.create({ contentType: "text/plain", id: "x/a", metadata: {}, originalName: "a", size: 1 });
+
+            await expect(storage.move("x/a", "x//a")).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+            await expect(storage.getMeta("x/a")).resolves.toHaveProperty("id", "x/a");
+        } finally {
+            await rm(directory, { force: true, recursive: true });
         }
     });
 

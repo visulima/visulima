@@ -369,7 +369,7 @@ class DropboxStorage extends BaseStorage<DropboxFile> {
 
     public async delete({ id }: FileQuery, options?: OperationOptions): Promise<DropboxFile> {
         return this.instrumentOperation("delete", async () => {
-            const file = await this.findMeta(id);
+            const file = await this.findMetaOrSafeId(id);
 
             const path = file?.path ?? this.keyToPath(file?.name ?? id);
 
@@ -428,7 +428,7 @@ class DropboxStorage extends BaseStorage<DropboxFile> {
 
     public async get({ id }: FileQuery, options?: OperationOptions): Promise<FileReturn> {
         return this.instrumentOperation("get", async () => {
-            const stored = await this.findMeta(id);
+            const stored = await this.findMetaOrSafeId(id);
             let path = this.keyToPath(id);
 
             if (stored) {
@@ -469,6 +469,7 @@ class DropboxStorage extends BaseStorage<DropboxFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<DropboxFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertStaysInFolder(name);
             this.assertStaysInFolder(destination);
 
             const sourcePath = this.keyToPath(name);
@@ -493,7 +494,14 @@ class DropboxStorage extends BaseStorage<DropboxFile> {
 
     public async move(name: string, destination: string, options?: OperationOptions): Promise<DropboxFile> {
         return this.instrumentOperation("move", async () => {
+            this.assertStaysInFolder(name);
             this.assertStaysInFolder(destination);
+
+            const unmoved = await this.findUnmoved(name, destination);
+
+            if (unmoved) {
+                return unmoved;
+            }
 
             const sourcePath = this.keyToPath(name);
             const targetPath = this.keyToPath(destination);

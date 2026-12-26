@@ -8,6 +8,7 @@ import { ensureDir, ensureFile, move, readFile, remove, walk } from "@visulima/f
 import { dirname, isAbsolute, join } from "@visulima/path";
 import { etag } from "etag";
 
+import canBeSameName from "../../utils/can-be-same-name";
 import { detectFileTypeFromStream } from "../../utils/detect-file-type";
 // @ts-expect-error - UploadError is used for type checking in error handling
 import type { UploadError } from "../../utils/errors";
@@ -759,6 +760,11 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
 
             if (name === destination) {
                 return sourceFile;
+            }
+
+            // Both IDs would share one record, which the end of the move deletes.
+            if (canBeSameName(name, destination)) {
+                throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${destination}" can be the same file as "${name}"`);
             }
 
             this.assertNotMetaKey(destination);

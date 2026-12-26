@@ -132,6 +132,24 @@ export const describeStorageContract = (setup: () => StorageContractSetup, skip:
             await expect(textOf(files, "again.txt")).resolves.toBe("");
         });
 
+        it.skipIf(skip["copy and move"] !== undefined)("should keep an upload that is moved onto itself", async () => {
+            expect.assertions(3);
+
+            const storage = backend.createStorage();
+            const id = await upload(storage, "hello");
+
+            await expect(storage.move(id, id)).resolves.toMatchObject({ id, name: id });
+            await expect(storage.get({ id })).resolves.toHaveProperty("content", Buffer.from("hello"));
+
+            // An upload with a custom `filename` is stored under another name than its ID.
+            await storage.saveMeta({ ...(await storage.getMeta(id)), id: "alias" });
+
+            // Some adapters rename the record only, the others refuse.
+            await storage.move("alias", id).catch(() => undefined);
+
+            await expect(storage.get({ id })).resolves.toHaveProperty("content", Buffer.from("hello"));
+        });
+
         it.skipIf(skip["copy and move"] !== undefined)("should copy and move an upload", async () => {
             expect.assertions(3);
 
