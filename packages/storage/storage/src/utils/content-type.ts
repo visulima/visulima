@@ -29,8 +29,10 @@ export const isRasterImage = (contentType: string): boolean => {
  *
  * `sandbox` stops the scripts of a document the browser would run on this origin, and still shows it. It
  * is limited to those documents, because it also stops the PDF viewer of some browsers.
+ * @param contentType Content type of the file.
+ * @param allowScripts Whether the scripts of such a document may run.
  */
-export const createFileTypeHeaders = (contentType: string): Record<string, string> => {
+export const createFileTypeHeaders = (contentType: string, allowScripts: boolean): Record<string, string> => {
     const essence = getEssence(contentType);
     const canRunScripts =
         essence === "text/html" ||
@@ -40,5 +42,5 @@ export const createFileTypeHeaders = (contentType: string): Record<string, strin
         // Its parts have types of their own.
         essence.startsWith("multipart/");
 
-    return { "Content-Type": contentType, ...(canRunScripts && { "Content-Security-Policy": "sandbox" }), "X-Content-Type-Options": "nosniff" };
+    return { "Content-Type": contentType, ...(canRunScripts && !allowScripts && { "Content-Security-Policy": "sandbox" }), "X-Content-Type-Options": "nosniff" };
 };
