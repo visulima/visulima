@@ -78,6 +78,8 @@ const message = new MailMessage().to("user@example.com").from("sender@example.co
 const result = await mail.send(message);
 ```
 
+Addresses reach Nodemailer as `{ address, name }` objects, so a display name with a comma or an address in it cannot add a recipient. A Nodemailer plugin of your own that reads `mail.data.to` or `mail.data.from` sees these objects instead of strings.
+
 ## Provider-Specific Email Options
 
 The Nodemailer provider supports additional options through `NodemailerEmailOptions`:
