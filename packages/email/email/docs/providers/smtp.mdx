@@ -30,23 +30,44 @@ const mail = createMail(
 
 The `SmtpConfig` interface extends `BaseConfig` with the following options:
 
-| Option               | Type                                           | Required | Default | Description                           |
-| -------------------- | ---------------------------------------------- | -------- | ------- | ------------------------------------- |
-| `host`               | `string`                                       | Yes      | -       | SMTP server hostname                  |
-| `port`               | `number`                                       | Yes      | -       | SMTP server port (25, 465, 587, etc.) |
-| `secure`             | `boolean`                                      | No       | `false` | Use TLS (true for port 465)           |
-| `user`               | `string`                                       | No       | -       | SMTP username                         |
-| `password`           | `string`                                       | No       | -       | SMTP password                         |
-| `authMethod`         | `"LOGIN" \| "PLAIN" \| "CRAM-MD5" \| "OAUTH2"` | No       | -       | Authentication method                 |
-| `pool`               | `boolean`                                      | No       | `false` | Enable connection pooling             |
-| `maxConnections`     | `number`                                       | No       | -       | Maximum pool connections              |
-| `rejectUnauthorized` | `boolean`                                      | No       | -       | Reject unauthorized TLS certificates  |
-| `dkim`               | `object`                                       | No       | -       | DKIM signing configuration            |
-| `oauth2`             | `object`                                       | No       | -       | OAuth2 authentication configuration   |
-| `debug`              | `boolean`                                      | No       | `false` | Enable debug logging                  |
-| `logger`             | `Console`                                      | No       | -       | Custom logger instance                |
-| `retries`            | `number`                                       | No       | `3`     | Number of retry attempts              |
-| `timeout`            | `number`                                       | No       | `30000` | Request timeout in milliseconds       |
+| Option               | Type                                           | Required | Default                 | Description                            |
+| -------------------- | ---------------------------------------------- | -------- | ----------------------- | -------------------------------------- |
+| `host`               | `string`                                       | Yes      | -                       | SMTP server hostname                   |
+| `port`               | `number`                                       | Yes      | -                       | SMTP server port (25, 465, 587, etc.)  |
+| `secure`             | `boolean`                                      | No       | `false`                 | Use TLS (true for port 465)            |
+| `user`               | `string`                                       | No       | -                       | SMTP username                          |
+| `password`           | `string`                                       | No       | -                       | SMTP password                          |
+| `authMethod`         | `"LOGIN" \| "PLAIN" \| "CRAM-MD5" \| "OAUTH2"` | No       | -                       | Authentication method                  |
+| `pool`               | `boolean`                                      | No       | `false`                 | Enable connection pooling              |
+| `maxConnections`     | `number`                                       | No       | -                       | Maximum pool connections               |
+| `rejectUnauthorized` | `boolean`                                      | No       | -                       | Reject unauthorized TLS certificates   |
+| `requireTLS`         | `boolean`                                      | No       | `true` with credentials | Refuse a connection without encryption |
+| `dkim`               | `object`                                       | No       | -                       | DKIM signing configuration             |
+| `oauth2`             | `object`                                       | No       | -                       | OAuth2 authentication configuration    |
+| `debug`              | `boolean`                                      | No       | `false`                 | Enable debug logging                   |
+| `logger`             | `Console`                                      | No       | -                       | Custom logger instance                 |
+| `retries`            | `number`                                       | No       | `3`                     | Number of retry attempts               |
+| `timeout`            | `number`                                       | No       | `30000`                 | Request timeout in milliseconds        |
+
+### Encryption
+
+With `secure: true`, the connection uses TLS from the start. Otherwise the provider switches to TLS with STARTTLS before it logs in.
+
+When credentials are configured (`user`, `password` or `oauth2`), a connection without encryption is refused: `sendEmail()` returns an error, and nothing is sent. This happens when the server does not offer STARTTLS, or when someone on the network removes the offer.
+
+For a server without TLS in a network you trust, for example a local test server that asks for a login, set `requireTLS: false`:
+
+```typescript
+smtpProvider({
+    host: "localhost",
+    port: 1025,
+    user: "test",
+    password: "test",
+    requireTLS: false,
+});
+```
+
+Without credentials, the provider uses TLS when the server offers it. Set `requireTLS: true` to refuse unencrypted connections there too.
 
 ### DKIM Configuration
 

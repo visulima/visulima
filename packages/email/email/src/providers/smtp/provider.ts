@@ -55,6 +55,8 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
             return config.secure ? DEFAULT_SECURE_PORT : DEFAULT_PORT;
         })(),
         rejectUnauthorized: config.rejectUnauthorized ?? true,
+        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- an empty user name is no login
+        requireTLS: config.requireTLS ?? Boolean(config.user || config.password || config.oauth2),
         retries: config.retries ?? 0,
         secure: config.secure ?? DEFAULT_SECURE,
         timeout: config.timeout ?? DEFAULT_TIMEOUT,
@@ -64,6 +66,7 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
 
     let isInitialized = false;
 
+    const encryptedSockets = new WeakSet<Socket>();
     const connectionPool: Socket[] = [];
     const connectionQueue: {
         reject: (error: Error) => void;
@@ -109,7 +112,8 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
             if (line.startsWith("250-") || line.startsWith("250 ")) {
                 const capLine = line.slice(4).trim();
                 const parts = capLine.split(" ");
-                const key = parts[0];
+                // Keywords are case-insensitive (RFC 5321 §2.4).
+                const key = parts[0]?.toUpperCase();
 
                 if (key) {
                     capabilities[key] = parts.slice(1);
@@ -125,10 +129,11 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
      * @param socket The socket connection to send the command through.
      * @param command The SMTP command to send.
      * @param expectedCode The expected response code(s) to accept.
+     * @param label What an error calls the command. Commands that hold credentials need one, because errors end up in logs.
      * @returns A promise that resolves with the response string.
      * @throws {EmailError} When the command times out or receives an unexpected response code.
      */
-    const sendSmtpCommand = async (socket: Socket, command: string, expectedCode: string | string[]): Promise<string> =>
+    const sendSmtpCommand = async (socket: Socket, command: string, expectedCode: string | string[], label = `${command.slice(0, 50)}...`): Promise<string> =>
         new Promise<string>((resolve, reject) => {
             const expectedCodes = Array.isArray(expectedCode) ? expectedCode : [expectedCode];
             let responseBuffer = "";
@@ -137,8 +142,8 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
             const timeoutHandle: NodeJS.Timeout = setTimeout(() => {
                 // eslint-disable-next-line @typescript-eslint/no-use-before-define
                 cleanup();
-                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, @typescript-eslint/restrict-template-expressions
-                reject(new EmailError(PROVIDER_NAME, `Command timeout after ${options.timeout}ms: ${command?.slice(0, 50)}...`));
+                // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+                reject(new EmailError(PROVIDER_NAME, `Command timeout after ${options.timeout}ms: ${label}`));
             }, options.timeout);
 
             const cleanup = () => {
@@ -296,6 +301,11 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
 
                         if (code === "220") {
                             acquireConnectionSlot();
+
+                            if (options.secure) {
+                                encryptedSockets.add(socket);
+                            }
+
                             resolve(socket);
                         } else {
                             socket.destroy();
@@ -364,10 +374,12 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
                     }
                 });
 
-                tlsSocket.once("secure", () => {
+                // Not "secure", which is also emitted for a certificate that is then refused.
+                tlsSocket.once("secureConnect", () => {
                     if (!isResolved && tlsSocket) {
                         isResolved = true;
                         cleanup();
+                        encryptedSockets.add(tlsSocket);
                         resolve(tlsSocket);
                     }
                 });
@@ -444,18 +456,77 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
             try {
                 releaseConnectionSlot();
 
-                // Send QUIT command
-                socket.write("QUIT\r\n");
-                socket.end();
+                // A destroyed socket may have emitted "close" already, for example after a failed TLS upgrade.
+                if (socket.destroyed) {
+                    resolve();
+
+                    return;
+                }
 
                 socket.once("close", () => {
                     resolve();
                 });
+
+                // Send QUIT command
+                socket.write("QUIT\r\n");
+                socket.end();
             } catch {
                 // Just resolve even if there's an error during close
                 resolve();
             }
         });
+    };
+
+    /**
+     * Greets the server and switches to TLS when the server offers it.
+     * @param socket The connected socket.
+     * @returns The socket to go on with, and the extensions the server advertises on it.
+     * @throws {EmailError} When the connection stays unencrypted although `requireTLS` is set, or when the switch
+     * fails and `rejectUnauthorized` is set.
+     */
+    const startSession = async (socket: Socket): Promise<{ capabilities: Record<string, string[]>; socket: Socket }> => {
+        const greet = async (target: Socket): Promise<Record<string, string[]>> =>
+            parseEhloResponse(await sendSmtpCommand(target, `EHLO ${options.host}`, "250"));
+
+        const capabilities = await greet(socket);
+
+        if (encryptedSockets.has(socket)) {
+            return { capabilities, socket };
+        }
+
+        let tlsSocket: Socket | undefined;
+
+        if ("STARTTLS" in capabilities) {
+            try {
+                await sendSmtpCommand(socket, "STARTTLS", "220");
+                tlsSocket = await upgradeToTLS(socket);
+            } catch (error) {
+                if (options.rejectUnauthorized || options.requireTLS) {
+                    throw new EmailError(PROVIDER_NAME, `STARTTLS failed: ${(error as Error).message}`, { cause: error as Error });
+                }
+            }
+        } else if (options.requireTLS) {
+            // Someone on the network can remove the offer from the answer of the server.
+            throw new EmailError(
+                PROVIDER_NAME,
+                "The server does not offer STARTTLS, and the connection would not be encrypted. Set `requireTLS: false` to send, and to log in, without encryption",
+            );
+        }
+
+        if (tlsSocket) {
+            try {
+                // What the server advertised before the switch is not trusted, and some advertise more after it.
+                return { capabilities: await greet(tlsSocket), socket: tlsSocket };
+            } catch (error) {
+                // The caller only knows the plain socket, which this one took over.
+                tlsSocket.destroy();
+                socket.destroy();
+
+                throw error;
+            }
+        }
+
+        return { capabilities, socket };
     };
 
     /**
@@ -510,7 +581,7 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
                 const auth = `user=${user}\u0001auth=Bearer ${accessToken}\u0001\u0001`;
                 const authBase64 = Buffer.from(auth).toString("base64");
 
-                await sendSmtpCommand(socket, `AUTH XOAUTH2 ${authBase64}`, "235");
+                await sendSmtpCommand(socket, `AUTH XOAUTH2 ${authBase64}`, "235", "AUTH XOAUTH2");
 
                 return;
             } catch (error) {
@@ -548,7 +619,7 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
                 // Respond with username and digest
                 const cramResponse = `${options.user} ${digest}`;
 
-                await sendSmtpCommand(socket, Buffer.from(cramResponse).toString("base64"), "235");
+                await sendSmtpCommand(socket, Buffer.from(cramResponse).toString("base64"), "235", "AUTH CRAM-MD5 response");
 
                 return;
             } catch (error) {
@@ -569,10 +640,10 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
                 await sendSmtpCommand(socket, "AUTH LOGIN", "334");
 
                 // Send username (base64 encoded)
-                await sendSmtpCommand(socket, Buffer.from(options.user).toString("base64"), "334");
+                await sendSmtpCommand(socket, Buffer.from(options.user).toString("base64"), "334", "AUTH LOGIN user name");
 
                 // Send password (base64 encoded)
-                await sendSmtpCommand(socket, Buffer.from(options.password).toString("base64"), "235");
+                await sendSmtpCommand(socket, Buffer.from(options.password).toString("base64"), "235", "AUTH LOGIN password");
 
                 return;
             } catch (error) {
@@ -592,7 +663,7 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
                 // Send AUTH PLAIN command with credentials
                 const authPlain = Buffer.from(`\0${options.user}\0${options.password}`).toString("base64");
 
-                await sendSmtpCommand(socket, `AUTH PLAIN ${authPlain}`, "235");
+                await sendSmtpCommand(socket, `AUTH PLAIN ${authPlain}`, "235", "AUTH PLAIN");
 
                 return;
             } catch (error) {
@@ -722,39 +793,9 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
                 let socket = await createSmtpConnection();
 
                 try {
-                    // EHLO handshake. Track advertised ESMTP extensions so we only
-                    // request DSN (RFC 3461) when the server actually supports it.
-                    let serverCapabilities = parseEhloResponse(await sendSmtpCommand(socket, `EHLO ${options.host}`, "250"));
+                    const session = await startSession(socket);
 
-                    // Support for STARTTLS (if not already using TLS and server supports it)
-                    if (!options.secure) {
-                        try {
-                            const ehloResponse = await sendSmtpCommand(socket, `EHLO ${options.host}`, "250");
-                            const capabilities = parseEhloResponse(ehloResponse);
-
-                            serverCapabilities = capabilities;
-
-                            if (Object.keys(capabilities).includes("STARTTLS")) {
-                                // Server supports STARTTLS, so use it
-                                await sendSmtpCommand(socket, "STARTTLS", "220");
-
-                                // Upgrade connection to TLS
-                                const tlsSocket = await upgradeToTLS(socket);
-
-                                // Replace socket reference with secure version
-                                socket = tlsSocket;
-
-                                // Re-issue EHLO command over secured connection and refresh
-                                // capabilities (some servers only advertise extensions post-TLS).
-                                serverCapabilities = parseEhloResponse(await sendSmtpCommand(socket, `EHLO ${options.host}`, "250"));
-                            }
-                        } catch (error) {
-                            // STARTTLS not supported or failed, continue with plain connection
-                            if (options.rejectUnauthorized) {
-                                throw new EmailError(PROVIDER_NAME, `STARTTLS failed or not supported: ${(error as Error).message}`, { cause: error as Error });
-                            }
-                        }
-                    }
+                    socket = session.socket;
 
                     // Authenticate if credentials are provided
                     await authenticate(socket);
@@ -763,7 +804,7 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
                     // requested and the server advertises the DSN extension. Servers
                     // ignore the made-up X-DSN-NOTIFY header, so the envelope-level
                     // parameter is the only way the dsn option actually takes effect.
-                    const serverSupportsDsn = Object.keys(serverCapabilities).some((key) => key.toUpperCase() === "DSN");
+                    const serverSupportsDsn = "DSN" in session.capabilities;
                     let dsnRcptParameter = "";
 
                     if (emailOptions.dsn && serverSupportsDsn) {
@@ -1037,37 +1078,9 @@ const smtpProvider: ProviderFactory<SmtpConfig> = defineProvider((config: SmtpCo
                 let socket = await createSmtpConnection();
 
                 try {
-                    // EHLO handshake
-                    await sendSmtpCommand(socket, `EHLO ${options.host}`, "250");
+                    const session = await startSession(socket);
 
-                    // Try STARTTLS if not using secure connection directly
-                    if (!options.secure) {
-                        try {
-                            const ehloResponse = await sendSmtpCommand(socket, `EHLO ${options.host}`, "250");
-                            const capabilities = parseEhloResponse(ehloResponse);
-
-                            if (Object.keys(capabilities).includes("STARTTLS")) {
-                                // Server supports STARTTLS, so use it
-                                await sendSmtpCommand(socket, "STARTTLS", "220");
-
-                                // Upgrade connection to TLS
-                                const tlsSocket = await upgradeToTLS(socket);
-
-                                // Replace socket reference with secure version
-                                socket = tlsSocket;
-
-                                // Re-issue EHLO command over secured connection
-                                await sendSmtpCommand(socket, `EHLO ${options.host}`, "250");
-                            }
-                        } catch {
-                            // STARTTLS not supported or failed, continue with plain connection
-                            if (options.rejectUnauthorized) {
-                                await closeConnection(socket);
-
-                                return false;
-                            }
-                        }
-                    }
+                    socket = session.socket;
 
                     // Try authentication
                     await authenticate(socket);

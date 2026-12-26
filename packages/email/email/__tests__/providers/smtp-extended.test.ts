@@ -74,13 +74,14 @@ interface Behavior {
     net?: "error" | "greeting" | "silent" | "throw";
     netFailAfter?: number;
     tlsConnect?: "error" | "greeting" | "silent" | "throw";
-    tlsUpgrade?: "error" | "secure" | "silent" | "throw";
+    tlsUpgrade?: "error" | "refused" | "secure" | "silent" | "throw";
 }
 
 type Responder = (raw: string) => string | undefined;
 
 const DEFAULT_GREETING = "220 mail.example.com ESMTP ready\r\n";
 const SOCKET_ERROR = "__SOCKET_ERROR__";
+const SESSION_COMMAND_REGEX = /^(?:EHLO|QUIT|STARTTLS)/;
 
 const baseEmail: SmtpEmailOptions = {
     from: { email: "sender@example.com" },
@@ -262,7 +263,7 @@ const spawn = (config: ServerConfig, mode: "error" | "greeting" | "secure" | "si
         }
 
         if (mode === "secure") {
-            socket.emit("secure");
+            socket.emit("secureConnect");
         } else if (mode === "error") {
             socket.emit("error", new Error("socket boom"));
         } else {
@@ -297,6 +298,20 @@ const useServer = (config: ServerConfig = {}, behavior: Behavior = {}): void => 
         if (options.socket) {
             if (tlsUpgradeMode === "throw") {
                 throw new Error("tls upgrade failed");
+            }
+
+            if (tlsUpgradeMode === "refused") {
+                // Like Node.js for a certificate it does not accept: both sockets are gone when the error arrives.
+                const tlsSocket = spawn(config, "silent", greeting);
+
+                queueMicrotask(() => {
+                    tlsSocket.emit("secure");
+                    tlsSocket.destroy();
+                    (options.socket as FakeSocket).destroy();
+                    tlsSocket.emit("error", new Error("self-signed certificate"));
+                });
+
+                return tlsSocket;
             }
 
             return spawn(config, tlsUpgradeMode, greeting);
@@ -480,7 +495,7 @@ describe("smtp provider (extended)", () => {
         it("authenticates with AUTH LOGIN", async () => {
             expect.assertions(2);
 
-            useServer({ ehloCaps: ["AUTH LOGIN PLAIN"] });
+            useServer({ ehloCaps: ["STARTTLS", "AUTH LOGIN PLAIN"] });
 
             const provider = smtpProvider(plainConfig({ password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -492,7 +507,7 @@ describe("smtp provider (extended)", () => {
         it("authenticates with AUTH PLAIN", async () => {
             expect.assertions(2);
 
-            useServer({ ehloCaps: ["AUTH PLAIN"] });
+            useServer({ ehloCaps: ["STARTTLS", "AUTH PLAIN"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "PLAIN", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -504,7 +519,7 @@ describe("smtp provider (extended)", () => {
         it("authenticates with AUTH CRAM-MD5", async () => {
             expect.assertions(2);
 
-            useServer({ ehloCaps: ["AUTH CRAM-MD5"] });
+            useServer({ ehloCaps: ["STARTTLS", "AUTH CRAM-MD5"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "CRAM-MD5", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -516,7 +531,7 @@ describe("smtp provider (extended)", () => {
         it("authenticates with XOAUTH2", async () => {
             expect.assertions(2);
 
-            useServer({ ehloCaps: ["AUTH XOAUTH2"] });
+            useServer({ ehloCaps: ["STARTTLS", "AUTH XOAUTH2"] });
 
             const provider = smtpProvider(
                 plainConfig({
@@ -758,7 +773,7 @@ describe("smtp provider (extended)", () => {
         it("returns a failure when authentication fails", async () => {
             expect.assertions(2);
 
-            useServer({ authCode: "535 Authentication failed\r\n", ehloCaps: ["AUTH LOGIN"] });
+            useServer({ authCode: "535 Authentication failed\r\n", ehloCaps: ["STARTTLS", "AUTH LOGIN"] });
 
             const provider = smtpProvider(plainConfig({ password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -770,19 +785,19 @@ describe("smtp provider (extended)", () => {
         it("fails when the server does not advertise authentication", async () => {
             expect.assertions(2);
 
-            useServer({ ehloCaps: [] });
+            useServer({ ehloCaps: ["STARTTLS"] });
 
             const provider = smtpProvider(plainConfig({ password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
 
             expect(result.success).toBe(false);
-            expect((result.error as Error).message).toContain("Failed to send email");
+            expect((result.error as Error).message).toContain("Server does not support authentication");
         });
 
         it("fails when credentials are incomplete", async () => {
             expect.assertions(1);
 
-            useServer({ ehloCaps: ["AUTH LOGIN"] });
+            useServer({ ehloCaps: ["STARTTLS", "AUTH LOGIN"] });
 
             const provider = smtpProvider(plainConfig({ user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -836,6 +851,121 @@ describe("smtp provider (extended)", () => {
             expect(result.success).toBe(false);
         });
 
+        it("fails when the certificate is refused after STARTTLS", async () => {
+            expect.assertions(2);
+
+            useServer({ ehloCaps: ["STARTTLS", "AUTH LOGIN"] }, { tlsUpgrade: "refused" });
+
+            const provider = smtpProvider(plainConfig({ password: "secret", rejectUnauthorized: true, user: "smtp-user" }));
+            const result = await provider.sendEmail(baseEmail);
+
+            expect(result.error?.toString()).toContain("self-signed certificate");
+            expect(allWrites().filter((write) => write.startsWith("AUTH"))).toStrictEqual([]);
+        });
+
+        describe("without an encrypted connection", () => {
+            const credentials = { password: "secret", user: "smtp-user" };
+
+            it.each([
+                ["the server does not offer STARTTLS", { ehloCaps: ["AUTH LOGIN PLAIN CRAM-MD5"] }, credentials],
+                ["the server refuses STARTTLS", { ehloCaps: ["STARTTLS", "AUTH LOGIN"], starttlsCode: "454 TLS not available\r\n" }, credentials],
+                ["the mail needs it, without a login", {}, { requireTLS: true }],
+            ])("sends neither credentials nor mail when %s", async (_, server, overrides) => {
+                expect.assertions(4);
+
+                useServer(server);
+
+                const provider = smtpProvider(plainConfig(overrides));
+                const result = await provider.sendEmail(baseEmail);
+
+                expect(result.success).toBe(false);
+                expect(result.error?.toString()).toContain("STARTTLS");
+                await expect(provider.validateCredentials?.()).resolves.toBe(false);
+                expect(allWrites().filter((write) => !SESSION_COMMAND_REGEX.test(write))).toStrictEqual([]);
+            });
+
+            it("logs in when requireTLS is false", async () => {
+                expect.assertions(2);
+
+                useServer({ ehloCaps: ["AUTH LOGIN"] });
+
+                const provider = smtpProvider(plainConfig({ ...credentials, requireTLS: false }));
+
+                await expect(provider.sendEmail(baseEmail)).resolves.toMatchObject({ success: true });
+                expect(allWrites()).toContain("AUTH LOGIN\r\n");
+            });
+
+            it("recognizes the offer in lower case", async () => {
+                expect.assertions(2);
+
+                useServer({ ehloCaps: ["starttls", "auth LOGIN"] });
+
+                await expect(smtpProvider(plainConfig(credentials)).sendEmail(baseEmail)).resolves.toMatchObject({ success: true });
+                expect(tlsConnectArgs).toHaveLength(1);
+            });
+
+            it("does not go back to the plain connection when the server fails after the switch", async () => {
+                expect.assertions(2);
+
+                useServer({ ehloCaps: ["STARTTLS", "AUTH LOGIN"] });
+
+                const { connect } = mockTls;
+
+                mockTls.connect = (options) => {
+                    const socket = connect?.(options) as FakeSocket;
+
+                    socket.write = (data) => {
+                        socket.writes.push(data);
+                        queueMicrotask(() => socket.emit("data", Buffer.from("421 closing\r\n")));
+
+                        return true;
+                    };
+
+                    return socket;
+                };
+
+                await expect(smtpProvider(plainConfig({ ...credentials, requireTLS: false })).sendEmail(baseEmail)).resolves.toMatchObject({ success: false });
+                expect(allWrites().filter((write) => !SESSION_COMMAND_REGEX.test(write))).toStrictEqual([]);
+            });
+
+            it("keeps using an encrypted connection from the pool", async () => {
+                expect.assertions(3);
+
+                useServer({ ehloCaps: ["STARTTLS", "AUTH LOGIN"] });
+
+                const provider = smtpProvider(plainConfig({ ...credentials, pool: true }));
+
+                await expect(provider.sendEmail(baseEmail)).resolves.toMatchObject({ success: true });
+                await expect(provider.sendEmail(baseEmail)).resolves.toMatchObject({ success: true });
+                expect(tlsConnectArgs).toHaveLength(1);
+            });
+        });
+
+        it.each([
+            ["LOGIN", Buffer.from("smtp-user").toString("base64"), ": AUTH LOGIN user name"],
+            ["LOGIN", Buffer.from("secret").toString("base64"), ": AUTH LOGIN password"],
+            ["PLAIN", "AUTH PLAIN", ": AUTH PLAIN"],
+            ["CRAM-MD5", Buffer.from("smtp-user ").toString("base64").slice(0, 10), ": AUTH CRAM-MD5 response"],
+            ["OAUTH2", "AUTH XOAUTH2", ": AUTH XOAUTH2"],
+        ])("keeps credentials out of the error when AUTH %s times out: %s", async (authMethod, silentCommand, expected) => {
+            expect.assertions(1);
+
+            useServer({ ehloCaps: ["STARTTLS", `AUTH ${authMethod}`], silentCommand });
+
+            const provider = smtpProvider(
+                plainConfig({
+                    authMethod,
+                    oauth2: { accessToken: "secret", clientId: "c", clientSecret: "s", refreshToken: "r", user: "smtp-user" },
+                    password: "secret",
+                    timeout: 20,
+                    user: "smtp-user",
+                }),
+            );
+            const { error } = await provider.sendEmail(baseEmail);
+
+            expect(String(error).endsWith(expected)).toBe(true);
+        });
+
         it("fails when the TLS upgrade throws", async () => {
             expect.assertions(1);
 
@@ -861,7 +991,7 @@ describe("smtp provider (extended)", () => {
         it("fails when XOAUTH2 credentials are rejected", async () => {
             expect.assertions(1);
 
-            useServer({ authCode: "535 5.7.8 bad credentials\r\n", ehloCaps: ["AUTH XOAUTH2"] });
+            useServer({ authCode: "535 5.7.8 bad credentials\r\n", ehloCaps: ["STARTTLS", "AUTH XOAUTH2"] });
 
             const provider = smtpProvider(
                 plainConfig({
@@ -884,7 +1014,7 @@ describe("smtp provider (extended)", () => {
         it("fails when the CRAM-MD5 challenge is malformed", async () => {
             expect.assertions(1);
 
-            useServer({ cramChallengeBad: true, ehloCaps: ["AUTH CRAM-MD5"] });
+            useServer({ cramChallengeBad: true, ehloCaps: ["STARTTLS", "AUTH CRAM-MD5"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "CRAM-MD5", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -895,7 +1025,7 @@ describe("smtp provider (extended)", () => {
         it("fails when the CRAM-MD5 digest is rejected", async () => {
             expect.assertions(1);
 
-            useServer({ authCode: "535 Authentication failed\r\n", ehloCaps: ["AUTH CRAM-MD5"] });
+            useServer({ authCode: "535 Authentication failed\r\n", ehloCaps: ["STARTTLS", "AUTH CRAM-MD5"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "CRAM-MD5", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -906,7 +1036,7 @@ describe("smtp provider (extended)", () => {
         it("fails when AUTH PLAIN is rejected", async () => {
             expect.assertions(1);
 
-            useServer({ authCode: "535 Authentication failed\r\n", ehloCaps: ["AUTH PLAIN"] });
+            useServer({ authCode: "535 Authentication failed\r\n", ehloCaps: ["STARTTLS", "AUTH PLAIN"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "PLAIN", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -917,7 +1047,7 @@ describe("smtp provider (extended)", () => {
         it("rethrows non-authentication errors from XOAUTH2", async () => {
             expect.assertions(1);
 
-            useServer({ authCode: "501 Syntax error\r\n", ehloCaps: ["AUTH XOAUTH2"] });
+            useServer({ authCode: "501 Syntax error\r\n", ehloCaps: ["STARTTLS", "AUTH XOAUTH2"] });
 
             const provider = smtpProvider(
                 plainConfig({
@@ -940,7 +1070,7 @@ describe("smtp provider (extended)", () => {
         it("rethrows non-authentication errors from AUTH LOGIN", async () => {
             expect.assertions(1);
 
-            useServer({ authCode: "501 Syntax error\r\n", ehloCaps: ["AUTH LOGIN"] });
+            useServer({ authCode: "501 Syntax error\r\n", ehloCaps: ["STARTTLS", "AUTH LOGIN"] });
 
             const provider = smtpProvider(plainConfig({ password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -951,7 +1081,7 @@ describe("smtp provider (extended)", () => {
         it("rethrows non-authentication errors from AUTH PLAIN", async () => {
             expect.assertions(1);
 
-            useServer({ authCode: "501 Syntax error\r\n", ehloCaps: ["AUTH PLAIN"] });
+            useServer({ authCode: "501 Syntax error\r\n", ehloCaps: ["STARTTLS", "AUTH PLAIN"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "PLAIN", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -995,7 +1125,7 @@ describe("smtp provider (extended)", () => {
         it("returns false when authentication fails", async () => {
             expect.assertions(1);
 
-            useServer({ authCode: "535 Authentication failed\r\n", ehloCaps: ["AUTH LOGIN"] });
+            useServer({ authCode: "535 Authentication failed\r\n", ehloCaps: ["STARTTLS", "AUTH LOGIN"] });
 
             const provider = smtpProvider(plainConfig({ password: "secret", user: "smtp-user" }));
 
@@ -1128,7 +1258,7 @@ describe("smtp provider (extended)", () => {
         it("auto-selects CRAM-MD5 when the server advertises it and no method is configured", async () => {
             expect.assertions(2);
 
-            useServer({ ehloCaps: ["AUTH CRAM-MD5"] });
+            useServer({ ehloCaps: ["STARTTLS", "AUTH CRAM-MD5"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -1140,7 +1270,7 @@ describe("smtp provider (extended)", () => {
         it("auto-selects LOGIN when CRAM-MD5 is unavailable", async () => {
             expect.assertions(2);
 
-            useServer({ ehloCaps: ["AUTH LOGIN"] });
+            useServer({ ehloCaps: ["STARTTLS", "AUTH LOGIN"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -1152,7 +1282,7 @@ describe("smtp provider (extended)", () => {
         it("auto-selects PLAIN as the final fallback", async () => {
             expect.assertions(2);
 
-            useServer({ ehloCaps: ["AUTH PLAIN"] });
+            useServer({ ehloCaps: ["STARTTLS", "AUTH PLAIN"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);
@@ -1164,7 +1294,7 @@ describe("smtp provider (extended)", () => {
         it("fails when no supported authentication method is advertised", async () => {
             expect.assertions(2);
 
-            useServer({ ehloCaps: ["AUTH UNKNOWN-METHOD"] });
+            useServer({ ehloCaps: ["STARTTLS", "AUTH UNKNOWN-METHOD"] });
 
             const provider = smtpProvider(plainConfig({ authMethod: "", password: "secret", user: "smtp-user" }));
             const result = await provider.sendEmail(baseEmail);

@@ -29,6 +29,13 @@ export interface SmtpConfig extends BaseConfig {
     pool?: boolean;
     port: number;
     rejectUnauthorized?: boolean;
+
+    /**
+     * Refuses to go on when the connection is not encrypted, because the server does not offer STARTTLS or the
+     * switch to TLS fails. Defaults to `true` when credentials are configured. Set it to `false` only for a server
+     * without TLS in a network you trust: anyone in between can read the credentials and the mail.
+     */
+    requireTLS?: boolean;
     secure?: boolean;
     user?: string;
 }
