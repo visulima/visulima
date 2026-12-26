@@ -57,6 +57,13 @@ report.mailboxFull; // true on a 452/552 over-quota response
 report.deferred; // true when greylisted (4xx) — inconclusive
 ```
 
+The owner of the address domain decides which mail server the probe connects to and what it answers. The probe is therefore limited:
+
+- It does not connect to a private address (loopback, internal network, link-local). The result is `deferred`. To verify addresses of your own internal mail server, set `allowPrivateHosts: true`. Do not set it for addresses that users enter.
+- `timeout` is the time for the connection and for each complete reply. `0` switches this limit off, so do not use it for addresses that users enter.
+- It tries the first five MX hosts. Together they get the time that one server may take for all steps, with the defaults 35 seconds per attempt.
+- It reads at most 64 KB from a server.
+
 ## À la carte checks
 
 Each check is a pure function you can call on its own:

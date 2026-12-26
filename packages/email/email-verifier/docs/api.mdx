@@ -77,6 +77,8 @@ Each is exported from the root and from its own subpath.
 | `analyzeCharacters(email)`      | `@visulima/email-verifier/checks/character`  | Local-part character irregularities  |
 | `analyzeSymbols(email)`         | `@visulima/email-verifier/checks/symbol`     | Unicode / mixed-script analysis      |
 
+`verifySmtp` and the `smtp` option of `verifyEmail` do not connect to mail servers with a private address, unless `allowPrivateHosts` is `true`. See [Catch-all and SMTP options](/usage#catch-all-and-smtp-options) for this and the other limits.
+
 ## Enrichment
 
 | Function                                                    | Subpath                                    | Purpose                               |

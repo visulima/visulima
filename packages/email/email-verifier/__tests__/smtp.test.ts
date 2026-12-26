@@ -1,3 +1,5 @@
+/* eslint-disable sonarjs/no-hardcoded-ip -- addresses are what the last tests are about */
+import type { LookupAddress } from "node:dns";
 import type { AddressInfo, Server, Socket } from "node:net";
 import { createServer } from "node:net";
 
@@ -20,8 +22,18 @@ vi.mock(import("../src/checks/mx"), () => {
     };
 });
 
+const lookup = vi.hoisted(() => vi.fn<(hostname: string, options: unknown, callback: (error: Error | null, addresses: LookupAddress[]) => void) => void>());
+
+vi.mock(import("node:dns"), async (importOriginal) => {
+    const original = await importOriginal();
+
+    return { ...original, lookup: lookup as unknown as typeof original.lookup };
+});
+
 // eslint-disable-next-line import/first
 import { verifySmtp } from "../src/checks/smtp";
+// eslint-disable-next-line import/first
+import { isPrivateAddress } from "../src/internal/private-address";
 
 const LINE_SPLIT_REGEX = /\r?\n/;
 
@@ -119,7 +131,7 @@ describe("verifySmtp (mock server)", () => {
 
         active = server;
 
-        const result = await verifySmtp("real@example.com", { port, retries: 0, timeout: 2000 });
+        const result = await verifySmtp("real@example.com", { allowPrivateHosts: true, port, retries: 0, timeout: 2000 });
 
         expect(result.valid).toBe(true);
         expect(result.acceptAll).toBe(false);
@@ -133,7 +145,7 @@ describe("verifySmtp (mock server)", () => {
 
         active = server;
 
-        const result = await verifySmtp("anyone@example.com", { catchAllProbes: 1, port, retries: 0, timeout: 2000 });
+        const result = await verifySmtp("anyone@example.com", { allowPrivateHosts: true, catchAllProbes: 1, port, retries: 0, timeout: 2000 });
 
         expect(result.valid).toBe(true);
         expect(result.acceptAll).toBe(true);
@@ -152,7 +164,7 @@ describe("verifySmtp (mock server)", () => {
 
         active = server;
 
-        const result = await verifySmtp("full@example.com", { port, retries: 0, timeout: 2000 });
+        const result = await verifySmtp("full@example.com", { allowPrivateHosts: true, port, retries: 0, timeout: 2000 });
 
         expect(result.mailboxFull).toBe(true);
         expect(result.valid).toBe(false);
@@ -165,7 +177,7 @@ describe("verifySmtp (mock server)", () => {
 
         active = server;
 
-        const result = await verifySmtp("ghost@example.com", { port, retries: 0, timeout: 2000 });
+        const result = await verifySmtp("ghost@example.com", { allowPrivateHosts: true, port, retries: 0, timeout: 2000 });
 
         expect(result.valid).toBe(false);
         expect(result.deferred).toBeUndefined();
@@ -200,7 +212,7 @@ describe("verifySmtp (mock server)", () => {
 
         active = greylist.server;
 
-        const deferredResult = await verifySmtp("grey@example.com", { catchAllProbes: 0, port: greylist.port, retries: 0, smtpCache, timeout: 2000 });
+        const deferredResult = await verifySmtp("grey@example.com", { allowPrivateHosts: true, catchAllProbes: 0, port: greylist.port, retries: 0, smtpCache, timeout: 2000 });
 
         expect(deferredResult.deferred).toBe(true);
         expect(smtpCache.set).not.toHaveBeenCalled();
@@ -216,7 +228,7 @@ describe("verifySmtp (mock server)", () => {
 
         active = rejected.server;
 
-        const definitiveResult = await verifySmtp("ghost@example.com", { catchAllProbes: 0, port: rejected.port, retries: 0, smtpCache, timeout: 2000 });
+        const definitiveResult = await verifySmtp("ghost@example.com", { allowPrivateHosts: true, catchAllProbes: 0, port: rejected.port, retries: 0, smtpCache, timeout: 2000 });
 
         expect(definitiveResult.valid).toBe(false);
         expect(smtpCache.set).toHaveBeenCalledTimes(1);
@@ -235,7 +247,7 @@ describe("verifySmtp (mock server)", () => {
 
         active = server;
 
-        const result = await verifySmtp("grey@example.com", { catchAllProbes: 0, port, retries: 1, retryDelay: 50, timeout: 2000 });
+        const result = await verifySmtp("grey@example.com", { allowPrivateHosts: true, catchAllProbes: 0, port, retries: 1, retryDelay: 50, timeout: 2000 });
 
         expect(result.valid).toBe(true);
     });
@@ -284,7 +296,7 @@ describe("verifySmtp (mock server)", () => {
 
         active = server;
 
-        const result = await verifySmtp("real@example.com", { port: (server.address() as AddressInfo).port, retries: 0, timeout: 2000 });
+        const result = await verifySmtp("real@example.com", { allowPrivateHosts: true, port: (server.address() as AddressInfo).port, retries: 0, timeout: 2000 });
 
         expect(result.valid).toBe(true);
     });
@@ -347,16 +359,10 @@ describe("verifySmtp (mock server)", () => {
         });
 
         try {
-            const result = await verifySmtp("real@example.com", {
-                catchAllProbes: 0,
-                mxRecords: [
-                    { exchange: "127.0.0.1", priority: 10 },
-                    { exchange: "127.0.0.1", priority: 20 },
-                ],
-                port: (server.address() as AddressInfo).port,
-                retries: 0,
-                timeout: 2000,
-            });
+            const result = await verifySmtp("real@example.com", { allowPrivateHosts: true, catchAllProbes: 0, mxRecords: [
+                { exchange: "127.0.0.1", priority: 10 },
+                { exchange: "127.0.0.1", priority: 20 },
+            ], port: (server.address() as AddressInfo).port, retries: 0, timeout: 2000 });
 
             expect(result.valid).toBe(true);
             expect(result.code).toBe(250);
@@ -371,5 +377,187 @@ describe("verifySmtp (mock server)", () => {
                 });
             });
         }
+    });
+});
+
+describe("verifySmtp (hostile server)", () => {
+    const servers: Server[] = [];
+    const listen = async (onConnection: (socket: Socket) => void): Promise<number> => {
+        const server = createServer((socket) => {
+            socket.on("error", () => {});
+            onConnection(socket);
+        });
+
+        servers.push(server);
+
+        await new Promise<void>((resolve) => {
+            server.listen(0, "127.0.0.1", resolve);
+        });
+
+        return (server.address() as AddressInfo).port;
+    };
+
+    afterEach(() => {
+        lookup.mockReset();
+
+        for (const server of servers.splice(0)) {
+            server.close();
+        }
+    });
+
+    it.each(["127.0.0.1", "169.254.169.254", "::1", "::ffff:127.0.0.1"])("does not connect to the private address %s", async (exchange) => {
+        expect.assertions(2);
+
+        let connections = 0;
+        const port = await listen(() => {
+            connections += 1;
+        });
+
+        await expect(verifySmtp("user@example.com", { mxRecords: [{ exchange, priority: 1 }], port, retries: 0, timeout: 500 })).resolves.toMatchObject({
+            deferred: true,
+            error: "The mail server has a private address",
+            valid: false,
+        });
+        expect(connections).toBe(0);
+    });
+
+    // An empty exchange is a "null MX" record, for which Node.js would connect to localhost.
+    it.each(["mx.example.com", ""])("does not connect to the name '%s' when it has a private address", async (exchange) => {
+        expect.assertions(2);
+
+        lookup.mockImplementation((_hostname, _options, callback) => {
+            // eslint-disable-next-line unicorn/no-null -- the signature of a Node.js callback
+            callback(null, [{ address: "127.0.0.1", family: 4 }]);
+        });
+
+        let connections = 0;
+        const port = await listen(() => {
+            connections += 1;
+        });
+
+        await expect(verifySmtp("user@example.com", { mxRecords: [{ exchange, priority: 1 }], port, retries: 0, timeout: 500 })).resolves.toMatchObject({
+            error: "The mail server has a private address",
+        });
+        expect(connections).toBe(0);
+    });
+
+    it("limits the time for a reply, not only the silence in it", async () => {
+        expect.assertions(2);
+
+        const port = await listen((socket) => {
+            const timer = setInterval(() => socket.write("220-still here\r\n"), 20);
+
+            socket.on("close", () => {
+                clearInterval(timer);
+            });
+        });
+        const start = Date.now();
+
+        await expect(verifySmtp("user@example.com", { allowPrivateHosts: true, port, retries: 0, timeout: 200 })).resolves.toMatchObject({
+            deferred: true,
+            error: "SMTP socket timeout",
+        });
+        expect(Date.now() - start).toBeLessThan(1500);
+    });
+
+    it("stops reading a reply that does not end", async () => {
+        expect.assertions(2);
+
+        const port = await listen((socket) => {
+            socket.write(`${"220-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\n".repeat(20_000)}220 done\r\n`);
+        });
+        const result = await verifySmtp("user@example.com", { allowPrivateHosts: true, port, retries: 0, timeout: 2000 });
+
+        expect(result.error).toBe("SMTP reply too long");
+        expect(result.deferred).toBe(true);
+    });
+
+    it("shortens the text of the server in an error", async () => {
+        expect.assertions(2);
+
+        const port = await listen((socket) => {
+            socket.end(`554 ${"a".repeat(10_000)}\r\n`);
+        });
+        const result = await verifySmtp("user@example.com", { allowPrivateHosts: true, port, retries: 0, timeout: 2000 });
+
+        expect(result.error).toContain("Unexpected greeting: 554 aaa");
+        expect(result.error?.length).toBeLessThan(600);
+    });
+
+    it("tries at most five mail servers, in one time limit", async () => {
+        expect.assertions(2);
+
+        let connections = 0;
+        const port = await listen((socket) => {
+            connections += 1;
+            socket.end("421 busy\r\n");
+        });
+        const mxRecords = Array.from({ length: 20 }, (_, priority) => {
+            return { exchange: "127.0.0.1", priority };
+        });
+
+        await expect(verifySmtp("user@example.com", { allowPrivateHosts: true, mxRecords, port, retries: 0, timeout: 1000 })).resolves.toMatchObject({
+            deferred: true,
+            mxRecords,
+        });
+        expect(connections).toBe(5);
+    });
+
+    it.each([0, 3_000_000_000])("does not end the probe at once with the timeout %d", async (timeout) => {
+        expect.assertions(1);
+
+        const port = await listen((socket) => {
+            socket.write("220 hi\r\n");
+            socket.on("data", () => socket.write("250 OK\r\n"));
+        });
+
+        await expect(verifySmtp("user@example.com", { allowPrivateHosts: true, port, retries: 0, timeout })).resolves.toMatchObject({ valid: true });
+    });
+
+    it("leaves no timer behind for an invalid port", async () => {
+        expect.assertions(2);
+
+        vi.useFakeTimers({ toFake: ["clearTimeout", "setTimeout"] });
+
+        try {
+            const result = await verifySmtp("user@example.com", { allowPrivateHosts: true, port: 70_000, retries: 0, timeout: 5000 });
+
+            expect(result.deferred).toBe(true);
+            expect(vi.getTimerCount()).toBe(0);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("gives a slow server the full time for each reply", async () => {
+        expect.assertions(1);
+
+        const port = await listen((socket) => {
+            const reply = (text: string): void => {
+                setTimeout(() => socket.write(text), 150);
+            };
+
+            reply("220 hi\r\n");
+            socket.on("data", () => {
+                reply("250 OK\r\n");
+            });
+        });
+
+        await expect(verifySmtp("user@example.com", { allowPrivateHosts: true, port, retries: 0, timeout: 400 })).resolves.toMatchObject({ acceptAll: true, valid: true });
+    });
+});
+
+describe(isPrivateAddress, () => {
+    it.each(["10.0.0.1", "100.64.0.1", "172.31.255.255", "192.168.1.1", "0.0.0.0", "224.0.0.1", "::", "fd00::1", "fe80::1%eth0", "::ffff:10.0.0.1", "::ffff:0:10.0.0.1", "64:ff9b::a00:1", "2002:7f00:1::"])(
+        "knows that %s is private",
+        (address) => {
+            expect.assertions(1);
+            expect(isPrivateAddress(address)).toBe(true);
+        },
+    );
+
+    it.each(["1.1.1.1", "172.32.0.1", "2606:4700::1111", "::ffff:8.8.8.8", "64:ff9b::808:808"])("knows that %s is public", (address) => {
+        expect.assertions(1);
+        expect(isPrivateAddress(address)).toBe(false);
     });
 });

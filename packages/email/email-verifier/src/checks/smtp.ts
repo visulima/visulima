@@ -1,7 +1,8 @@
-import { Socket } from "node:net";
+import { isIP, Socket } from "node:net";
 
 import { splitAddress } from "../internal/address";
 import type { Cache } from "../internal/cache";
+import { isPrivateAddress, lookupPublicAddress } from "../internal/private-address";
 import type { MxCheckResult, MxRecord } from "./mx";
 import { checkMxRecords } from "./mx";
 
@@ -9,6 +10,13 @@ import { checkMxRecords } from "./mx";
  * Options for SMTP verification.
  */
 interface SmtpVerificationOptions {
+    /**
+     * Also connect to mail servers with a private address (loopback, internal network, link-local). The owner of
+     * the address domain chooses the mail server, so leave this off for addresses that users enter.
+     * @default false
+     */
+    allowPrivateHosts?: boolean;
+
     /** Cache for the underlying MX lookup. */
     cache?: Cache<MxCheckResult>;
 
@@ -53,6 +61,11 @@ interface SmtpVerificationOptions {
     retryDelay?: number;
     /** Cache for SMTP results. */
     smtpCache?: Cache<SmtpVerificationResult>;
+
+    /**
+     * Time in milliseconds the server has for the connection, and for each complete reply. `0` is no limit.
+     * @default 5000
+     */
     timeout?: number;
     ttl?: number;
 }
@@ -97,6 +110,18 @@ const ENHANCED_CODE_REGEX = /\b([245]\.\d{1,3}\.\d{1,3})\b/;
 const FINAL_LINE_REGEX = /^(\d{3})(?: |$)/;
 const LINE_SPLIT_REGEX = /\r?\n/;
 
+const DEFAULT_CATCH_ALL_PROBES = 1;
+const DEFAULT_TIMEOUT = 5000;
+// The longest time `setTimeout` can wait. It fires at once for more.
+const MAX_TIMEOUT = 2 ** 31 - 1;
+// The connection, the greeting, EHLO, HELO, MAIL FROM and RCPT TO.
+const DIALOGUE_STEPS = 6;
+
+// The owner of the address domain controls the MX records and what the servers answer, so both are limited.
+const MAX_MX_HOSTS = 5;
+const MAX_RECEIVED_BYTES = 64 * 1024;
+const MAX_ERROR_TEXT_LENGTH = 500;
+
 // eslint-disable-next-line no-secrets/no-secrets -- the lowercase alphabet + digits is a character pool, not a credential
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 
@@ -109,6 +134,14 @@ const randomLocalPart = (length = 20): string => {
     }
 
     return out;
+};
+
+const resolveTimeout = ({ timeout = DEFAULT_TIMEOUT }: SmtpVerificationOptions): number => {
+    if (timeout === 0) {
+        return MAX_TIMEOUT;
+    }
+
+    return Math.min(timeout, MAX_TIMEOUT);
 };
 
 const wait = async (ms: number): Promise<void> =>
@@ -130,43 +163,55 @@ class SmtpConnection {
 
     private readonly completed: SmtpReply[] = [];
 
+    private readonly deadline: number;
+
     private failure: Error | undefined;
 
-    private finished = false;
+    /** Lines of a multi-line reply whose last line has not arrived yet. */
+    private group: string[] = [];
+
+    private receivedBytes = 0;
 
     private readonly socket: Socket;
 
-    private waiter: { reject: (error: Error) => void; resolve: (reply: SmtpReply) => void } | undefined;
+    private readonly timeout: number;
 
-    public constructor(socket: Socket) {
+    private waiter: { reject: (error: Error) => void; resolve: (reply: SmtpReply) => void; timer: NodeJS.Timeout } | undefined;
+
+    /**
+     * @param socket The connected socket.
+     * @param timeout Time for each complete reply. Not a limit on silence, which a server that sends a line now and then never reaches.
+     * @param deadline Point in time at which the dialogue ends at the latest.
+     */
+    public constructor(socket: Socket, timeout: number, deadline: number) {
         this.socket = socket;
+        this.timeout = timeout;
+        this.deadline = deadline;
 
         socket.on("data", (data: Buffer) => {
-            this.transcript += data.toString();
-            this.buffer += data.toString();
-            this.drain();
-        });
+            this.receivedBytes += data.length;
 
-        const onEnd = (error?: Error): void => {
-            this.finished = true;
-            this.failure = error ?? new Error("Connection closed by server");
+            if (this.receivedBytes > MAX_RECEIVED_BYTES) {
+                this.fail(new Error("SMTP reply too long"));
+                socket.destroy();
 
-            if (this.completed.length === 0 && this.waiter) {
-                this.waiter.reject(this.failure);
-                this.waiter = undefined;
+                return;
             }
-        };
 
-        socket.on("error", onEnd);
-        socket.on("close", () => {
-            onEnd();
+            const text = data.toString();
+
+            this.transcript += text;
+            this.buffer += text;
+
+            if (text.includes("\n")) {
+                this.drain();
+            }
         });
-        // The connect-phase inactivity timer (set via socket.setTimeout) stays
-        // armed for the whole dialogue. If the peer stalls mid-conversation
-        // (tarpit), settle the pending waiter instead of hanging forever.
-        socket.on("timeout", () => {
-            onEnd(new Error("SMTP socket timeout"));
-            socket.destroy();
+        socket.on("error", (error) => {
+            this.fail(error);
+        });
+        socket.on("close", () => {
+            this.fail(new Error("Connection closed by server"));
         });
     }
 
@@ -189,17 +234,37 @@ class SmtpConnection {
     }
 
     public async readReply(): Promise<SmtpReply> {
-        if (this.completed.length > 0) {
-            return this.completed.shift() as SmtpReply;
+        const reply = this.completed.shift();
+
+        if (reply) {
+            return reply;
         }
 
-        if (this.finished) {
-            throw this.failure ?? new Error("Connection closed");
+        if (this.failure) {
+            throw this.failure;
         }
 
         return new Promise<SmtpReply>((resolve, reject) => {
-            this.waiter = { reject, resolve };
+            const timer = setTimeout(
+                () => {
+                    this.fail(new Error("SMTP socket timeout"));
+                    this.socket.destroy();
+                },
+                Math.min(this.timeout, this.deadline - Date.now()),
+            );
+
+            this.waiter = { reject, resolve, timer };
         });
+    }
+
+    private fail(error: Error): void {
+        this.failure ??= error;
+
+        if (this.waiter) {
+            clearTimeout(this.waiter.timer);
+            this.waiter.reject(this.failure);
+            this.waiter = undefined;
+        }
     }
 
     private drain(): void {
@@ -208,32 +273,28 @@ class SmtpConnection {
         // Keep the trailing partial line in the buffer.
         this.buffer = lines.pop() ?? "";
 
-        let group: string[] = [];
-
         for (const line of lines) {
-            group.push(line);
+            this.group.push(line);
 
             const match = FINAL_LINE_REGEX.exec(line);
 
             if (match) {
-                const text = group.join("\n");
+                const text = this.group.join("\n");
                 const enhanced = ENHANCED_CODE_REGEX.exec(text)?.[1];
 
                 this.completed.push({ code: Number.parseInt(match[1] as string, 10), enhanced, text });
-                group = [];
+                this.group = [];
             }
         }
 
-        // Re-buffer any leading partial group (multi-line reply split across packets).
-        if (group.length > 0) {
-            this.buffer = `${group.join("\n")}\n${this.buffer}`;
-        }
+        if (this.waiter) {
+            const reply = this.completed.shift();
 
-        if (this.waiter && this.completed.length > 0) {
-            const { resolve } = this.waiter;
-
-            this.waiter = undefined;
-            resolve(this.completed.shift() as SmtpReply);
+            if (reply) {
+                clearTimeout(this.waiter.timer);
+                this.waiter.resolve(reply);
+                this.waiter = undefined;
+            }
         }
     }
 }
@@ -259,34 +320,44 @@ const classifyRcpt = (reply: SmtpReply): Pick<SmtpVerificationResult, "code" | "
     return { code, enhancedCode: enhanced, valid: false };
 };
 
-const connect = async (host: string, port: number, timeout: number): Promise<SmtpConnection> =>
+const connect = async (host: string, port: number, timeout: number, deadline: number, allowPrivateHosts: boolean): Promise<SmtpConnection> =>
     new Promise<SmtpConnection>((resolve, reject) => {
+        // `lookup` is not called for an IP address.
+        if (!allowPrivateHosts && isIP(host) !== 0 && isPrivateAddress(host)) {
+            reject(new Error("The mail server has a private address"));
+
+            return;
+        }
+
         const socket = new Socket();
 
-        socket.setTimeout(timeout);
-
         const onFail = (error: Error): void => {
+            // eslint-disable-next-line @typescript-eslint/no-use-before-define
+            clearTimeout(timer);
             socket.removeAllListeners();
             socket.destroy();
             reject(error);
         };
 
-        const onTimeout = (): void => {
-            onFail(new Error("SMTP connection timeout"));
-        };
-
         socket.once("error", onFail);
-        socket.once("timeout", onTimeout);
-        socket.connect(port, host, () => {
-            // Detach BOTH connect-phase handlers before handing the live socket
-            // to SmtpConnection — otherwise the lingering timeout listener would
-            // call removeAllListeners() mid-dialogue and strip the connection's
-            // own handlers, leaving readReply() pending forever.
+        socket.connect({ host, port, ...!allowPrivateHosts && { lookup: lookupPublicAddress } }, () => {
+            // eslint-disable-next-line @typescript-eslint/no-use-before-define
+            clearTimeout(timer);
             socket.removeListener("error", onFail);
-            socket.removeListener("timeout", onTimeout);
-            resolve(new SmtpConnection(socket));
+            resolve(new SmtpConnection(socket, timeout, deadline));
         });
+
+        // Behind `connect`, which throws for an invalid port and would leave the timer behind.
+        const timer = setTimeout(
+            () => {
+                onFail(new Error("SMTP connection timeout"));
+            },
+            Math.min(timeout, deadline - Date.now()),
+        );
     });
+
+/** Text of a reply for an error message. The server decides how long it is. */
+const replyText = (reply: SmtpReply): string => reply.text.slice(0, MAX_ERROR_TEXT_LENGTH);
 
 /**
  * Internal probe result that additionally records whether a `deferred` outcome
@@ -298,15 +369,16 @@ interface ProbeResult extends SmtpVerificationResult {
     connectionLevel?: boolean;
 }
 
-const probeOnce = async (email: string, domain: string, mxRecord: MxRecord, options: SmtpVerificationOptions): Promise<ProbeResult> => {
-    const { catchAllProbes = 1, port = 25, timeout = 5000 } = options;
+const probeOnce = async (email: string, domain: string, mxRecord: MxRecord, options: SmtpVerificationOptions, deadline: number): Promise<ProbeResult> => {
+    const { allowPrivateHosts = false, catchAllProbes = DEFAULT_CATCH_ALL_PROBES, port = 25 } = options;
+    const timeout = resolveTimeout(options);
     const heloHost = options.heloHost ?? domain;
     const fromEmail = options.fromEmail ?? `verify@${heloHost}`;
 
     let connection: SmtpConnection | undefined;
 
     try {
-        connection = await connect(mxRecord.exchange, port, timeout);
+        connection = await connect(mxRecord.exchange, port, timeout, deadline, allowPrivateHosts);
 
         const greeting = await connection.readReply();
 
@@ -314,7 +386,7 @@ const probeOnce = async (email: string, domain: string, mxRecord: MxRecord, opti
             // A non-220 greeting (e.g. 554 IP-blocked, 421 tarpit) is a
             // connection-level refusal, never a verdict on the mailbox — surface
             // it as inconclusive rather than letting a 5xx read as undeliverable.
-            return { connectionLevel: true, deferred: true, error: `Unexpected greeting: ${greeting.text}`, valid: false };
+            return { connectionLevel: true, deferred: true, error: `Unexpected greeting: ${replyText(greeting)}`, valid: false };
         }
 
         let ehlo = await connection.command(`EHLO ${heloHost}`);
@@ -325,7 +397,7 @@ const probeOnce = async (email: string, domain: string, mxRecord: MxRecord, opti
             if (ehlo.code !== 250) {
                 // HELO/EHLO refusal is a connection-level policy decision, not a
                 // mailbox verdict — inconclusive.
-                return { connectionLevel: true, deferred: true, error: `HELO rejected: ${ehlo.text}`, valid: false };
+                return { connectionLevel: true, deferred: true, error: `HELO rejected: ${replyText(ehlo)}`, valid: false };
             }
         }
 
@@ -334,7 +406,7 @@ const probeOnce = async (email: string, domain: string, mxRecord: MxRecord, opti
         if (mailFrom.code !== 250) {
             // A rejected sender is a policy decision about us, not about the
             // recipient mailbox — inconclusive.
-            return { connectionLevel: true, deferred: true, error: `MAIL FROM rejected: ${mailFrom.text}`, valid: false };
+            return { connectionLevel: true, deferred: true, error: `MAIL FROM rejected: ${replyText(mailFrom)}`, valid: false };
         }
 
         const rcptReply = await connection.command(`RCPT TO:<${email}>`);
@@ -381,12 +453,20 @@ const probeRecords = async (address: string, domain: string, records: MxRecord[]
     let lastError = "SMTP verification did not complete";
     let connectionRefusal: ProbeResult | undefined;
 
-    for (const record of records) {
+    // All hosts together get the time that one server may take for a whole dialogue.
+    const { catchAllProbes = DEFAULT_CATCH_ALL_PROBES } = options;
+    const deadline = Date.now() + resolveTimeout(options) * (DIALOGUE_STEPS + catchAllProbes);
+
+    for (const record of records.slice(0, MAX_MX_HOSTS)) {
+        if (Date.now() >= deadline) {
+            break;
+        }
+
         let result: ProbeResult;
 
         try {
             // eslint-disable-next-line no-await-in-loop
-            result = await probeOnce(address, domain, record, options);
+            result = await probeOnce(address, domain, record, options, deadline);
         } catch (error) {
             lastError = error instanceof Error ? error.message : String(error);
             continue;
@@ -491,7 +571,8 @@ const verifySmtp = async (email: string, options: SmtpVerificationOptions = {}):
         options.fromEmail ?? "",
         String(options.port ?? 25),
         options.heloHost ?? "",
-        String(options.catchAllProbes ?? 1),
+        String(options.catchAllProbes ?? DEFAULT_CATCH_ALL_PROBES),
+        String(options.allowPrivateHosts ?? false),
         (options.mxRecords ?? []).map((record) => record.exchange).join(","),
     ].join("|");
 
