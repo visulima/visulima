@@ -69,6 +69,17 @@ smtpProvider({
 
 Without credentials, the provider uses TLS when the server offers it. Set `requireTLS: true` to refuse unencrypted connections there too.
 
+### Upgrading Past 4.2.6 (security fix)
+
+Up to 4.2.6, the provider logged in without encryption when the server did not offer STARTTLS.
+
+- **A server without TLS that asks for a login** needs `requireTLS: false` now. Without it, `sendEmail()` returns an error that names the option.
+- **With `rejectUnauthorized: false` and credentials**, a STARTTLS that fails is an error. Before, the provider went on without encryption.
+- **A server that writes `starttls` in lower case** is recognized now. If its certificate is self-signed, set `rejectUnauthorized: false`.
+- **A certificate that is refused after STARTTLS** makes `sendEmail()` return an error. Before, the call never settled.
+
+Error messages of a login step contained the user name or the password in base64. Check your logs for `Command timeout after`, and change the password if you find one.
+
 ### DKIM Configuration
 
 ```typescript
