@@ -23,12 +23,12 @@ jobs:
               with:
                   egress-policy: "audit"
 
-            # Persist credentials so the downstream git-auto-commit-action can push
-            # using the explicitly-passed SEMANTIC_RELEASE_GITHUB_TOKEN.
-            - name: "Git checkout" # zizmor: ignore[artipacked]
+            # No persisted credentials: the install below runs lifecycle scripts, which must not
+            # find the release token in .git/config. Only the commit step gets it.
+            - name: "Git checkout"
               uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
               with:
-                  token: "${{ secrets.SEMANTIC_RELEASE_GITHUB_TOKEN }}"
+                  persist-credentials: false
               env:
                   GIT_COMMITTER_NAME: "GitHub Actions Shell"
                   GIT_AUTHOR_NAME: "GitHub Actions Shell"
@@ -62,6 +62,11 @@ jobs:
             - name: "Commit data updates"
               if: "success()"
               uses: "stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6" # v7.3.1
+              env:
+                  # Git config for this step only: `git push origin` uses the release token.
+                  GIT_CONFIG_COUNT: "1"
+                  GIT_CONFIG_KEY_0: "url.https://x-access-token:${{ secrets.SEMANTIC_RELEASE_GITHUB_TOKEN }}@github.com/.insteadOf"
+                  GIT_CONFIG_VALUE_0: "https://github.com/"
               with:
                   file_pattern: |
                       packages/email/disposable-email-domains/README.md
