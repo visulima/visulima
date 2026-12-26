@@ -3,6 +3,7 @@ import { createHmac, createPrivateKey, createSign, generateKeyPairSync, sign as 
 
 import { describe, expect, it } from "vitest";
 
+import RequiredOptionError from "../../src/errors/required-option-error";
 import {
     isValidSigningCertUrl,
     verifyMailgunWebhook,
@@ -12,6 +13,7 @@ import {
     verifyStandardWebhook,
 } from "../../src/webhooks";
 
+const MISSING_OPTION_WITHOUT_VALUE_REGEX = /^(?!.*!!!!).*Missing required option/s;
 const NOW = 1_700_000_000_000;
 const NOW_SECONDS = Math.floor(NOW / 1000);
 
@@ -109,6 +111,29 @@ describe("webhooks", () => {
             expect(result.valid).toBe(false);
             expect(result.reason).toBe("missing-headers");
         });
+
+        it.each(["", "   ", "whsec_", "whsec_   ", "whsec_!!!!", undefined, null])("throws instead of verifying with the unusable secret %j", (unusable) => {
+            expect.assertions(2);
+
+            // An attacker can sign with the same empty key, so the forged request must never reach the comparison.
+            const forged = createHmac("sha256", Buffer.alloc(0)).update(`${id}.${String(NOW_SECONDS)}.${payload}`).digest("base64");
+            const run = () =>
+                verifyStandardWebhook({
+                    headers: { "webhook-id": id, "webhook-signature": `v1,${forged}`, "webhook-timestamp": String(NOW_SECONDS) },
+                    now: NOW,
+                    payload,
+                    secret: unusable as unknown as string,
+                });
+
+            expect(run).toThrow(RequiredOptionError);
+            expect(run).toThrow("Missing required option: 'secret'");
+        });
+
+        it("keeps the secret out of the error message", () => {
+            expect.assertions(1);
+
+            expect(() => verifyStandardWebhook({ headers: {}, now: NOW, payload, secret: "whsec_!!!!" })).toThrow(MISSING_OPTION_WITHOUT_VALUE_REGEX);
+        });
     });
 
     describe(verifyMailgunWebhook, () => {
@@ -136,6 +161,17 @@ describe("webhooks", () => {
 
             expect(result.valid).toBe(false);
             expect(result.reason).toBe("signature-mismatch");
+        });
+
+        it.each(["", "  ", undefined, null])("throws instead of verifying with the unusable signing key %j", (unusable) => {
+            expect.assertions(1);
+
+            // eslint-disable-next-line sonarjs/hardcoded-secret-signatures
+            const signature = createHmac("sha256", "")
+                .update(`${String(NOW_SECONDS)}${token}`)
+                .digest("hex");
+
+            expect(() => verifyMailgunWebhook({ now: NOW, signature, signingKey: unusable as unknown as string, timestamp: NOW_SECONDS, token })).toThrow(RequiredOptionError);
         });
     });
 
@@ -165,6 +201,47 @@ describe("webhooks", () => {
             const result = verifyPostmarkWebhook({ authorization: undefined, password: "p", username: "u" });
 
             expect(result.valid).toBe(false);
+        });
+
+        it.each([
+            ["", ""],
+            [" ", "\t"],
+            [undefined, undefined],
+            [null, null],
+        ])("throws when neither credential is configured (%j, %j)", (username, password) => {
+            expect.assertions(1);
+
+            // `process.env.X ?? ""` and `process.env.X!` both land here when the variables are unset.
+            const authorization = `Basic ${Buffer.from(`${username ?? ""}:${password ?? ""}`).toString("base64")}`;
+
+            expect(() => verifyPostmarkWebhook({ authorization, password: password as unknown as string, username: username as unknown as string })).toThrow(RequiredOptionError);
+        });
+
+        it("rejects the stringified undefined:undefined credentials", () => {
+            expect.assertions(1);
+
+            const authorization = `Basic ${Buffer.from("undefined:undefined").toString("base64")}`;
+
+            expect(() => verifyPostmarkWebhook({ authorization, password: undefined as unknown as string, username: undefined as unknown as string })).toThrow(RequiredOptionError);
+        });
+
+        it.each([
+            [undefined, "pass"],
+            ["user", undefined],
+        ])("throws when only one credential is missing (%j, %j)", (username, password) => {
+            expect.assertions(1);
+
+            const authorization = `Basic ${Buffer.from(`${String(username)}:${String(password)}`).toString("base64")}`;
+
+            expect(() => verifyPostmarkWebhook({ authorization, password: password as unknown as string, username: username as unknown as string })).toThrow(RequiredOptionError);
+        });
+
+        it("still accepts a configured user name with an empty password", () => {
+            expect.assertions(1);
+
+            const authorization = `Basic ${Buffer.from("hook-user:").toString("base64")}`;
+
+            expect(verifyPostmarkWebhook({ authorization, password: "", username: "hook-user" }).valid).toBe(true);
         });
     });
 

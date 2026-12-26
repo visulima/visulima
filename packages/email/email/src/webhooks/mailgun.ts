@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 
 import type { TimestampToleranceOptions, WebhookVerificationResult } from "./types";
-import { isTimestampWithinTolerance, timingSafeStringEqual } from "./utils";
+import { assertSecret, isTimestampWithinTolerance, timingSafeStringEqual } from "./utils";
 
 /**
  * Options for {@link verifyMailgunWebhook}.
@@ -42,9 +42,12 @@ export interface MailgunWebhookOptions extends TimestampToleranceOptions {
  * digest as `signature.signature`.
  * @param options Verification inputs. See {@link MailgunWebhookOptions}.
  * @returns The verification result.
+ * @throws RequiredOptionError when `signingKey` is missing or blank.
  */
 export const verifyMailgunWebhook = (options: MailgunWebhookOptions): WebhookVerificationResult => {
     const { now, signature, signingKey, timestamp, token, tolerance = 300 } = options;
+
+    assertSecret(signingKey, "signingKey");
 
     const timestampSeconds = typeof timestamp === "number" ? timestamp : Number.parseInt(timestamp, 10);
 

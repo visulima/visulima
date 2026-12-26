@@ -14,6 +14,8 @@ type WebhookVerificationResult = {
 };
 ```
 
+The verifiers for Standard Webhooks, Resend, Mailgun and Postmark throw a `RequiredOptionError` when their secret is missing or blank, or is a `whsec_` value without content. This is what an unset environment variable leads to. Without the check, anyone could sign with the empty key. Postmark credentials with a user name and an empty password (`""`) are accepted.
+
 All verifiers are **synchronous** except `verifySnsMessage`, which is **async** (it may fetch a certificate over the network).
 
 > **Always pass the RAW, unparsed request body.** Most schemes sign the exact bytes you received. Parsing JSON and re-serializing it changes whitespace and key order, which breaks verification. Read the raw body string first, then hand both the body and the request headers to the verifier.

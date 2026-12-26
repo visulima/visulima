@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
 import { timingSafeEqual } from "node:crypto";
 
+import RequiredOptionError from "../errors/required-option-error";
 import type { WebhookHeaders } from "./types";
 
 /**
@@ -65,4 +66,18 @@ export const isTimestampWithinTolerance = (timestampSeconds: number, tolerance: 
     const difference = Math.abs(now / 1000 - timestampSeconds);
 
     return difference <= tolerance;
+};
+
+/**
+ * Refuses to verify without a secret. An empty key, which is what an unset environment variable leads
+ * to, lets anyone compute a matching signature. It throws because the server is misconfigured; a result
+ * would be logged like any other rejected delivery.
+ * @param value The configured secret.
+ * @param name The option that holds the secret.
+ * @throws {RequiredOptionError} When the value is not a string or is blank.
+ */
+export const assertSecret: (value: unknown, name: string) => asserts value is string = (value, name) => {
+    if (typeof value !== "string" || value.trim() === "") {
+        throw new RequiredOptionError("webhooks", name);
+    }
 };

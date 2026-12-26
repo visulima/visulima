@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 
+import RequiredOptionError from "../errors/required-option-error";
 import type { WebhookVerificationResult } from "./types";
 import { timingSafeStringEqual } from "./utils";
 
@@ -31,9 +32,16 @@ export interface PostmarkWebhookOptions {
  * webhook by validating its HTTP Basic Auth credentials.
  * @param options Verification inputs. See {@link PostmarkWebhookOptions}.
  * @returns The verification result.
+ * @throws RequiredOptionError when a credential is not set, or both are blank.
  */
 export const verifyPostmarkWebhook = (options: PostmarkWebhookOptions): WebhookVerificationResult => {
     const { authorization, password, username } = options;
+
+    // A user name with an empty password is a valid setup, and so is the reverse. Two blank values, or
+    // one that is not set at all, are a missing configuration.
+    if (typeof username !== "string" || typeof password !== "string" || `${username}${password}`.trim() === "") {
+        throw new RequiredOptionError("webhooks", ["username", "password"]);
+    }
 
     if (!authorization?.startsWith("Basic ")) {
         return { reason: "missing-credentials", valid: false };

@@ -1,8 +1,9 @@
 import { Buffer } from "node:buffer";
 import { createHmac } from "node:crypto";
 
+import RequiredOptionError from "../errors/required-option-error";
 import type { TimestampToleranceOptions, WebhookHeaders, WebhookVerificationResult } from "./types";
-import { getHeader, isTimestampWithinTolerance, timingSafeStringEqual } from "./utils";
+import { assertSecret, getHeader, isTimestampWithinTolerance, timingSafeStringEqual } from "./utils";
 
 const SIGNATURE_VERSION = "v1";
 
@@ -12,11 +13,16 @@ const SIGNATURE_VERSION = "v1";
  * @returns The key bytes used for the HMAC.
  */
 const resolveSecretKey = (secret: string): Buffer => {
-    if (secret.startsWith("whsec_")) {
-        return Buffer.from(secret.slice("whsec_".length), "base64");
+    assertSecret(secret, "secret");
+
+    const key = secret.startsWith("whsec_") ? Buffer.from(secret.slice("whsec_".length), "base64") : Buffer.from(secret, "utf8");
+
+    // A `whsec_` value with no decodable bytes would otherwise sign with an empty key.
+    if (key.length === 0) {
+        throw new RequiredOptionError("webhooks", "secret");
     }
 
-    return Buffer.from(secret, "utf8");
+    return key;
 };
 
 /**
@@ -59,9 +65,12 @@ export interface StandardWebhookOptions extends TimestampToleranceOptions {
  * against any one of them passes.
  * @param options Verification inputs. See {@link StandardWebhookOptions}.
  * @returns The verification result.
+ * @throws RequiredOptionError when `secret` is missing, blank or decodes to no key bytes.
  */
 export const verifyStandardWebhook = (options: StandardWebhookOptions): WebhookVerificationResult => {
     const { headers, now, payload, secret, tolerance = 300 } = options;
+
+    const key = resolveSecretKey(secret);
 
     const id = getHeader(headers, "webhook-id") ?? getHeader(headers, "svix-id");
     const timestamp = getHeader(headers, "webhook-timestamp") ?? getHeader(headers, "svix-timestamp");
@@ -78,7 +87,7 @@ export const verifyStandardWebhook = (options: StandardWebhookOptions): WebhookV
     }
 
     const signedContent = `${id}.${timestamp}.${payload}`;
-    const expected = createHmac("sha256", resolveSecretKey(secret)).update(signedContent).digest("base64");
+    const expected = createHmac("sha256", key).update(signedContent).digest("base64");
 
     // The header is a space-separated list of `version,signature` pairs.
     const passed = signatureHeader.split(" ").some((part) => {
