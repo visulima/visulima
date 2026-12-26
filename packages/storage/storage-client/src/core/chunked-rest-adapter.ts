@@ -3,7 +3,7 @@ import type { ChecksumAlgorithm } from "./checksum";
 import { computeChunkChecksum } from "./checksum";
 import type { FingerprintFunction } from "./fingerprint";
 import { defaultFingerprint } from "./fingerprint";
-import { parseReceivedChunks, resolveRequestHeaders } from "./query-client";
+import { buildUrl, parseReceivedChunks, resolveBelowEndpoint, resolveRequestHeaders } from "./query-client";
 import { validateFile } from "./restrictions";
 import { parseOffsetHeader } from "./tus/protocol";
 import type { HeadersResolver, OnBeforeRequest, ReceivedRange, UploadRestrictions, UploadResult } from "./types";
@@ -174,7 +174,13 @@ export const createChunkedRestAdapter = (options: ChunkedRestAdapterOptions): Ch
     /**
      * Builds the URL of an upload, optionally with a sub-resource suffix such as `/metadata`.
      */
-    const fileUrl = (fileId: string, suffix = ""): string => `${endpoint.endsWith("/") ? endpoint.slice(0, -1) : endpoint}/${fileId}${suffix}`;
+    const fileUrl = (fileId: string, suffix = ""): string => buildUrl(endpoint, `${fileId}${suffix}`);
+
+    /**
+     * Whether `fileId` stays below the endpoint. A resume token comes from outside this process, so an
+     * id that leaves the endpoint is ignored and the upload starts fresh.
+     */
+    const isUsableFileId = (fileId: string): boolean => resolveBelowEndpoint(endpoint, fileId) !== undefined;
 
     /**
      * Merges adapter-level custom headers (and any `onBeforeRequest` hook result)
@@ -875,7 +881,7 @@ export const createChunkedRestAdapter = (options: ChunkedRestAdapterOptions): Ch
                 // 1. Resume from an explicit snapshot on the supplied UploadControl.
                 const snapshot = control?.snapshot;
 
-                if (snapshot?.protocol === "chunked-rest" && snapshot.fingerprint === fingerprint) {
+                if (snapshot?.protocol === "chunked-rest" && snapshot.fingerprint === fingerprint && isUsableFileId(snapshot.uploadUrl)) {
                     fileId = snapshot.uploadUrl;
                 }
 
@@ -884,7 +890,7 @@ export const createChunkedRestAdapter = (options: ChunkedRestAdapterOptions): Ch
                     try {
                         const stored = await urlStorage.findEntry(fingerprint);
 
-                        if (stored?.protocol === "chunked-rest") {
+                        if (stored?.protocol === "chunked-rest" && isUsableFileId(stored.uploadUrl)) {
                             fileId = stored.uploadUrl;
                         }
                     } catch {

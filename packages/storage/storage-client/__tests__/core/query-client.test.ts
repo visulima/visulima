@@ -127,6 +127,55 @@ describe("query-client", () => {
             expect(url).toBe("https://api.example.com/files");
         });
 
+        it.each([
+            "//evil.example/x",
+            String.raw`/\evil.example/x`,
+            "../users/42",
+            "a/../../users/42",
+            "%2e%2e/users/42",
+            ".\t./users/42",
+            ".\n./users/42",
+            "/other",
+        ])("should throw instead of leaving the endpoint for %j", (id) => {
+            expect.assertions(1);
+
+            expect(() => buildUrl("https://api.example.com/api/files", id)).toThrow("must stay below the endpoint");
+        });
+
+        it("should keep ids, nested keys, extensions and sub-resources below the endpoint", () => {
+            expect.assertions(5);
+
+            const base = "https://api.example.com/api/files";
+
+            expect(buildUrl(base, "abc")).toBe(`${base}/abc`);
+            expect(buildUrl(base, "abc/metadata")).toBe(`${base}/abc/metadata`);
+            expect(buildUrl(base, "abc.png")).toBe(`${base}/abc.png`);
+            expect(buildUrl(base, "folder/sub/abc")).toBe(`${base}/folder/sub/abc`);
+            expect(buildUrl(`${base}/`, "")).toBe(`${base}/`);
+        });
+
+        it("should keep ? and # in an id as part of the path", () => {
+            expect.assertions(1);
+
+            expect(buildUrl("https://api.example.com/api/files", "a?b#c", { w: 1 })).toBe("https://api.example.com/api/files/a%3Fb%23c?w=1");
+        });
+
+        it("should accept a relative endpoint", () => {
+            expect.assertions(11);
+
+            expect(buildUrl("/api/files", "abc", { w: 1 })).toBe("/api/files/abc?w=1");
+            expect(() => buildUrl("/api/files", "../x")).toThrow("must stay below the endpoint");
+            expect(() => buildUrl("/", ".//evil.example/x")).toThrow("must stay below the endpoint");
+            expect(() => buildUrl("https://api.example.com", "//evil.example/x")).toThrow("must stay below the endpoint");
+            expect(() => buildUrl("https://api.example.com/files", "..%2fadmin")).toThrow("must stay below the endpoint");
+            expect(buildUrl("https://api.example.com/files", "folder%2Fabc")).toBe("https://api.example.com/files/folder%2Fabc");
+            expect(buildUrl("https://api.example.com/files?tenant=1", "abc", { w: 1 })).toBe("https://api.example.com/files/abc?tenant=1&w=1");
+            expect(buildUrl("../api/files", "abc")).toBe("../api/files/abc");
+            expect(buildUrl("//cdn.example/files", "abc")).toBe("//cdn.example/files/abc");
+            expect(buildUrl("https://api.example.com/files", "tenant:42")).toBe("https://api.example.com/files/tenant:42");
+            expect(buildUrl("https://api.example.com/files", "https://evil.example/x")).toBe("https://api.example.com/files/https://evil.example/x");
+        });
+
         it("should skip undefined parameters", () => {
             expect.assertions(2);
 

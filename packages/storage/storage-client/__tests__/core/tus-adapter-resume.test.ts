@@ -469,4 +469,71 @@ describe("tus-adapter resume", () => {
         expect(calls[0]).toMatchObject({ method: "HEAD", url: `${ENDPOINT}/network-broken` });
         expect(calls.find((call) => call.method === "POST")?.url).toBe(ENDPOINT);
     });
+
+    it.each([
+        ["another origin", "http://evil.example/steal"],
+        ["a protocol-relative url", "//evil.example/steal"],
+        ["another port", "http://localhost:81/steal"],
+        ["a path that only starts like the endpoint", `${ENDPOINT}-admin/x`],
+        ["another path of the endpoint origin", "/api/users/42"],
+    ])("ignores a token whose upload url is on %s and starts a fresh upload", async (_name, uploadUrl) => {
+        expect.assertions(2);
+
+        const file = new File(["x".repeat(100)], "test.bin", { type: "application/octet-stream" });
+        const fingerprint = defaultFingerprint({ endpoint: ENDPOINT, file, protocol: "tus" });
+        const control = UploadControl.from({ endpoint: ENDPOINT, fingerprint, offset: 0, protocol: "tus", uploadUrl, v: 1 });
+
+        mockFetch.mockRejectedValue(new Error("stop"));
+
+        await createTusAdapter({ control, endpoint: ENDPOINT, headers: { Authorization: "Bearer secret" }, maxRetries: 0 })
+            .upload(file)
+            .catch(() => {});
+
+        const calls = mockFetch.mock.calls.map((call) => captureFetchCall(call));
+
+        expect(calls.every((call) => call.url.startsWith(ENDPOINT))).toBe(true);
+        expect(calls[0]).toMatchObject({ method: "POST", url: ENDPOINT });
+    });
+
+    it.each(["/api/upload/tus/other-id", `${ENDPOINT}/other-id`])("resumes a token whose upload url %s is below the endpoint", async (uploadUrl) => {
+        expect.assertions(1);
+
+        const file = new File(["x".repeat(100)], "test.bin", { type: "application/octet-stream" });
+        const fingerprint = defaultFingerprint({ endpoint: ENDPOINT, file, protocol: "tus" });
+        const control = UploadControl.from({ endpoint: ENDPOINT, fingerprint, offset: 0, protocol: "tus", uploadUrl, v: 1 });
+
+        mockFetch.mockRejectedValue(new Error("stop"));
+
+        await createTusAdapter({ control, endpoint: ENDPOINT, maxRetries: 0 })
+            .upload(file)
+            .catch(() => {});
+
+        expect(captureFetchCall(mockFetch.mock.calls[0] as unknown[])).toMatchObject({ method: "HEAD", url: `${ENDPOINT}/other-id` });
+    });
+
+    it("resumes a cross-origin upload from the local url storage", async () => {
+        expect.assertions(1);
+
+        const file = new File(["x".repeat(100)], "test.bin", { type: "application/octet-stream" });
+        const urlStorage = new MemoryUrlStorage();
+        const fingerprint = defaultFingerprint({ endpoint: ENDPOINT, file, protocol: "tus" });
+
+        await urlStorage.addEntry({
+            createdAt: Date.now(),
+            endpoint: ENDPOINT,
+            fingerprint,
+            lastModified: file.lastModified,
+            protocol: "tus",
+            size: file.size,
+            uploadUrl: "https://cdn.example/uploads/abc",
+        });
+
+        mockFetch.mockRejectedValue(new Error("stop"));
+
+        await createTusAdapter({ endpoint: ENDPOINT, maxRetries: 0, urlStorage })
+            .upload(file)
+            .catch(() => {});
+
+        expect(captureFetchCall(mockFetch.mock.calls[0] as unknown[])).toMatchObject({ method: "HEAD", url: "https://cdn.example/uploads/abc" });
+    });
 });

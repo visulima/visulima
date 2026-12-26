@@ -249,6 +249,10 @@ const restored = UploadControl.from(token);
 await createTusAdapter({ endpoint: "/api/upload/tus", control: restored }).upload(file);
 ```
 
+A token is used only if its upload URL lies below the `endpoint` of the adapter, because it may have passed through places
+you do not control. Otherwise the upload starts from the beginning. If your server places uploads on another host or path,
+resume them with `urlStorage`.
+
 Both pieces are independent. Use `urlStorage` alone for transparent same-machine resume.
 Use `UploadControl` alone (or together with `urlStorage`) when you need to drive pause/abort/serialize
 the upload from outside the adapter.

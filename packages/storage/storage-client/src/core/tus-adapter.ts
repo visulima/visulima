@@ -4,7 +4,7 @@ import { defaultFingerprint } from "./fingerprint";
 import { resolveRequestHeaders } from "./query-client";
 import { validateFile } from "./restrictions";
 import { TusResponseError, TusUploadGoneError } from "./tus/errors";
-import { isGoneStatus, toUploadResult, validateMetadataKeys } from "./tus/protocol";
+import { isGoneStatus, resolveTokenUploadUrl, toUploadResult, validateMetadataKeys } from "./tus/protocol";
 import { createTusRequests } from "./tus/requests";
 import { createTusResumeStore } from "./tus/resume-store";
 import type { TusUploadState } from "./tus/state";
@@ -597,7 +597,8 @@ export const createTusAdapter = (options: TusAdapterOptions): TusAdapter => {
                     // 1. Resume from an explicit snapshot on the supplied UploadControl.
                     const snapshot = control?.snapshot;
 
-                    let candidate: string | undefined = snapshot?.protocol === "tus" && snapshot.fingerprint === fingerprint ? snapshot.uploadUrl : undefined;
+                    let candidate: string | undefined =
+                        snapshot?.protocol === "tus" && snapshot.fingerprint === fingerprint ? resolveTokenUploadUrl(snapshot.uploadUrl, endpoint) : undefined;
 
                     // 2. Fall back to the persistent url storage.
                     candidate ??= await resumeStore.find(fingerprint);

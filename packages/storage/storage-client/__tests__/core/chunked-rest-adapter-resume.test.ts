@@ -739,4 +739,48 @@ describe("chunked-rest-adapter resume", () => {
         expect(calls[0]).toMatchObject({ method: "HEAD", url: `${ENDPOINT}/stale-id` });
         expect(calls.find((call) => call.method === "POST")?.url).toBe(ENDPOINT);
     });
+
+    it.each(["../admin/thing", "//evil.example/x", "%2e%2e/admin/thing"])("ignores a token whose file id %s leaves the endpoint", async (uploadUrl) => {
+        expect.assertions(2);
+
+        const file = new File(["x".repeat(100)], "test.bin", { type: "application/octet-stream" });
+        const fingerprint = defaultFingerprint({ endpoint: ENDPOINT, file, protocol: "chunked-rest" });
+        const control = UploadControl.from({ endpoint: ENDPOINT, fingerprint, offset: 0, protocol: "chunked-rest", uploadUrl, v: 1 });
+
+        mockFetch.mockRejectedValue(new Error("stop"));
+
+        await createChunkedRestAdapter({ control, endpoint: ENDPOINT, retry: false })
+            .upload(file)
+            .catch(() => {});
+
+        const calls = mockFetch.mock.calls.map((call) => captureFetchCall(call));
+
+        expect(calls.every((call) => new URL(call.url).href.startsWith(ENDPOINT))).toBe(true);
+        expect(calls[0]).toMatchObject({ method: "POST", url: ENDPOINT });
+    });
+
+    it("ignores a stored file id that leaves the endpoint", async () => {
+        expect.assertions(1);
+
+        const file = new File(["x".repeat(100)], "test.bin", { type: "application/octet-stream" });
+        const urlStorage = new MemoryUrlStorage();
+
+        await urlStorage.addEntry({
+            createdAt: Date.now(),
+            endpoint: ENDPOINT,
+            fingerprint: defaultFingerprint({ endpoint: ENDPOINT, file, protocol: "chunked-rest" }),
+            lastModified: file.lastModified,
+            protocol: "chunked-rest",
+            size: file.size,
+            uploadUrl: "../admin/thing",
+        });
+
+        mockFetch.mockRejectedValue(new Error("stop"));
+
+        await createChunkedRestAdapter({ endpoint: ENDPOINT, retry: false, urlStorage })
+            .upload(file)
+            .catch(() => {});
+
+        expect(captureFetchCall(mockFetch.mock.calls[0] as unknown[])).toMatchObject({ method: "POST", url: ENDPOINT });
+    });
 });

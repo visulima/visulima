@@ -1,5 +1,11 @@
 import type { FileHeadMetadata, FileMeta, HeadersResolver, OnBeforeRequest, ReceivedRange } from "./types";
 
+// Only for parsing: lets a relative endpoint go through the same checks as an absolute one.
+const PARSE_BASE = "https://relative.invalid";
+const ENCODED_SEPARATOR_REGEX = /%2f|%5c/giu;
+const DOT_SEGMENT_REGEX = /^(?:\.|%2e){1,2}$/iu;
+const QUERY_OR_HASH_REGEX = /[?#]/u;
+
 /**
  * Error response from the API
  */
@@ -214,20 +220,65 @@ export const extractHeadMetadataFromHeaders = (headers: Headers): FileHeadMetada
 };
 
 /**
- * Builds URL with query parameters.
+ * Whether `url` lies below `base`, whose path ends in a slash. Encoded separators count as separators,
+ * because a proxy or router may decode them before it resolves `..`.
  */
-export const buildUrl = (baseUrl: string, path: string, params?: Record<string, string | number | boolean | undefined>): string => {
-    const url = new URL(path, baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`);
+export const isBelow = (url: URL, base: URL): boolean =>
+    url.origin === base.origin &&
+    url.pathname.startsWith(base.pathname) &&
+    !url.pathname
+        .replaceAll(ENCODED_SEPARATOR_REGEX, "/")
+        .split("/")
+        .some((segment) => DOT_SEGMENT_REGEX.test(segment));
 
-    if (params) {
-        Object.entries(params).forEach(([key, value]) => {
-            if (value !== undefined) {
-                url.searchParams.append(key, String(value));
-            }
-        });
+/**
+ * Resolves `path` below `endpoint`, or returns `undefined` when it leads to another origin or out of
+ * the endpoint. The URL parser drops tabs and line breaks and resolves `%2e%2e`, so only the parsed
+ * result is checked, and the returned URL is made of that result. A query of the endpoint is left out.
+ */
+export const resolveBelowEndpoint = (endpoint: string, path: string): string | undefined => {
+    const [endpointPath = ""] = endpoint.split(QUERY_OR_HASH_REGEX, 1);
+    const prefix = endpointPath.endsWith("/") ? endpointPath : `${endpointPath}/`;
+    const base = new URL(prefix, PARSE_BASE);
+    // On an endpoint without a path, "/files" and "files" are the same.
+    const relativePath = base.pathname === "/" && path.startsWith("/") ? path.slice(1) : path;
+    // "./" keeps an id such as `tenant:42` from being read as a URL with a scheme.
+    // eslint-disable-next-line unicorn/relative-url-style
+    const url = new URL(`./${relativePath.replaceAll("?", "%3F").replaceAll("#", "%23")}`, base);
+
+    if (!isBelow(url, base)) {
+        return undefined;
     }
 
-    return url.toString();
+    const rest = url.pathname.slice(base.pathname.length);
+
+    // Behind an endpoint of "/" this would be `//host`, another origin.
+    return rest.startsWith("/") ? undefined : `${prefix}${rest}`;
+};
+
+/**
+ * Builds the URL for `path` below `endpoint`, with the query of the endpoint and optional parameters.
+ * Throws an {@link UploadError} when it would leave the endpoint, so an id from user input or an upload
+ * token cannot redirect an authenticated request. `?` and `#` in `path` stay part of the path.
+ */
+export const buildUrl = (baseUrl: string, path: string, params?: Record<string, string | number | boolean | undefined>): string => {
+    const url = resolveBelowEndpoint(baseUrl, path);
+
+    if (url === undefined) {
+        throw new UploadError("Invalid file path: it must stay below the endpoint", { code: "InvalidPath" });
+    }
+
+    const search = new URLSearchParams(new URL(baseUrl, PARSE_BASE).search);
+
+    for (const [key, value] of Object.entries(params ?? {})) {
+        if (value !== undefined) {
+            search.append(key, String(value));
+        }
+    }
+
+    const query = search.toString();
+
+    return query === "" ? url : `${url}?${query}`;
 };
 
 /**

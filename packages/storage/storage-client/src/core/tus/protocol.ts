@@ -1,3 +1,4 @@
+import { isBelow } from "../query-client";
 import type { UploadResult } from "../types";
 
 /** Spaces and commas separate Upload-Metadata pairs, so keys must not contain them (or other whitespace). */
@@ -130,6 +131,27 @@ export const resolveUploadUrl = (location: string, endpoint: string): string => 
         const baseUrl = "window" in globalThis ? globalThis.location.origin : "http://localhost";
 
         return new URL(location, baseUrl + endpoint).href;
+    }
+};
+
+/**
+ * The absolute upload URL of a resume token, or `undefined` when it is not below the endpoint. A token
+ * comes from outside this process and would otherwise choose where the headers and the file go. A server
+ * may place uploads elsewhere; those resume from the client's own url storage.
+ */
+export const resolveTokenUploadUrl = (uploadUrl: string, endpoint: string): string | undefined => {
+    try {
+        // A relative endpoint is relative to the page, as in `fetch`.
+        const base = new URL(endpoint, (globalThis as { location?: { href: string } }).location?.href);
+        const url = new URL(uploadUrl, base);
+
+        if (!base.pathname.endsWith("/")) {
+            base.pathname += "/";
+        }
+
+        return isBelow(url, base) ? url.href : undefined;
+    } catch {
+        return undefined;
     }
 };
 
