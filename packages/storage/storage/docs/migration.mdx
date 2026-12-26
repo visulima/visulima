@@ -5,6 +5,16 @@ description: "Upgrade notes for @visulima/storage, including the security fix th
 
 # Migration Guide
 
+## Let scripts run in served files
+
+Since 3.2.2, the HTTP handlers send HTML, SVG, XML and multipart files with `Content-Security-Policy: sandbox`, so their scripts do not run. The new handler option `allowScripts` switches this off:
+
+```ts
+const rest = new Rest({ allowScripts: true, storage });
+```
+
+A script in such a file acts as the user who opens it: it can read the pages of your site and send requests in their name. Only set the option when nobody but you can upload these files, or when the handler has a separate domain on which nobody logs in, such as `example-files.com`. A subdomain of your site is not enough, because it shares cookies with the site. The other rules stay: the extension of a URL does not turn an image into a page, and `X-Content-Type-Options: nosniff` is always sent.
+
 ## Upgrading past 3.2.2: copy, move and dropped uploads (security fix)
 
 - **`copy` and `move` on WebDAV no longer replace a folder.** The server deleted the folder with all its files. Such a destination, and an empty one, is refused with `INVALID_FILE_NAME`. Overwriting a file takes three requests instead of one.
@@ -32,7 +42,7 @@ An upload declared as `image/png` came back as `text/html` when its URL ended in
 
 - **The extension of the URL only selects another image type.** It no longer changes the type of a file to anything else.
 - **A content type that names a second one**, such as `image/png; a=b, text/html`, gets `415`.
-- **Responses carry `X-Content-Type-Options: nosniff`**, and HTML, SVG, XML and multipart files also `Content-Security-Policy: sandbox`, which stops their scripts. If you serve pages of your own through the handler, their scripts no longer run. Serve them from another route.
+- **Responses carry `X-Content-Type-Options: nosniff`**, and HTML, SVG, XML and multipart files also `Content-Security-Policy: sandbox`, which stops their scripts. If you serve pages of your own through the handler, their scripts no longer run. Serve them from another route, or see [`allowScripts`](#let-scripts-run-in-served-files).
 
 ## Upgrading past 3.2.0: names of metadata records (security fix)
 
