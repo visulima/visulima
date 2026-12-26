@@ -32,6 +32,27 @@ const transformer = new ImageTransformer(storage, {
 });
 ```
 
+### Limit the Size of the Result
+
+If visitors choose the size of an image, set the largest one you want to serve:
+
+```typescript
+const transformer = new MediaTransformer(storage, {
+    ImageTransformer: ImageTransformer,
+    maxOutputPixels: 4096 * 4096,
+});
+```
+
+`maxOutputPixels` is width times height. A resize, crop or rotation above it gets `400` before any work is done; `ImageTransformer` throws a `ValidationError`. Steps that keep the size of the original, such as another format, are not limited. There is no limit by default. Results that are saved or cached already are still served.
+
+The size is calculated before sharp runs, and it can be higher than that of the result:
+
+- With `cover`, the enlarged image counts before its edges are cut off, so a very long or high image can be refused earlier.
+- With `inside`, the whole box counts.
+- With `withoutEnlargement`, the size counts as it was asked for.
+- An SVG counts with the same scale for both sides, also with `fill`, because sharp draws it like that first. One with a side below 16 pixels counts a little more.
+- Together with a rotation by 90 degrees, both directions of the image count, and the larger one decides.
+
 ### Resize Images
 
 ```typescript

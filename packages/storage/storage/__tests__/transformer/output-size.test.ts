@@ -1,0 +1,133 @@
+import { describe, expect, it } from "vitest";
+
+import RestFetch from "../../src/handler/rest/rest-fetch";
+import MemoryStorage from "../../src/storage/memory/memory-storage";
+import ImageTransformer from "../../src/transformer/image-transformer";
+import MediaTransformer from "../../src/transformer/media-transformer";
+import getMaxOutputPixels from "../../src/transformer/output-size";
+import type { ResizeOptions, TransformationStep } from "../../src/transformer/types";
+import { makeImage, seedFile } from "../__helpers__/media";
+
+const ID = "image-file";
+const SOURCE = { height: 40, width: 10 };
+
+const setup = async (): Promise<MemoryStorage> => {
+    const storage = new MemoryStorage();
+
+    await seedFile(storage, ID, await makeImage(SOURCE.width, SOURCE.height), "image/png");
+
+    return storage;
+};
+
+describe("size of transformed images", () => {
+    it.each(["cover", "contain", "fill", "inside", "outside"] as const)("is never larger than calculated with fit=%s", async (fit) => {
+        expect.hasAssertions();
+
+        const transformer = new ImageTransformer(await setup());
+        const sizes: ResizeOptions[] = [{ width: 60 }, { height: 60 }, { height: 20, width: 60 }, { height: 60, width: 20 }];
+        const flags: ResizeOptions[] = [{}, { withoutEnlargement: true }, { withoutReduction: true }];
+        const pipelines = sizes.flatMap((size) =>
+            flags.flatMap((flag) =>
+                [0, 30, 90].map((angle): TransformationStep[] => [
+                    { options: { ...size, ...flag, fit }, type: "resize" },
+                    { options: { angle }, type: "rotate" },
+                ]),
+            ),
+        );
+
+        await Promise.all(
+            pipelines.map(async (steps) => {
+                const { height, width } = await transformer.transform(ID, steps);
+
+                // Sharp rounds each side up.
+                expect((width - 2) * (height - 2), JSON.stringify(steps)).toBeLessThanOrEqual(getMaxOutputPixels(SOURCE, steps));
+            }),
+        );
+    });
+
+    it.each([
+        ["both sides", { fit: "fill", height: 20, width: 30 }, 600],
+        ["an image whose edges are cut off", { height: 20, width: 30 }, 3600],
+        ["one side of a high image", { width: 100 }, 40_000],
+        ["outside", { fit: "outside", height: 40, width: 100 }, 40_000],
+    ] as const)("is calculated for %s", (_name, options, expected) => {
+        expect.assertions(1);
+
+        expect(getMaxOutputPixels(SOURCE, [{ options, type: "resize" }])).toBe(expected);
+    });
+
+    it("counts an affine step after the resize, and an image turned by its orientation", () => {
+        expect.assertions(2);
+
+        const resize: TransformationStep = { options: { width: 20 }, type: "resize" };
+
+        expect(getMaxOutputPixels(SOURCE, [{ options: { matrix: [3, 0, 0, 3] }, type: "affine" }, resize])).toBe(14_400);
+        expect(getMaxOutputPixels({ height: 10, width: 40 }, [{ options: {}, type: "autoOrient" }, resize])).toBe(1600);
+    });
+
+    it.each([
+        ["width=20&height=20&fit=fill", 200],
+        ["width=20&height=21&fit=fill", 400],
+        ["width=10&height=10", 200],
+        ["width=11&height=10", 400],
+        ["width=20", 400],
+        ["width=20&height=20&fit=fill&angle=45", 400],
+        // Turned first: 40x10 becomes 10 wide and 40 high, or the other way round.
+        ["height=20&angle=90", 400],
+        ["format=webp", 200],
+    ])("answers %s with %i when 400 pixels are allowed", async (query, status) => {
+        expect.assertions(1);
+
+        const storage = await setup();
+        const handler = new RestFetch({ mediaTransformer: new MediaTransformer(storage, { ImageTransformer, maxOutputPixels: 400 }), storage });
+        const response = await handler.fetch(new Request(`http://localhost/files/${ID}?${query}`));
+
+        expect(response.status).toBe(status);
+    });
+
+    it.each([
+        ["width=60", 400],
+        ["width=60&fit=fill", 400],
+        ["width=60&height=1&fit=fill", 400],
+        ["width=20&fit=fill", 200],
+    ])("answers %s of an SVG with %i when 1000 pixels are allowed", async (query, status) => {
+        expect.assertions(1);
+
+        const storage = new MemoryStorage();
+
+        await seedFile(storage, ID, Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'), "image/svg+xml");
+
+        const handler = new RestFetch({ mediaTransformer: new MediaTransformer(storage, { ImageTransformer, maxOutputPixels: 1000 }), storage });
+        const response = await handler.fetch(new Request(`http://localhost/files/${ID}?${query}`));
+
+        expect(response.status).toBe(status);
+    });
+
+    it("counts an SVG with its exact size", () => {
+        expect.assertions(3);
+
+        const contain: TransformationStep = { options: { fit: "contain", height: 1000, width: 1000, withoutReduction: true }, type: "resize" };
+
+        // 1.49 x 1.49 is reported as 1 x 1, and drawn with 1490 x 1490 pixels.
+        expect(getMaxOutputPixels({ height: 1, width: 1 }, [contain], true)).toBeGreaterThanOrEqual(1490 * 1490);
+        // Exactly the limit for an SVG of an ordinary size
+        expect(getMaxOutputPixels({ height: 24, width: 24 }, [{ options: { height: 1000, width: 1000 }, type: "resize" }], true)).toBe(1_000_000);
+
+        // 0.5 x 1.49 is reported as 1 x 1, and 300 pixels wide it is 894 high.
+        expect(getMaxOutputPixels({ height: 1, width: 1 }, [{ options: { width: 300 }, type: "resize" }], true)).toBeGreaterThanOrEqual(300 * 894);
+    });
+
+    it.each([Number.NaN, 0, -1])("refuses %d as the limit", async (maxOutputPixels) => {
+        expect.assertions(1);
+
+        const storage = await setup();
+
+        expect(() => new MediaTransformer(storage, { ImageTransformer, maxOutputPixels })).toThrow("`maxOutputPixels` must be a number above 0");
+    });
+
+    it("has no limit by default", async () => {
+        expect.assertions(1);
+
+        await expect(new ImageTransformer(await setup()).resize(ID, { height: 2000, width: 2000 })).resolves.toMatchObject({ height: 2000, width: 2000 });
+    });
+});

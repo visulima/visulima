@@ -1,0 +1,134 @@
+import type { AffineOptions, CropOptions, ResizeOptions, RotateOptions, TransformationStep } from "./types";
+
+interface Size {
+    height: number;
+    width: number;
+}
+
+const resize = (source: Size, { fit, height, width, withoutReduction }: ResizeOptions, isTurned: boolean): Size => {
+    if (width === undefined && height === undefined) {
+        return source;
+    }
+
+    const scaleX = (width ?? 0) / source.width;
+    const scaleY = (height ?? 0) / source.height;
+    let size: Size;
+
+    if (width !== undefined && height !== undefined && fit !== "outside") {
+        const longest = Math.max(height, width);
+
+        // The image is fitted into the turned box, and can then be larger than the box itself.
+        size = fit === "contain" && isTurned ? { height: longest, width: longest } : { height, width };
+    } else if (fit === "fill") {
+        size = { height: height ?? source.height, width: width ?? source.width };
+    } else {
+        // The side that is not given follows the other one.
+        const scale = Math.max(scaleX, scaleY);
+
+        size = { height: source.height * scale, width: source.width * scale };
+    }
+
+    return withoutReduction ? { height: Math.max(size.height, source.height), width: Math.max(size.width, source.width) } : size;
+};
+
+const rotate = ({ height, width }: Size, { angle }: RotateOptions): Size => {
+    const radians = (angle * Math.PI) / 180;
+    const cos = Math.abs(Math.cos(radians));
+    const sin = Math.abs(Math.sin(radians));
+
+    return { height: width * sin + height * cos, width: width * cos + height * sin };
+};
+
+const affine = ({ height, width }: Size, { matrix }: AffineOptions): Size => {
+    const [a, b, c, d] = matrix.flat().map((value) => Math.abs(value)) as [number, number, number, number];
+
+    return { height: width * c + height * d, width: width * a + height * b };
+};
+
+const swap = ({ height, width }: Size): Size => {
+    return { height: width, width: height };
+};
+
+/** With `cover`, sharp enlarges the whole image before it cuts off the edges. */
+const beforeCut = (source: Size, options: ResizeOptions, isTurned: boolean): Size =>
+    resize(source, options.fit === "cover" ? { ...options, fit: "outside" } : options, isTurned);
+
+const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean): number => {
+    // Sharp turns an image by 90 degrees before it resizes it, wherever the step is.
+    const isTurned = steps.some(
+        ({ options, type }) => type === "autoOrient" || (type === "rotate" && Math.abs((options as RotateOptions).angle ?? 0) % 180 === 90),
+    );
+    const area = ({ height, width }: Size): number => Math.round(width) * Math.round(height);
+    const { height: h, width: w } = source;
+    // The size of an SVG is rounded, and sharp uses the exact one. That only matters for a small one.
+    let sizes =
+        isSvg && Math.min(h, w) < 16
+            ? [source, { height: h + 0.5, width: Math.max(w - 0.5, 0.5) }, { height: Math.max(h - 0.5, 0.5), width: w + 0.5 }]
+            : [source];
+    // Of several resizes, sharp applies the last one to the image before the first, with some options of the others.
+    let beforeResize: Size[] | undefined;
+    let merged: ResizeOptions = {};
+    let pixels = 0;
+
+    for (const { options, type } of steps) {
+        switch (type) {
+            case "affine": {
+                sizes = sizes.map((size) => affine(size, options as AffineOptions));
+                break;
+            }
+            case "crop": {
+                sizes = [options as CropOptions];
+                break;
+            }
+            case "resize": {
+                const own: ResizeOptions = Object.fromEntries(
+                    Object.entries({ ...options, fit: (options as ResizeOptions).fit ?? "cover" }).filter(([, value]) => value !== undefined),
+                );
+
+                merged = { ...merged, ...own };
+                beforeResize ??= isTurned ? sizes.flatMap((size) => [size, swap(size)]) : sizes;
+
+                const variants = [own, merged];
+
+                // Sharp draws an SVG with the same scale for both sides. `fill` does not always correct that, and
+                // `withoutReduction` keeps it.
+                if (isSvg && (own.fit === "fill" || merged.withoutReduction)) {
+                    variants.push({ ...own, fit: "outside" }, { ...merged, fit: "outside" });
+                }
+
+                pixels = Math.max(pixels, ...beforeResize.flatMap((size) => variants.map((variant) => area(beforeCut(size, variant, isTurned)))));
+                sizes = beforeResize.flatMap((size) => variants.map((variant) => resize(size, variant, isTurned)));
+                break;
+            }
+            case "rotate": {
+                sizes = sizes.map((size) => rotate(size, options as RotateOptions));
+                break;
+            }
+            default: {
+                continue;
+            }
+        }
+
+        pixels = Math.max(pixels, ...sizes.map((size) => area(size)));
+    }
+
+    return pixels;
+};
+
+/**
+ * Upper limit for the pixels of the images that the steps produce, known before anything is decoded.
+ * It does not repeat every rule of sharp: where the result depends on the order in which sharp works,
+ * the larger one counts, and `withoutEnlargement` is ignored.
+ * @param source Size of the original image
+ * @param steps Steps to apply
+ * @param isSvg Whether the original image is an SVG
+ * @returns Width times height
+ */
+const getMaxOutputPixels = (source: Size, steps: TransformationStep[], isSvg = false): number => {
+    const affineSteps = steps.filter(({ type }) => type === "affine");
+
+    // Sharp applies an affine step after a resize, wherever it is.
+    return Math.max(countPixels(source, steps, isSvg), countPixels(source, [...steps.filter(({ type }) => type !== "affine"), ...affineSteps], isSvg));
+};
+
+export default getMaxOutputPixels;

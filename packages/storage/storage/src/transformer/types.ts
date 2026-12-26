@@ -642,6 +642,8 @@ export interface MediaTransformerConfig<TFile extends File = File, TFileReturn e
     maxAudioSize?: number;
     /** Maximum image size to process (in bytes) */
     maxImageSize?: number;
+    /** Largest image that a resize, crop or rotation may produce, in pixels (width * height). No limit by default. */
+    maxOutputPixels?: number;
     /** Maximum video size to process (in bytes) */
     maxVideoSize?: number;
     /** Save transformed files to storage for reuse */
@@ -818,6 +820,14 @@ export interface ImageTransformerConfig extends BaseTransformerConfig {
     maxImageSize?: number;
     /** Reject images wider than this many pixels (post-decode metadata check). */
     maxImageWidth?: number;
+
+    /**
+     * Largest result of a transformation, in pixels (width * height). A resize, crop, rotation or affine step above it
+     * throws a `ValidationError` before it runs, which the handlers answer with 400. Sizes are counted as asked for,
+     * also with `withoutEnlargement`. Steps that keep the size of the original, such as another format, are not limited.
+     * No limit by default.
+     */
+    maxOutputPixels?: number;
 }
 
 /**
