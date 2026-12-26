@@ -1,3 +1,13 @@
+## @visulima/email [4.2.6](https://github.com/visulima/visulima/compare/@visulima/email@4.2.5...@visulima/email@4.2.6) (2026-12-26)
+
+### Bug Fixes
+
+* **email:** refuse forged webhooks and recipients ([#1061](https://github.com/visulima/visulima/issues/1061)) ([3356e6a](https://github.com/visulima/visulima/commit/3356e6aee3f6921e0572ba0f40993ff96664feb2))
+
+### Miscellaneous Chores
+
+* **deps:** keep safe-stable-stringify on 2.x ([#1048](https://github.com/visulima/visulima/issues/1048)) ([6172ebf](https://github.com/visulima/visulima/commit/6172ebf585323fcb884aa3c3458681ea1b372444))
+
 ## @visulima/email [4.2.5](https://github.com/visulima/visulima/compare/@visulima/email@4.2.4...@visulima/email@4.2.5) (2026-12-24)
 
 ### Bug Fixes
