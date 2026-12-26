@@ -1,3 +1,10 @@
+## @visulima/package [6.0.6](https://github.com/visulima/visulima/compare/@visulima/package@6.0.5...@visulima/package@6.0.6) (2026-12-26)
+
+
+### Dependencies
+
+* **@visulima/fs:** upgraded to 7.0.6
+
 ## @visulima/package [6.0.5](https://github.com/visulima/visulima/compare/@visulima/package@6.0.4...@visulima/package@6.0.5) (2026-12-26)
 
 ### Bug Fixes
