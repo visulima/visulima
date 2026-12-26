@@ -9,7 +9,7 @@ import { sanitizeHeaderName, sanitizeHeaderValue } from "../../utils/sanitize-he
 import validateEmailOptions from "../../utils/validation/validate-email-options";
 import type { ProviderFactory } from "../provider";
 import { defineProvider } from "../provider";
-import { createProviderLogger, formatMandrillAddresses, handleProviderError, processAttachmentContent, ProviderState } from "../utils";
+import { createProviderLogger, formatAddress, formatMandrillAddresses, handleProviderError, processAttachmentContent, ProviderState } from "../utils";
 import type { MandrillConfig, MandrillEmailOptions } from "./types";
 
 const PROVIDER_NAME = "mandrill";
@@ -241,12 +241,8 @@ const mandrillProvider: ProviderFactory<MandrillConfig> = defineProvider((config
 
                 // Add reply-to
                 if (emailOptions.replyTo) {
-                    const replyToValue = emailOptions.replyTo.name
-                        ? `${sanitizeHeaderValue(emailOptions.replyTo.name)} <${emailOptions.replyTo.email}>`
-                        : emailOptions.replyTo.email;
-
                     message.headers = {
-                        "Reply-To": replyToValue,
+                        "Reply-To": formatAddress(emailOptions.replyTo),
                     };
                 }
 

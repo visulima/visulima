@@ -191,8 +191,8 @@ describe(nodemailerProvider, () => {
 
             const mailOptions = transporter.sendMail.mock.calls[0]?.[0];
 
-            expect(mailOptions.from).toBe("Sender <sender@example.com>");
-            expect(mailOptions.to).toBe("User <user@example.com>");
+            expect(mailOptions.from).toStrictEqual({ address: "sender@example.com", name: "Sender" });
+            expect(mailOptions.to).toStrictEqual([{ address: "user@example.com", name: "User" }]);
         });
 
         it("should handle to arrays, cc, bcc, replyTo and headers", async () => {
@@ -220,7 +220,7 @@ describe(nodemailerProvider, () => {
 
             expect(Array.isArray(mailOptions.to)).toBe(true);
             expect(mailOptions.cc).toHaveLength(2);
-            expect(mailOptions.replyTo).toBe("Reply <reply@example.com>");
+            expect(mailOptions.replyTo).toStrictEqual({ address: "reply@example.com", name: "Reply" });
         });
 
         it("should pass attachments with raw, content, path", async () => {
@@ -286,7 +286,7 @@ describe(nodemailerProvider, () => {
                 to: { email: "u@example.com" },
             });
 
-            expect(transporter.sendMail.mock.calls[0]?.[0].from).toBe("Default <default@example.com>");
+            expect(transporter.sendMail.mock.calls[0]?.[0].from).toStrictEqual({ address: "default@example.com", name: "Default" });
         });
 
         it("should use transportOverride when provided", async () => {
@@ -308,10 +308,10 @@ describe(nodemailerProvider, () => {
             });
 
             expect(overrideTransporter.sendMail).toHaveBeenCalledWith({
-                from: "sender@example.com",
+                from: { address: "sender@example.com" },
                 html: "<h1>Hi</h1>",
                 subject: "Test",
-                to: "u@example.com",
+                to: [{ address: "u@example.com" }],
             });
             expect(defaultTransporter.sendMail).not.toHaveBeenCalled();
         });
@@ -436,7 +436,7 @@ describe(nodemailerProvider, () => {
 
             const mailOptions = transporter.sendMail.mock.calls[0]?.[0];
 
-            expect(mailOptions.cc).toBe("cc@example.com");
+            expect(mailOptions.cc).toStrictEqual([{ address: "cc@example.com" }]);
             expect(mailOptions.bcc).toHaveLength(2);
         });
 
@@ -453,7 +453,7 @@ describe(nodemailerProvider, () => {
 
             const mailOptions = transporter.sendMail.mock.calls[0]?.[0];
 
-            expect(mailOptions.replyTo).toBe("reply@example.com");
+            expect(mailOptions.replyTo).toStrictEqual({ address: "reply@example.com" });
         });
 
         it("keeps an attachment that has no raw, content, or path", async () => {

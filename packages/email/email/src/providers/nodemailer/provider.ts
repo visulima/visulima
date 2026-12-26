@@ -8,10 +8,12 @@ import headersToRecord from "../../utils/headers-to-record";
 import validateEmailOptions from "../../utils/validation/validate-email-options";
 import type { ProviderFactory } from "../provider";
 import { defineProvider } from "../provider";
+import { formatPostalAddress } from "../utils";
 import type { NodemailerConfig, NodemailerEmailOptions } from "./types";
 
 // Constants
 const PROVIDER_NAME = "nodemailer";
+const LINE_BREAKS_REGEX = /[\r\n]+/g;
 
 /**
  * Nodemailer Provider for sending emails via nodemailer
@@ -67,17 +69,18 @@ const nodemailerProvider: ProviderFactory<NodemailerConfig> = defineProvider((op
      */
 
     const convertToNodemailerOptions = (emailOptions: NodemailerEmailOptions) => {
-        // eslint-disable-next-line @stylistic/no-extra-parens
-        const formatFromAddress = (address: EmailAddress): string => (address.name ? `${address.name} <${address.email}>` : address.email);
-
-        // eslint-disable-next-line @stylistic/no-extra-parens
-        const formatToAddress = (address: EmailAddress): string => (address.name ? `${address.name} <${address.email}>` : address.email);
+        // As objects, because nodemailer parses a string as a list: a name such as
+        // `someone@example.com, Bob` would add a recipient or replace the sender.
+        const toMailAddress = ({ email, name }: EmailAddress): { address: string; name?: string } =>
+            formatPostalAddress({ email, name: name?.replaceAll(LINE_BREAKS_REGEX, " ").trim() });
+        const toMailAddresses = (addresses: EmailAddress | EmailAddress[]): { address: string; name?: string }[] =>
+            (Array.isArray(addresses) ? addresses : [addresses]).map((address) => toMailAddress(address));
 
         const fromAddress = options.defaultFrom ?? emailOptions.from;
         const mailOptions: Record<string, unknown> = {
-            from: formatFromAddress(fromAddress),
+            from: toMailAddress(fromAddress),
             subject: emailOptions.subject,
-            to: Array.isArray(emailOptions.to) ? emailOptions.to.map((addr) => formatToAddress(addr)) : formatToAddress(emailOptions.to),
+            to: toMailAddresses(emailOptions.to),
         };
 
         if (emailOptions.text) {
@@ -89,15 +92,15 @@ const nodemailerProvider: ProviderFactory<NodemailerConfig> = defineProvider((op
         }
 
         if (emailOptions.cc) {
-            mailOptions.cc = Array.isArray(emailOptions.cc) ? emailOptions.cc.map((addr) => formatToAddress(addr)) : formatToAddress(emailOptions.cc);
+            mailOptions.cc = toMailAddresses(emailOptions.cc);
         }
 
         if (emailOptions.bcc) {
-            mailOptions.bcc = Array.isArray(emailOptions.bcc) ? emailOptions.bcc.map((addr) => formatToAddress(addr)) : formatToAddress(emailOptions.bcc);
+            mailOptions.bcc = toMailAddresses(emailOptions.bcc);
         }
 
         if (emailOptions.replyTo) {
-            mailOptions.replyTo = emailOptions.replyTo.name ? `${emailOptions.replyTo.name} <${emailOptions.replyTo.email}>` : emailOptions.replyTo.email;
+            mailOptions.replyTo = toMailAddress(emailOptions.replyTo);
         }
 
         if (emailOptions.headers) {
