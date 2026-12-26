@@ -44,6 +44,53 @@ const parseSubscription = (to: string): PushSubscriptionLike | undefined => {
     return subscription as PushSubscriptionLike;
 };
 
+const TRAILING_DOT = /\.$/;
+const IPV4_DOTTED = /^\d+(?:\.\d+){3}$/;
+// Reserved for, or common in, networks that are not public. ".svc" is a Kubernetes service.
+const PRIVATE_SUFFIXES = [".arpa", ".corp", ".home", ".internal", ".intranet", ".lan", ".local", ".localhost", ".private", ".svc"];
+
+const isPublicHost = (host: string): boolean =>
+    host.includes(".") && !host.startsWith("[") && !IPV4_DOTTED.test(host) && !PRIVATE_SUFFIXES.some((suffix) => host.endsWith(suffix));
+
+/**
+ * Checks where a subscription wants its messages sent. The endpoint comes from the browser of a user, so
+ * it must not be able to aim the server at internal hosts.
+ * @param endpoint The endpoint URL from the subscription.
+ * @param allowedHosts Exact hosts (with the port, if any) or `*.suffix` patterns.
+ * @returns The URL to send to, or the reason for the refusal.
+ */
+const checkEndpoint = (endpoint: string, allowedHosts: string[] | undefined): URL | string => {
+    if (!URL.canParse(endpoint)) {
+        return "Push endpoint refused: not a URL";
+    }
+
+    const url = new URL(endpoint);
+
+    if (url.protocol !== "https:" || url.username !== "" || url.password !== "") {
+        return "Push endpoint refused: must be https without credentials";
+    }
+
+    // The parser turns every IPv4 spelling (decimal, hex, short) into the dotted form and keeps IPv6 in brackets.
+    const host = url.hostname.replace(TRAILING_DOT, "");
+    const hostWithPort = url.port === "" ? host : `${host}:${url.port}`;
+    const patterns = allowedHosts?.map((pattern) => pattern.toLowerCase());
+
+    // Whoever names a host in full may run a push service on an internal name or another port.
+    if (patterns?.includes(hostWithPort)) {
+        return url;
+    }
+
+    if (url.port !== "" || !isPublicHost(host)) {
+        return "Push endpoint refused: must be on the default port of a public host name";
+    }
+
+    if (patterns && !patterns.some((pattern) => pattern.startsWith("*.") && host.endsWith(pattern.slice(1)))) {
+        return "Push endpoint refused: the host is not in allowedEndpointHosts";
+    }
+
+    return url;
+};
+
 /**
  * Imports a raw P-256 private scalar as an ECDSA signing key by reconstructing the
  * matching JWK from the VAPID public point.
@@ -147,12 +194,26 @@ const webPushProvider: ProviderFactory<WebPushConfig, PushPayload> = defineProvi
             return { error: "Invalid push subscription (expected { endpoint, keys: { p256dh, auth } })", id: to, status: "failed" };
         }
 
-        const { origin } = new URL(subscription.endpoint);
+        const endpoint = checkEndpoint(subscription.endpoint, options.allowedEndpointHosts);
+
+        if (typeof endpoint === "string") {
+            return { error: endpoint, id: to, status: "failed" };
+        }
+
+        const { origin } = endpoint;
         const jwt = await createVapidJwt(origin, options.vapidSubject, signingKey);
 
         // Explicit allowlist: `ttl` / `urgency` travel only as headers, never in the encrypted body.
         const message = JSON.stringify({ badge: payload.badge, body: payload.body, data: payload.data, image: payload.imageUrl, title: payload.title });
-        const encrypted = await encryptPayload(subscription, utf8(message));
+
+        let encrypted: Bytes;
+
+        try {
+            encrypted = await encryptPayload(subscription, utf8(message));
+        } catch {
+            // A broken key of one subscription must not stop the other recipients.
+            return { error: "Invalid push subscription keys", id: to, status: "failed" };
+        }
 
         const headers: Record<string, string> = {
             Authorization: `vapid t=${jwt},k=${options.vapidPublicKey}`,
@@ -162,7 +223,7 @@ const webPushProvider: ProviderFactory<WebPushConfig, PushPayload> = defineProvi
             Urgency: payload.urgency ?? defaultUrgency,
         };
 
-        const result = await makeRequest<string>(subscription.endpoint, { body: encrypted, headers, method: "POST", timeout });
+        const result = await makeRequest<string>(endpoint.href, { body: encrypted, headers, method: "POST", redirect: "manual", timeout });
 
         if (!result.success || !result.data) {
             return { error: result.error instanceof Error ? result.error.message : "Request failed", id: to, status: "failed" };
@@ -170,12 +231,18 @@ const webPushProvider: ProviderFactory<WebPushConfig, PushPayload> = defineProvi
 
         const { status } = result.data;
 
+        // A manual redirect surfaces as a 3xx (or status 0 in browsers); following it would bypass the host checks.
+        if (status === 0 || (status >= 300 && status < 400)) {
+            return { error: `Push endpoint redirected (HTTP ${String(status)}); redirects are not followed`, id: to, status: "failed" };
+        }
+
         if (status === 404 || status === 410) {
             return { error: `Subscription gone (HTTP ${String(status)}) — remove this subscription`, id: to, status: "failed" };
         }
 
         if (status >= 400) {
-            return { error: `HTTP ${String(status)}: ${typeof result.data.body === "string" ? result.data.body : ""}`.trim(), id: to, status: "failed" };
+            // The response body is not echoed: it is attacker-influenced and push services explain errors by status.
+            return { error: `HTTP ${String(status)}`, id: to, status: "failed" };
         }
 
         return { id: to, messageId: generateMessageId("web-push"), status: "sent" };

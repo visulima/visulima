@@ -15,6 +15,17 @@ export interface PushSubscriptionLike {
 }
 
 export interface WebPushConfig extends BaseConfig {
+    /**
+     * The push services to send to: exact hosts or `*.suffix` patterns, for example
+     * `["fcm.googleapis.com", "*.push.apple.com"]`. An exact entry may be an internal name and may carry a
+     * port, for a push service of your own (`"push.corp.internal:8443"`).
+     *
+     * The endpoint of a subscription comes from the browser of a user. Without this option every `https:`
+     * endpoint on the default port of a public host name is accepted. A name that resolves to a private
+     * address is not detected, because the provider also runs where no DNS lookup is possible. In a
+     * Kubernetes cluster this includes `service.namespace`. Set this option when that matters.
+     */
+    allowedEndpointHosts?: string[];
     /** Default time-to-live in seconds the push service should retain the message (default 2419200). Overridden by `payload.ttl`. */
     ttl?: number;
     /** Default delivery urgency hint (`very-low` | `low` | `normal` | `high`). Overridden by `payload.urgency`. */

@@ -43,6 +43,10 @@ expoProvider({ accessToken: "…" }); // accessToken optional
 // web-push — edge-safe (Web Crypto VAPID + RFC 8291 aes128gcm). `to` is the PushSubscription.
 webPushProvider({ vapidPublicKey: "…", vapidPrivateKey: "…", vapidSubject: "mailto:you@app.com" });
 
+// The endpoint of a subscription comes from the browser of a user. It must be https on the default port of a
+// public host name, and redirects are not followed. Names that resolve to a private address are not detected:
+// name the push services you expect with `allowedEndpointHosts: ["fcm.googleapis.com", "*.push.apple.com"]`.
+
 // Per-message delivery hints override the provider defaults (web-push `ttl` / `urgency` config).
 // web-push → TTL / Urgency headers · fcm → android.ttl / android.priority
 // apns → apns-expiration / apns-priority · expo → ttl / priority

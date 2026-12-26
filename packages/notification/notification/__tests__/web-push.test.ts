@@ -167,6 +167,132 @@ describe("web-push provider", () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
+    describe("endpoint hardening", () => {
+        const makeProvider = async (extra: Record<string, unknown> = {}) => {
+            const keys = await generateVapidKeys();
+
+            return createWebPushProvider({ vapidPrivateKey: keys.privateKey, vapidPublicKey: keys.publicKey, vapidSubject: "mailto:dev@example.com", ...extra });
+        };
+
+        it.each([
+            "http://push.example.com/x",
+            "https://user:pw@push.example.com/x",
+            "https://push.example.com:8443/x",
+            "https://localhost/x",
+            "https://app.localhost/x",
+            "https://printer.local/x",
+            "https://db.internal/x",
+            "https://intranet/x",
+            "https://kubernetes.default.svc/api",
+            "https://router.lan/x",
+            "https://nas.home.arpa/x",
+            "https://localhost./x",
+            "https://169.254.169.254/latest/meta-data/",
+            "https://2130706433/",
+            "https://0x7f.1/",
+            "https://127.1/",
+            "https://[::1]/",
+            "https://[::ffff:127.0.0.1]/",
+            "not a url",
+        ])("refuses %s without calling fetch", async (endpoint) => {
+            expect.assertions(3);
+
+            const provider = await makeProvider();
+            const result = await provider.send({ body: "hi", to: await generateSubscription(endpoint) });
+
+            expect(result.success).toBe(false);
+            expect((result.error as Error | undefined)?.message).toContain("Push endpoint refused");
+            expect(fetchMock).not.toHaveBeenCalled();
+        });
+
+        it("accepts a public name with a trailing dot", async () => {
+            expect.assertions(1);
+
+            fetchMock.mockResolvedValue(new Response("", { status: 201 }));
+
+            const provider = await makeProvider();
+            const result = await provider.send({ body: "hi", to: await generateSubscription("https://push.example.com./x") });
+
+            expect(result.success).toBe(true);
+        });
+
+        it("requests with manual redirect handling and reports a redirect as failed", async () => {
+            expect.assertions(3);
+
+            fetchMock.mockResolvedValue(new Response("", { headers: { location: "https://169.254.169.254/" }, status: 307 }));
+
+            const provider = await makeProvider();
+            const result = await provider.send({ body: "hi", to: await generateSubscription("https://push.example.com/x") });
+
+            expect(fetchMock.mock.calls[0][1].redirect).toBe("manual");
+            expect(result.success).toBe(false);
+            expect(fetchMock).toHaveBeenCalledTimes(1);
+        });
+
+        it("does not put the response body in the error", async () => {
+            expect.assertions(2);
+
+            fetchMock.mockResolvedValue(new Response("db_password=hunter2", { status: 403 }));
+
+            const provider = await makeProvider();
+            const result = await provider.send({ body: "hi", to: await generateSubscription("https://push.example.com/x") });
+            const { message } = result.error as Error;
+
+            expect(message).not.toContain("hunter2");
+            expect(message).toContain("403");
+        });
+
+        it("keeps sending to later recipients after a bad endpoint or a bad key", async () => {
+            expect.assertions(4);
+
+            fetchMock.mockResolvedValue(new Response("", { status: 201 }));
+
+            const provider = await makeProvider();
+            const good = await generateSubscription("https://push.example.com/good");
+            const badKey = JSON.stringify({ endpoint: "https://push.example.com/bad", keys: { auth: "AAAA", p256dh: "AAAA" } });
+            const result = await provider.send({ body: "hi", to: [await generateSubscription("nope"), badKey, good] });
+
+            expect(result.data?.recipients?.map((r) => r.status)).toStrictEqual(["failed", "failed", "sent"]);
+            expect(fetchMock).toHaveBeenCalledTimes(1);
+            expect(String(fetchMock.mock.calls[0][0])).toBe("https://push.example.com/good");
+            expect(result.success).toBe(true);
+        });
+
+        it.each([
+            ["https://evilpush.apple.com/x", false],
+            ["https://push.apple.com/x", false],
+            ["https://fcm.googleapis.com.example.com/x", false],
+            ["https://fcm.googleapis.com:8443/x", false],
+            ["https://127.0.0.1.push.apple.com.internal/x", false],
+            ["https://push.corp.internal:8443/x", true],
+            ["https://push.corp.internal/x", false],
+        ])("matches %s against allowedEndpointHosts: %s", async (endpoint, expected) => {
+            expect.assertions(1);
+
+            fetchMock.mockResolvedValue(new Response("", { status: 201 }));
+
+            const provider = await makeProvider({ allowedEndpointHosts: ["fcm.googleapis.com", "*.push.apple.com", "push.corp.internal:8443"] });
+            const result = await provider.send({ body: "hi", to: await generateSubscription(endpoint) });
+
+            expect(result.success).toBe(expected);
+        });
+
+        it("only sends to hosts in allowedEndpointHosts", async () => {
+            expect.assertions(3);
+
+            fetchMock.mockResolvedValueOnce(new Response("", { status: 201 })).mockResolvedValueOnce(new Response("", { status: 201 }));
+
+            const provider = await makeProvider({ allowedEndpointHosts: ["fcm.googleapis.com", "*.push.apple.com"] });
+            const denied = await provider.send({ body: "hi", to: await generateSubscription("https://push.example.com/x") });
+            const exact = await provider.send({ body: "hi", to: await generateSubscription("https://fcm.googleapis.com/x") });
+            const suffix = await provider.send({ body: "hi", to: await generateSubscription("https://web.push.apple.com/x") });
+
+            expect(denied.success).toBe(false);
+            expect(exact.success).toBe(true);
+            expect(suffix.success).toBe(true);
+        });
+    });
+
     it("throws when VAPID config is missing", () => {
         expect.assertions(1);
 

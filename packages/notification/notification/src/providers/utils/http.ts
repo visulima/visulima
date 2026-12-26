@@ -14,6 +14,8 @@ export interface MakeRequestOptions {
     body?: BodyInit | null;
     headers?: Record<string, string>;
     method?: string;
+    /** Redirect handling passed to `fetch` (default: the runtime's `follow`). */
+    redirect?: RequestRedirect;
     timeout?: number;
 }
 
@@ -36,6 +38,7 @@ export const makeRequest = async <T = unknown>(url: string, options: MakeRequest
             body: options.body,
             headers: options.headers,
             method: options.method ?? "GET",
+            redirect: options.redirect,
             signal: controller.signal,
         });
 
