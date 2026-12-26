@@ -1,6 +1,6 @@
 {
     "name": "@visulima/storage",
-    "version": "3.2.3",
+    "version": "3.2.4",
     "description": "Server-side file storage abstraction with S3, Azure, GCS, local filesystem and 20+ backends, plus TUS, multipart and REST upload handlers.",
     "keywords": [
         "anolilab",
@@ -297,7 +297,7 @@
     },
     "dependencies": {
         "@remix-run/multipart-parser": "catalog:prod",
-        "@visulima/pagination": "7.0.2",
+        "@visulima/pagination": "7.0.3",
         "file-type": "catalog:prod",
         "lru-cache": "catalog:prod",
         "mime": "catalog:prod",

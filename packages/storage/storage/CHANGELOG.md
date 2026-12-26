@@ -1,3 +1,10 @@
+## @visulima/storage [3.2.4](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.3...@visulima/storage@3.2.4) (2026-12-26)
+
+
+### Dependencies
+
+* **@visulima/pagination:** upgraded to 7.0.3
+
 ## @visulima/storage [3.2.3](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.2...@visulima/storage@3.2.3) (2026-12-26)
 
 ### Bug Fixes
