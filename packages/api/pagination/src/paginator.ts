@@ -120,8 +120,8 @@ class Paginator<T = unknown> extends Array<T> implements IPaginator<T> {
         // Clamp the perPage/total to sane values so derived meta (lastPage, URLs)
         // never produces NaN/negative output for invalid input.
         this.totalNumber = Number.isFinite(totalNumber) ? Math.max(Math.trunc(totalNumber), 0) : 0;
-        this.perPageNumber = Number.isFinite(perPage) && perPage > 0 ? Math.trunc(perPage) : 1;
-        this.currentPage = Number.isFinite(currentPage) ? Math.max(Math.trunc(currentPage), 1) : 1;
+        this.perPageNumber = Number.isFinite(perPage) ? Math.max(Math.trunc(perPage), 1) : 1;
+        this.currentPage = Number.isFinite(currentPage) ? Math.min(Math.max(Math.trunc(currentPage), 1), Number.MAX_SAFE_INTEGER) : 1;
 
         this.isEmpty = length === 0;
     }
@@ -222,9 +222,11 @@ class Paginator<T = unknown> extends Array<T> implements IPaginator<T> {
      */
     public getUrlsForRange(start: number, end: number): UrlsForRange {
         const urls: UrlsForRange = [];
+        // Adding 1 to a larger number can give the same number, and the loop would not end.
+        const last = Math.min(end, Number.MAX_SAFE_INTEGER);
 
         // eslint-disable-next-line no-plusplus
-        for (let index = start; index <= end; index++) {
+        for (let index = start; index <= last; index++) {
             urls.push({ isActive: index === this.currentPage, page: index, url: this.getUrl(index) });
         }
 

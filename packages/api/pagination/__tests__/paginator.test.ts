@@ -281,6 +281,27 @@ describe("paginator", () => {
         expect(paginator.lastPage).toBe(1);
     });
 
+    it("should show at least one row per page for a fraction", () => {
+        expect.assertions(3);
+
+        const paginator = paginate(1, 0.5, 20, []);
+
+        expect(paginator.perPage).toBe(1);
+        expect(paginator.lastPage).toBe(20);
+        expect(paginator.getMeta().lastPageUrl).toBe("/?page=20");
+    });
+
+    it("should end a range at a page number that cannot be counted any further", () => {
+        expect.assertions(4);
+
+        const paginator = paginate(2 ** 53, 10, 1000, []);
+
+        expect(paginator.currentPage).toBe(Number.MAX_SAFE_INTEGER);
+        expect(paginator.getUrlsForRange(paginator.currentPage - 1, paginator.currentPage + 2)).toHaveLength(2);
+        expect(paginator.getUrlsForWindow().at(-1)).toMatchObject({ page: 100 });
+        expect(paginate(2 ** 53, 0.5, 20, []).getUrlsForWindow().at(-1)).toMatchObject({ page: 20 });
+    });
+
     it("should not stack-overflow constructing a very large page via paginate", () => {
         expect.assertions(2);
 

@@ -70,7 +70,7 @@ class CursorPaginator<T = unknown> extends Array<T> implements ICursorPaginator<
             this[index] = rows[index] as T;
         }
 
-        this.perPage = Number.isFinite(perPage) && perPage > 0 ? Math.trunc(perPage) : 1;
+        this.perPage = Number.isFinite(perPage) ? Math.max(Math.trunc(perPage), 1) : 1;
         // eslint-disable-next-line unicorn/no-null
         this.currentCursor = options.currentCursor ?? null;
         this.getCursor = options.getCursor ?? defaultGetCursor;
