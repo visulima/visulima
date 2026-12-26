@@ -392,8 +392,8 @@ describe("azure storage against an in-memory container", () => {
         expect(azure.blobs.get(key)?.metadata).toStrictEqual(record);
     });
 
-    it.each(["meta/", "./meta/"])("should recognize a record's name in the form its URL resolves to, with the prefix %s", async (prefix) => {
-        expect.assertions(4);
+    it.each(["meta/", "./meta/", "meta\\"])("should recognize a record's name in the form its URL resolves to, with the prefix %s", async (prefix) => {
+        expect.assertions(6);
 
         const storage = createStorage({ metaStorageConfig: { prefix } });
         const id = await upload(storage, "abc");
@@ -402,6 +402,8 @@ describe("azure storage against an in-memory container", () => {
         await expect(storage.copy(id, `meta/${id}.META`)).rejects.toMatchObject(invalidName);
         await expect(storage.copy(id, `./meta/${id}.META`)).rejects.toMatchObject(invalidName);
         await expect(storage.getUploadUrl(`./meta/${id}.META`)).rejects.toMatchObject(invalidName);
+        await expect(storage.copy(id, `meta\\${id}.META`)).rejects.toMatchObject(invalidName);
+        await expect(storage.getUploadUrl(`meta\\${id}.META`)).rejects.toMatchObject(invalidName);
         await expect(storage.copy(id, `./files/${id}.META`)).resolves.toBeDefined();
     });
 

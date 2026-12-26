@@ -18,10 +18,10 @@ const NUMERIC_FIELDS = ["bytesWritten", "expiredAt", "size"] as const;
 
 /**
  * The name a blob is stored under. The SDK encodes the name, but leaves `.` segments, which the URL then
- * resolves: `./meta/x` is the blob `meta/x`.
+ * resolves: `./meta/x` is the blob `meta/x`. Azure turns `\` into `/`.
  */
 const resolveBlobName = (name: string): string =>
-    decodeURIComponent(new URL(`https://azure.invalid/${name.split("/").map((segment) => encodeURIComponent(segment)).join("/")}`).pathname.slice(1));
+    decodeURIComponent(new URL(`https://azure.invalid/${name.replaceAll("\\", "/").split("/").map((segment) => encodeURIComponent(segment)).join("/")}`).pathname.slice(1));
 
 class AzureMetaStorage<T extends File = File> extends MetaStorage<T> {
     /** Uses `If-Match` ETag conditions. */
