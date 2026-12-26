@@ -285,17 +285,19 @@ import {
 } from "@visulima/storage-client";
 ```
 
-| Function                     | Signature                                           | Description                                  |
-| ---------------------------- | --------------------------------------------------- | -------------------------------------------- |
-| `buildUrl`                   | `(baseUrl, path, params?) => string`                | Builds URL with query parameters             |
-| `fetchFile`                  | `(url) => Promise<Blob>`                            | Fetches a file as Blob with error handling   |
-| `fetchJson`                  | `<T>(url) => Promise<T>`                            | Fetches JSON with error handling             |
-| `fetchHead`                  | `(url) => Promise<Headers>`                         | Fetches metadata via HEAD request            |
-| `deleteRequest`              | `(url) => Promise<void>`                            | Sends DELETE request with error handling     |
-| `putFile`                    | `(url, file, onProgress?) => Promise<{...}>`        | PUT request with progress tracking           |
-| `patchChunk`                 | `(url, chunk, offset, checksum?) => Promise<{...}>` | PATCH request for chunk uploads              |
-| `parseApiError`              | `(response) => Promise<Error>`                      | Parses error response from API               |
-| `extractFileMetaFromHeaders` | `(id, headers) => FileMeta`                         | Extracts file metadata from response headers |
+| Function                     | Signature                                           | Description                                         |
+| ---------------------------- | --------------------------------------------------- | --------------------------------------------------- |
+| `buildUrl`                   | `(baseUrl, path, params?) => string`                | Builds a URL below `baseUrl`, with query parameters |
+| `fetchFile`                  | `(url) => Promise<Blob>`                            | Fetches a file as Blob with error handling          |
+| `fetchJson`                  | `<T>(url) => Promise<T>`                            | Fetches JSON with error handling                    |
+| `fetchHead`                  | `(url) => Promise<Headers>`                         | Fetches metadata via HEAD request                   |
+| `deleteRequest`              | `(url) => Promise<void>`                            | Sends DELETE request with error handling            |
+| `putFile`                    | `(url, file, onProgress?) => Promise<{...}>`        | PUT request with progress tracking                  |
+| `patchChunk`                 | `(url, chunk, offset, checksum?) => Promise<{...}>` | PATCH request for chunk uploads                     |
+| `parseApiError`              | `(response) => Promise<Error>`                      | Parses error response from API                      |
+| `extractFileMetaFromHeaders` | `(id, headers) => FileMeta`                         | Extracts file metadata from response headers        |
+
+`buildUrl` throws an `UploadError` with the code `InvalidPath` when `path` leads out of `baseUrl`, for example `../users/42` or `//other.example/x`. The hooks and adapters build their URLs with it, so a file id from user input cannot send a request, with its headers, somewhere else. `?` and `#` in `path` are encoded.
 
 ### `storageQueryKeys`
 
