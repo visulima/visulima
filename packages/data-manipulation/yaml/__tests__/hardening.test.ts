@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { parse, parseAll, stringify, YAMLParseError, YAMLStringifyError } from "../src";
+import { parse, parseAll, parseDocument, stringify, YAMLParseError, YAMLStringifyError } from "../src";
 
 const NESTING_DEPTH_ERROR = /nesting depth/;
 const ALIAS_LIMIT_ERROR = /alias reference count/;
+const MERGE_LIMIT_ERROR = /merge key count/;
 
 /**
  * Regression tests for the hardening pass. Every case here reproduced a real
@@ -54,6 +55,56 @@ describe("parser hardening", () => {
         const bomb = `a: &a [x]\n${Array.from({ length: 200 }, (_, index) => `b${String(index)}: *a`).join("\n")}\n`;
 
         expect(() => parse(bomb, { maxAliasCount: undefined })).toThrow(ALIAS_LIMIT_ERROR);
+    });
+
+    // Reading twice per level takes far longer than the test timeout at these depths.
+    const FLOW_DEPTH = 24;
+    const BLOCK_DEPTH = 18;
+
+    it("reads a flow list once when its anchor and tag are on two lines", { timeout: 5000 }, () => {
+        expect.assertions(1);
+
+        const levels = Array.from({ length: FLOW_DEPTH }, (_, index) => `[&x\n${" ".repeat(index + 2)}!!seq `);
+        const flow = `a: ${levels.join("")}[]${"]".repeat(FLOW_DEPTH)}\n`;
+
+        expect(JSON.stringify(parse(flow))).toBe(`{"a":${"[".repeat(FLOW_DEPTH + 1)}${"]".repeat(FLOW_DEPTH + 1)}}`);
+    });
+
+    it("reports an error in a nested mapping once when its anchor and tag are on two lines", { timeout: 5000 }, () => {
+        expect.assertions(1);
+
+        const levels = Array.from({ length: BLOCK_DEPTH }, (_, index) => ` &x\n${" ".repeat(index + 1)}!!str k:`);
+
+        expect(() => parse(`k:${levels.join("")} [\n`)).toThrow(YAMLParseError);
+    });
+
+    it("does not copy all anchors for every attempt", { timeout: 5000 }, () => {
+        expect.assertions(2);
+
+        const count = 30_000;
+        const anchors = Array.from({ length: count }, (_, index) => `- &a${String(index)} x`).join("\n");
+
+        expect(parse(`${anchors}\n`)).toHaveLength(count);
+        // The list is tried, undone and read again: `*b` must name the first `&b` in the second read too.
+        expect(parse("- &b first\n- &a\n  !!seq [*b, &b x]\n- *b\n")).toStrictEqual(["first", ["first", "x"], "x"]);
+    });
+
+    it("limits merge keys, which copy all keys of their source at every level", () => {
+        expect.assertions(9);
+
+        const nested = (depth: number): string => `${"{<<: ".repeat(depth)}{a: 1}${"}".repeat(depth)}`;
+
+        expect(parse(nested(100))).toStrictEqual({ a: 1 });
+        expect(() => parse(nested(101))).toThrow(MERGE_LIMIT_ERROR);
+        expect(() => parse(nested(101), { mapAsMap: true })).toThrow(MERGE_LIMIT_ERROR);
+        expect(parseDocument(nested(101)).errors[0]?.message).toMatch(MERGE_LIMIT_ERROR);
+        // Not a merge, or one per alias: neither is held back before the alias limit is.
+        expect(() => parse(nested(101), { merge: false })).not.toThrow();
+        expect(parse(`- &a {a: 1}\n${"- <<: *a\n".repeat(100)}`)).toHaveLength(101);
+        expect(parseDocument("- '<<': text\n".repeat(101)).errors).toStrictEqual([]);
+        // Forbidding aliases does not forbid inline merges, and raising the limit raises both.
+        expect(parse("<<: {a: 1}", { maxAliasCount: 0 })).toStrictEqual({ a: 1 });
+        expect(parse(nested(101), { maxAliasCount: 101 })).toStrictEqual({ a: 1 });
     });
 
     it("bounds recursion depth with a YAMLParseError, not a RangeError", () => {

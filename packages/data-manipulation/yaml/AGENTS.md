@@ -55,7 +55,7 @@ The parser always rejects the unambiguous spec violations (tabs as indentation, 
 - two anchors (or two tags) on a single node (`top: &a\n  &b val`) — a repeated property token on a new line is only valid when it turned out to be the first property of a nested mapping/sequence key (`repeatedPropertyOnNewLine`, checked against `state.kind` after content is read);
 - a block scalar whose leading empty lines are indented more than its first content line (`> \n  \n   \n # x`), and a tab used in block-scalar indentation.
 
-Both property cases route through one helper, `speculateBlockMapping`: it tries a block mapping either from the _first_ property (rewinding to the `propertyStart` snapshot, for `&anchor key: value`) or from the current position (for `!!map\n&a !!str key: value`). On failure it rolls back the cursor, the anchor map and the alias budget together (`beginSpeculation` / `rollbackSpeculation`) — anchors are restored by swapping in a copy of the map rather than by journalling each write, so `state.anchorMap.set` on the hot path stays branch-free. The helper only swallows `YAMLParseError`; anything else (a bug, a `RangeError`) propagates rather than being disguised as a failed guess.
+Both property cases route through one helper, `speculateBlockMapping`: it tries a block mapping either from the _first_ property (rewinding to the `propertyStart` snapshot, for `&anchor key: value`) or from the current position (for `!!map\n&a !!str key: value`). On failure it rolls back the cursor, the anchor map and the alias budget together (`beginSpeculation` / `rollbackSpeculation`) — every anchor write goes through `State.setAnchor`, which logs what it replaced, and a rollback undoes the attempt's own entries. Do not go back to copying the map per attempt: that is quadratic in the number of anchors. The helper only swallows a `YAMLParseError` raised before the attempt has seen a key; anything else (a bug, a `RangeError`) propagates rather than being disguised as a failed guess, and so does a parse error after the first key, because reading the text again as another shape doubles the work at every level of nesting. For the same reason no attempt is made inside a flow collection.
 
 `strict: false` relaxes exactly these checks (closer to `js-yaml`) and nothing else — it never changes the value of an accepted document, only whether these malformed inputs throw. See `__tests__/strict.test.ts`.
 
@@ -113,11 +113,11 @@ Three behaviours differ between the two packages this one shadows, so each entry
 point follows the one it stands in for. Do not "unify" these — the divergence is
 the point.
 
-| | `parse` / `stringify` (follows `yaml`) | `load` / `dump` (follows `js-yaml`) |
-| --- | --- | --- |
-| quoting a string that needs quotes | double (`singleQuote: false`) | single (`singleQuote: true`) |
-| empty stream | `null` | `undefined` |
-| strict mode | on | off |
+|                                    | `parse` / `stringify` (follows `yaml`) | `load` / `dump` (follows `js-yaml`) |
+| ---------------------------------- | -------------------------------------- | ----------------------------------- |
+| quoting a string that needs quotes | double (`singleQuote: false`)          | single (`singleQuote: true`)        |
+| empty stream                       | `null`                                 | `undefined`                         |
+| strict mode                        | on                                     | off                                 |
 
 ## Merge keys are resolved on conversion, not while parsing
 

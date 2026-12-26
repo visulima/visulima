@@ -68,7 +68,7 @@ const readBlockSequence = (state: State, nodeIndent: number): boolean => {
 
     if (state.anchor !== null) {
         state.build.anchor(result, state.anchor);
-        state.anchorMap.set(state.anchor, result);
+        state.setAnchor(state.anchor, result);
     }
 
     let ch = state.input.charCodeAt(state.position);
@@ -131,7 +131,7 @@ const readBlockSequence = (state: State, nodeIndent: number): boolean => {
     return false;
 };
 
-const readBlockMapping = (state: State, nodeIndent: number, flowIndent: number): boolean => {
+const readBlockMapping = (state: State, nodeIndent: number, flowIndent: number, attempt?: { detected: boolean }): boolean => {
     const savedTag = state.tag;
     const savedAnchor = state.anchor;
     const result = state.build.map();
@@ -158,7 +158,7 @@ const readBlockMapping = (state: State, nodeIndent: number, flowIndent: number):
 
     if (state.anchor !== null) {
         state.build.anchor(result, state.anchor);
-        state.anchorMap.set(state.anchor, result);
+        state.setAnchor(state.anchor, result);
     }
 
     let ch = state.input.charCodeAt(state.position);
@@ -254,6 +254,11 @@ const readBlockMapping = (state: State, nodeIndent: number, flowIndent: number):
             }
         }
 
+        if (attempt) {
+            // Every path to this point has seen a `key:`, `? ` or `: `.
+            attempt.detected = true;
+        }
+
         if (state.line === line || state.lineIndent > nodeIndent) {
             if (composeNode(state, nodeIndent, CONTEXT_BLOCK_OUT, true, allowCompact)) {
                 if (atExplicitKey) {
@@ -326,7 +331,7 @@ const readFlowCollection = (state: State, nodeIndent: number): boolean => {
 
     if (state.anchor !== null) {
         state.build.anchor(result, state.anchor);
-        state.anchorMap.set(state.anchor, result);
+        state.setAnchor(state.anchor, result);
     }
 
     ch = state.input.charCodeAt(++state.position);
@@ -438,17 +443,20 @@ const speculateBlockMapping = (state: State, nodeIndent: number, flowIndent: num
     state.kind = null;
     state.result = null;
 
+    const attempt = { detected: false };
     let formed = false;
 
     try {
-        formed = readBlockMapping(state, nodeIndent, flowIndent) && state.kind === "mapping";
+        formed = readBlockMapping(state, nodeIndent, flowIndent, attempt) && state.kind === "mapping";
     } catch (error) {
         // A parse error here only means "no block mapping at this position" —
         // that is the question being asked, so rewind and let the caller try
         // another shape. Anything else (a TypeError from a parser bug, a
         // RangeError from stack exhaustion) is a genuine fault and must not be
-        // disguised as a failed guess.
-        if (!(error instanceof YAMLParseError)) {
+        // disguised as a failed guess. Neither may an error after the first key:
+        // the text is a malformed mapping then, and trying another shape would
+        // double the work at every level of nesting.
+        if (attempt.detected || !(error instanceof YAMLParseError)) {
             throw error;
         }
 
@@ -514,7 +522,8 @@ const composeNodeAtDepth = (state: State, parentIndent: number, nodeContext: num
             // if it forms, it becomes the content (outer tag/anchor still apply)
             // and we stop. If not, fall through and read the property normally so
             // a multi-line scalar with several properties (`&a\n!!str\nx`) works.
-            if (atNewLine && (ch === 0x21 || ch === 0x26) && (state.tag !== null || state.anchor !== null)) {
+            // Flow context has no block mappings, so there is nothing to try there.
+            if (allowBlockStyles && atNewLine && (ch === 0x21 || ch === 0x26) && (state.tag !== null || state.anchor !== null)) {
                 const outerTag: string | null = state.tag;
                 const outerAnchor: string | null = state.anchor;
 
@@ -525,7 +534,7 @@ const composeNodeAtDepth = (state: State, parentIndent: number, nodeContext: num
                     state.anchor = outerAnchor;
 
                     if (state.anchor !== null) {
-                        state.anchorMap.set(state.anchor, state.result);
+                        state.setAnchor(state.anchor, state.result);
                     }
 
                     nestedMappingMatched = true;
@@ -659,7 +668,7 @@ const composeNodeAtDepth = (state: State, parentIndent: number, nodeContext: num
                 state.result = state.build.finish(state, state.result, hasContent);
 
                 if (state.anchor !== null) {
-                    state.anchorMap.set(state.anchor, state.result);
+                    state.setAnchor(state.anchor, state.result);
                 }
 
                 return state.tag !== null || state.anchor !== null || hasContent;
@@ -705,7 +714,7 @@ const composeNodeAtDepth = (state: State, parentIndent: number, nodeContext: num
     state.result = state.build.finish(state, state.result, hasContent);
 
     if (state.anchor !== null) {
-        state.anchorMap.set(state.anchor, state.result);
+        state.setAnchor(state.anchor, state.result);
     }
 
     return state.tag !== null || state.anchor !== null || hasContent;

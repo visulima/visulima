@@ -50,7 +50,9 @@ export interface ParseOptions {
 
     /**
      * Maximum number of alias nodes that may be resolved. Guards against
-     * "billion laughs" style alias-expansion attacks.
+     * "billion laughs" style alias-expansion attacks. The number of `&lt;&lt;` merge
+     * keys is held to the same limit, but never to less than 100, since each one
+     * copies its whole source.
      * @default 100
      */
     maxAliasCount?: number;

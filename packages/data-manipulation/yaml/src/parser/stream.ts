@@ -34,8 +34,9 @@ const readDocument = (state: State): void => {
     let hasYamlDirective = false;
 
     state.tagMap = new Map<string, string>();
-    state.anchorMap = new Map<string, unknown>();
+    state.resetAnchors();
     state.aliasCount = 0;
+    state.mergeCount = 0;
     // Directives bind to the document that declares them, so a `%YAML` in an
     // earlier document of the stream must not leak into this one.
     state.resetVersionDirective();

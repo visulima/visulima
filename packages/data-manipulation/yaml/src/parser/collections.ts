@@ -7,8 +7,9 @@
  * touches the cursor either, so the dependency on the composer runs one way.
  */
 
-import { keyToString } from "../nodes/nodes";
+import { isAlias, isCollection, isMergeKey, keyToString } from "../nodes/nodes";
 import type { MappingTarget } from "./collection-builder";
+import { countMergeKey } from "./properties";
 import type { State } from "./state";
 import { throwError } from "./state";
 
@@ -58,6 +59,9 @@ const mergeMappings = (state: State, destination: MappingTarget, source: unknown
     }
 };
 
+/** Whether `toJS` will copy keys for this pair of a node tree. A scalar under a merge key has none. */
+const isTreeMerge = (keyNode: unknown, valueNode: unknown): boolean => isMergeKey(keyNode) && (isCollection(valueNode) || isAlias(valueNode));
+
 /**
  * Record where one block-mapping entry sits in the source. No-op unless
  * `parseDocument` asked for ranges.
@@ -95,7 +99,15 @@ const storeMappingPair = (
     const { build } = state;
     let keys = overridableKeys;
 
-    if (state.options.merge !== false && build.isMergeKey(keyTag, keyNode)) {
+    const isMerge = state.options.merge !== false && build.isMergeKey(keyTag, keyNode);
+
+    // Every merge copies all keys of its source, so nested ones cost keys times levels. A tree applies
+    // its merges in `toJS`, where no limit can be reported any more, so they count here as well.
+    if (isMerge || (state.nodes && isTreeMerge(keyNode, valueNode))) {
+        countMergeKey(state);
+    }
+
+    if (isMerge) {
         keys ??= new Set<unknown>();
 
         if (Array.isArray(valueNode)) {

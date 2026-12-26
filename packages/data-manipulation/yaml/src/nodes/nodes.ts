@@ -627,4 +627,4 @@ const createNode = (value: unknown): unknown => {
 };
 
 export type { NodeKindName, ScalarStyle };
-export { Alias, Collection, createNode, isAlias, isCollection, isMap, isNode, isPair, isScalar, isSeq, keyToString, Pair, Scalar, toJS, YAMLMap, YAMLSeq };
+export { Alias, Collection, createNode, isAlias, isCollection, isMap, isMergeKey, isNode, isPair, isScalar, isSeq, keyToString, Pair, Scalar, toJS, YAMLMap, YAMLSeq };

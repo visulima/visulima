@@ -62,11 +62,21 @@ class State {
 
     public result: unknown = null;
 
-    public anchorMap = new Map<string, unknown>();
+    /** Read-only outside this class: write through `setAnchor`, so a failed speculation can undo it. */
+    public readonly anchorMap = new Map<string, unknown>();
+
+    /**
+     * What each anchor write replaced, oldest first, so a failed speculation can
+     * undo its own writes without copying the whole map up front.
+     */
+    readonly #anchorLog: { name: string; previous: unknown }[] = [];
 
     public tagMap = new Map<string, string>();
 
     public aliasCount = 0;
+
+    /** Merge keys read in this document; bounded by `options.maxAliasCount` like the aliases they usually name. */
+    public mergeCount = 0;
 
     /** Current `composeNode` recursion depth; bounded by `options.maxDepth`. */
     public depth = 0;
@@ -137,6 +147,35 @@ class State {
         this.lineCounter = options.lineCounter;
     }
 
+    /** Position in the anchor log, for `rollbackAnchors`. */
+    public get anchorMark(): number {
+        return this.#anchorLog.length;
+    }
+
+    /** Register an anchor. The write is logged unconditionally, so this stays branch-free. */
+    public setAnchor(name: string, value: unknown): void {
+        this.#anchorLog.push({ name, previous: this.anchorMap.get(name) });
+        this.anchorMap.set(name, value);
+    }
+
+    /** Forget all anchors: they are scoped to one document. */
+    public resetAnchors(): void {
+        this.anchorMap.clear();
+        this.#anchorLog.length = 0;
+    }
+
+    /** Undo every anchor write made since `mark`. */
+    public rollbackAnchors(mark: number): void {
+        for (const { name, previous } of this.#anchorLog.splice(mark).toReversed()) {
+            // An anchor never names `undefined`, so that means "was not there".
+            if (previous === undefined) {
+                this.anchorMap.delete(name);
+            } else {
+                this.anchorMap.set(name, previous);
+            }
+        }
+    }
+
     /**
      * Apply a document's `%YAML` directive to scalar resolution, so
      * `%YAML 1.1\n---\na: off` yields `false` rather than the string.
@@ -200,21 +239,23 @@ const restoreState = (state: State, snapshot: Snapshot): void => {
 /**
  * State that a speculative parse must be able to undo, beyond the cursor that
  * `Snapshot` already covers: anchors registered by the attempt and the alias
- * budget it consumed.
+ * and merge budgets it consumed.
  */
 interface SpeculationUndo {
     aliasCount: number;
-    anchorMap: Map<string, unknown>;
+    anchorMark: number;
     cursor: Snapshot;
+    mergeCount: number;
 }
 
 const beginSpeculation = (state: State): SpeculationUndo => {
-    return { aliasCount: state.aliasCount, anchorMap: new Map<string, unknown>(state.anchorMap), cursor: snapshotState(state) };
+    return { aliasCount: state.aliasCount, anchorMark: state.anchorMark, cursor: snapshotState(state), mergeCount: state.mergeCount };
 };
 
 const rollbackSpeculation = (state: State, undo: SpeculationUndo): void => {
-    state.anchorMap = undo.anchorMap;
+    state.rollbackAnchors(undo.anchorMark);
     state.aliasCount = undo.aliasCount;
+    state.mergeCount = undo.mergeCount;
     restoreState(state, undo.cursor);
 };
 

@@ -175,4 +175,16 @@ const readAlias = (state: State): boolean => {
     return true;
 };
 
-export { readAlias, readAnchorProperty, readTagProperty };
+/** Merges a document may always have, so that a low alias limit does not refuse inline ones. */
+const MIN_MERGE_LIMIT = 100;
+
+/** Count one merge key: each copies all keys of its source. A raised alias limit raises this one too. */
+const countMergeKey = (state: State): void => {
+    state.mergeCount++;
+
+    if (state.mergeCount > Math.max(MIN_MERGE_LIMIT, state.options.maxAliasCount)) {
+        throwError(state, "merge key count limit exceeded (possible resource-exhaustion attack)");
+    }
+};
+
+export { countMergeKey, readAlias, readAnchorProperty, readTagProperty };
