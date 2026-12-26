@@ -328,6 +328,12 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Check for failures"
-              if: "contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')"
+              # Every result has to be a known good one. Looking for 'failure' and 'cancelled' missed a matrix
+              # that lost a runner: the check passed although another leg had failed.
+              env:
+                  NEEDS: "${{ toJSON(needs) }}"
               run: |
-                  echo "One of the dependent jobs have failed. You may need to re-run it." && exit 1
+                  jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+                  if ! jq -e 'all(.[]; .result == "success" or .result == "skipped")' <<<"$NEEDS" >/dev/null; then
+                      echo "One of the dependent jobs did not succeed. You may need to re-run it." && exit 1
+                  fi
