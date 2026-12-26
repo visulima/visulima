@@ -329,3 +329,77 @@ describe("bANNED_WORDS immutability", () => {
         }).toThrow(TypeError);
     });
 });
+
+describe("match positions with text that is not NFC", () => {
+    const span = (text: string, options?: Parameters<typeof checkBannedWords>[1]) => {
+        const { matches } = checkBannedWords(text, options);
+
+        return matches.map((m) => text.slice(m.startIndex, m.endIndex));
+    };
+
+    it("indexes the original after decomposed characters", () => {
+        expect.assertions(3);
+
+        const text = "e\u0301e\u0301e\u0301e\u0301 you shit ok";
+        const match = checkBannedWords(text).matches.find((m) => m.word === "shit");
+
+        expect(match).toBeDefined();
+        expect(text.slice(match!.startIndex, match!.endIndex)).toBe("shit");
+        expect(censorText(text)).toBe("e\u0301e\u0301e\u0301e\u0301 you **** ok");
+    });
+
+    it("covers a match that itself contains decomposed characters", () => {
+        expect.assertions(2);
+
+        const text = "ok cafe\u0301 now";
+
+        expect(span(text, { customWords: ["café"] })).toStrictEqual(["cafe\u0301"]);
+        expect(createChecker({ words: { en: ["café"] } }).censor(text)).toBe("ok ***** now");
+    });
+
+    it("handles Hangul jamo that compose into syllables", () => {
+        expect.assertions(2);
+
+        const text = "\u1100\u1161\u1102\u1161 zzbad \u1100\u1161\u11A8 x";
+
+        expect(span(text, { customWords: ["zzbad"] })).toStrictEqual(["zzbad"]);
+        expect(span(text, { customWords: ["각"] })).toStrictEqual(["\u1100\u1161\u11A8"]);
+    });
+
+    it("handles characters whose NFC form is longer than the input", () => {
+        expect.assertions(2);
+
+        const text = "\u0958\u0958\u0958 you shit ok";
+
+        expect(span(text)).toStrictEqual(["shit"]);
+        expect(censorText(text)).toBe("\u0958\u0958\u0958 you **** ok");
+    });
+
+    it("handles astral characters", () => {
+        expect.assertions(1);
+
+        expect(censorText("\u{1F600}e\u0301\u{1F600} shit")).toBe("\u{1F600}e\u0301\u{1F600} ****");
+    });
+
+    it.each([
+        ["a letter that composes without being a mark", "\u{16D67}\u{16D67} zzbad ok", "zzbad", "\u{16D67}\u{16D67} ***** ok"],
+        ["a match that ends inside a composed letter", "zzba\u0308\u0301 ok", "zzb\u00E4", "****** ok"],
+        ["marks that are reordered without a change of length", "zzb\u00E1\u0323 ok", "zzb\u1EA1", "***** ok"],
+    ])("handles %s", (_, text, word, censored) => {
+        expect.assertions(2);
+
+        const checker = createChecker({ words: { en: [word] } });
+
+        expect(checker.censor(text)).toBe(censored);
+
+        const [match] = checker.check(text).matches;
+
+        expect(match!.word).toBe(text.slice(match!.startIndex, match!.endIndex));
+    });
+
+    it("keeps NFC text on identical positions", () => {
+        expect.assertions(1);
+
+        expect(span("caf\u00E9 shit")).toStrictEqual(["shit"]);
+    });
+});

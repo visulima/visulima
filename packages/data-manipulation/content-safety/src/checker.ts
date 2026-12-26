@@ -313,7 +313,7 @@ const buildLookupTables = (dictionary: BannedWordDictionary, allowlist: Readonly
 };
 
 // Tokenizes the NFC-normalized original text (not the folded string) so token boundaries
-// index the original: `foldCase` can change string length (e.g. stripping a stray combining
+// index that text, which `runCheck` maps to the original: `foldCase` can change string length (e.g. stripping a stray combining
 // dot above), which would otherwise shift every subsequent match position. The fold is applied
 // per token for the lookup key, keeping `start`/`end` aligned with the returned `word`.
 const tokenize = (normalized: string): Token[] => {
@@ -426,8 +426,8 @@ const findCjkMatches = (tables: LookupTables, normalized: string, languages?: Re
         return matches;
     }
 
-    // Walk the NFC-normalized original once (by UTF-16 code unit) so positions index the
-    // original text directly. CJK characters are case-fold invariant, so the folded bucket
+    // Walk the NFC-normalized original once (by UTF-16 code unit) so positions index that
+    // text, which `runCheck` maps to the original. CJK characters are case-fold invariant, so the folded bucket
     // keys and folded entry words compare equal against the original CJK characters — no
     // separate folded string is needed, which also keeps positions length-safe.
     for (let index = 0; index < normalized.length; index += 1) {
@@ -477,6 +477,50 @@ export interface Checker {
     check: (text: string, options?: CheckOptions) => BannedWordsResult;
 }
 
+// A segment is one base character plus everything that can compose with it: marks, Hangul vowel and
+// trailing jamo, and two Kirat Rai vowel signs that are letters. Normalisation never crosses a segment
+// boundary, so each segment can be normalised alone.
+const NFC_SEGMENT_RE
+    = /[^\p{M}\u1160-\u11FF\uD7B0-\uD7FF\u{16D67}\u{16D68}][\p{M}\u1160-\u11FF\uD7B0-\uD7FF\u{16D67}\u{16D68}]*|[\p{M}\u1160-\u11FF\uD7B0-\uD7FF\u{16D67}\u{16D68}]+/gu;
+
+interface OffsetMap {
+    // Indexed by NFC position: the original index for a match start / end at that position.
+    ends: Int32Array;
+    starts: Int32Array;
+}
+
+// Maps positions in `text.normalize("NFC")` back to `text`. Inside a segment that
+// changed, a start rounds down and an end rounds up to the segment edge, so a censor never
+// leaves part of a character behind. Linear in the text length.
+const buildOffsetMap = (text: string, normalizedLength: number): OffsetMap => {
+    const starts = new Int32Array(normalizedLength + 1);
+    const ends = new Int32Array(normalizedLength + 1);
+    let nfcPos = 0;
+
+    for (const { 0: segment, index } of text.matchAll(NFC_SEGMENT_RE)) {
+        const origStart = index;
+        const origEnd = origStart + segment.length;
+        const nfcSegment = segment.normalize("NFC");
+        const nfcLength = nfcSegment.length;
+        const isUnchanged = nfcSegment === segment;
+
+        starts[nfcPos] = origStart;
+        ends[nfcPos] = origStart;
+
+        for (let offset = 1; offset < nfcLength; offset += 1) {
+            starts[nfcPos + offset] = isUnchanged ? origStart + offset : origStart;
+            ends[nfcPos + offset] = isUnchanged ? origStart + offset : origEnd;
+        }
+
+        nfcPos += nfcLength;
+    }
+
+    starts[nfcPos] = text.length;
+    ends[nfcPos] = text.length;
+
+    return { ends, starts };
+};
+
 const runCheck = (tables: LookupTables, text: string, options?: CheckOptions): BannedWordsResult => {
     if (!text || text.trim().length === 0) {
         return { hasBannedWords: false, matches: [] };
@@ -512,6 +556,18 @@ const runCheck = (tables: LookupTables, text: string, options?: CheckOptions): B
         const allowed = new Set(options.allowlist.map((word) => foldCase(word)));
 
         resolved = matches.filter((match) => !allowed.has(foldCase(match.word)));
+    }
+
+    // Matches were found in the NFC text; report them against the original string.
+    if (resolved.length > 0 && normalized !== text) {
+        const { ends, starts } = buildOffsetMap(text, normalized.length);
+
+        resolved = resolved.map((match) => {
+            const startIndex = starts[match.startIndex] as number;
+            const endIndex = ends[match.endIndex] as number;
+
+            return { ...match, endIndex, startIndex, word: text.slice(startIndex, endIndex) };
+        });
     }
 
     // Order by start position, then longest-first, so the documented
