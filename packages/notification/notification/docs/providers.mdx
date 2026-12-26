@@ -46,6 +46,7 @@ webPushProvider({ vapidPublicKey: "…", vapidPrivateKey: "…", vapidSubject: "
 // The endpoint of a subscription comes from the browser of a user. It must be https on the default port of a
 // public host name, and redirects are not followed. Names that resolve to a private address are not detected:
 // name the push services you expect with `allowedEndpointHosts: ["fcm.googleapis.com", "*.push.apple.com"]`.
+// A push service of your own on an internal name or another port needs an exact entry: "push.corp.internal:8443".
 
 // Per-message delivery hints override the provider defaults (web-push `ttl` / `urgency` config).
 // web-push → TTL / Urgency headers · fcm → android.ttl / android.priority

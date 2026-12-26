@@ -317,7 +317,10 @@ describe("snsWebhook", () => {
             TopicArn: "arn:aws:sns:us-east-1:1:topic",
             Type: "Notification",
         });
-        const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(undefined, { headers: { location: "https://evil.example/c.pem" }, status: 302 }));
+        // The redirect carries the genuine certificate, so only its status can be the reason for the refusal.
+        const genuine = await fetch(message.SigningCertURL as string);
+        const pem = await genuine.text();
+        const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(pem, { headers: { location: "https://evil.example/c.pem" }, status: 302 }));
 
         vi.stubGlobal("fetch", fetchMock);
 
