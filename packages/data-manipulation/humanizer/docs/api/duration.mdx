@@ -416,6 +416,14 @@ parseDuration("invalid");
 // => undefined
 ```
 
+A decimal number needs a digit after the point, and a number needs a unit next to it. Anything else gives `undefined`:
+
+```typescript
+parseDuration(".5h"); // => 1_800_000
+parseDuration("1.h"); // => undefined
+parseDuration("1.2.3h"); // => undefined
+```
+
 ---
 
 ## Type Definitions
