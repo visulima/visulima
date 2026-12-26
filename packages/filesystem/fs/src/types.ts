@@ -301,7 +301,8 @@ export type WriteFileOptions = {
     flag?: string;
 
     /**
-     * The file mode (permission and sticky bits). Default: `0o666`
+     * The file mode (permission and sticky bits). Default: the permission bits of the file that is
+     * replaced, or `0o666` without the bits of the umask for a new file.
      */
     mode?: number;
 

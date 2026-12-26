@@ -4950,7 +4950,8 @@ optional mode: number;
 
 Defined in: [packages/fs/src/types.ts:177](https://github.com/visulima/visulima/blob/07f43a001a4f33a3ebcce9072d404a8975539608/packages/fs/src/types.ts#L177)
 
-The file mode (permission and sticky bits). Default: `0o666`
+The file mode (permission and sticky bits). Default: the permission bits of the file that is
+replaced, or `0o666` without the bits of the umask for a new file.
 
 ##### overwrite?
 

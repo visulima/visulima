@@ -1,5 +1,5 @@
 import type { Stats } from "node:fs";
-import { chmodSync, chownSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync as nodeWriteFileSync } from "node:fs";
+import { closeSync, fchmodSync, fchownSync, fstatSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync as nodeWriteFileSync } from "node:fs";
 
 import { F_OK } from "../constants";
 import AlreadyExistsError from "../error/already-exists-error";
@@ -8,8 +8,69 @@ import type { WriteFileOptions } from "../types";
 import assertValidFileContents from "../utils/assert-valid-file-contents";
 import assertValidFileOrDirectoryPath from "../utils/assert-valid-file-or-directory-path";
 import { dirname, toPath } from "../utils/path";
+import type { PermissionPlan } from "./utils/permission-plan";
+import planPermissions, { finalMode } from "./utils/permission-plan";
 import temporaryPath from "./utils/temporary-path";
 import toUint8Array from "./utils/to-uint-8-array";
+import withoutGroupBits from "./utils/without-group-bits";
+
+/** The file that is about to be replaced. Whatever stops us from seeing it, there is nothing to inherit. */
+const statExisting = (path: string): Stats | undefined => {
+    try {
+        return statSync(path, { throwIfNoEntry: false });
+    } catch {
+        return undefined;
+    }
+};
+
+const tryChown = (descriptor: number, uid: number, gid: number): boolean => {
+    try {
+        fchownSync(descriptor, uid, gid);
+
+        return true;
+    } catch {
+        // On linux permissionless filesystems like exfat and fat32 the entire filesystem is normally owned by root,
+        // and trying to chown it causes as permissions error, so a failure is not an error here.
+        return false;
+    }
+};
+
+/**
+ * Sets owner, group and mode through the descriptor: a path could have been swapped for a link by then.
+ * The mode comes in two steps because after the owner has changed the process may no longer set it.
+ */
+const applyPermissions = (descriptor: number, plan: PermissionPlan): void => {
+    const setMode = (mode: number): void => {
+        try {
+            fchmodSync(descriptor, mode);
+        } catch (error: unknown) {
+            // A mode inherited from an existing file is best effort: some file systems have no modes.
+            if (!plan.modeInherited) {
+                throw error;
+            }
+        }
+    };
+    const { mode, owner } = plan;
+
+    if (owner) {
+        const created = fstatSync(descriptor);
+
+        if (created.uid !== owner.uid || created.gid !== owner.gid) {
+            if (mode !== undefined) {
+                setMode(withoutGroupBits(mode));
+            }
+
+            // Without the rights to change the owner, a member of the group can still set the group.
+            if (!tryChown(descriptor, owner.uid, owner.gid) && created.gid !== owner.gid) {
+                tryChown(descriptor, created.uid, owner.gid);
+            }
+        }
+    }
+
+    if (mode !== undefined) {
+        setMode(finalMode(plan, owner ? fstatSync(descriptor).gid : undefined) as number);
+    }
+};
 
 /**
  * Synchronously writes data to a file, replacing the file if it already exists.
@@ -39,7 +100,6 @@ import toUint8Array from "./utils/to-uint-8-array";
  * ```
  */
 
-// eslint-disable-next-line sonarjs/cognitive-complexity
 const writeFileSync = (path: URL | string, content: ArrayBuffer | ArrayBufferView | string, options?: WriteFileOptions): void => {
     // eslint-disable-next-line no-param-reassign
     options = {
@@ -78,7 +138,10 @@ const writeFileSync = (path: URL | string, content: ArrayBuffer | ArrayBufferVie
             mkdirSync(dirname(path), { recursive: true });
         }
 
-        let stat: Stats | undefined;
+        // The rename puts a new file in place of the old one, so its permissions have to be carried over.
+        // `stat` follows symlinks: they are those of the file the caller sees.
+        const existing = statExisting(path);
+        const plan = planPermissions(options, existing);
 
         let data: Buffer | Uint8Array = typeof content === "string" ? Buffer.from(content, options.encoding ?? "utf8") : toUint8Array(content);
 
@@ -89,35 +152,20 @@ const writeFileSync = (path: URL | string, content: ArrayBuffer | ArrayBufferVie
         }
 
         // `wx` (O_CREAT | O_EXCL) refuses to follow or open an existing path,
-        // so the temp file is always freshly created by this process.
-        nodeWriteFileSync(temporary, data, { flag: "wx" });
+        // so the temp file is always freshly created by this process. Until it has its
+        // owner and group, only this process may read a file whose mode is not the default.
+        const descriptor = openSync(temporary, "wx", plan.createMode);
 
-        if (pathExists && options.backup) {
-            stat = statSync(path);
+        try {
+            nodeWriteFileSync(descriptor, data);
+            applyPermissions(descriptor, plan);
+        } finally {
+            // Windows cannot rename a file that is still open.
+            closeSync(descriptor);
+        }
 
-            // eslint-disable-next-line no-param-reassign
-            options.chown ??= { gid: stat.gid, uid: stat.uid };
-
+        if (existing && options.backup) {
             renameSync(path, `${path}.bak`);
-        }
-
-        if (options.chown) {
-            try {
-                chownSync(temporary, options.chown.uid, options.chown.gid);
-            } catch {
-                // On linux permissionless filesystems like exfat and fat32 the entire filesystem is normally owned by root,
-                // and trying to chown it causes as permissions error.
-            }
-        }
-
-        // Only adjust permissions when an explicit mode was requested or a backup
-        // preserved the original file's mode. Otherwise the temp file keeps the
-        // umask-filtered default from its `wx` creation, matching `fs.writeFileSync`
-        // instead of chmod-ing to a world-writable `0o666`.
-        const mode = stat && options.mode === undefined ? stat.mode : options.mode;
-
-        if (mode !== undefined) {
-            chmodSync(temporary, mode);
         }
 
         renameSync(temporary, path);
