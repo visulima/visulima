@@ -1,3 +1,9 @@
+## @visulima/disposable-email-domains [2.0.65](https://github.com/visulima/visulima/compare/@visulima/disposable-email-domains@2.0.64...@visulima/disposable-email-domains@2.0.65) (2026-12-26)
+
+### Bug Fixes
+
+* release fixes for hostile input ([#1070](https://github.com/visulima/visulima/issues/1070)) ([fd2dd34](https://github.com/visulima/visulima/commit/fd2dd344ac5c33cdf63a70842d11fbd0f34c4b7b))
+
 ## @visulima/disposable-email-domains [2.0.64](https://github.com/visulima/visulima/compare/@visulima/disposable-email-domains@2.0.63...@visulima/disposable-email-domains@2.0.64) (2026-12-26)
 
 ### Bug Fixes
