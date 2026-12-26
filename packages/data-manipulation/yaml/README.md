@@ -144,22 +144,22 @@ Parse the first document of a YAML string into a native JavaScript value.
 
 `options`:
 
-| Option                  | Type                                           | Default   | Description                                                                                     |
-| ----------------------- | ---------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
-| `duplicateKeys`         | `"error" \| "overwrite" \| "ignore"`           | `"error"` | How repeated keys within a mapping are handled.                                                 |
-| `schema`                | `"core" \| "failsafe" \| "json" \| "yaml-1.1"` | `"core"`  | Scalar-resolution rules (see below).                                                            |
-| `version`               | `"1.1" \| "1.2"`                               | `"1.2"`   | YAML version assumed without a `%YAML` directive. `"1.1"` selects the `yaml-1.1` schema.        |
-| `customTags`            | `ScalarTag[] \| (tags) => ScalarTag[]`         | —         | Extra scalar types (see below).                                                                 |
-| `reviver`               | `(key, value) => unknown`                      | —         | Applied to every pair after parsing, like `JSON.parse`. Return `undefined` to drop.             |
-| `merge`                 | `boolean`                                      | `true`    | Resolve `<<` merge keys.                                                                        |
-| `mapAsMap`              | `boolean`                                      | `false`   | Build mappings as `Map`, keeping complex keys native.                                           |
-| `intAsBigInt`           | `boolean`                                      | `false`   | Resolve integers as `BigInt`.                                                                   |
-| `stringKeys`            | `boolean`                                      | `false`   | Keep every mapping key a string.                                                                |
-| `maxDepth`              | `number`                                       | `1000`    | Maximum collection nesting depth (guards against stack exhaustion).                             |
-| `maxAliasCount`         | `number`                                       | `100`     | Upper bound on resolved alias nodes, and on `<<` merge keys (guards against expansion attacks). |
-| `preventProtoPollution` | `boolean`                                      | `true`    | Make a `__proto__` key an own property instead of touching the prototype.                       |
-| `strict`                | `boolean`                                      | `true`\*  | Full YAML 1.2 strictness (see below). Set `false` for js-yaml-style leniency.                   |
-| `onWarning`             | `(warning: YAMLWarning) => void`               | —         | Callback for non-fatal notices.                                                                 |
+| Option                  | Type                                           | Default   | Description                                                                                                                      |
+| ----------------------- | ---------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `duplicateKeys`         | `"error" \| "overwrite" \| "ignore"`           | `"error"` | How repeated keys within a mapping are handled.                                                                                  |
+| `schema`                | `"core" \| "failsafe" \| "json" \| "yaml-1.1"` | `"core"`  | Scalar-resolution rules (see below).                                                                                             |
+| `version`               | `"1.1" \| "1.2"`                               | `"1.2"`   | YAML version assumed without a `%YAML` directive. `"1.1"` selects the `yaml-1.1` schema.                                         |
+| `customTags`            | `ScalarTag[] \| (tags) => ScalarTag[]`         | —         | Extra scalar types (see below).                                                                                                  |
+| `reviver`               | `(key, value) => unknown`                      | —         | Applied to every pair after parsing, like `JSON.parse`. Return `undefined` to drop.                                              |
+| `merge`                 | `boolean`                                      | `true`    | Resolve `<<` merge keys.                                                                                                         |
+| `mapAsMap`              | `boolean`                                      | `false`   | Build mappings as `Map`, keeping complex keys native.                                                                            |
+| `intAsBigInt`           | `boolean`                                      | `false`   | Resolve integers as `BigInt`.                                                                                                    |
+| `stringKeys`            | `boolean`                                      | `false`   | Keep every mapping key a string.                                                                                                 |
+| `maxDepth`              | `number`                                       | `1000`    | Maximum collection nesting depth (guards against stack exhaustion).                                                              |
+| `maxAliasCount`         | `number`                                       | `100`     | Upper bound on resolved alias nodes, and on `<<` merge keys, of which 100 are always allowed (guards against expansion attacks). |
+| `preventProtoPollution` | `boolean`                                      | `true`    | Make a `__proto__` key an own property instead of touching the prototype.                                                        |
+| `strict`                | `boolean`                                      | `true`\*  | Full YAML 1.2 strictness (see below). Set `false` for js-yaml-style leniency.                                                    |
+| `onWarning`             | `(warning: YAMLWarning) => void`               | —         | Callback for non-fatal notices.                                                                                                  |
 
 #### Custom tags
 
