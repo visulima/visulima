@@ -1,6 +1,7 @@
 import { getStore } from "@netlify/blobs";
 
 import canBeSameName from "../../utils/can-be-same-name";
+import { toCopyableRecord } from "../../utils/chunked-upload";
 import { detectFileTypeFromBuffer } from "../../utils/detect-file-type";
 // @ts-expect-error - UploadError is used for type checking in error handling
 import type { UploadError } from "../../utils/errors";
@@ -410,7 +411,7 @@ class NetlifyBlobStorage extends BaseStorage<NetlifyBlobFile> {
             // The check `saveMeta` makes, before the blob is written.
             BaseStorage.assertSafeId(destination);
 
-            const sourceFile = await this.getMeta(name);
+            const sourceFile = toCopyableRecord(await this.getMeta(name), this.sequentialWrites);
 
             if (!sourceFile.pathname) {
                 return throwErrorCode(ERRORS.FILE_NOT_FOUND, "The source upload has no content yet");

@@ -2,6 +2,7 @@ import { Readable } from "node:stream";
 
 import { etag } from "etag";
 
+import { toCopyableRecord } from "../../utils/chunked-upload";
 import { ERRORS, isUploadError, throwErrorCode } from "../../utils/errors";
 import { toHttpDate } from "../../utils/headers";
 import { retry } from "../../utils/retry";
@@ -331,7 +332,7 @@ class MemoryStorage<TFile extends File = File> extends BaseStorage<TFile> {
             BaseStorage.assertSafeId(source);
             BaseStorage.assertSafeId(destination);
 
-            const sourceFile = await this.getMeta(source);
+            const sourceFile = toCopyableRecord(await this.getMeta(source), this.sequentialWrites);
             const entry = this.store.get(sourceFile.name);
 
             if (!entry) {
@@ -346,7 +347,7 @@ class MemoryStorage<TFile extends File = File> extends BaseStorage<TFile> {
             this.store.set(destination, {
                 ...entry,
                 bytes: Buffer.from(entry.bytes),
-                metadata: { ...entry.metadata },
+                metadata: { ...sourceFile.metadata },
                 modifiedAt: now,
             });
 
