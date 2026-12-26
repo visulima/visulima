@@ -25,11 +25,18 @@ const parseRawHeaders = (raw: string | undefined): Record<string, string> => {
     }
 
     let lastKey: string | undefined;
+    let values: string[] = [];
+
+    const flush = (): void => {
+        if (lastKey !== undefined) {
+            headers[lastKey] = values.filter((value) => value !== "").join(" ");
+        }
+    };
 
     for (const line of raw.replaceAll("\r\n", "\n").split("\n")) {
         if ((line.startsWith(" ") || line.startsWith("\t")) && lastKey !== undefined) {
             // RFC 5322 folded continuation line — unfold onto the previous header instead of dropping it.
-            headers[lastKey] = `${headers[lastKey] ?? ""} ${line.trim()}`.trim();
+            values.push(line.trim());
 
             continue;
         }
@@ -37,10 +44,13 @@ const parseRawHeaders = (raw: string | undefined): Record<string, string> => {
         const colonIndex = line.indexOf(":");
 
         if (colonIndex > 0) {
+            flush();
             lastKey = line.slice(0, colonIndex).trim().toLowerCase();
-            headers[lastKey] = line.slice(colonIndex + 1).trim();
+            values = [line.slice(colonIndex + 1).trim()];
         }
     }
+
+    flush();
 
     return headers;
 };

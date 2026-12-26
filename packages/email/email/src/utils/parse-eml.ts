@@ -9,14 +9,16 @@ const hasBuffer = globalThis.Buffer !== undefined;
 const FOLDED_LINE_REGEX = /^[ \t]/;
 const BOUNDARY_REGEX = /boundary=(?:"([^"]+)"|([^";]+))/i;
 const LEADING_NEWLINE_REGEX = /^\r?\n/;
-// Linear: a single character-class run anchored at the end; the heuristic flags the `+$`
-// shape, but there is no nested/overlapping quantifier so no super-linear backtracking.
-// eslint-disable-next-line sonarjs/slow-regex
-const TRAILING_NEWLINES_REGEX = /[\r\n]+$/;
+// The lookbehind lets a match start only at the beginning of a run. Without it, a long run that is not at the end
+// takes quadratic time.
+const TRAILING_NEWLINES_REGEX = /(?<![\r\n])[\r\n]+$/;
 const TRAILING_NEWLINE_REGEX = /\r?\n$/;
 const WHITESPACE_GLOBAL_REGEX = /\s/g;
 const HIGH_PRIORITY_REGEX = /high|^1|^2/i;
 const LOW_PRIORITY_REGEX = /low|^4|^5/i;
+
+// Each level is read again for the levels in it. Mail programs nest a handful.
+const MAX_MULTIPART_DEPTH = 50;
 
 interface ParsedHeaders {
     map: Map<string, string>;
@@ -135,6 +137,54 @@ const getBoundary = (contentType: string | undefined): string | undefined => {
     return match?.[1] ?? match?.[2];
 };
 
+/* eslint-disable unicorn/prefer-code-point -- compares UTF-16 units, as `split` does */
+
+/**
+ * Splits a text at a delimiter like `String.prototype.split`, in one pass (Knuth–Morris–Pratt). The built-in
+ * method compares the delimiter anew at every position, which is slow when the sender of a mail chooses a long
+ * delimiter that repeats itself, and a body that nearly matches it.
+ * @param text The text to split.
+ * @param delimiter The delimiter, which must not be empty.
+ * @returns The parts between the delimiters.
+ */
+const splitAt = (text: string, delimiter: string): string[] => {
+    // For each prefix of the delimiter, the length of its longest proper prefix that also ends it.
+    const fallback = new Uint32Array(delimiter.length);
+
+    const advance = (matched: number, code: number): number => {
+        let length = matched;
+
+        while (length > 0 && code !== delimiter.charCodeAt(length)) {
+            length = fallback[length - 1] as number;
+        }
+
+        return code === delimiter.charCodeAt(length) ? length + 1 : length;
+    };
+
+    for (let index = 1; index < delimiter.length; index += 1) {
+        fallback[index] = advance(fallback[index - 1] as number, delimiter.charCodeAt(index));
+    }
+
+    const parts: string[] = [];
+    let start = 0;
+    let matched = 0;
+
+    for (let index = 0; index < text.length; index += 1) {
+        matched = advance(matched, text.charCodeAt(index));
+
+        if (matched === delimiter.length) {
+            parts.push(text.slice(start, index + 1 - delimiter.length));
+            start = index + 1;
+            matched = 0;
+        }
+    }
+
+    parts.push(text.slice(start));
+
+    return parts;
+};
+/* eslint-enable unicorn/prefer-code-point */
+
 const decodeBody = (body: string, encoding: string | undefined): string => {
     const normalizedEncoding = (encoding ?? "7bit").trim().toLowerCase();
 
@@ -218,8 +268,8 @@ const parseEml = (eml: string): EmailOptions => {
     // Walks a multipart body, recursing into nested multiparts (e.g. the
     // multipart/alternative wrapping text+html inside a multipart/mixed) and
     // mapping inline text/plain and text/html leaves back onto the result.
-    const walkMultipart = (partBody: string, partBoundary: string): void => {
-        for (const segment of partBody.split(`--${partBoundary}`)) {
+    const walkMultipart = (partBody: string, partBoundary: string, depth: number): void => {
+        for (const segment of splitAt(partBody, `--${partBoundary}`)) {
             const trimmed = segment.replace(LEADING_NEWLINE_REGEX, "");
 
             // Skip the preamble/epilogue and the closing "--" delimiter.
@@ -242,7 +292,9 @@ const parseEml = (eml: string): EmailOptions => {
             const nestedBoundary = getBoundary(segmentContentType);
 
             if (nestedBoundary && segmentContentType.toLowerCase().includes("multipart")) {
-                walkMultipart(segmentBody, nestedBoundary);
+                if (depth < MAX_MULTIPART_DEPTH) {
+                    walkMultipart(segmentBody, nestedBoundary, depth + 1);
+                }
             } else if (segmentContentType.toLowerCase().includes("text/plain")) {
                 result.text = decodeBody(segmentBody.replace(TRAILING_NEWLINES_REGEX, ""), segmentEncoding);
             } else if (segmentContentType.toLowerCase().includes("text/html")) {
@@ -252,7 +304,7 @@ const parseEml = (eml: string): EmailOptions => {
     };
 
     if (boundary && contentType?.toLowerCase().includes("multipart")) {
-        walkMultipart(body, boundary);
+        walkMultipart(body, boundary, 1);
     } else {
         const encoding = map.get("content-transfer-encoding");
         const decoded = decodeBody(body.replace(TRAILING_NEWLINE_REGEX, ""), encoding);

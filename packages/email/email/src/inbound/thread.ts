@@ -3,7 +3,7 @@ import type { InboundEmail } from "./types";
 /**
  * Reply/forward subject prefixes stripped during fallback threading (EN/DE/FR/ES/NL/SV).
  */
-const SUBJECT_PREFIXES = ["re", "fwd", "fw", "aw", "wg", "sv", "vs"];
+const SUBJECT_PREFIX_REGEX = /(?:re|fwd|fw|aw|wg|sv|vs)\s*:\s*/iy;
 
 /**
  * Minimal union-find for grouping connected Message-IDs.
@@ -26,7 +26,14 @@ class UnionFind {
             next = this.parent.get(root);
         }
 
-        this.parent.set(key, root);
+        // Point the whole path to the root, so that a long chain is only walked once.
+        let step: string | undefined = key;
+
+        while (step !== undefined && step !== root) {
+            next = this.parent.get(step);
+            this.parent.set(step, root);
+            step = next;
+        }
 
         return root;
     }
@@ -66,35 +73,21 @@ export const normalizeMessageId = (id: string): string => id.replaceAll(/[<>]/g,
 
 /**
  * Normalizes a subject for fallback threading: strips leading `Re:`/`Fwd:`/`Aw:`/`Wg:` prefixes and
- * collapses whitespace. Uses a linear loop rather than a backtracking regex.
+ * collapses whitespace. Each prefix is matched at the end of the one before it, so many of them stay linear.
  * @param subject The raw subject.
  * @returns The normalized subject key.
  */
 export const normalizeSubject = (subject: string): string => {
-    let value = subject.trim();
-    let stripped = true;
+    const value = subject.trim();
+    let start = 0;
 
-    while (stripped) {
-        stripped = false;
+    SUBJECT_PREFIX_REGEX.lastIndex = 0;
 
-        for (const prefix of SUBJECT_PREFIXES) {
-            const lower = value.toLowerCase();
-
-            if (!lower.startsWith(prefix)) {
-                continue;
-            }
-
-            const rest = value.slice(prefix.length).trimStart();
-
-            if (rest.startsWith(":")) {
-                value = rest.slice(1).trimStart();
-                stripped = true;
-                break;
-            }
-        }
+    while (SUBJECT_PREFIX_REGEX.test(value)) {
+        start = SUBJECT_PREFIX_REGEX.lastIndex;
     }
 
-    return value.replaceAll(/\s+/g, " ").trim().toLowerCase();
+    return value.slice(start).replaceAll(/\s+/g, " ").trim().toLowerCase();
 };
 
 /**

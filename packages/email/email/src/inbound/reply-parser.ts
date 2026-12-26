@@ -6,15 +6,23 @@
 const ATTRIBUTION_PATTERNS: RegExp[] = [
     // English: "On Mon, Jan 1, 2024 at 10:00 AM, John Doe <john@x.com> wrote:"
     /^On .*wrote:$/i,
-    // German: "Am 01.01.2024 um 10:00 schrieb John Doe:"
-    /^Am .*schrieb.*:$/i,
     // French: "Le 1 janvier 2024 à 10:00, John Doe a écrit :"
     /^Le .*a écrit ?:$/i,
     // Spanish: "El 1 de enero de 2024, John Doe escribió:"
     /^El .*escribió:$/i,
+];
+
+/**
+ * Attribution lines with a word between two parts of any length. The first expression ends at the first such word,
+ * the second one reads the rest. A single expression would try every occurrence of the word, which takes quadratic
+ * time for a line that repeats it.
+ */
+const TWO_PART_ATTRIBUTION_PATTERNS: [start: RegExp, rest: RegExp][] = [
+    // German: "Am 01.01.2024 um 10:00 schrieb John Doe:"
+    [/^Am .*?schrieb/i, /^.*:$/],
     // Turkish: "1 Ocak 2024 Pazartesi tarihinde John Doe şunları yazdı:"
     // Require the "tarihinde ... yazdı:" attribution shape so ordinary prose ending in "yazdı:" isn't truncated.
-    /^.+\btarihinde\b.+yazdı:$/i,
+    [/^.+?\btarihinde\b/i, /^.+yazdı:$/i],
 ];
 
 /**
@@ -47,7 +55,15 @@ const isQuoteBoundary = (trimmed: string): boolean => {
         return true;
     }
 
-    return ATTRIBUTION_PATTERNS.some((pattern) => pattern.test(trimmed));
+    if (ATTRIBUTION_PATTERNS.some((pattern) => pattern.test(trimmed))) {
+        return true;
+    }
+
+    return TWO_PART_ATTRIBUTION_PATTERNS.some(([start, rest]) => {
+        const match = start.exec(trimmed);
+
+        return match !== null && rest.test(trimmed.slice(match[0].length));
+    });
 };
 
 /**
