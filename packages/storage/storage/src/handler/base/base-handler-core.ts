@@ -12,6 +12,7 @@ import type { BaseStorage } from "../../storage/storage";
 import type { UploadFile } from "../../storage/utils/file";
 import type MediaTransformer from "../../transformer/media-transformer";
 import { getContentTypeFromFormat } from "../../transformer/utils";
+import { createFileTypeHeaders, isRasterImage, isSingleMediaType } from "../../utils/content-type";
 import type { ErrorResponses } from "../../utils/errors";
 import { ErrorMap, ERRORS, isUploadError } from "../../utils/errors";
 import { HeaderUtilities, toETagHeader, toHttpDate } from "../../utils/headers";
@@ -93,15 +94,15 @@ export const parseFilePath = (path: string): FileTarget | undefined => {
  */
 export const resolveContentType = (contentType: string | undefined, extension: string | undefined): string => {
     // The URL's extension never types an untyped file: "id.html" must not turn its bytes into a page.
-    if (!contentType) {
+    // Uploads are checked for this, but files can also get their type from the provider.
+    if (!contentType || !isSingleMediaType(contentType)) {
         return "application/octet-stream";
     }
 
-    if (extension === undefined || !contentType.includes("image")) {
-        return contentType;
-    }
+    const requestedType = extension === undefined ? undefined : mime.getType(extension);
 
-    return mime.getType(extension) || contentType;
+    // Nor does it make an image anything but another image. Whoever uploads a file also picks its URL.
+    return requestedType && isRasterImage(contentType) && isRasterImage(requestedType) ? requestedType : contentType;
 };
 
 /**
@@ -571,15 +572,16 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
 
         try {
             const transformed = await this.mediaTransformer.handle(id, queryParameters);
+            const contentType = getContentTypeFromFormat(transformed.format, transformed.mediaType) ?? "application/octet-stream";
 
             return {
                 content: transformed.buffer,
                 headers: {
                     "Content-Length": String(transformed.size),
-                    "Content-Type": getContentTypeFromFormat(transformed.format, transformed.mediaType) ?? "application/octet-stream",
                     "X-Media-Type": transformed.mediaType,
                     "X-Original-Format": transformed.originalFile?.contentType?.split("/")[1] || "",
                     "X-Transformed-Format": transformed.format,
+                    ...createFileTypeHeaders(contentType),
                     ...fileStateHeaders(transformed.originalFile),
                 },
                 statusCode: 200,
@@ -619,7 +621,7 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
                             Object.entries(streamResult.headers ?? {}).map(([name, value]) => [name, name.toLowerCase() === "etag" ? toETagHeader(value) : value]),
                         ),
                         "Accept-Ranges": "bytes",
-                        "Content-Type": contentType,
+                        ...createFileTypeHeaders(contentType),
                     },
                     size: streamResult.size ?? fileMeta.size,
                     statusCode: 200,
@@ -644,7 +646,7 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
             headers: {
                 "Accept-Ranges": "bytes",
                 "Content-Length": String(file.size),
-                "Content-Type": contentType,
+                ...createFileTypeHeaders(contentType),
                 ...fileStateHeaders(file),
             },
             statusCode: 200,

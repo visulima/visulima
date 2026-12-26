@@ -11,6 +11,7 @@ import NoOpMetrics from "../metrics/no-op-metrics";
 import type { Cache } from "../utils/cache";
 import { NoOpCache } from "../utils/cache";
 import { isFreshChunkedRecord, mergeChunkedProgress, withRecordedChunks } from "../utils/chunked-upload";
+import { isSingleMediaType } from "../utils/content-type";
 // @ts-expect-error - UploadError is used for type checking in error handling
 import type { ErrorResponses, UploadError } from "../utils/errors";
 import { ErrorMap, ERRORS, throwErrorCode } from "../utils/errors";
@@ -444,7 +445,8 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
                 // type-is 3 resolves only the json/multipart/urlencoded shorthands; keep 2.x's file extensions ("png").
                 const lookup = (value: string): string | string[] | undefined => DEFAULT_LOOKUP(value) ?? mimeTypes.getType(value) ?? undefined;
 
-                return new TypeIs(this.value as string[], { lookup }).is(file.contentType) !== undefined;
+                // type-is reads only the part before the first ";" and would accept `image/png; a=b, text/html`.
+                return isSingleMediaType(file.contentType) && new TypeIs(this.value as string[], { lookup }).is(file.contentType) !== undefined;
             },
             // @TODO: add better error handling for mime types
             response: ErrorMap.UnsupportedMediaType,
