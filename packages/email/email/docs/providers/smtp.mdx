@@ -40,7 +40,7 @@ The `SmtpConfig` interface extends `BaseConfig` with the following options:
 | `authMethod`         | `"LOGIN" \| "PLAIN" \| "CRAM-MD5" \| "OAUTH2"` | No       | -                       | Authentication method                  |
 | `pool`               | `boolean`                                      | No       | `false`                 | Enable connection pooling              |
 | `maxConnections`     | `number`                                       | No       | -                       | Maximum pool connections               |
-| `rejectUnauthorized` | `boolean`                                      | No       | -                       | Reject unauthorized TLS certificates   |
+| `rejectUnauthorized` | `boolean`                                      | No       | `true`                  | Reject unauthorized TLS certificates   |
 | `requireTLS`         | `boolean`                                      | No       | `true` with credentials | Refuse a connection without encryption |
 | `dkim`               | `object`                                       | No       | -                       | DKIM signing configuration             |
 | `oauth2`             | `object`                                       | No       | -                       | OAuth2 authentication configuration    |
@@ -69,13 +69,21 @@ smtpProvider({
 
 Without credentials, the provider uses TLS when the server offers it. Set `requireTLS: true` to refuse unencrypted connections there too.
 
+For a server with a self-signed certificate, or one of your own certificate authority, make Node.js trust that certificate:
+
+```bash
+NODE_EXTRA_CA_CERTS=/path/to/mail-server.pem node app.js
+```
+
+Do not set `rejectUnauthorized: false` for a server you use in production. The provider then accepts any certificate, so someone on the network can pose as your mail server and read the credentials and the mail.
+
 ### Upgrading Past 4.2.6 (security fix)
 
 Up to 4.2.6, the provider logged in without encryption when the server did not offer STARTTLS.
 
 - **A server without TLS that asks for a login** needs `requireTLS: false` now. Without it, `sendEmail()` returns an error that names the option.
-- **With `rejectUnauthorized: false` and credentials**, a STARTTLS that fails is an error. Before, the provider went on without encryption.
-- **A server that writes `starttls` in lower case** is recognized now. If its certificate is self-signed, set `rejectUnauthorized: false`.
+- **With `rejectUnauthorized: false` and credentials**, a STARTTLS that fails is an error, unless you set `requireTLS: false`. Before, the provider went on without encryption.
+- **A server that writes `starttls` in lower case** is recognized now, so its certificate is checked. For a self-signed one, see below.
 - **A certificate that is refused after STARTTLS** makes `sendEmail()` return an error. Before, the call never settled.
 
 Error messages of a login step contained the user name or the password in base64. Check your logs for `Command timeout after`, and change the password if you find one.
