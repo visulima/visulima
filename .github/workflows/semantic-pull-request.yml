@@ -20,6 +20,9 @@ concurrency:
 
 jobs:
     semantic-pull-request:
+        # The merge queue has no PR to read a title from, and the title was checked before queueing. The
+        # workflow still starts there, because a required check has to report, and skipped counts as passed.
+        if: "github.event_name != 'merge_group'"
         permissions:
             pull-requests: "write" # to analyze PRs (amannn/action-semantic-pull-request)
             statuses: "write" # to mark status of analyzed PR (amannn/action-semantic-pull-request)
