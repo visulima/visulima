@@ -129,6 +129,15 @@ activities. The MessageBird and Vonage receivers verify the full signed-JWT sche
 signature plus the `payload_hash` — and, for MessageBird, `url_hash` — claims that bind the JWT
 to this exact request body and URL).
 
+### Repeated Twilio requests
+
+A Twilio signature holds no time and stays valid. Someone who gets hold of a signed request, for example from a log, can
+send it again. If a repeated message does harm in your application, remember the `message.id`s you have handled, which are
+the `MessageSid`s of Twilio.
+
+The signature covers every value of a parameter that occurs more than once. Up to 2.0.10 it covered only the last one, and
+the handler got the first.
+
 ### Not yet built in
 
 - **Plivo** — `X-Plivo-Signature-V3` (HMAC-SHA256 with a nonce and multiple comma-separated

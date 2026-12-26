@@ -6,19 +6,30 @@ title: "Usage"
 
 ## Offset Pagination
 
+`paginate(page, perPage, total, rows)` takes the rows of the current page. It does not slice them:
+
 ```typescript
 import { paginate } from "@visulima/pagination";
 
-const result = await paginate(items, {
-    page: 1,
-    limit: 20,
-});
+const page = 1;
+const perPage = 20;
+const rows = items.slice((page - 1) * perPage, page * perPage);
 
-// result.data - paginated items
-// result.metadata.total
-// result.metadata.pages
-// result.metadata.hasMore
+const result = paginate(page, perPage, items.length, rows);
+
+result.toJSON(); // { data, meta: { page, perPage, total, lastPage, … } }
 ```
+
+### Values From a Request
+
+`page` and `perPage` are cut to whole numbers, and are at least 1. There is no upper limit for `perPage`, so set your own:
+
+```typescript
+const page = Number(request.query.page);
+const perPage = Math.min(Number(request.query.perPage), 100);
+```
+
+Up to 7.0.2, a `perPage` between 0 and 1, or a page of 2^53 and more, could make `getUrlsForRange()` and `getUrlsForWindow()` run without end. If you cannot upgrade, accept only whole numbers from 1 up to a limit of your own.
 
 ## Cursor Pagination
 

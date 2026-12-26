@@ -18,6 +18,12 @@ if (isFreeEmail(email)) {
 }
 ```
 
+### Long Addresses
+
+The length of an address does not matter for the speed of a check. Up to 2.0.0, one address of 64 KB kept the process busy for several seconds. If you cannot upgrade, refuse addresses of more than 254 characters before you check them.
+
+An entry of your own lists that is longer than 1023 characters matches only itself, not its subdomains. A valid domain has at most 253.
+
 ## Get Domain List
 
 ```typescript
