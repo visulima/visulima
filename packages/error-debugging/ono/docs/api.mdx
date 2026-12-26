@@ -23,3 +23,21 @@ ono("Error: %s", message);
 ono(originalError, "Context");
 ono.type("TypeError", "Invalid");
 ```
+
+## `createOpenInEditorMiddleware(options)`
+
+Exported from `@visulima/ono/server/open-in-editor`. Creates the handler behind the "open in editor" button of the error page. `createNodeHttpHandler` and `createExpressHandler` take the same options.
+
+- `projectRoot?: string`: files outside of it are refused. Defaults to `process.cwd()`.
+- `allowOutsideProject?: boolean`: lifts that limit. Defaults to `false`.
+- `allowedHosts?: string[]`: host names, without port, that you open the dev server under besides `localhost`, for example `["shop.test"]`.
+
+The handler starts a program on your machine, so it answers `403` to a request that comes from another origin or for an unknown host name. If the button answers `403`, add the name in your address bar to `allowedHosts`:
+
+```typescript
+import { createOpenInEditorMiddleware } from "@visulima/ono/server/open-in-editor";
+
+const openInEditor = createOpenInEditorMiddleware({ allowedHosts: ["shop.test"] });
+```
+
+Only the editors of the editor selector can be requested. For any other editor set the `LAUNCH_EDITOR` environment variable. Mount the handler in development only.
