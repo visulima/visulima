@@ -7,8 +7,8 @@ import type { BaseStorageOptions } from "../../src/storage/types";
 
 const page = "<!doctype html><script>alert(document.domain)</script>";
 
-const upload = async (contentType: string, options: Partial<BaseStorageOptions> = {}, body = page) => {
-    const rest = new RestFetch({ storage: new MemoryStorage(options) });
+const upload = async (contentType: string, options: Partial<BaseStorageOptions> = {}, body = page, allowScripts?: boolean) => {
+    const rest = new RestFetch({ allowScripts, storage: new MemoryStorage(options) });
     const response = await rest.fetch(
         new Request("https://app.test/files", { body, headers: { "content-length": String(body.length), "content-type": contentType }, method: "POST" }),
     );
@@ -85,6 +85,26 @@ describe("content type of a stored file", () => {
 
         expect(headers.get("content-security-policy")).toBeNull();
         expect(headers.get("x-content-type-options")).toBe("nosniff");
+    });
+
+    it.each(["text/html", "image/svg+xml"])("should let a stored %s run scripts with allowScripts, and still send nosniff", async (contentType) => {
+        expect.assertions(3);
+
+        const { get } = await upload(contentType, {}, page, true);
+        const { headers } = await get();
+
+        expect(headers.get("content-type")).toBe(contentType);
+        expect(headers.get("content-security-policy")).toBeNull();
+        expect(headers.get("x-content-type-options")).toBe("nosniff");
+    });
+
+    it("should not turn an image into a page with allowScripts", async () => {
+        expect.assertions(1);
+
+        const { get } = await upload("image/png", {}, page, true);
+        const { headers } = await get(".html");
+
+        expect(headers.get("content-type")).toBe("image/png");
     });
 
     it("should send the headers with a range and with a download", async () => {

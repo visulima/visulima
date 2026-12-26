@@ -157,6 +157,11 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
     public allowList: boolean;
 
     /**
+     * Whether scripts run in the HTML, SVG, XML and multipart files the handler serves. See {@link UploadOptions.allowScripts}.
+     */
+    public allowScripts: boolean;
+
+    /**
      * Whether to disable termination for finished uploads.
      */
     public disableTerminationForFinishedUploads?: boolean;
@@ -187,10 +192,11 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
         return this.internalErrorResponses;
     }
 
-    public constructor({ allowList = false, disableTerminationForFinishedUploads, mediaTransformer, storage }: UploadOptions<TFile>) {
+    public constructor({ allowList = false, allowScripts = false, disableTerminationForFinishedUploads, mediaTransformer, storage }: UploadOptions<TFile>) {
         super();
 
         this.allowList = allowList;
+        this.allowScripts = allowScripts;
         this.storage = storage;
         this.mediaTransformer = mediaTransformer;
         this.disableTerminationForFinishedUploads = disableTerminationForFinishedUploads;
@@ -583,7 +589,7 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
                     "X-Media-Type": transformed.mediaType,
                     "X-Original-Format": transformed.originalFile?.contentType?.split("/")[1] || "",
                     "X-Transformed-Format": transformed.format,
-                    ...createFileTypeHeaders(contentType),
+                    ...createFileTypeHeaders(contentType, this.allowScripts),
                     ...fileStateHeaders(transformed.originalFile),
                 },
                 statusCode: 200,
@@ -623,7 +629,7 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
                             Object.entries(streamResult.headers ?? {}).map(([name, value]) => [name, name.toLowerCase() === "etag" ? toETagHeader(value) : value]),
                         ),
                         "Accept-Ranges": "bytes",
-                        ...createFileTypeHeaders(contentType),
+                        ...createFileTypeHeaders(contentType, this.allowScripts),
                     },
                     size: streamResult.size ?? fileMeta.size,
                     statusCode: 200,
@@ -648,7 +654,7 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
             headers: {
                 "Accept-Ranges": "bytes",
                 "Content-Length": String(file.size),
-                ...createFileTypeHeaders(contentType),
+                ...createFileTypeHeaders(contentType, this.allowScripts),
                 ...fileStateHeaders(file),
             },
             statusCode: 200,

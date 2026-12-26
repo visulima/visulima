@@ -89,6 +89,17 @@ export interface UploadOptions<TFile extends UploadFile> {
      * @default true
      */
     allowMethodOverride?: boolean;
+
+    /**
+     * Let scripts run in the HTML, SVG, XML and multipart files the handler serves.
+     *
+     * Off by default: such a file is sent with `Content-Security-Policy: sandbox`, because its scripts would run
+     * as part of your site, with the cookies and the rights of the user who opens it. Only enable it when nobody
+     * but you can upload such files, or when the handler has a separate domain without logins. A subdomain of your
+     * site is not enough: it shares cookies with the site.
+     * @default false
+     */
+    allowScripts?: boolean;
     disableTerminationForFinishedUploads?: boolean;
 
     /**
