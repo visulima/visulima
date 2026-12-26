@@ -138,7 +138,8 @@ export const decodeSriIntegrity = (sri: string): LockFileIntegrity | undefined =
         return undefined;
     }
 
-    const algorithm = INTEGRITY_ALGORITHMS[sri.slice(0, dashIndex).toLowerCase()];
+    const algorithmName = sri.slice(0, dashIndex).toLowerCase();
+    const algorithm = Object.hasOwn(INTEGRITY_ALGORITHMS, algorithmName) ? INTEGRITY_ALGORITHMS[algorithmName] : undefined;
 
     if (!algorithm) {
         return undefined;
@@ -178,6 +179,20 @@ const pushUniqueEntry = (result: LockFileEntry[], seen: Set<string>, entry: Lock
     result.push(entry);
 };
 
+// Dependency names come from the lockfile, so `map[name]` must not see
+// inherited members (`constructor`) and `map["__proto__"] = x` must not
+// swap the prototype. Own lookups plus defineProperty keep the plain-object
+// shape callers already receive.
+const addVersion = (map: Record<string, string[]>, name: string, version: string): void => {
+    const bucket = Object.hasOwn(map, name) ? (map[name] as string[]) : [];
+
+    if (!bucket.includes(version)) {
+        bucket.push(version);
+    }
+
+    Object.defineProperty(map, name, { configurable: true, enumerable: true, value: bucket, writable: true });
+};
+
 /** Shallow-copy `source` onto `target` under `field` iff `source` is non-empty. */
 const copyDepMap = (
     target: LockFileEntry,
@@ -213,7 +228,7 @@ const liftDepMap = (source: Record<string, string> | undefined): Record<string, 
     const result: Record<string, string[]> = {};
 
     for (const [name, value] of Object.entries(source)) {
-        result[name] = [value];
+        addVersion(result, name, value);
     }
 
     return Object.keys(result).length > 0 ? result : undefined;
@@ -422,15 +437,9 @@ const parsePnpmSnapshotEdges = (content: string): Map<string, SnapshotDepEdges> 
             // `react: 17.0.2` and `react-dom(react@18)` emitting `react: 18.0.0`
             // would collapse to one). The array-valued shape keeps both.
             for (const [depName, depVersions] of Object.entries(scraped)) {
-                const bucket = merged[depName] ?? [];
-
                 for (const depVersion of depVersions) {
-                    if (!bucket.includes(depVersion)) {
-                        bucket.push(depVersion);
-                    }
+                    addVersion(merged, depName, depVersion);
                 }
-
-                merged[depName] = bucket;
             }
 
             existing[field] = merged;
@@ -549,13 +558,7 @@ const extractPnpmDependencyMap = (
             continue;
         }
 
-        const bucket = map[name] ?? [];
-
-        if (!bucket.includes(version)) {
-            bucket.push(version);
-        }
-
-        map[name] = bucket;
+        addVersion(map, name, version);
     }
 
     return Object.keys(map).length > 0 ? map : undefined;
@@ -658,13 +661,7 @@ const extractYarnDependencyMap = (
         const version = match[2] as string;
 
         if (name && version) {
-            const bucket = map[name] ?? [];
-
-            if (!bucket.includes(version)) {
-                bucket.push(version);
-            }
-
-            map[name] = bucket;
+            addVersion(map, name, version);
         }
     }
 

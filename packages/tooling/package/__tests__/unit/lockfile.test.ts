@@ -911,3 +911,60 @@ describe("parseLockFile / parseLockFileSync", () => {
         expect(() => parseLockFileSync(isolated)).toThrow(NO_LOCKFILE_ERROR);
     });
 });
+
+describe("dependencies named like Object.prototype members", () => {
+    const names = ["constructor", "valueOf", "toString", "hasOwnProperty", "__proto__"];
+
+    it.each(names)("should keep %s as a dependency of a pnpm package and snapshot", (name) => {
+        expect.assertions(3);
+
+        const content = `packages:
+
+  a@1.0.0:
+    resolution: {integrity: sha512-aGVsbG8=}
+    dependencies:
+      ${name}: 1.0.0
+
+snapshots:
+
+  a@1.0.0:
+    dependencies:
+      ${name}: 1.0.0
+`;
+
+        const [entry] = parsePnpmLockFile(content);
+        const versions = Object.getOwnPropertyDescriptor(entry?.dependencies, name)?.value;
+
+        expect(Object.keys(entry?.dependencies ?? {})).toStrictEqual([name]);
+        expect(versions).toStrictEqual(["1.0.0"]);
+        expect(Object.getPrototypeOf(entry?.dependencies)).toBe(Object.prototype);
+    });
+
+    it.each(names)("should keep %s as a dependency of a yarn package", (name) => {
+        expect.assertions(3);
+
+        const [entry] = parseYarnLockFile(`a@^1:\n  version "1.0.0"\n  dependencies:\n    ${name} "^1.0.0"\n`);
+
+        expect(Object.keys(entry?.dependencies ?? {})).toStrictEqual([name]);
+        expect(Object.getOwnPropertyDescriptor(entry?.dependencies, name)?.value).toStrictEqual(["^1.0.0"]);
+        expect(Object.getPrototypeOf(entry?.dependencies)).toBe(Object.prototype);
+    });
+
+    it.each(names)("should keep %s as a dependency in npm and bun lockfiles", (name) => {
+        expect.assertions(4);
+
+        const npm = parseNpmLockFile(`{"packages":{"node_modules/a":{"version":"1.0.0","dependencies":{"${name}":"^1.0.0"}}}}`);
+        const bun = parseBunLockFile(`{"packages":{"a":["a@1.0.0","",{"dependencies":{"${name}":"^1.0.0"}},"sha512-aGVsbG8="]}}`);
+
+        for (const [entry] of [npm, bun]) {
+            expect(Object.keys(entry?.dependencies ?? {})).toStrictEqual([name]);
+            expect(Object.getOwnPropertyDescriptor(entry?.dependencies, name)?.value).toStrictEqual(["^1.0.0"]);
+        }
+    });
+
+    it.each(["constructor", "__proto__"])("should treat %s as an unknown integrity algorithm", (name) => {
+        expect.assertions(1);
+
+        expect(decodeSriIntegrity(`${name}-aGVsbG8=`)).toBeUndefined();
+    });
+});
