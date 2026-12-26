@@ -1,6 +1,6 @@
 {
     "name": "@visulima/notification",
-    "version": "2.0.8",
+    "version": "2.0.9",
     "description": "A reusable, ESM-only, edge-ready multi-channel notification library with SMS, push, chat, in-app and webhook providers",
     "keywords": [
         "agent",

@@ -1,3 +1,9 @@
+## @visulima/notification [2.0.9](https://github.com/visulima/visulima/compare/@visulima/notification@2.0.8...@visulima/notification@2.0.9) (2026-12-26)
+
+### Bug Fixes
+
+* **notification:** check push endpoints and SNS ([#1062](https://github.com/visulima/visulima/issues/1062)) ([e6fdb9c](https://github.com/visulima/visulima/commit/e6fdb9c33c8ac0666f3e70151008eeb90f0de742))
+
 ## @visulima/notification [2.0.8](https://github.com/visulima/visulima/compare/@visulima/notification@2.0.7...@visulima/notification@2.0.8) (2026-12-26)
 
 
