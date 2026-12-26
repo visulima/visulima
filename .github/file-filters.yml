@@ -17,6 +17,17 @@ yaml_lintable:
     - "**/*.yaml"
     - "pnpm-lock.yaml"
 
+# Gates the test matrix and the workerd job of the Tests workflow.
+packages:
+    - "**/tsconfig*.json"
+    - "pnpm-lock.yaml"
+    - "package.json"
+    - "packages/**"
+    - ".github/file-filters.yml"
+    - ".github/workflows/test.yml"
+
+# Scopes the TypeScript-version matrix leg of the Tests workflow to changes that
+# can affect @visulima/tsconfig's cross-version parity.
 tsconfig:
     - "packages/tooling/tsconfig/**"
     - "pnpm-lock.yaml"
