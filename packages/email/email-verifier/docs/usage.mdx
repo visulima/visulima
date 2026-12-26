@@ -64,6 +64,13 @@ The owner of the address domain decides which mail server the probe connects to 
 - It tries the first five MX hosts. Together they get the time that one server may take for all steps, with the defaults 35 seconds per attempt.
 - It reads at most 64 KB from a server.
 
+### Upgrading Past 1.0.108 (security fix)
+
+The limits above are new. Long addresses no longer slow a check down either. Two of the limits can change results:
+
+- **Your own mail server in a private network:** its addresses are `deferred` until you set `allowPrivateHosts: true`.
+- **`timeout`** was the longest silence between two packets. A server that takes longer than `timeout` for one complete reply is `deferred` now.
+
 ## À la carte checks
 
 Each check is a pure function you can call on its own:

@@ -184,6 +184,12 @@ parseReferences("<msg-1@example.com> <msg-2@example.com>");
 // ["msg-1@example.com", "msg-2@example.com"]
 ```
 
+## Large and hostile mails
+
+Anyone can send you a mail, so expect ones that are made to be slow. Up to 4.2.7, `parseEml`, `extractReply`, `normalizeSubject`, `stitchThreads` and the SendGrid parser needed seconds for some mails of 100 KB. The time grows in line with the length now.
+
+`parseEml` reads parts that are nested up to 50 levels deep. Mail programs nest a handful.
+
 ## End-to-end example
 
 Receiving a Postmark inbound webhook, normalizing it, pulling out the new reply, and acting on it:
