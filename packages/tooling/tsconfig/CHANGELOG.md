@@ -1,3 +1,10 @@
+## @visulima/tsconfig [4.0.4](https://github.com/visulima/visulima/compare/@visulima/tsconfig@4.0.3...@visulima/tsconfig@4.0.4) (2026-12-26)
+
+
+### Dependencies
+
+* **@visulima/fs:** upgraded to 7.0.5
+
 ## @visulima/tsconfig [4.0.3](https://github.com/visulima/visulima/compare/@visulima/tsconfig@4.0.2...@visulima/tsconfig@4.0.3) (2026-12-26)
 
 ### Miscellaneous Chores
