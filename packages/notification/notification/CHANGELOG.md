@@ -1,3 +1,14 @@
+## @visulima/notification [2.0.11](https://github.com/visulima/visulima/compare/@visulima/notification@2.0.10...@visulima/notification@2.0.11) (2026-12-26)
+
+### Bug Fixes
+
+* release fixes for hostile input ([#1070](https://github.com/visulima/visulima/issues/1070)) ([fd2dd34](https://github.com/visulima/visulima/commit/fd2dd344ac5c33cdf63a70842d11fbd0f34c4b7b))
+
+
+### Dependencies
+
+* **@visulima/email:** upgraded to 4.2.8
+
 ## @visulima/notification [2.0.10](https://github.com/visulima/visulima/compare/@visulima/notification@2.0.9...@visulima/notification@2.0.10) (2026-12-26)
 
 
