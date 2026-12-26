@@ -700,6 +700,81 @@ describe("stack locations", () => {
         expect(filterStackOf("x", `Error: x\n${line}`)).toMatch(CARD_OR_TOKEN_MASK_REGEX);
     });
 
+    it.each([
+        ["    at login (/srv/bob@corp.com/app.js:10:15)", "    at login (/srv/<EMAIL>/app.js:10:15)"],
+        [`    at https://cdn.example.com/${JWT}/app.js:10:15`, "    at https://cdn.example.com/<TOKEN>/app.js:10:15"],
+        ["load@https://cdn.example.com/4111-1111-1111-1111/a.js:1:2", "load@https://cdn.example.com/<CREDITCARD>/a.js:1:2"],
+        ["    at pay (/srv/378282246310005/a.js:1:2)", "    at pay (/srv/<CREDITCARD>/a.js:1:2)"],
+        [`    at f (/srv/${["AKIA", "IOSFODNN7EXAMPLE"].join("")}/a.js:1:2)`, "    at f (/srv/<AWSID>/a.js:1:2)"],
+        ["    at f (/srv/card-4111111111111111/a.js:1:2)", "    at f (/srv/card-<CREDITCARD>/a.js:1:2)"],
+        ["    at f (/srv/App 1 378282246310005/a.js:1:2)", "    at f (/srv/App 1 <CREDITCARD>/a.js:1:2)"],
+        ["    at f (/srv/30569309025904/3530111333300000/a.js:1:2)", "    at f (/srv/<CREDITCARD>/<CREDITCARD1>/a.js:1:2)"],
+        ["    at f (/srv/bob@corp.com.js:1:2)", "    at f (/srv/<EMAIL>:1:2)"],
+        ["    at f (/srv/bob@corp.com+backup/a.js:1:2)", "    at f (/srv/<EMAIL>+backup/a.js:1:2)"],
+        ["    at f (/srv/bob@brand.page/a.js:1:2)", "    at f (/srv/<EMAIL>/a.js:1:2)"],
+        ["    at f (/srv/bob@corp.com-2024.json:1:2)", "    at f (/srv/<EMAIL>:1:2)"],
+        ["    at f (/srv/3056 930902 5904/a.js:1:2)", "    at f (/srv/<CREDITCARD>/a.js:1:2)"],
+    ])("masks only the secret in the location %s", (line, expected) => {
+        expect.assertions(1);
+
+        expect(filterStackOf("x", `Error: x\n${line}`)).toBe(`Error: x\n${expected}`);
+    });
+
+    it.each([
+        "    at f (/srv/node_modules/.pnpm/name@1.0.0-rc.next/node_modules/name/a.js:1:2)",
+        "    at f (/srv/assets/icons@2x.js:1:2)",
+        "    at f (/srv/assets/icons@2x.min.js.map:1:2)",
+        "    at f (/srv/src/Button@mobile.astro:1:2)",
+        "    at f (/srv/chunks/page@home.svelte-DwpK2x.js:1:2)",
+        "    at f (/srv/chunks/icons@2x.3f2a1b.js:1:2)",
+        "    at f (/srv/src/Button@mobile.test.tsx:1:2)",
+        "    at f (/srv/src/shop@modal.page.tsx:1:2)",
+        "    at f (/srv/node_modules/.pnpm/@scope+a@4.0.3_@bomb.sh+tab@0.0.24/a.js:1:2)",
+        "    at f (/srv/.pnpm/a@git@host.example+org/a.js:1:2)",
+        "    at f (/srv/deno/oak@v12.6.1-rc.next/a.js:1:2)",
+        "    at f (/srv/eyjafjord.config.ts:1:2)",
+        "    at f (/srv/releases/20240610123456/1718000000000/1718000000000000/a.js:1:2)",
+        "    at f (/srv/4111111111111112/a.js:1:2)",
+        "    at f (/srv/builds/4111111111111111111111/a.js:1:2)",
+    ])("keeps what only resembles a secret in the location %s", (line) => {
+        expect.assertions(1);
+
+        expect(filterStackOf("x", `Error: x\n${line}`)).toBe(`Error: x\n${line}`);
+    });
+
+    it("uses the first of two rules for the same secret, as in other text", () => {
+        expect.assertions(1);
+
+        const cardRule = piiRules.find((rule) => typeof rule === "object" && rule.key === "creditcard") as { key: string; pattern: string };
+        const stack = "Error: x\n    at f (/srv/4111111111111111/a.js:1:2)";
+
+        expect(filterStackOf("x", stack, [{ ...cardRule, deep: true, key: "mine", replacement: "OWN" }, ...piiRules])).toBe(stack.replace("4111111111111111", "OWN"));
+    });
+
+    it("does not fail for a line with very many secrets", () => {
+        expect.assertions(1);
+
+        const line = `    at f (/srv/${"4111111111111111/".repeat(300_000)}a.js:1:2)`;
+
+        expect(filterStackOf("x", `Error: x\n${line}`)).not.toContain("4111");
+    });
+
+    it("applies only configured rules to a location, with their replacement", () => {
+        expect.assertions(3);
+
+        const line = "    at login (/srv/bob@corp.com/app.js:10:15)";
+        const stack = `Error: x\n${line}`;
+        const emailRule = piiRules.find((rule) => typeof rule === "object" && rule.key === "email") as { key: string; pattern: string };
+        const emailRules: Rules = [{ ...emailRule, deep: true, replacement: () => "[mail]" }];
+        const error = new Error("x");
+
+        error.stack = stack;
+
+        expect(filterStackOf("x", stack, credentialRules)).toBe(stack);
+        expect(filterStackOf("x", stack, emailRules)).toBe("Error: x\n    at login (/srv/[mail]/app.js:10:15)");
+        expect(redact(error, standardRules, { exclude: ["email"] }).stack).toBe(stack);
+    });
+
     it("does not cut a secret where the message starts in the middle of it", () => {
         expect.assertions(1);
 

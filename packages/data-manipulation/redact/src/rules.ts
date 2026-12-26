@@ -8,6 +8,13 @@ import type { Rules } from "./types";
 
 /* eslint-disable no-secrets/no-secrets -- regex patterns for date/time matching intentionally have high entropy */
 
+// The patterns that `filter-location` knows by their text.
+const AWS_ID_PATTERN: string = String.raw`\bAKIA[0-9A-Z]{16}\b`;
+const SLACK_TOKEN_PATTERN: string = String.raw`\bxox[baprs]-[0-9a-zA-Z]{10,48}\b`;
+const JWT_PATTERN: string = String.raw`\beyJ(?<=(?<![0-9a-zA-Z_\-])(?:(?:(?!-eyJ)[0-9a-zA-Z_\-])*-)?eyJ)[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\b`;
+const EMAIL_PATTERN: string = String.raw`(?:(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+|[A-Za-z0-9._%+-]{1,256})@((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}\b`;
+const CREDIT_CARD_PATTERN: string = String.raw`\b\d(?:[ -]?\d){12,100000}\b`;
+
 /**
  * Credential / secret rules: API keys, AWS keys, bearer/JWT/Slack tokens, crypto wallets,
  * basic-auth strings, and the broad key-name rules (`auth`, `password`, `secret`, ...).
@@ -17,7 +24,7 @@ import type { Rules } from "./types";
  */
 const credentialRules: Rules = [
     { deep: true, key: "apikey", pattern: String.raw`\b[a-zA-Z0-9]{32}\b` },
-    { deep: true, key: "awsid", pattern: String.raw`\bAKIA[0-9A-Z]{16}\b` },
+    { deep: true, key: "awsid", pattern: AWS_ID_PATTERN },
     { deep: true, key: "awskey", pattern: String.raw`\b[0-9a-zA-Z/+]{40}\b` },
     { deep: true, key: "basic_auth", pattern: String.raw`:\w+@\w+` },
     { deep: true, key: "token", pattern: String.raw`Bearer\s[0-9a-zA-Z\-_.~+/]+` },
@@ -29,9 +36,9 @@ const credentialRules: Rules = [
     {
         deep: true,
         key: "token",
-        pattern: String.raw`\beyJ(?<=(?<![0-9a-zA-Z_\-])(?:(?:(?!-eyJ)[0-9a-zA-Z_\-])*-)?eyJ)[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\b`,
+        pattern: JWT_PATTERN,
     },
-    { deep: true, key: "token", pattern: String.raw`\bxox[baprs]-[0-9a-zA-Z]{10,48}\b` },
+    { deep: true, key: "token", pattern: SLACK_TOKEN_PATTERN },
     { deep: true, key: "auth" },
     { deep: true, key: "bearer" },
     { deep: true, key: "credit" },
@@ -73,7 +80,7 @@ const piiRules: Rules = [
         // right after another match, it is limited to 256, well above the 64 an address allows, because an
         // address can follow other text without a break. Without the
         // limit a long string without an "@" takes quadratic time.
-        pattern: String.raw`(?:(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+|[A-Za-z0-9._%+-]{1,256})@((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}\b`,
+        pattern: EMAIL_PATTERN,
     },
     { deep: true, key: "id", pattern: String.raw`\b\d{3}-\d{3}-\d{3}\b` },
     // Linearized credit-card pattern: the original `(?:\d[ -]*?){13,16}` combined a counted group
@@ -81,7 +88,7 @@ const piiRules: Rules = [
     // attacker-influenced input. This one has no nested quantifier. The limit is far above any real
     // text; without one the engine throws a RangeError from a few million digits. A date, another
     // number or another card in front of a card becomes part of the match, so it must not be low.
-    { deep: true, key: "creditcard", pattern: String.raw`\b\d(?:[ -]?\d){12,100000}\b` },
+    { deep: true, key: "creditcard", pattern: CREDIT_CARD_PATTERN },
     { deep: true, key: "dl", pattern: String.raw`\b([A-Za-z]{1,2}\s{0,1})?\d{5,6}\b` },
     // A chain of labels is read in full when it starts at its beginning. From a start after a "." or
     // "-", which only counts when an earlier start failed, it is limited to the 127 labels a name
@@ -180,6 +187,6 @@ const dateTimeRules: Rules = [
  */
 const standardModifierRules: Rules = [...credentialRules, ...piiRules, ...dateTimeRules];
 
-export { credentialRules, dateTimeRules, piiRules };
+export { AWS_ID_PATTERN, credentialRules, CREDIT_CARD_PATTERN, dateTimeRules, EMAIL_PATTERN, JWT_PATTERN, piiRules, SLACK_TOKEN_PATTERN };
 
 export default standardModifierRules;

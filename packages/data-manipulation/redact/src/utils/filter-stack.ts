@@ -102,7 +102,7 @@ const messageEnds = (stack: string, message: string): number[] => {
 };
 
 // Lines between two locations are filtered together, so that a rule can match across them.
-const filterLines = (text: string, filterText: (text: string) => string, isStart: boolean): string => {
+const filterLines = (text: string, filterText: (text: string) => string, filterLocation: (line: string) => string, isStart: boolean): string => {
     const result: string[] = [];
     let block: string[] = [];
 
@@ -116,7 +116,7 @@ const filterLines = (text: string, filterText: (text: string) => string, isStart
     for (const [index, line] of text.split("\n").entries()) {
         if (isLocationLine(line, isStart && index === 0)) {
             flush();
-            result.push(line);
+            result.push(filterLocation(line));
         } else {
             block.push(line);
         }
@@ -153,10 +153,11 @@ const headerLength = (stack: string): number => {
  * @param message Message before filtering.
  * @param filteredMessage Message after filtering.
  * @param filterText Filter for the text between the code locations.
+ * @param filterLocation Filter for a line that holds a code location.
  * @param hasMessageRule Whether a rule masks the message whatever it says. The header of the stack is
  * then replaced as well when it holds an earlier message.
  */
-const filterStack = (stack: string, message: string, filteredMessage: string, filterText: (text: string) => string, hasMessageRule: boolean): string => {
+const filterStack = (stack: string, message: string, filteredMessage: string, filterText: (text: string) => string, filterLocation: (line: string) => string, hasMessageRule: boolean): string => {
     const wholeEnds = messageEnds(stack, message).filter((end) => {
         const start = end - message.length;
 
@@ -183,12 +184,12 @@ const filterStack = (stack: string, message: string, filteredMessage: string, fi
         const start = end - message.length;
 
         if (start >= cursor) {
-            output += filterLines(stack.slice(cursor, start), filterText, cursor === 0) + filteredMessage;
+            output += filterLines(stack.slice(cursor, start), filterText, filterLocation, cursor === 0) + filteredMessage;
             cursor = end;
         }
     }
 
-    return output + filterLines(stack.slice(cursor), filterText, cursor === 0);
+    return output + filterLines(stack.slice(cursor), filterText, filterLocation, cursor === 0);
 };
 
 export default filterStack;
