@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { ensureDir, readFile, remove, walk, writeFile } from "@visulima/fs";
-import { dirname, join, normalize } from "@visulima/path";
+import { dirname, join, normalize, resolve } from "@visulima/path";
 
 import { ERRORS, throwErrorCode } from "../../utils/errors";
 import MetaStorage, { isMetaNotFound, setMetaVersion } from "../meta-storage";
@@ -144,6 +144,32 @@ class LocalMetaStorage<T extends File = File> extends MetaStorage<T> {
 
         return resolved;
     };
+
+    /**
+     * Whether `path` is that of a metafile, or of the lock or temporary file of one. An upload stored
+     * there would become the record of another upload.
+     * @param path Path of a file, inside the meta directory or not.
+     */
+    public isMetaPath(path: string): boolean {
+        if (this.prefix === "" && this.suffix === "") {
+            return false;
+        }
+
+        // The default file systems of macOS and Windows open `a.meta` as `a.META`. Upper case first: macOS
+        // also opens `a.jſon` as `a.json`, and only `toUpperCase` maps the long s to an ordinary one.
+        const fold = (value: string): string =>
+            process.platform === "darwin" || process.platform === "win32" ? value.toUpperCase().toLowerCase() : value;
+        const name = fold(resolve(path)).replace(/\.lock$|\.[\da-f-]{36}\.tmp$/, "");
+
+        // Windows also opens `a.META` by its short name, `A~1.MET`: the start of the last extension.
+        const shortExtension = process.platform === "win32" ? /~\d+\.([^./]+)$/.exec(name)?.[1] : undefined;
+
+        if (shortExtension === fold(this.suffix).split(".").at(-1)?.slice(0, 3) && name.startsWith(fold(join(resolve(this.directory), "/")))) {
+            return true;
+        }
+
+        return name.startsWith(fold(join(resolve(this.directory), "/", this.prefix))) && name.endsWith(fold(this.suffix));
+    }
 
     /**
      * Returns upload id from metafile path.

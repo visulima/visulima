@@ -83,6 +83,8 @@ class GCStorage extends BaseStorage<GCSFile> {
 
     private authClient: GoogleAuth;
 
+    private readonly storageAPI: string;
+
     private readonly storageBaseURI: string;
 
     private readonly uploadBaseURI: string;
@@ -109,7 +111,8 @@ class GCStorage extends BaseStorage<GCSFile> {
         }
 
         this.bucket = bucketName;
-        this.storageBaseURI = `${config.storageAPI || GCSConfig.storageAPI}/${this.bucket}/o`;
+        this.storageAPI = String(config.storageAPI || GCSConfig.storageAPI);
+        this.storageBaseURI = `${this.storageAPI}/${this.bucket}/o`;
         this.uploadBaseURI = `${config.uploadAPI || GCSConfig.uploadAPI}/${this.bucket}/o`;
         this.isCustomEndpoint = new URL(this.storageBaseURI).hostname !== "storage.googleapis.com";
 
@@ -274,6 +277,9 @@ class GCStorage extends BaseStorage<GCSFile> {
                 return file;
             }
 
+            // An upload an earlier release began under a record's name must not be written over it.
+            this.assertNotMetaKey(file.name);
+
             if (!partMatch(part, file)) {
                 return throwErrorCode(ERRORS.FILE_CONFLICT);
             }
@@ -392,6 +398,12 @@ class GCStorage extends BaseStorage<GCSFile> {
             const resolvedUrl = new URL(encodeURI(destination), `file:///${this.bucket}/`);
             const [, bucket = this.bucket, ...pathSegments] = resolvedUrl.pathname.split("/");
             const filename = decodeURIComponent(pathSegments.join("/"));
+
+            // The records may lie in the destination's bucket even when that is not the files' own.
+            if (this.isMetaKey(filename, bucket)) {
+                throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${destination}" is reserved for upload metadata`);
+            }
+
             const url = `${this.objectUrl(await this.storedName(name))}/rewriteTo/b/${bucket}/o/${encodeURIComponent(filename)}`;
 
             let progress = {} as CopyProgress;
@@ -777,6 +789,11 @@ class GCStorage extends BaseStorage<GCSFile> {
     /** The JSON API takes the object name as one path segment, so a "/" in it must be encoded. */
     private objectUrl(name: string): string {
         return `${this.storageBaseURI}/${encodeURIComponent(name)}`;
+    }
+
+    /** By default the metadata sidecars lie next to the files, in the same bucket. */
+    protected override isMetaKey(name: string, bucket: string = this.bucket): boolean {
+        return this.meta instanceof GCSMetaStorage && this.meta.isMetaObject(`${this.storageAPI}/${bucket}/o`, name);
     }
 
     /** Upload metadata sidecars share the bucket with the files. */

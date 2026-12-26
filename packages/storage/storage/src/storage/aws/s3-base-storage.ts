@@ -1140,7 +1140,7 @@ export abstract class S3BaseStorage<TFile extends S3CompatibleFile = S3Compatibl
      * storage uses this bucket, and must not be listed or purged as uploads of their own. With the
      * metadata stored elsewhere, a key ending in the suffix is an ordinary object.
      */
-    protected isMetaKey(key: string): boolean {
+    protected override isMetaKey(key: string): boolean {
         const { prefix, suffix } = this.meta;
 
         return (
@@ -1161,17 +1161,6 @@ export abstract class S3BaseStorage<TFile extends S3CompatibleFile = S3Compatibl
     // eslint-disable-next-line class-methods-use-this
     protected metaSharesBackend(): boolean {
         return true;
-    }
-
-    /**
-     * Refuses an object key that names a metadata record in this bucket: an upload stored there
-     * would overwrite the record, and a read, copy or delete of it would expose or drop the record.
-     * @throws {UploadError} INVALID_FILE_NAME
-     */
-    protected assertNotMetaKey(key: string): void {
-        if (this.isMetaKey(key)) {
-            throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${key}" is reserved for upload metadata`);
-        }
     }
 
     /**

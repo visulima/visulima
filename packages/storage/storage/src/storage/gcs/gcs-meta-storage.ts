@@ -172,6 +172,17 @@ class GCSMetaStorage<T extends File = File> extends MetaStorage<T> {
         return this.save(id, file);
     }
 
+    /**
+     * Whether an object is a metafile of this storage.
+     * @param storageBaseURI JSON API URI of the objects of the bucket the object is in.
+     * @param name Name of the object.
+     */
+    public isMetaObject(storageBaseURI: string, name: string): boolean {
+        return (
+            storageBaseURI === this.storageBaseURI && (this.prefix !== "" || this.suffix !== "") && name.startsWith(this.prefix) && name.endsWith(this.suffix)
+        );
+    }
+
     private async upload(id: string, file: T, ifGenerationMatch?: string): Promise<void> {
         await this.ensureAccess();
 

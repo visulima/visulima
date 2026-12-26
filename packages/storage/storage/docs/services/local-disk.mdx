@@ -78,6 +78,7 @@ Other options from `BaseStorageOptions` with their defaults:
 Each upload has a JSON record at `<metaStorageConfig.directory ?? directory>/<prefix><id><suffix>`, which is `uploads/<id>.META` by default.
 
 - `list()` skips `*.META` files, so records never show up as uploads.
+- The names of records are reserved: storing, copying or moving an upload to one (`report.META`) fails with `INVALID_FILE_NAME`. With the records in another directory or a `metaStorage`, such a name can be stored, though `list()` still skips it. The check compares names, so keep the records in a directory outside the upload directory where the file system knows a file by other names too: a mount on Linux that ignores case (SMB, some container bind mounts), or a Windows volume with 8.3 short names.
 - Saves are atomic (a temp file plus rename) and serialised across **processes** with a `<record>.lock` file. Several processes can share one metadata directory, and chunked uploads merge correctly.
 - The write lock on an upload's **bytes** is held per process. When you run several instances on a shared volume, send each upload's requests to one instance (sticky routing by upload id), or make sure clients never send chunks of one upload in parallel to different instances.
 - Finished uploads **keep** their record. `delete()` removes both the file and the record.

@@ -416,6 +416,9 @@ class AzureStorage extends BaseStorage {
                 return file;
             }
 
+            // An upload an earlier release began under a record's name must not be written over it.
+            this.assertNotMetaKey(file.name);
+
             if (!partMatch(part, file)) {
                 return throwErrorCode(ERRORS.FILE_CONFLICT);
             }
@@ -613,6 +616,8 @@ class AzureStorage extends BaseStorage {
      */
     public async copy(name: string, destination: string, options?: CopyConditionalOptions & OperationOptions & { storageClass?: string }): Promise<AzureFile> {
         return this.instrumentOperation("copy", async () => {
+            this.assertNotMetaKey(destination);
+
             const sourceName = await this.storedName(name);
             const source = this.containerClient.getBlockBlobClient(this.getFullPath(sourceName));
 
@@ -796,6 +801,8 @@ class AzureStorage extends BaseStorage {
             );
         }
 
+        this.assertNotMetaKey(key);
+
         const blobClient = this.containerClient.getBlobClient(this.getFullPath(key));
 
         if (this.signer) {
@@ -813,6 +820,11 @@ class AzureStorage extends BaseStorage {
             ERRORS.METHOD_NOT_ALLOWED,
             "azure: cannot produce an upload URL without a shared key, Microsoft Entra credential, or SAS token. Anonymous (public-container) access is read-only.",
         );
+    }
+
+    /** By default the metadata sidecars share the container with the files; `root` applies to the files only. */
+    protected override isMetaKey(name: string): boolean {
+        return this.meta instanceof AzureMetaStorage && this.meta.isMetaBlob(this.containerClient, this.getFullPath(name));
     }
 
     /**

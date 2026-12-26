@@ -141,6 +141,21 @@ class AzureMetaStorage<T extends File = File> extends MetaStorage<T> {
     }
 
     /**
+     * Whether a blob is a metafile of this storage.
+     * @param container Container the blob is in.
+     * @param name Full name of the blob.
+     */
+    public isMetaBlob(container: Pick<ContainerClient, "accountName" | "containerName">, name: string): boolean {
+        return (
+            container.accountName === this.containerClient.accountName &&
+            container.containerName === this.containerClient.containerName &&
+            (this.prefix !== "" || this.suffix !== "") &&
+            name.startsWith(this.prefix) &&
+            name.endsWith(this.suffix)
+        );
+    }
+
+    /**
      * One JSON value keeps names and types intact; per-field metadata loses both (see restoreFields).
      */
     public static toBlobMetadata(file: File): Metadata {

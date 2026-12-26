@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import RestFetch from "../../../src/handler/rest/rest-fetch";
 import GCStorage from "../../../src/storage/gcs/gcs-storage";
+import MemoryMetaStorage from "../../../src/storage/memory/memory-meta-storage";
+import { ERRORS } from "../../../src/utils/errors";
 import { createdAgo, HOUR } from "../../__helpers__/clock";
 import { describeStorageContract } from "../../__helpers__/storage-contract";
 
@@ -290,6 +292,67 @@ describe("gcs against an in-memory GCS", () => {
                 gcs.objects.set(key, { body: Buffer.from(content), contentType: "text/plain", generation: 1, updated: new Date() });
             },
         };
+    });
+
+    it("should refuse the names of metadata records on every write and leave the record intact", async () => {
+        expect.assertions(6);
+
+        const storage = createStorage();
+        const id = await upload(storage, "abc");
+        const key = `${id}.META`;
+        const record = Buffer.from(gcs.objects.get(key)?.body ?? []).toString();
+        const invalidName = { UploadErrorCode: ERRORS.INVALID_FILE_NAME };
+
+        await expect(storage.create({ contentType: "text/plain", id: key, metadata: {}, originalName: "x", size: 3 })).rejects.toMatchObject(invalidName);
+        await expect(storage.copy(id, key)).rejects.toMatchObject(invalidName);
+        await expect(storage.copy(id, `/uploads/${key}`)).rejects.toMatchObject(invalidName);
+        await expect(storage.move(id, key)).rejects.toMatchObject(invalidName);
+
+        expect(JSON.parse(record)).toMatchObject({ id, status: "completed" });
+        expect(Buffer.from(gcs.objects.get(key)?.body ?? []).toString()).toBe(record);
+    });
+
+    it("should not write an upload an earlier release began under a record's name", async () => {
+        expect.assertions(2);
+
+        const storage = createStorage();
+        const id = await upload(storage, "abc");
+        const begun = await storage.create({ contentType: "text/plain", metadata: {}, originalName: "x", size: 3 });
+
+        await storage.saveMeta({ ...begun, name: `${id}.META` });
+
+        const record = gcs.objects.get(`${id}.META`);
+
+        await expect(storage.write({ body: chunk("xyz"), contentLength: 3, id: begun.id, start: 0 })).rejects.toMatchObject({
+            UploadErrorCode: ERRORS.INVALID_FILE_NAME,
+        });
+        expect(gcs.objects.get(`${id}.META`)).toStrictEqual(record);
+    });
+
+    it("should refuse to copy over a record in a bucket of its own", async () => {
+        expect.assertions(1);
+
+        const storage = createStorage({ metaStorageConfig: { bucket: "records" } });
+
+        await expect(storage.copy("a", "/records/report.META")).rejects.toMatchObject({ UploadErrorCode: ERRORS.INVALID_FILE_NAME });
+    });
+
+    it("should treat such names as ordinary objects when the metadata is stored elsewhere", async () => {
+        expect.assertions(3);
+
+        const init = { contentType: "text/plain", id: "report.META", metadata: {}, originalName: "x", size: 3 };
+        const otherBucket = createStorage({ metaStorageConfig: { bucket: "records" } });
+
+        await expect(otherBucket.validateInit(init)).resolves.toBeUndefined();
+
+        const storage = createStorage({ metaStorage: new MemoryMetaStorage() });
+
+        await expect(storage.create(init)).resolves.toMatchObject({ name: "report.META" });
+
+        const sameBucket = createStorage();
+
+        // Another bucket's object of that name is no record of this storage.
+        await expect(sameBucket.copy(await upload(sameBucket, "abc"), "/other/report.META")).resolves.toMatchObject({ name: "/other/report.META" });
     });
 
     it("should upload in several chunks and keep the metadata once complete", async () => {

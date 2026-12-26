@@ -314,8 +314,10 @@ const createAzure = () => {
                 },
             };
         },
-        getContainerClient: () => {
+        getContainerClient: (containerName: string) => {
             return {
+                accountName: "acct",
+                containerName,
                 getAppendBlobClient: blobClient,
                 getBlobClient: blobClient,
                 getBlockBlobClient: blobClient,
@@ -370,6 +372,51 @@ describe("azure storage against an in-memory container", () => {
                 azure.put(key, Buffer.from(content), {});
             },
         };
+    });
+
+    it("should refuse the names of metadata records on every write and leave the record intact", async () => {
+        expect.assertions(6);
+
+        const storage = createStorage();
+        const id = await upload(storage, "abc", "dir/report");
+        const key = `${id}.META`;
+        const record = azure.blobs.get(key)?.metadata;
+        const invalidName = { UploadErrorCode: ERRORS.INVALID_FILE_NAME };
+
+        await expect(storage.create({ contentType: "text/plain", id: key, metadata: {}, originalName: "x", size: 3 })).rejects.toMatchObject(invalidName);
+        await expect(storage.copy(id, key)).rejects.toMatchObject(invalidName);
+        await expect(storage.move(id, key)).rejects.toMatchObject(invalidName);
+        await expect(storage.getUploadUrl(key)).rejects.toMatchObject(invalidName);
+
+        expect(record).toHaveProperty("file");
+        expect(azure.blobs.get(key)?.metadata).toStrictEqual(record);
+    });
+
+    it("should not write an upload an earlier release began under a record's name", async () => {
+        expect.assertions(2);
+
+        const storage = createStorage();
+        const id = await upload(storage, "abc");
+        const begun = await storage.create({ contentType: "text/plain", metadata: {}, originalName: "x", size: 3 });
+
+        await storage.saveMeta({ ...begun, name: `${id}.META` });
+
+        const record = azure.blobs.get(`${id}.META`)?.metadata;
+
+        await expect(storage.write({ body: Readable.from([Buffer.from("xyz")]), contentLength: 3, id: begun.id, start: 0 })).rejects.toMatchObject({
+            UploadErrorCode: ERRORS.INVALID_FILE_NAME,
+        });
+        expect(azure.blobs.get(`${id}.META`)?.metadata).toStrictEqual(record);
+    });
+
+    it("should treat such names as ordinary blobs when no record can have them", async () => {
+        expect.assertions(2);
+
+        const init = { contentType: "text/plain", id: "report.META", metadata: {}, originalName: "x", size: 3 };
+
+        await expect(createStorage({ metaStorageConfig: { containerName: "records" } }).validateInit(init)).resolves.toBeUndefined();
+        // Blobs go below `root`, records don't: with a record prefix outside it the two never meet.
+        await expect(createStorage({ metaStorageConfig: { prefix: "records/" }, root: "uploads" }).validateInit(init)).resolves.toBeUndefined();
     });
 
     it("should take the container from AZURE_STORAGE_CONTAINER when none is passed", async () => {

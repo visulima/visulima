@@ -532,9 +532,35 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
      * @param file File object to validate.
      * @returns Promise resolving to undefined if file is valid, throws ValidationError otherwise.
      * @throws {ValidationError} If validation fails
+     * @throws {UploadError} INVALID_FILE_NAME when the file's name is that of a metadata record
      */
     public async validate(file: TFile): Promise<void> {
         await this.validation.verify(file);
+
+        this.assertNotMetaKey(file.name);
+    }
+
+    /**
+     * Whether a stored name is that of a metadata record. An adapter whose meta storage can keep its
+     * records next to the files overrides it; with the records elsewhere every name is an ordinary one.
+     * @param _name Name an upload is stored under.
+     * @returns Whether a record can have that name.
+     */
+    // eslint-disable-next-line class-methods-use-this
+    protected isMetaKey(_name: string): boolean {
+        return false;
+    }
+
+    /**
+     * Refuses a name of a metadata record: an upload stored there would replace the record, and with
+     * it decide which file another upload's reads and deletes reach.
+     * @param name Name to store an upload under.
+     * @throws {UploadError} INVALID_FILE_NAME
+     */
+    protected assertNotMetaKey(name: string): void {
+        if (this.isMetaKey(name)) {
+            throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${name}" is reserved for upload metadata`);
+        }
     }
 
     /**

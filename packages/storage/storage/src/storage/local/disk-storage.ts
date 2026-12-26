@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { copyFile, open, rename, stat, truncate } from "node:fs/promises";
+import { copyFile, lstat, open, rename, stat, truncate } from "node:fs/promises";
 import type { Transform } from "node:stream";
 import { pipeline, Readable } from "node:stream";
 
@@ -175,9 +175,12 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
             }
 
             try {
+                // Refuses a directory before the previous content goes, not after.
+                await this.getStoredFilePath(file.name);
+
                 // The content of a replaced upload (or an orphan without metadata) must not trail the new one.
                 if (previous !== undefined && previous.name !== file.name) {
-                    await remove(this.getFilePath(previous.name));
+                    await remove(await this.getStoredFilePath(previous.name));
                 }
 
                 await ensureFile(path);
@@ -250,6 +253,9 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
                 if (file.status === "completed") {
                     return file;
                 }
+
+                // An upload an earlier release began under a record's name must not be written over it.
+                this.assertNotMetaKey(file.name);
 
                 if (part.size !== undefined) {
                     updateSize(file, part.size);
@@ -662,7 +668,7 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
         return this.instrumentOperation("delete", async () => {
             const file = await this.getMeta(id);
 
-            await remove(this.getFilePath(file.name));
+            await remove(await this.getStoredFilePath(file.name));
             await this.deleteMeta(id);
 
             const deletedFile = { ...file, status: "deleted" } as TFile;
@@ -679,13 +685,13 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
     protected override async commitReplacement(id: string, config: FileInit, staged: TFile): Promise<TFile> {
         const old = await this.findMeta(id);
         const name = this.nameOf({ ...config, id });
+        // Refuses a directory before the old upload goes, not after.
+        const path = await this.getStoredFilePath(name);
 
         // An unfinished upload, or one stored under another name, has nothing to rename over.
         if (old !== undefined && (old.status !== "completed" || old.name !== name)) {
             await this.delete({ id });
         }
-
-        const path = this.getFilePath(name);
 
         await ensureDir(dirname(path));
         await rename(this.getFilePath(staged.name), path);
@@ -724,9 +730,10 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
         return this.instrumentOperation("copy", async () => {
             DiskStorage.assertSafeId(name);
             DiskStorage.assertSafeId(destination);
+            this.assertNotMetaKey(destination);
 
             const sourceFile = await this.getMeta(name);
-            const destinationPath = this.getFilePath(destination);
+            const destinationPath = await this.getStoredFilePath(destination);
 
             await ensureDir(dirname(destinationPath));
             await copyFile(this.getFilePath(sourceFile.name), destinationPath);
@@ -754,8 +761,10 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
                 return sourceFile;
             }
 
-            const source = this.getFilePath(sourceFile.name);
-            const destinationPath = this.getFilePath(destination);
+            this.assertNotMetaKey(destination);
+
+            const source = await this.getStoredFilePath(sourceFile.name);
+            const destinationPath = await this.getStoredFilePath(destination);
 
             await ensureDir(dirname(destinationPath));
 
@@ -825,6 +834,12 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
         });
     }
 
+    /** By default the metafiles lie next to the files, in `this.directory`. */
+    protected override isMetaKey(name: string): boolean {
+        // On Windows a colon names a stream of another file: `a.META::$DATA` opens `a.META`.
+        return this.meta instanceof LocalMetaStorage && ((process.platform === "win32" && name.includes(":")) || this.meta.isMetaPath(this.getFilePath(name)));
+    }
+
     /**
      * Returns the absolute on-disk path for the uploaded file, always rooted at
      * `this.directory`. Absolute inputs and `..` traversals are rejected.
@@ -839,6 +854,17 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
         }
 
         return join(this.directory, filename);
+    }
+
+    /**
+     * Path of an upload's file, for storing, removing or moving it. Refuses a directory: no upload is one,
+     * but a record an earlier release let a client upload can name one, and with it every upload in it.
+     */
+    private async getStoredFilePath(filename: string): Promise<string> {
+        const path = this.getFilePath(filename);
+        const stats = await lstat(path).catch(() => undefined);
+
+        return stats?.isDirectory() ? throwErrorCode(ERRORS.INVALID_FILE_NAME, `"${filename}" is a directory`) : path;
     }
 
     /**
