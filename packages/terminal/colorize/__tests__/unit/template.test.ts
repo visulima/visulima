@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import ColorizeImpl from "../../src/colorize.server";
 // @ts-expect-error - this is a test file
 import { blue, magenta, red } from "../../src/index.server.mts";
-import template, { makeTaggedTemplate } from "../../src/template";
+import template, { makeTaggedTemplate, template as renderTemplate } from "../../src/template";
 
 describe(template, () => {
     it.each([["stdout", template]])("[%s] should return an empty string for an empty literal", (_, function_) => {
@@ -234,6 +234,39 @@ ${red("there")}`);
         expect(() => {
             (function_ as unknown as (value: string) => string)("not a tagged template");
         }).toThrow("A tagged template literal must be provided");
+    });
+
+    it.each(["hex.constructor('return 1')", "strip.constructor('return 1')", "bold.hex.constructor('return 1')", "constructor", "toString", "__proto__", "bold.call"])(
+        "should reject the inherited name in {%s ...} as an unknown style",
+        (style) => {
+            expect.assertions(2);
+
+            expect(() => renderTemplate(`{${style} hi}`)).toThrow("Unknown style: ");
+            // The same name as an interpolated value in the style position.
+            expect(() => template`{${style} hi}`).toThrow("Unknown style: ");
+        },
+    );
+
+    it("should not compile a style argument as code", () => {
+        expect.assertions(2);
+
+        const scope = globalThis as { colorizeTemplateMarker?: string };
+
+        expect(() => renderTemplate(`{hex.constructor('globalThis.colorizeTemplateMarker="set"') hi}`)).toThrow("Unknown style: constructor");
+        expect(scope.colorizeTemplateMarker).toBeUndefined();
+    });
+
+    it("should keep accepting styles, style methods and strip", () => {
+        expect.assertions(5);
+
+        const instance = new ColorizeImpl({ level: 3 });
+        const tagged = makeTaggedTemplate(instance);
+
+        expect(tagged`{hex('#FF0000').bold hi}`).toBe(instance.hex("#FF0000").bold("hi"));
+        expect(tagged`{ansi256(93).underline hi}`).toBe(instance.ansi256(93).underline("hi"));
+        expect(tagged`{bgAnsi256(93) hi}`).toBe(instance.bgAnsi256(93)("hi"));
+        expect(tagged`{red.bgBlue.strikethrough hi}`).toBe(instance.red.bgBlue.strikethrough("hi"));
+        expect(tagged`{strip \u001B[31mhi\u001B[39m}`).toBe("hi");
     });
 });
 

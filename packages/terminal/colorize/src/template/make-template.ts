@@ -81,6 +81,13 @@ const parseStyle: (style: string) => (number | string | undefined)[][] = (style:
     return results;
 };
 
+/**
+ * The style prototype of the instance holds every color, modifier and style method as an own key;
+ * `strip` is the only helper that lives on the instance itself. Inherited names such as `constructor`
+ * are not styles: on a plain function they lead to the `Function` constructor.
+ */
+const isStyleName = (colorize: ColorizeType, name: string): boolean => name === "strip" || Object.hasOwn(Object.getPrototypeOf(colorize) as object, name);
+
 const buildStyle = (
     colorize: ColorizeType,
     styles: {
@@ -88,7 +95,8 @@ const buildStyle = (
         styles: (number | string | undefined)[][];
     }[],
 ) => {
-    const enabled: Record<string, (number | string | undefined)[] | undefined> = {};
+    // No prototype, so that a `__proto__` name is stored as a key and rejected below.
+    const enabled = Object.create(null) as Record<string, (number | string | undefined)[] | undefined>;
 
     for (const layer of styles) {
         for (const style of layer.styles) {
@@ -103,7 +111,7 @@ const buildStyle = (
             continue;
         }
 
-        if (!(styleName in current)) {
+        if (!isStyleName(colorize, styleName) || !(styleName in current)) {
             throw new Error(`Unknown style: ${styleName}`);
         }
 
