@@ -66,6 +66,8 @@ By default missing destination keys are uploaded and existing keys are skipped â
 
 Delete multiple files in a single request using the REST handler. For programmatic batch deletes from server code, prefer `files.delete(keys)` â€” the HTTP form is for browser clients hitting your upload server.
 
+The ids are not in the path. If you check the owner of a file by the path of the request, as in `/files/:id`, check the ids of a batch as well, or refuse it. They can be in the query or in a JSON body, and they win over the path: `DELETE /files/a?ids=b` deletes `b`, not `a`.
+
 ### Query Parameter Method
 
 ```typescript

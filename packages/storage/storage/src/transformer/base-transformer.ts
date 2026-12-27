@@ -19,6 +19,12 @@ abstract class BaseTransformer<
     TFile extends File = File,
     TFileReturn extends FileReturn = FileReturn,
 > {
+    /**
+     * Whether the transformer keeps to `maxOutputPixels`. {@link MediaTransformer} refuses that option for an image
+     * transformer that does not, because it would have no effect.
+     */
+    public readonly enforcesMaxOutputPixels: boolean = false;
+
     protected config: Config;
 
     protected logger?: Console;

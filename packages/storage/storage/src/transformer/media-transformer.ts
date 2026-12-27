@@ -129,8 +129,9 @@ class MediaTransformer<TFile extends File = File, TFileReturn extends FileReturn
 
     private readonly audioTransformer?: BaseTransformer<AudioTransformerConfig, AudioTransformResult<TFileReturn>, TFile, TFileReturn>;
 
-    private readonly config: Required<
-        Omit<MediaTransformerConfig<TFile, TFileReturn>, "logger" | "ImageTransformer" | "VideoTransformer" | "AudioTransformer">
+    private readonly config: Pick<MediaTransformerConfig, "maxOutputPixels"> &
+        Required<
+        Omit<MediaTransformerConfig<TFile, TFileReturn>, "logger" | "ImageTransformer" | "maxOutputPixels" | "VideoTransformer" | "AudioTransformer">
     >;
 
     private readonly logger: Console | undefined;
@@ -174,8 +175,15 @@ class MediaTransformer<TFile extends File = File, TFileReturn extends FileReturn
                 cacheTtl: this.config.cacheTtl,
                 logger: this.logger,
                 maxImageSize: this.config.maxImageSize,
+                maxOutputPixels: this.config.maxOutputPixels,
                 supportedFormats: this.config.supportedImageFormats,
             });
+        }
+
+        if (config.maxOutputPixels !== undefined && !this.imageTransformer?.enforcesMaxOutputPixels) {
+            throw new Error(
+                "`maxOutputPixels` needs an `ImageTransformer` that keeps to it: the one of this package, or your own with `enforcesMaxOutputPixels = true`",
+            );
         }
 
         if (config.VideoTransformer) {

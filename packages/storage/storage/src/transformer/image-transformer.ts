@@ -5,6 +5,7 @@ import sharp from "sharp";
 import type { BaseStorage } from "../storage/storage";
 import type { File, FileQuery, FileReturn } from "../storage/utils/file";
 import BaseTransformer from "./base-transformer";
+import getMaxOutputPixels from "./output-size";
 import type {
     AffineOptions,
     BandboolOptions,
@@ -39,6 +40,10 @@ import type {
     TransformResult,
 } from "./types";
 import { getFormatFromContentType, isSupportedFormat, isValidMediaType } from "./utils";
+import ValidationError from "./validation-error";
+
+/** The steps that can change the size of an image. */
+const SIZE_STEPS = new Set<TransformationStep["type"]>(["affine", "crop", "resize", "rotate"]);
 
 // sharp ships as a CommonJS `export =` namespace; reference `Sharp` through an
 // import-type query so it resolves in type position under `verbatimModuleSyntax`
@@ -89,6 +94,8 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
     TFile,
     TFileReturn
 > {
+    public override readonly enforcesMaxOutputPixels: boolean = true;
+
     protected override readonly mediaType = "image" as const;
 
     /**
@@ -111,6 +118,13 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
             supportedFormats: ["jpeg", "png", "webp", "avif", "tiff", "gif", "svg"],
             ...config,
         } satisfies ImageTransformerConfig;
+
+        // A failed `parseInt`, for example, must not turn the limit off.
+        const { maxOutputPixels } = config;
+
+        if (maxOutputPixels !== undefined && (typeof maxOutputPixels !== "number" || Number.isNaN(maxOutputPixels) || maxOutputPixels <= 0)) {
+            throw new RangeError("`maxOutputPixels` must be a number above 0");
+        }
 
         super(storage, transformerConfig, logger);
     }
@@ -548,7 +562,14 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
 
         // Encoder options (quality, lossless, …) without a `format` keep the input's format: sharp
         // can't set encoder options without choosing an output format. Sharp can't write SVG.
-        const { format: inputFormat } = await sharpInstance.metadata();
+        const { format: inputFormat, height, width } = await sharpInstance.metadata();
+        // Steps that keep the size of the original are not limited.
+        const isLimited = this.config?.maxOutputPixels !== undefined && steps.some(({ type }) => SIZE_STEPS.has(type));
+
+        if (isLimited) {
+            this.assertOutputPixels(getMaxOutputPixels({ height, width }, steps, inputFormat === "svg"));
+        }
+
         const keepFormat = (inputFormat === "svg" ? "png" : inputFormat) as ImageFormat;
 
         for (const rawStep of steps) {
@@ -704,7 +725,28 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
             }
         }
 
-        return sharpInstance.toBuffer();
+        const { data, info } = await sharpInstance.toBuffer({ resolveWithObject: true });
+
+        // Sharp decides about the order of the steps. Whatever it is, no larger image is given out.
+        if (isLimited) {
+            this.assertOutputPixels(info.width * info.height);
+        }
+
+        return data;
+    }
+
+    private assertOutputPixels(pixels: number): void {
+        const { maxOutputPixels } = this.config ?? {};
+
+        if (maxOutputPixels !== undefined && (Number.isNaN(pixels) || pixels > maxOutputPixels)) {
+            throw new ValidationError(
+                `The transformed image would have more than ${String(maxOutputPixels)} pixels`,
+                "OUTPUT_TOO_LARGE",
+                "image",
+                ["width", "height", "angle"],
+                [],
+            );
+        }
     }
 
     /**
