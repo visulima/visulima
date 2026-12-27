@@ -134,6 +134,12 @@ try {
 import { DiskStorage } from "@visulima/storage";
 import type { HttpError } from "@visulima/storage";
 
+const MESSAGES: Record<number, string> = {
+    404: "File not found",
+    413: "The file is too large",
+    415: "This type of file is not allowed",
+};
+
 const storage = new DiskStorage({
     directory: "./uploads",
     onError: (error: HttpError) => {
@@ -142,13 +148,15 @@ const storage = new DiskStorage({
 
         error.body = {
             code: error.code,
-            message: error.statusCode >= 500 ? "Upload failed" : error.message,
+            message: MESSAGES[error.statusCode] ?? "Upload failed",
             timestamp: new Date().toISOString(),
         };
         error.headers = { ...error.headers, "X-Error-Code": String(error.code) };
     },
 });
 ```
+
+Do not copy `error.message` into the body. For an error of the storage provider, it is the provider's own text, also with a status such as `403`, and can name buckets, accounts and roles.
 
 ### Error Logging
 
@@ -170,6 +178,8 @@ const storage = new DiskStorage({
     },
 });
 ```
+
+At debug level, the storage logs its options once, with credentials replaced by `[REDACTED]`. Own options are only recognized by a name such as `apiKey`, `token` or `password`. Do not send debug logs to a place that many people can read.
 
 ## Storage-Specific Errors
 
