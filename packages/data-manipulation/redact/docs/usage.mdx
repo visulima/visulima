@@ -113,7 +113,7 @@ redact("https://api.example.com/v1?access_token=abc&page=2", ["access_token"]);
 
 The `message` and the `stack` of an `Error` are filtered like any other string. In lines of a stack that hold only a
 code location, such as `    at login (/app/auth.js:10:5)`, only secrets that cannot be mistaken for code are masked: login
-tokens (JWT, Slack), AWS key ids, card numbers with a valid check digit, and email addresses. This needs the built-in rules
+tokens (JWT, Slack), AWS key ids, card numbers with a valid check digit, email addresses, and passwords in URLs. This needs the built-in rules
 for them; other rules, also your own patterns, do not apply to these lines. The rest of the line stays:
 
 ```typescript
@@ -359,6 +359,9 @@ Parts of some tokens, or whole ones, stayed readable. Replace the ones that can 
 
 ### Changed After 5.0.3
 
+- **Passwords in URLs and connection strings**, such as `postgres://user:p-a.ss!@host`, are masked with any characters, also in the code locations of a stack. Before, only a password of letters, digits and `_` was, or the part of it in front of the `@`. Replace the ones that can be in your logs. The host behind such a password stays readable.
+- **Other text in the same form** is masked as well: from a `:` behind `scheme://name` up to an `@`, unless a port is there. Examples are `http://host:80,bob@example.com`, `docker://nginx:1.25@sha256:...`, `ssh://host:org/repo.git#a@b`, and `file://C:/node_modules/@scope` as the value of a parameter.
+- If a login holds an `=` in a text with an `http` URL, one mask can cover the password and the value of a parameter that starts in it: `http://host:/login?password=p@ss` becomes `http://host<BASIC_AUTH>`.
 - **An object that is referenced from several places** is masked at all of them, when a rule applies to it at one of them. Before, it was filtered with the rules of the first place only, so a value could stay readable, depending on the order of the properties. The output still has one copy for one object.
 - **Circular objects:** the mask of a rule for a path, such as `user.pin`, could get lost, or be written to the input. It is only in the output now.
 - **A censor function** only applies to a value in such an object if it is the rule at all of its places, because it can show what is hidden at another one. Otherwise, the value gets a constant: the replacement of another rule that applies, or `<KEY>` with the key of the rule. The same goes for URL parameters and patterns in its texts. A plain rule for a key or path that is found in an object itself still uses its censor, and the censors of two such rules are applied one after the other.
@@ -368,6 +371,17 @@ Parts of some tokens, or whole ones, stayed readable. Replace the ones that can 
 - **The order of censor calls** is another one, for all inputs: those of plain rules for a key or path that is found in the object itself are called at the end. The output only changes if a censor counts or remembers its calls.
 
 ### Limits
+
+A password in a URL is only found in the form `scheme://user:password@`, not in an encoded URL (`https%3A%2F%2F`) or behind
+`//`. It is not masked if it holds a space, a double quote or a backtick. With an unencoded `/`, `?` or `#`, it is masked up to
+the first `@`, and not at all when
+
+- the user name holds an `@`,
+- it starts with digits in front of one of these characters, like a port, or
+- the first `@` comes after more than 256 characters.
+
+A password that starts with digits, an apostrophe and a closing character, such as `12',x`, looks like a port in quotes and is
+not masked either.
 
 In a stack line that has the full shape of a code location, only the secrets named under
 [What Gets Traversed](#what-gets-traversed) are masked, others stay readable.

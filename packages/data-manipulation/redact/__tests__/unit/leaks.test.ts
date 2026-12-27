@@ -1,6 +1,6 @@
 import { inspect } from "node:util";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Rules } from "../../src";
 import { credentialRules, piiRules, redact, standardRules, stringAnonymize } from "../../src";
@@ -530,6 +530,8 @@ describe("patterns that stay linear", () => {
         ["a chain of token starts", "eyJ.".repeat(10_000)],
         ["a long run of digit groups", "1 ".repeat(20_000)],
         ["a long run of address starts", ":a@".repeat(13_000)],
+        ["a long run of url starts", "://a:".repeat(8000)],
+        ["a long run of url passwords", "://a:=@".repeat(5700)],
     ])("handles %s of 40 KB quickly", (_, input) => {
         expect.assertions(3);
 
@@ -559,6 +561,12 @@ describe("patterns that stay linear", () => {
 
         expect(redact(`alice@corp.com-${"l".repeat(80)}@corp.com`, email)).not.toMatch(LETTER_RUN_REGEX);
         expect(redact(`alice@corp.com-${"l".repeat(250)}@corp.com`, email)).not.toMatch(LETTER_RUN_REGEX);
+    });
+
+    it("does not throw on a URL password with very many parameters behind it", () => {
+        expect.assertions(1);
+
+        expect(redact(`https://u:p=1@h${";a==".repeat(250_000)}`, credentialRules).slice(0, 30)).toBe("https://u<BASIC_AUTH>@h;a==;a=");
     });
 
     it("does not throw on a number of millions of digits", () => {
@@ -1291,3 +1299,128 @@ describe("objects at several places", () => {
         expect(inspect(redact([{ nodes, password: "a" }, nodes], ["password", "*left.right.id", "a.*.b"]), { depth: 4 })).not.toContain("hunter2");
     });
 });
+
+/* eslint-disable no-secrets/no-secrets, sonarjs/no-clear-text-protocols -- made-up passwords and local addresses */
+describe("passwords in urls", () => {
+    it.each(["hunter2", "p-a.ss!", "p@ss", "p:a:s", "a$b%40c", "x*y^z~", "äö-ü", "a,b;c", "a=b&c", "(ab)[c]", "+/ab==", "a/b?c#d", "a|b", "it's", "1234"])(
+        "masks the password %s",
+        (password) => {
+            expect.assertions(6);
+
+            const rest = "@db.internal:5432/app?x=1";
+
+            // The rule for a password of word characters masks the first part of the host as well.
+            for (const text of [
+                `connect postgres://bob:${password}${rest} failed`,
+                `https://bob:${password}${rest}`,
+                `redis://:${password}${rest}`,
+                `https://a.test/?next=https://bob:${password}${rest}`,
+                JSON.stringify({ url: `amqp://bob:${password}${rest}` }),
+            ]) {
+                expect(redact(text, credentialRules).replace("<BASIC_AUTH>.internal", "<BASIC_AUTH>@db.internal")).toBe(
+                    text.replace(`:${password}@`, () => "<BASIC_AUTH>@"),
+                );
+            }
+
+            expect(redact(`mongodb+srv://bob:${password}${rest}`, standardRules)).not.toContain(password);
+        },
+    );
+
+    it("masks the password behind an email address as the user name", () => {
+        expect.assertions(2);
+
+        expect(redact("postgres://bob@corp.com:p-a!@db/app", credentialRules)).toBe("postgres://bob@corp.com<BASIC_AUTH>@db/app");
+        expect(redact("https://bob@corp.com:p=a!@db/app", credentialRules)).toBe("https://bob@corp.com<BASIC_AUTH>@db/app");
+    });
+
+    it("masks a parameter in it up to its end when its value goes on behind the @", () => {
+        expect.assertions(5);
+
+        expect(redact("http://host:/login?password=p@ss&x=1", credentialRules)).toBe("http://host<BASIC_AUTH>&x=1");
+        expect(redact("https://bob:ab&password=p@ss", credentialRules)).toBe("https://bob<BASIC_AUTH>");
+        expect(redact("http://host:/login?password=@pw&x=1", credentialRules)).toBe("http://host<BASIC_AUTH><PASSWORD>&x=1");
+        expect(redact("http://host:/login?next=/reset-token/p@ss&x=1", [...credentialRules, "*token*"])).toBe("http://host<BASIC_AUTH>&x=1");
+        expect(redact("https://bob:a=b@h/x?password=p@ss&y=c:d=e@f", credentialRules)).toBe("https://bob<BASIC_AUTH>@h/x?password=<PASSWORD>&y=c:d=e@f");
+    });
+
+    it("masks it when a wildcard rule matches the text next to it", () => {
+        expect.assertions(3);
+
+        const rules = [...credentialRules, "*token*", "*auth*"];
+
+        expect(redact("https://x-token-user:a=b@h/x", rules)).toBe("<*TOKEN*>@h/x");
+        expect(redact("https://bob:a=b@auth.internal/x#s3cret", rules)).toBe("https://bob<BASIC_AUTH><*AUTH*>");
+        expect(redact("job 42: GET https://bob:a=b@h/x returned 502", rules)).toBe("job 42: GET https://bob<BASIC_AUTH>@h/x returned 502");
+    });
+
+    it.each([
+        ["https://user=bob:p-a.ss!@h/x", "https://user=bob<BASIC_AUTH>@h/x"],
+        ["postgres://a=b:p-w!@h/db see https://k.test/", "postgres://a=b<BASIC_AUTH>@h/db see https://k.test/"],
+        ["https://bob:a=b@h/x and https://amy:c=d@h/x?y=1", "https://bob<BASIC_AUTH>@h/x and https://amy<BASIC_AUTH1>@h/x?y=1"],
+        ["https://bob:token=a@h,https://amy:p&q=rrr!@h2", "https://bob<BASIC_AUTH>@h2"],
+        ["https://bob:a=b@token=c&x=1", "https://bob<BASIC_AUTH>@token=<TOKEN>&x=1"],
+        ["https://a[b:p=w@h/x", "https://a[b<BASIC_AUTH>@h/x"],
+    ])("masks the passwords in %s", (text, expected) => {
+        expect.assertions(2);
+
+        expect(redact(text, credentialRules)).toBe(expected);
+
+        const regexRules = (credentialRules as { key: string; pattern?: string }[]).map((rule) => {
+            return { ...rule, ...rule.pattern && { pattern: new RegExp(rule.pattern, "giu") } };
+        });
+
+        expect(redact(text, regexRules)).toBe(expected);
+    });
+
+    it("masks it in JSON with escaped slashes", () => {
+        expect.assertions(1);
+
+        const text = String.raw`body {"a":"postgres:\/\/bob:p-a.ss!@db\/app","b":"https:\/\/bob:a\/b=@h\/x"} end`;
+
+        expect(redact(text, credentialRules)).toBe(String.raw`body {"a":"postgres:\/\/bob<BASIC_AUTH>@db\/app","b":"https:\/\/bob<BASIC_AUTH1>@h\/x"} end`);
+    });
+
+    it.each(["p-a!", "p/a", "it's", "a=b"])("masks the password %s in the stack of an error", (password) => {
+        expect.assertions(1);
+
+        const error = new Error("x");
+
+        error.stack = `Error: x\n    at f (https://bob:${password}@h.co/a.js:1:2)`;
+
+        expect(redact(error, credentialRules).stack).toBe("Error: x\n    at f (https://bob<BASIC_AUTH>@h.co/a.js:1:2)");
+    });
+
+    it("uses the replacement of the rule, and no rule when it is excluded", () => {
+        expect.assertions(3);
+
+        const replacement = vi.fn<() => string>(() => ":***");
+        const rules = (credentialRules as { key: string }[]).map((rule) => {
+            return { ...rule, ...rule.key === "basic_auth" && { replacement } };
+        });
+
+        expect(redact("https://bob:a=b@db/app", rules)).toBe("https://bob:***@db/app");
+        expect(replacement).toHaveBeenCalledExactlyOnceWith(":a=b", undefined);
+        expect(redact("https://bob:a=b@db/app", credentialRules, { exclude: ["basic_auth"] })).toBe("https://bob:a=b@db/app");
+    });
+
+    it.each([
+        "http://a.test:8080/users/@bob",
+        "see http://a.test:80 or mail a@b.co",
+        "https://a.test:443/npm/@scope/pkg@1.0.0",
+        "git+ssh://git@github.com:org/repo.git#a@b",
+        "at f (http://localhost:3000/@fs/x.js:1:2)",
+        "http://[::1]:80/@a",
+        "['http://a.test:80','bob@b.co']",
+        "<a href='https://a.test:443'>bob@b.co</a>",
+        "file://C:/node_modules/@scope/pkg/x.js",
+        "http://a.test:80?mail=a@b.co",
+        "https://a.test:443/?a=b&mail=x@b.co",
+        "https://a.test/#x:y-z@q",
+        "mailto:bob.smith@corp.com",
+    ])("keeps %s", (text) => {
+        expect.assertions(1);
+
+        expect(redact(text, credentialRules)).toBe(text);
+    });
+});
+/* eslint-enable no-secrets/no-secrets, sonarjs/no-clear-text-protocols */

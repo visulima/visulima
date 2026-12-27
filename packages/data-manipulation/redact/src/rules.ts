@@ -18,6 +18,12 @@ const JWT_PATTERN: string = String.raw`\beyJ(?<=(?<![0-9a-zA-Z_\-])(?:(?:(?!-eyJ
 const EMAIL_PATTERN: string = String.raw`(?:(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+|[A-Za-z0-9._%+-]{1,256})@((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}\b`;
 const CREDIT_CARD_PATTERN: string = String.raw`\b\d(?:[ -]?\d){12,100000}\b`;
 
+// The password in a URL or connection string, with any characters: up to the last "@" in front of the path, or, if it
+// holds a slash itself, up to the first "@". That needs a user name without "@", as `ssh://git@host:org/repo#a@b` has no
+// password. A port is none either, nor the drive in `file://C:/node_modules/@scope`. In JSON, a slash can be `\/`. The
+// limit keeps many starts without an "@" from taking quadratic time.
+const URL_PASSWORD_PATTERN: string = String.raw`:(?<=(?<!file):\\?\/\\?\/(?!\[)[^\s/?#:"\x60]*:)(?!\d+(?:\\?[/?#]|'[,;:)\]}>|\\]))(?:[^\s/?#"\x60]+|(?<!@[^\s/?#:]*:)[^\s"\x60]{1,256}?)(?=@)`;
+
 /**
  * Credential / secret rules: API keys, AWS keys, bearer/JWT/Slack tokens, crypto wallets,
  * basic-auth strings, and the broad key-name rules (`auth`, `password`, `secret`, ...).
@@ -32,6 +38,7 @@ const credentialRules: Rules = [
     // One that starts or ends with "/" or "+", where there is no word boundary.
     { deep: true, key: "awskey", pattern: String.raw`(?<![0-9a-zA-Z/+])[0-9a-zA-Z/+]{40}(?![0-9a-zA-Z/+])` },
     { deep: true, key: "basic_auth", pattern: String.raw`:\w+@\w+` },
+    { deep: true, key: "basic_auth", pattern: URL_PASSWORD_PATTERN },
     { deep: true, key: "token", pattern: String.raw`Bearer\s[0-9a-zA-Z\-_.~+/]+` },
     // Some servers give out tokens with other characters, such as `12|abc`. A rule of its own, because this one can end
     // at the next "Bearer", which the rule above still finds.
@@ -195,6 +202,6 @@ const dateTimeRules: Rules = [
  */
 const standardModifierRules: Rules = [...credentialRules, ...piiRules, ...dateTimeRules];
 
-export { AWS_ID_PATTERN, credentialRules, CREDIT_CARD_PATTERN, dateTimeRules, EMAIL_PATTERN, JWT_PATTERN, piiRules, SLACK_TOKEN_PATTERN };
+export { AWS_ID_PATTERN, credentialRules, CREDIT_CARD_PATTERN, dateTimeRules, EMAIL_PATTERN, JWT_PATTERN, piiRules, SLACK_TOKEN_PATTERN, URL_PASSWORD_PATTERN };
 
 export default standardModifierRules;

@@ -1,4 +1,4 @@
-import { AWS_ID_PATTERN, CREDIT_CARD_PATTERN, EMAIL_PATTERN, JWT_PATTERN, SLACK_TOKEN_PATTERN } from "../rules";
+import { AWS_ID_PATTERN, CREDIT_CARD_PATTERN, EMAIL_PATTERN, JWT_PATTERN, SLACK_TOKEN_PATTERN, URL_PASSWORD_PATTERN } from "../rules";
 import type { LocatedMatch } from "../string-anonymizer";
 import { maskMatches } from "../string-anonymizer";
 import type { InternalAnonymize } from "../types";
@@ -141,9 +141,10 @@ const FINDERS = new Map<string, Finder>([
     [JWT_PATTERN, createFinder(new RegExp(JWT_PATTERN, "g"))],
     // Here a slash is one of the path.
     [SLACK_TOKEN_PATTERN, createFinder(new RegExp(SLACK_TOKEN_PATTERN.replaceAll("%+/=", "%+="), "g"))],
+    [URL_PASSWORD_PATTERN, createFinder(new RegExp(URL_PASSWORD_PATTERN, "giu"))],
 ]);
 
-const patternSource = (pattern: InternalAnonymize["pattern"]): string => {
+const getPatternSource = (pattern: InternalAnonymize["pattern"]): string => {
     if (pattern instanceof RegExp) {
         return pattern.source;
     }
@@ -161,12 +162,14 @@ const filterLocation = (line: string, rules: InternalAnonymize[]): string => {
     const matches: LocatedMatch[] = [];
 
     for (const rule of rules) {
-        for (const match of FINDERS.get(patternSource(rule.pattern))?.(line) ?? []) {
+        for (const match of FINDERS.get(getPatternSource(rule.pattern))?.(line) ?? []) {
             matches.push({ ...match, rule });
         }
     }
 
     return matches.length > 0 ? maskMatches(line, matches) : line;
 };
+
+export { getPatternSource };
 
 export default filterLocation;

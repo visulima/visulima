@@ -1,12 +1,13 @@
 // eslint-disable-next-line import/no-extraneous-dependencies,e18e/ban-dependencies
 import { deleteProperty, getProperty, setProperty } from "dot-prop";
 
+import { URL_PASSWORD_PATTERN } from "./rules";
 import type { TextPiece } from "./string-anonymizer";
 import stringAnonymize, { stringAnonymizePieces } from "./string-anonymizer";
 import type { Censor, InternalAnonymize, RedactOptions, Rules } from "./types";
 import { isConstant, toConstant } from "./utils/constant-rule";
 import copyError, { coerceMessage } from "./utils/copy-error";
-import filterLocation from "./utils/filter-location";
+import filterLocation, { getPatternSource } from "./utils/filter-location";
 import filterStack from "./utils/filter-stack";
 import findPlaces from "./utils/find-places";
 import hasPath, { appliesDirectly } from "./utils/has-path";
@@ -372,25 +373,117 @@ const filterUrlValue = (
     return maskedValue + rest + (rest.endsWith(delimiter) ? "" : delimiter);
 };
 
-const filterUrl = (input: string, rules: InternalAnonymize[], options?: RedactOptions): string => {
-    const segments = parseUrlParameters(input);
-    let output = "";
+/** A URL parameter and the text behind it, up to the start of the next one. The first part of a text has no parameter. */
+type UrlPart = { key: string | undefined; next: string; start: number; value: string };
 
-    for (let index = 0; index < segments.length; index += 1) {
-        const { key, value } = segments[index] as { key: string | undefined; value: string };
+const cutUrl = (input: string): UrlPart[] => {
+    const parts: UrlPart[] = [];
+    let start = 0;
+
+    for (const { key, value } of parseUrlParameters(input)) {
+        const last = parts.at(-1);
+
+        if (key !== undefined) {
+            start += key.length + 1;
+            parts.push({ key, next: "", start, value });
+        } else if (last) {
+            last.next = value;
+        } else {
+            parts.push({ key, next: value, start, value: "" });
+        }
+
+        start += value.length;
+    }
+
+    return parts;
+};
+
+const endOfPart = ({ next, start, value }: UrlPart): number => start + value.length + next.length;
+
+const URL_PASSWORD_REGEX = new RegExp(URL_PASSWORD_PATTERN, "giu");
+
+/**
+ * Finds the passwords in URLs, from the slash in front of the user name to the `@`. An `=` in one starts a
+ * parameter, and in the parts of the text nothing looks like a password any more.
+ */
+const findUrlPasswords = (input: string, rules: InternalAnonymize[]): { end: number; start: number }[] => {
+    if (!rules.some(({ pattern }) => getPatternSource(pattern) === URL_PASSWORD_PATTERN)) {
+        return [];
+    }
+
+    return [...input.matchAll(URL_PASSWORD_REGEX)].map(({ 0: password, index }) => {
+        return { end: index + password.length, start: input.lastIndexOf("/", index) };
+    });
+};
+
+/** Filters parts that a password goes across. They are searched as one text, and each on its own as well. */
+const filterJoinedUrlParts = (input: string, parts: UrlPart[], delimiter: string, rules: InternalAnonymize[], options?: RedactOptions): string => {
+    const { start: from } = parts[0] as UrlPart;
+    const pieces: TextPiece[] = [];
+
+    const add = (start: number, text: string, name: string): void => {
+        const modifier = findUrlModifier(rules, name);
+
+        pieces.push({ replacement: modifier && ((value) => String(resolveReplacement(modifier, value, undefined))), start: start - from, text });
+    };
+
+    for (const { key, next, start, value } of parts) {
+        const text = value + next;
 
         if (key === undefined) {
+            add(start, text, text);
+        } else {
+            add(start, value, key);
+            pieces.push({ start: start - from, text });
+
+            for (const piece of cutUrlText(text, rules)) {
+                pieces.push({ ...piece, start: piece.start + start - from });
+            }
+        }
+    }
+
+    const output = stringAnonymizePieces(input.slice(from, endOfPart(parts.at(-1) as UrlPart)), pieces, 0, rules, options);
+
+    return output + (output.endsWith(delimiter) ? "" : delimiter);
+};
+
+const filterUrl = (input: string, rules: InternalAnonymize[], options?: RedactOptions): string => {
+    const parts = cutUrl(input);
+    const passwords = findUrlPasswords(input, rules);
+    let output = "";
+    let nextPassword = 0;
+
+    for (let index = 0; index < parts.length; index += 1) {
+        const first = index;
+        const { key, next, value } = parts[first] as UrlPart;
+
+        let password = passwords[nextPassword];
+
+        while (password && password.start < endOfPart(parts[index] as UrlPart)) {
+            while (endOfPart(parts[index] as UrlPart) <= password.end) {
+                index += 1;
+            }
+
+            nextPassword += 1;
+            password = passwords[nextPassword];
+        }
+
+        const delimiter = index + 1 < parts.length ? (parts[index] as UrlPart).next.slice(-1) : "";
+
+        if (key !== undefined) {
+            output += `${key}=`;
+        }
+
+        if (index > first) {
+            output += filterJoinedUrlParts(input, parts.slice(first, index + 1), delimiter, rules, options);
+        } else if (key === undefined) {
             // Non-parameter segments are the prose/text surrounding the query string. Run them
             // through the string anonymizer so pattern/NLP rules (credit cards, SSNs, tokens, ...)
             // still redact secrets that merely happen to sit next to a URL, instead of the whole
             // string being routed away from `stringAnonymize` by the presence of "http://".
-            output += filterUrlText(value, findUrlModifier(rules, value), rules, options);
+            output += filterUrlText(next, findUrlModifier(rules, next), rules, options);
         } else {
-            const next = segments[index + 1]?.value ?? "";
-            const delimiter = index + 2 < segments.length ? next.slice(-1) : "";
-
-            output += `${key}=${filterUrlValue(value, next, delimiter, findUrlModifier(rules, key), rules, options)}`;
-            index += 1;
+            output += filterUrlValue(value, next, delimiter, findUrlModifier(rules, key), rules, options);
         }
     }
 
