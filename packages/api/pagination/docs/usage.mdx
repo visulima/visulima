@@ -22,11 +22,17 @@ result.toJSON(); // { data, meta: { page, perPage, total, lastPage, … } }
 
 ### Values From a Request
 
-`page` and `perPage` are cut to whole numbers, and are at least 1. There is no upper limit for `perPage`, so set your own:
+`paginate()` cuts `page` and `perPage` to whole numbers of at least 1, and uses 1 for a value that is no number. Your own query needs the same values, and there is no upper limit for `perPage`. So check both before you read the rows:
 
 ```typescript
-const page = Number(request.query.page);
-const perPage = Math.min(Number(request.query.perPage), 100);
+const toNumber = (value: unknown, fallback: number, max: number) => {
+    const number = Math.trunc(Number(value ?? fallback));
+
+    return number >= 1 ? Math.min(number, max) : fallback;
+};
+
+const page = toNumber(request.query.page, 1, 1_000_000);
+const perPage = toNumber(request.query.perPage, 20, 100);
 ```
 
 Up to 7.0.2, a `perPage` between 0 and 1, or a page of 2^53 and more, could make `getUrlsForRange()` and `getUrlsForWindow()` run without end. If you cannot upgrade, accept only whole numbers from 1 up to a limit of your own.
@@ -72,11 +78,14 @@ const result = CursorPaginator.fromArray(perPage, rows.slice(0, perPage), {
 result.toJSON(); // { data, meta: { nextCursor: "20", nextPageUrl: "/users?cursor=20", previousCursor: null, … } }
 ```
 
-The cursor of a row is its `id`. Set `getCursor` to use something else:
+The cursor of a row is its `id`. Set `getCursor` to use another column, one that is unique and that your query sorts by:
 
 ```typescript
-CursorPaginator.fromArray(perPage, rows, { getCursor: (row) => row.createdAt.toISOString(), hasMore: true });
+// ORDER BY slug, and WHERE slug > $1
+CursorPaginator.fromArray(perPage, rows, { getCursor: (row) => row.slug, hasMore: true });
 ```
+
+Several rows can have the same date, so a date alone skips rows. Sort by the date and the `id`, and put both into the cursor.
 
 `previousCursor` is the cursor of the first row. To go back, read the rows in front of it, in reverse order. The link in `previousPageUrl` uses the same parameter, `cursor`, so your handler cannot tell the direction from it. Add a parameter of your own if you need both.
 
