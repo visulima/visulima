@@ -642,7 +642,11 @@ export interface MediaTransformerConfig<TFile extends File = File, TFileReturn e
     maxAudioSize?: number;
     /** Maximum image size to process (in bytes) */
     maxImageSize?: number;
-    /** Largest image that a resize, crop or rotation may produce, in pixels (width * height). No limit by default. */
+
+    /**
+     * Largest image that a resize, crop or rotation may produce, in pixels (width * height). No limit by default.
+     * Needs an `ImageTransformer` that keeps to it, otherwise the constructor throws.
+     */
     maxOutputPixels?: number;
     /** Maximum video size to process (in bytes) */
     maxVideoSize?: number;

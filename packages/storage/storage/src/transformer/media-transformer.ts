@@ -180,6 +180,12 @@ class MediaTransformer<TFile extends File = File, TFileReturn extends FileReturn
             });
         }
 
+        if (config.maxOutputPixels !== undefined && !this.imageTransformer?.enforcesMaxOutputPixels) {
+            throw new Error(
+                "`maxOutputPixels` needs an `ImageTransformer` that keeps to it: the one of this package, or your own with `enforcesMaxOutputPixels = true`",
+            );
+        }
+
         if (config.VideoTransformer) {
             if (!Array.isArray(this.config.supportedVideoFormats) || this.config.supportedVideoFormats.length === 0) {
                 this.config.supportedVideoFormats = ["mp4", "webm", "mkv", "avi", "mov", "flv", "wmv"];

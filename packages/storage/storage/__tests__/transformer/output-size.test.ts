@@ -7,6 +7,7 @@ import ImageTransformer from "../../src/transformer/image-transformer";
 import MediaTransformer from "../../src/transformer/media-transformer";
 import getMaxOutputPixels from "../../src/transformer/output-size";
 import type { ResizeOptions, TransformationStep } from "../../src/transformer/types";
+import VideoTransformer from "../../src/transformer/video-transformer";
 import { makeImage, seedFile } from "../__helpers__/media";
 
 const ID = "image-file";
@@ -232,6 +233,21 @@ describe("size of transformed images", () => {
 
         // Sharp resizes 10 x 40 to 100 x 400, and cuts 5 x 5 out of that.
         expect(getMaxOutputPixels(SOURCE, [crop(10, 40), crop(5, 5), { options: { width: 100 }, type: "resize" }])).toBe(40_000);
+    });
+
+    it("is refused for an image transformer that does not keep to it, or none", async () => {
+        expect.assertions(3);
+
+        class OwnTransformer extends ImageTransformer {
+            public override readonly enforcesMaxOutputPixels = false;
+        }
+
+        const storage = await setup();
+        const message = "`maxOutputPixels` needs an `ImageTransformer` that keeps to it";
+
+        expect(() => new MediaTransformer(storage, { ImageTransformer: OwnTransformer, maxOutputPixels: 1000 })).toThrow(message);
+        expect(() => new MediaTransformer(storage, { maxOutputPixels: 1000, VideoTransformer })).toThrow(message);
+        expect(() => new MediaTransformer(storage, { ImageTransformer: OwnTransformer })).not.toThrow();
     });
 
     it("has no limit by default", async () => {

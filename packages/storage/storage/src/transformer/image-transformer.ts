@@ -94,6 +94,8 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
     TFile,
     TFileReturn
 > {
+    public override readonly enforcesMaxOutputPixels: boolean = true;
+
     protected override readonly mediaType = "image" as const;
 
     /**
