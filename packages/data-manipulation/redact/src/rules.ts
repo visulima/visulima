@@ -10,7 +10,10 @@ import type { Rules } from "./types";
 
 // The patterns that `filter-location` knows by their text.
 const AWS_ID_PATTERN: string = String.raw`\bAKIA[0-9A-Z]{16}\b`;
-const SLACK_TOKEN_PATTERN: string = String.raw`\bxox[baprs]-[0-9a-zA-Z]{10,48}\b`;
+// Read up to the first character that no token has. The secret is the last part, so a match must not end before it.
+// The value of the "d" cookie (`xoxd-`) is encoded for a URL, or Base64. The minimum length is a lookahead, because
+// `{10,}` overflows the stack of the engine from about 5 MB on.
+const SLACK_TOKEN_PATTERN: string = String.raw`(?:xoxe\.)?(?:xox[abceprs]-|xapp-\d+-|xwfp-)(?=[0-9a-zA-Z\-]{10})[0-9a-zA-Z\-]+|xoxd-(?=[0-9a-zA-Z%+/=_\-]{10})[0-9a-zA-Z%+/=_\-]+`;
 const JWT_PATTERN: string = String.raw`\beyJ(?<=(?<![0-9a-zA-Z_\-])(?:(?:(?!-eyJ)[0-9a-zA-Z_\-])*-)?eyJ)[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\.[0-9a-zA-Z_\-]*\b`;
 const EMAIL_PATTERN: string = String.raw`(?:(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+|[A-Za-z0-9._%+-]{1,256})@((?!-)[A-Za-z0-9-]{1,63}(?<!-)\.)+[A-Za-z]{2,63}\b`;
 const CREDIT_CARD_PATTERN: string = String.raw`\b\d(?:[ -]?\d){12,100000}\b`;

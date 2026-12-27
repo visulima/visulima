@@ -6,6 +6,11 @@ import { credentialRules, piiRules, redact, standardRules, stringAnonymize } fro
 // eslint-disable-next-line no-secrets/no-secrets -- fake token
 const JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJlLXNlY3JldA";
 
+// Not in one piece, so that no scanner takes them for real ones.
+const SECRET = "FAKEfake".repeat(3);
+const slackToken = (...parts: string[]): string => [...parts, SECRET].join("-");
+const SLACK_TOKEN = slackToken("xoxb", "1".repeat(12), "2".repeat(13));
+
 const CARD_OR_TOKEN_MASK_REGEX = /<(?:CREDITCARD|TOKEN)>/;
 const DIGIT_GROUP_REGEX = /\d{4}/;
 const ADDRESS_REST_REGEX = /@|lll/;
@@ -714,6 +719,16 @@ describe("stack locations", () => {
         ["    at f (/srv/bob@brand.page/a.js:1:2)", "    at f (/srv/<EMAIL>/a.js:1:2)"],
         ["    at f (/srv/bob@corp.com-2024.json:1:2)", "    at f (/srv/<EMAIL>:1:2)"],
         ["    at f (/srv/3056 930902 5904/a.js:1:2)", "    at f (/srv/<CREDITCARD>/a.js:1:2)"],
+        ["    at f (/srv/4222 2222 2222 2/a.js:1:2)", "    at f (/srv/<CREDITCARD>/a.js:1:2)"],
+        ["    at f (/srv/4111-1111 1111-1111/a.js:1:2)", "    at f (/srv/<CREDITCARD>/a.js:1:2)"],
+        ["    at f (/srv/bob_@corp.com+backup/a.js:1:2)", "    at f (/srv/<EMAIL>+backup/a.js:1:2)"],
+        ["    at f (/srv/bob@corp.dev/a.js:1:2)", "    at f (/srv/<EMAIL>/a.js:1:2)"],
+        ["    at f (/srv/bob@brand.map/a.js:1:2)", "    at f (/srv/<EMAIL>/a.js:1:2)"],
+        ["    at f (/srv/bob@corp.native/a.js:1:2)", "    at f (/srv/<EMAIL>/a.js:1:2)"],
+        ["    at f (/srv/bob@brand.style.json:1:2)", "    at f (/srv/<EMAIL>:1:2)"],
+        ["    at f (/srv/bob@corp.windows.ts:1:2)", "    at f (/srv/<EMAIL>:1:2)"],
+        ["    at f (/srv/bob@corp.service.map:1:2)", "    at f (/srv/<EMAIL>:1:2)"],
+        [`    at f (/srv/${SLACK_TOKEN}/a.js:1:2)`, "    at f (/srv/<TOKEN>/a.js:1:2)"],
     ])("masks only the secret in the location %s", (line, expected) => {
         expect.assertions(1);
 
@@ -729,6 +744,12 @@ describe("stack locations", () => {
         "    at f (/srv/chunks/icons@2x.3f2a1b.js:1:2)",
         "    at f (/srv/src/Button@mobile.test.tsx:1:2)",
         "    at f (/srv/src/shop@modal.page.tsx:1:2)",
+        "    at f (/srv/src/Button@mobile.native.tsx:1:2)",
+        "    at f (/srv/vite@next.config.ts:1:2)",
+        "    at f (/srv/node_modules/.pnpm/a@1.0.0_patch_hash=0abc_@bomb.sh+tab@0.0.24/a.js:1:2)",
+        // eslint-disable-next-line no-secrets/no-secrets -- a folder of pnpm
+        "    at f (/srv/node_modules/.pnpm/a@file+packages+a_@bomb.sh+tab@0.0.24/a.js:1:2)",
+        "    at f (/srv/node_modules/.pnpm/a@1.0.0-rc.1_@bomb.sh+tab@0.0.24/a.js:1:2)",
         "    at f (/srv/node_modules/.pnpm/@scope+a@4.0.3_@bomb.sh+tab@0.0.24/a.js:1:2)",
         "    at f (/srv/.pnpm/a@git@host.example+org/a.js:1:2)",
         "    at f (/srv/deno/oak@v12.6.1-rc.next/a.js:1:2)",
@@ -980,5 +1001,60 @@ describe("stack locations", () => {
         const error = redact(new Error("hunter2"), [rule as string]);
 
         expect(`${error.message} ${error.stack ?? ""}`).not.toContain("hunter2");
+    });
+});
+
+describe("tokens", () => {
+    it.each([
+        ["bot", SLACK_TOKEN],
+        ["user", slackToken("xoxp", "1".repeat(12), "2".repeat(12), "3".repeat(13))],
+        ["workspace", slackToken("xoxa", "2", "1".repeat(12), "2".repeat(12))],
+        ["short", slackToken("xoxb")],
+        ["refresh", slackToken("xoxe", "1") + SECRET.repeat(5)],
+        ["rotated", `xoxe.${slackToken("xoxp", "1")}${SECRET.repeat(5)}`],
+        ["client", slackToken("xoxc", "1".repeat(12), "2".repeat(12))],
+        ["cookie", `${slackToken("xoxd")}%2F${SECRET}%3D`],
+        ["app", slackToken("xapp", "1", "A0123456789", "1".repeat(13))],
+        ["workflow", slackToken("xwfp", "1".repeat(12))],
+    ])("masks a Slack token in full: %s", (_name, token) => {
+        expect.assertions(4);
+
+        expect(redact(`login with ${token} failed`, credentialRules)).toBe("login with <TOKEN> failed");
+        expect(redact(`https://a.test/cb?x=${token}&b=1`, credentialRules)).toBe("https://a.test/cb?x=<TOKEN>&b=1");
+        expect(redact(`id_${token}_x`, credentialRules)).not.toContain("FAKE");
+        expect(redact({ note: token }, standardRules)).toStrictEqual({ note: "<TOKEN>" });
+    });
+
+    it.each(["foxtrot xoxo-gossip-girl-forever", "xapp-component-library"])("keeps a text that only resembles a Slack token: %s", (text) => {
+        expect.assertions(1);
+
+        expect(redact(text, credentialRules)).toBe(text);
+    });
+
+    it.each(["xoxb-", "xoxd-"])("masks a very long token: %s", (start) => {
+        expect.assertions(2);
+
+        const token = start + "a".repeat(9 * 2 ** 20);
+        const error = new Error("x");
+
+        error.stack = `Error: x\n    at f (/srv/${token}/a.js:1:2)`;
+
+        expect(redact(token, credentialRules)).toBe("<TOKEN>");
+        expect(() => redact(error, credentialRules)).not.toThrow();
+    });
+
+    it.each(["constructor", "__proto__"])("masks matches of a rule with the key %s", (key) => {
+        expect.assertions(2);
+
+        const rules: Rules = [{ deep: true, key, pattern: "secret-[a-z]+" }];
+
+        expect(redact("secret-a, secret-b and secret-a", rules)).toBe(`<${key.toUpperCase()}>, <${key.toUpperCase()}1> and <${key.toUpperCase()}>`);
+
+        const email = piiRules.find((rule) => typeof rule === "object" && rule.key === "email") as { pattern: string };
+        const error = new Error("x");
+
+        error.stack = "Error: x\n    at f (/srv/bob@corp.com/a.js:1:2)";
+
+        expect(redact(error, [{ deep: true, key, pattern: email.pattern }]).stack).toBe(`Error: x\n    at f (/srv/<${key.toUpperCase()}>/a.js:1:2)`);
     });
 });

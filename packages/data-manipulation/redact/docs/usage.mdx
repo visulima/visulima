@@ -348,6 +348,15 @@ Up to 5.0.0, some values that the rules match stayed readable. Logs written befo
 - **Access logs:** a number in a URL and a number right behind it can be masked together as one card number, such as an id and the status code.
 - **JSON strings** with an object or array that cannot be filtered become `<REDACTED>`. Before, the original string came back.
 
+### Changed After 5.0.2
+
+Parts of Slack tokens stayed readable. Replace the ones that can be in your logs.
+
+- **Slack tokens** are masked up to their end, and in all current forms: `xoxb-`, `xoxp-`, `xoxa-`, `xoxr-`, `xoxs-`, `xoxc-`, `xoxd-`, `xoxe-`, `xoxe.xoxp-`, `xapp-` and `xwfp-`. Before, `xoxb-` and `xoxp-` were only masked up to the second hyphen, in front of the secret part, and most others not at all. Text that follows with a hyphen (`xoxb-...-failed`) becomes part of the mask, and so do names in the same form, such as `xapp-2-column-layout`.
+- **Code locations:** card numbers in other groups, such as `4222 2222 2222 2`, are masked. File names such as `Button@mobile.native.tsx` are no email addresses any more.
+
+### Limits
+
 Two limits remain. In a stack line that has the full shape of a code location, only the secrets named under
 [What Gets Traversed](#what-gets-traversed) are masked, others stay readable. An object that is referenced from several places is filtered
 once, with the rules that apply at the first place.
