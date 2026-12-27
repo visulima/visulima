@@ -11,7 +11,7 @@ Flexible pagination utilities supporting both cursor-based and offset-based pagi
 
 - **Cursor Pagination** - Efficient for large datasets
 - **Offset Pagination** - Traditional page-based pagination
-- **Metadata** - Total count, page info, has more
+- **Metadata** - Total count, page numbers and links
 - **Framework Agnostic** - Works with any framework
 - **TypeScript** - Full type definitions
 
@@ -20,13 +20,10 @@ Flexible pagination utilities supporting both cursor-based and offset-based pagi
 ```typescript
 import { paginate } from "@visulima/pagination";
 
-const result = await paginate(query, {
-    page: 1,
-    limit: 10,
-});
+// The rows of page 1, already sliced, and the number of all rows
+const result = paginate(1, 10, total, rows);
 
-console.log(result.data);
-console.log(result.metadata);
+console.log(result.toJSON()); // { data, meta }
 ```
 
 ## Next Steps

@@ -244,3 +244,17 @@ try {
     }
 }
 ```
+
+## Upgrading past 2.0.0 (security fix)
+
+Up to 2.0.0, a few hundred bytes of nested nodes could keep `parse()` busy for
+seconds, and so could merge keys that are nested in each other.
+
+- **A document with more than 100 `<<` merge keys that hold their mapping
+  themselves**, as in `<<: { a: 1 }`, fails now with the error
+  `merge key count limit exceeded`. Raise `maxAliasCount` for documents that you
+  trust. Merges of an alias (`<<: *defaults`) had this limit before.
+- **A key with its anchor and its tag spread over several lines** can give an
+  error where it was accepted before, if the document is malformed.
+- **A flow mapping whose first key has its anchor and its tag on two lines** is
+  read now. Before, it gave an error.
