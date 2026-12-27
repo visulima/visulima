@@ -1,3 +1,9 @@
+## @visulima/redact [5.0.2](https://github.com/visulima/visulima/compare/@visulima/redact@5.0.1...@visulima/redact@5.0.2) (2026-12-27)
+
+### Bug Fixes
+
+* **redact:** mask clear secrets in code locations ([#1069](https://github.com/visulima/visulima/issues/1069)) ([a9d01a7](https://github.com/visulima/visulima/commit/a9d01a7f471df1c538f5d6d346d3dcb1c2a30870))
+
 ## @visulima/redact [5.0.1](https://github.com/visulima/visulima/compare/@visulima/redact@5.0.0...@visulima/redact@5.0.1) (2026-12-26)
 
 ### Bug Fixes
