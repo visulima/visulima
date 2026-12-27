@@ -1,3 +1,9 @@
+## @visulima/storage [3.3.1](https://github.com/visulima/visulima/compare/@visulima/storage@3.3.0...@visulima/storage@3.3.1) (2026-12-27)
+
+### Bug Fixes
+
+* **storage:** limit work and details per request ([#1072](https://github.com/visulima/visulima/issues/1072)) ([50c15be](https://github.com/visulima/visulima/commit/50c15be482ea025ea476380bd9993f726e35c0c1))
+
 ## @visulima/storage [3.3.0](https://github.com/visulima/visulima/compare/@visulima/storage@3.2.4...@visulima/storage@3.3.0) (2026-12-26)
 
 ### Features
