@@ -1,3 +1,14 @@
+## @visulima/storage [3.4.0](https://github.com/visulima/visulima/compare/@visulima/storage@3.3.1...@visulima/storage@3.4.0) (2026-12-27)
+
+### Features
+
+* **storage:** add a limit for transformed images ([#1071](https://github.com/visulima/visulima/issues/1071)) ([b03ec83](https://github.com/visulima/visulima/commit/b03ec839dee3578f1ac327ea6ad6ef8ab56969d1))
+
+### Bug Fixes
+
+* **storage:** copy and move chunked uploads ([#1075](https://github.com/visulima/visulima/issues/1075)) ([c51f897](https://github.com/visulima/visulima/commit/c51f89780f02979d30d4e7e2a1d61e95a30b8bfd))
+* **storage:** wait for a lock file Windows deletes ([#1076](https://github.com/visulima/visulima/issues/1076)) ([9210f23](https://github.com/visulima/visulima/commit/9210f23517b6d63a0271ec98825335c355c2081a))
+
 ## @visulima/storage [3.3.1](https://github.com/visulima/visulima/compare/@visulima/storage@3.3.0...@visulima/storage@3.3.1) (2026-12-27)
 
 ### Bug Fixes
