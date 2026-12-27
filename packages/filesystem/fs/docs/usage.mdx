@@ -484,6 +484,20 @@ sanitize("..\\..\\etc", { filesystem: "unix" }); // contains no "/" and no "\\"
 
 If your code builds paths with `\\` and also runs on Linux or macOS, use `/` or `join` instead.
 
+## Upgrading Past 7.0.5 (security fix)
+
+Up to 7.0.5, a rewritten file got the default permissions, usually `0644`. A private file became readable for every local user, and a script lost its execute bit.
+
+- **`writeFile`, `writeJson` and their sync variants** keep the permissions of the file they replace now, see [Permissions of Rewritten Files](#permissions-of-rewritten-files). If you relied on the default permissions, pass `mode`.
+- **Files that were already rewritten** keep their wrong permissions. Check files with secrets, and set the permissions once with `chmod`.
+
+## Upgrading Past 7.0.4 (security fix)
+
+Up to 7.0.4, the helpers read a backslash in a path as a separator on Linux and macOS too. A file named `..\..\victim` could make `emptyDir` or `walk` reach a path outside of the directory.
+
+- **On Linux and macOS**, a path that is written with backslashes, such as `src\\index.ts`, names one file now and is not found. Use `/` or `join`. Nothing changes on Windows.
+- **`sanitize`** replaces a backslash on every platform. If you look up files by their sanitized name, a name with a backslash gives another result than before.
+
 ## Next Steps
 
 <Cards>

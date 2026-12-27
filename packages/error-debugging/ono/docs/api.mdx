@@ -41,3 +41,14 @@ const openInEditor = createOpenInEditorMiddleware({ allowedHosts: ["shop.test"] 
 ```
 
 Only the editors of the editor selector can be requested. For any other editor set the `LAUNCH_EDITOR` environment variable. Mount the handler in development only.
+
+### Upgrading Past 3.0.4 (security fix)
+
+Up to 3.0.4, any web page you visited could make the handler start a program on your machine.
+
+- **If you open the dev server under a host name of your own**, such as `shop.test`, add it to `allowedHosts`. Otherwise, the button answers `403`. `localhost`, its subdomains and IP addresses work without it.
+- **If a proxy replaces the `Host` header**, add the host name or IP address that you open in the browser.
+- **A script that calls the endpoint** under an IP address or an allowed host name has to send an `Origin` header with that address. Under `localhost`, it needs none.
+- **An editor that is not in the editor selector** is ignored in a request, and the detected editor opens. Set `LAUNCH_EDITOR` to use another one.
+
+Package managers cannot install the versions from 2.0.0-alpha.7 to 3.0.4, because these name their dependencies with `catalog:`, which only works inside this repository. Use 3.0.5 or later.

@@ -4,32 +4,129 @@ title: "API Reference"
 
 # API Reference
 
-## paginate()
+## `paginate(page, perPage, total, rows)`
 
-Offset-based pagination.
-
-```typescript
-function paginate<T>(items: T[], options: { page: number; limit: number }): Promise<PaginationResult<T>>;
-```
-
-## cursorPaginate()
-
-Cursor-based pagination.
+Creates a [`Paginator`](#paginator) for one page of rows.
 
 ```typescript
-function cursorPaginate<T>(items: T[], options: { cursor?: string; limit: number }): Promise<CursorPaginationResult<T>>;
+function paginate<Result>(page: number, perPage: number, total: number, rows: Result[]): PaginatorInterface<Result>;
 ```
+
+- `page`: the current page, at least 1.
+- `perPage`: rows per page, at least 1.
+- `total`: the number of all matching records. The last page and the URLs are computed from it.
+- `rows`: the rows of the current page. They are not sliced.
+
+## `Paginator`
+
+An array of the rows of the current page. `map()`, `filter()` and `slice()` return a plain array.
+
+```typescript
+new Paginator<T>(totalNumber: number, perPage: number, currentPage: number, rows?: T[]);
+```
+
+`Paginator.fromArray(totalNumber, perPage, currentPage, rows)` does the same. Mind the order: `paginate()` takes the page first.
+
+| Property       | Type      | Description                            |
+| -------------- | --------- | -------------------------------------- |
+| `currentPage`  | `number`  | The current page                       |
+| `perPage`      | `number`  | Rows per page                          |
+| `total`        | `number`  | Number of all matching records         |
+| `firstPage`    | `number`  | Always 1                               |
+| `lastPage`     | `number`  | The last page, at least 1              |
+| `hasPages`     | `boolean` | Whether there is more than one page    |
+| `hasMorePages` | `boolean` | Whether a page follows the current one |
+| `hasTotal`     | `boolean` | Whether `total` is above 0             |
+| `isEmpty`      | `boolean` | Whether the current page has no rows   |
+
+| Method                        | Returns                     | Description                                                  |
+| ----------------------------- | --------------------------- | ------------------------------------------------------------ |
+| `all()`                       | `T[]`                       | A copy of the rows                                           |
+| `baseUrl(url)`                | `this`                      | Sets the URL that the links start with. The default is `/`   |
+| `queryString(values)`         | `this`                      | Sets query parameters that every link gets                   |
+| `getUrl(page)`                | `string`                    | The URL of a page                                            |
+| `getNextPageUrl()`            | `string \| null`            | The URL of the next page, or `null` on the last one          |
+| `getPreviousPageUrl()`        | `string \| null`            | The URL of the previous page, or `null` on the first one     |
+| `getUrlsForRange(start, end)` | `{ isActive, page, url }[]` | The URLs of a range of pages, both ends included             |
+| `getUrlsForWindow(options?)`  | `WindowedUrl[]`             | The URLs around the current page, the first and the last one |
+| `getMeta(namingStrategy?)`    | `PaginationMeta`            | The [meta data](#paginationmeta)                             |
+| `toJSON(namingStrategy?)`     | `PaginationResult<T>`       | `{ data, meta }`. `JSON.stringify()` uses it too             |
+
+`getUrlsForWindow()` takes `{ eachSide?: number }`, the number of pages on each side of the current one. The default is 2. An entry with `page: null` and `url: null` stands for a gap.
+
+## `CursorPaginator`
+
+An array of the rows of the current page, with cursors in place of page numbers.
+
+```typescript
+new CursorPaginator<T>(perPage: number, options?: CursorPaginatorOptions<T>, rows?: T[]);
+```
+
+`CursorPaginator.fromArray(perPage, rows, options?)` does the same, with the rows in front of the options.
+
+| Option          | Type                 | Default         | Description                                    |
+| --------------- | -------------------- | --------------- | ---------------------------------------------- |
+| `currentCursor` | `string \| null`     | `null`          | The cursor that the current page was read with |
+| `hasMore`       | `boolean`            | `false`         | Whether rows follow the current page           |
+| `getCursor`     | `(row: T) => string` | `id` of the row | Makes the cursor of a row                      |
+
+It has the properties `perPage`, `hasMorePages` and `isEmpty`, and the methods `all()`, `baseUrl(url)` and `queryString(values)` as above, and:
+
+| Method                | Returns                     | Description                                                                                  |
+| --------------------- | --------------------------- | -------------------------------------------------------------------------------------------- |
+| `getNextCursor()`     | `string \| null`            | The cursor of the last row, or `null` when `hasMore` is `false` or there are no rows         |
+| `getPreviousCursor()` | `string \| null`            | The cursor of the first row, or `null` when there is no `currentCursor` or there are no rows |
+| `getUrl(cursor)`      | `string \| null`            | The URL for a cursor, with the parameter `cursor`                                            |
+| `getMeta()`           | `CursorPaginationMeta`      | `{ nextCursor, nextPageUrl, perPage, previousCursor, previousPageUrl }`                      |
+| `toJSON()`            | `CursorPaginationResult<T>` | `{ data, meta }`                                                                             |
+
+## `snakeCaseNamingStrategy`
+
+Pass it to `getMeta()` or `toJSON()` of a `Paginator` to get `per_page`, `last_page` and so on. A naming strategy is a function `(key: string) => string`, so you can write your own.
+
+## OpenAPI Schemas
+
+```typescript
+function createPaginationMetaSchemaObject(name?: string, options?: { openApiVersion?: "3.0" | "3.1" }): Record<string, OpenAPIV3.SchemaObject>;
+
+function createPaginationSchemaObject(
+    name: string,
+    items: OpenAPIV3.ReferenceObject | OpenAPIV3.SchemaObject,
+    metaReferenceOrOptions?: string | { metaReference?: string },
+): Record<string, OpenAPIV3.SchemaObject>;
+```
+
+- `createPaginationMetaSchemaObject()` describes the `meta` of a `Paginator`. The default name is `PaginationData`, the default version is `3.0`.
+- `createPaginationSchemaObject()` describes the whole answer, `{ data, meta }`. `items` is the schema of one row, or a reference to it. The reference to the meta schema is `#/components/schemas/PaginationData` by default.
 
 ## Types
 
+### `PaginationMeta`
+
 ```typescript
-interface PaginationResult<T> {
-    data: T[];
-    metadata: {
-        total: number;
-        page: number;
-        pages: number;
-        hasMore: boolean;
-    };
+interface PaginationMeta {
+    firstPage: number;
+    firstPageUrl: string;
+    lastPage: number;
+    lastPageUrl: string;
+    nextPageUrl: string | null;
+    page: number;
+    perPage: number;
+    previousPageUrl: string | null;
+    total: number;
 }
 ```
+
+### `CursorPaginationMeta`
+
+```typescript
+interface CursorPaginationMeta {
+    nextCursor: string | null;
+    nextPageUrl: string | null;
+    perPage: number;
+    previousCursor: string | null;
+    previousPageUrl: string | null;
+}
+```
+
+`PaginationResult`, `CursorPaginationResult`, `CursorPaginatorOptions`, `NamingStrategy`, `WindowedUrl`, `WindowOptions`, `PaginatorInterface` and `CursorPaginatorInterface` are exported as well.

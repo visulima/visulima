@@ -416,13 +416,17 @@ parseDuration("invalid");
 // => undefined
 ```
 
-A decimal number needs a digit after the point, and a number needs a unit next to it. Anything else gives `undefined`:
+A decimal number needs a digit after the point, and a number needs a unit next to it, unless it is the whole value. Anything else gives `undefined`:
 
 ```typescript
 parseDuration(".5h"); // => 1_800_000
 parseDuration("1.h"); // => undefined
 parseDuration("1.2.3h"); // => undefined
 ```
+
+### Upgrading Past 4.0.3 (security fix)
+
+Up to 4.0.3, a long number without a unit kept `parseDuration` busy: about five seconds for 1,600 digits. This is fixed, and the results are the same as before, so you do not have to change anything. If you cannot upgrade, limit the length of a value from a request before you parse it.
 
 ---
 
