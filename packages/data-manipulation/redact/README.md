@@ -54,7 +54,7 @@
     - awsid
     - awskey
     - bankacc
-    - basic_auth (the password in a URL or connection string, such as `postgres://user:password@host`)
+    - basic_auth (the password in a URL of the form `scheme://user:password@`, see the limits below)
     - token
     - crypto
     - id
@@ -93,6 +93,11 @@
     - secret
 - TypeScript support
 - Fast and powerful, see the [benchmarks](__bench__/README.md)
+
+> [!IMPORTANT]
+> A password in a URL is not masked if it holds a space, a double quote or a backtick, and not in every case
+> if it holds an unencoded `/`, `?` or `#`. Encode it in the URL. All cases are listed under
+> [Limits](https://github.com/visulima/visulima/blob/main/packages/data-manipulation/redact/docs/usage.mdx#limits).
 
 > [!WARNING]
 > The default rule set (`standardRules`) is intentionally aggressive. Several rules match
