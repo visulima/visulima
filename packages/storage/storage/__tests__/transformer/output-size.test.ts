@@ -67,12 +67,17 @@ describe("size of transformed images", () => {
     });
 
     it("counts an affine step after the resize, and an image turned by its orientation", () => {
-        expect.assertions(3);
+        expect.assertions(4);
 
         const resize: TransformationStep = { options: { width: 20 }, type: "resize" };
 
         expect(getMaxOutputPixels(SOURCE, [{ options: { matrix: [3, 0, 0, 3] }, type: "affine" }, resize])).toBe(14_400);
         expect(getMaxOutputPixels({ height: 10, width: 40 }, [{ options: {}, type: "autoOrient" }, resize])).toBe(1600);
+
+        // Without an angle, a rotation is an autoOrient, also in front of another rotation.
+        const orient = { options: {}, type: "rotate" } as unknown as TransformationStep;
+
+        expect(getMaxOutputPixels({ height: 10, width: 40 }, [resize, orient, { options: { angle: 180 }, type: "rotate" }])).toBe(1600);
         // Only the last affine step has an effect.
         expect(
             getMaxOutputPixels(SOURCE, [
