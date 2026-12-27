@@ -54,17 +54,19 @@ const beforeCut = (source: Size, options: ResizeOptions, isTurned: boolean): Siz
     resize(source, options.fit === "cover" ? { ...options, fit: "outside" } : options, isTurned);
 
 const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean): number => {
-    // Sharp turns an image by 90 degrees before it resizes it, wherever the step is.
+    // Sharp turns an image by 90 degrees before the other steps, wherever that step is. So both directions count.
     const isTurned = steps.some(
         ({ options, type }) => type === "autoOrient" || (type === "rotate" && Math.abs((options as RotateOptions).angle ?? 0) % 180 === 90),
     );
+    const inBothDirections = (candidates: Size[]): Size[] => (isTurned ? candidates.flatMap((size) => [size, swap(size)]) : candidates);
     const area = ({ height, width }: Size): number => Math.round(width) * Math.round(height);
     const { height: h, width: w } = source;
     // The size of an SVG is rounded, and sharp uses the exact one. That only matters for a small one.
-    let sizes =
+    let sizes = inBothDirections(
         isSvg && Math.min(h, w) < 16
             ? [source, { height: h + 0.5, width: Math.max(w - 0.5, 0.5) }, { height: Math.max(h - 0.5, 0.5), width: w + 0.5 }]
-            : [source];
+            : [source],
+    );
     // Of several resizes, sharp applies the last one to the image before the first, with some options of the others.
     let beforeResize: Size[] | undefined;
     let merged: ResizeOptions = {};
@@ -77,7 +79,7 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
                 break;
             }
             case "crop": {
-                sizes = [options as CropOptions];
+                sizes = inBothDirections([options as CropOptions]);
                 break;
             }
             case "resize": {
@@ -86,7 +88,7 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
                 );
 
                 merged = { ...merged, ...own };
-                beforeResize ??= isTurned ? sizes.flatMap((size) => [size, swap(size)]) : sizes;
+                beforeResize ??= inBothDirections(sizes);
 
                 const variants = [own, merged];
 
@@ -125,10 +127,13 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
  * @returns Width times height
  */
 const getMaxOutputPixels = (source: Size, steps: TransformationStep[], isSvg = false): number => {
-    const affineSteps = steps.filter(({ type }) => type === "affine");
+    const others = steps.filter(({ type }) => type !== "affine");
+    // Of several affine steps, sharp applies the last one, and after a resize, wherever it is.
+    const pipelines = steps
+        .filter(({ type }) => type === "affine")
+        .flatMap((step) => [[...others, step], steps.filter((other) => other.type !== "affine" || other === step)]);
 
-    // Sharp applies an affine step after a resize, wherever it is.
-    return Math.max(countPixels(source, steps, isSvg), countPixels(source, [...steps.filter(({ type }) => type !== "affine"), ...affineSteps], isSvg));
+    return Math.max(...[steps, ...pipelines].map((pipeline) => countPixels(source, pipeline, isSvg)));
 };
 
 export default getMaxOutputPixels;

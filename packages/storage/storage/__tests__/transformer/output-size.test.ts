@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import RestFetch from "../../src/handler/rest/rest-fetch";
@@ -57,12 +58,46 @@ describe("size of transformed images", () => {
     });
 
     it("counts an affine step after the resize, and an image turned by its orientation", () => {
-        expect.assertions(2);
+        expect.assertions(3);
 
         const resize: TransformationStep = { options: { width: 20 }, type: "resize" };
 
         expect(getMaxOutputPixels(SOURCE, [{ options: { matrix: [3, 0, 0, 3] }, type: "affine" }, resize])).toBe(14_400);
         expect(getMaxOutputPixels({ height: 10, width: 40 }, [{ options: {}, type: "autoOrient" }, resize])).toBe(1600);
+        // Only the last affine step has an effect.
+        expect(
+            getMaxOutputPixels(SOURCE, [
+                { options: { matrix: [0.1, 0, 0, 0.1] }, type: "affine" },
+                { options: { matrix: [3, 0, 0, 3] }, type: "affine" },
+            ]),
+        ).toBe(3600);
+    });
+
+    it("counts both directions of an image that is turned without a resize", async () => {
+        expect.assertions(6);
+
+        const matrix: [number, number, number, number] = [1, 10, 0, 1];
+        const affine: TransformationStep = { options: { matrix }, type: "affine" };
+        const wide = { height: 10, width: 100 };
+        const image = await sharp(await makeImage(wide.width, wide.height)).jpeg().withMetadata({ orientation: 6 }).toBuffer();
+        const storage = new MemoryStorage();
+
+        await seedFile(storage, ID, image, "image/jpeg");
+
+        const crop: TransformationStep = { options: { height: 50, left: 0, top: 0, width: 5 }, type: "crop" };
+        const turn: TransformationStep = { options: { angle: 90 }, type: "rotate" };
+
+        for (const steps of [[{ options: {}, type: "autoOrient" } as TransformationStep, affine], [turn, affine], [affine, turn], [turn, crop, affine]]) {
+            const { height, width } = await new ImageTransformer(storage).transform(ID, steps);
+
+            // Sharp rounds each side up.
+            expect((width - 2) * (height - 2), JSON.stringify(steps)).toBeLessThanOrEqual(getMaxOutputPixels(wide, steps));
+        }
+
+        const limited = new ImageTransformer(storage, { maxOutputPixels: 20_000 });
+
+        await expect(limited.transform(ID, [{ options: {}, type: "autoOrient" }, affine])).rejects.toThrow("more than 20000 pixels");
+        await expect(limited.transform(ID, [affine])).resolves.toMatchObject({ height: 10, width: 200 });
     });
 
     it.each([
