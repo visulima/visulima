@@ -10,23 +10,10 @@ import type { TemplateRenderer } from "./template-engines/types";
 import type { Attachment, CalendarEventOptions, EmailAddress, EmailHeaders, EmailOptions, Priority } from "./types";
 import type { Logger } from "./utils/create-logger";
 import { createLogger } from "./utils/create-logger";
+import generateText from "./utils/generate-text";
 import headersToRecord from "./utils/headers-to-record";
 
 type AddressInput = EmailAddress | EmailAddress[] | string | string[];
-
-/**
- * Lazily loads the `html-to-text` conversion helper.
- *
- * `html-to-text` is only needed for the auto-text fallback (HTML -> plain text), which is reachable
- * exclusively from the async `build()` / `view()` paths. Importing it lazily keeps it out of the
- * eager module graph so consumers who never trigger auto-text don't pay its bundle/load cost.
- * @returns The default-exported `htmlToText` function.
- */
-const loadHtmlToText = async (): Promise<typeof import("./template-engines/html-to-text").default> => {
-    const module = await import("./template-engines/html-to-text");
-
-    return module.default;
-};
 
 /**
  * Lazily loads the `ical-generator` factory.
@@ -68,6 +55,10 @@ class MailMessage {
     private subjectText = "";
 
     private textContent?: string;
+
+    // Text generated from the current HTML. Kept apart from the text of the caller, because it must go with the HTML:
+    // a message that is used again for someone else would send them the old text.
+    private generatedText?: string;
 
     // Charset for text content (accessible via getTextCharset())
     private textCharset = "utf8";
@@ -190,6 +181,7 @@ class MailMessage {
     public html(content: string, charset: string = "utf8"): this {
         this.htmlContent = content;
         this.htmlCharset = charset;
+        this.generatedText = undefined;
 
         return this;
     }
@@ -638,6 +630,7 @@ class MailMessage {
     public icalEventFromFile(file: string | URL, options?: CalendarEventOptions): this {
         const filePath = typeof file === "string" ? file : fileURLToPath(file);
 
+        this.icalEventBuilder = undefined;
         this.icalEventData = { path: filePath, ...options };
 
         if (this.logger) {
@@ -658,6 +651,7 @@ class MailMessage {
      * ```
      */
     public icalEventFromUrl(url: string, options?: CalendarEventOptions): this {
+        this.icalEventBuilder = undefined;
         this.icalEventData = { href: url, ...options };
 
         if (this.logger) {
@@ -791,48 +785,39 @@ class MailMessage {
             this.throwAndLogError("Subject is required", "Build failed: subject is required");
         }
 
-        if (this.htmlContent && !this.textContent && this.autoTextEnabled) {
-            try {
-                const htmlToText = await loadHtmlToText();
-
-                this.textContent = htmlToText(this.htmlContent);
-
-                if (this.logger) {
-                    this.logger.debug("Auto-generated text content from HTML");
-                }
-            } catch {
-                if (this.logger) {
-                    this.logger.debug("Failed to convert HTML to text; proceeding without text content.");
-                }
-            }
-        }
-
         if (!this.textContent && !this.htmlContent) {
             this.throwAndLogError("Either text or html content is required", "Build failed: either text or html content is required");
         }
 
+        // The message can be used again for someone else while this mail is built, or waits in a queue. So everything is
+        // copied before the first `await`.
+        const { autoTextEnabled, encrypter, generatedText, htmlContent: html, icalEventBuilder, signer, textContent } = this;
+        const to = [...this.toAddresses];
+        const cc = [...this.ccAddresses];
+        const bcc = [...this.bccAddresses];
+
         let emailOptions: EmailOptions = {
             from: this.fromAddress,
-            html: this.htmlContent,
+            html,
             subject: this.subjectText,
-            text: this.textContent,
-            to: this.toAddresses.length === 1 ? (this.toAddresses[0] as EmailAddress) : this.toAddresses,
+            text: textContent,
+            to: to.length === 1 ? (to[0] as EmailAddress) : to,
         };
 
-        if (this.ccAddresses.length > 0) {
-            emailOptions.cc = this.ccAddresses.length === 1 ? this.ccAddresses[0] : this.ccAddresses;
+        if (cc.length > 0) {
+            emailOptions.cc = cc.length === 1 ? cc[0] : cc;
         }
 
-        if (this.bccAddresses.length > 0) {
-            emailOptions.bcc = this.bccAddresses.length === 1 ? this.bccAddresses[0] : this.bccAddresses;
+        if (bcc.length > 0) {
+            emailOptions.bcc = bcc.length === 1 ? bcc[0] : bcc;
         }
 
         if (Object.keys(this.headers).length > 0) {
-            emailOptions.headers = this.headers;
+            emailOptions.headers = { ...this.headers };
         }
 
         if (this.attachments.length > 0) {
-            emailOptions.attachments = this.attachments;
+            emailOptions.attachments = [...this.attachments];
 
             if (this.logger) {
                 // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
@@ -849,28 +834,15 @@ class MailMessage {
         }
 
         if (this.tagsValue.length > 0) {
-            emailOptions.tags = this.tagsValue;
+            emailOptions.tags = [...this.tagsValue];
         }
 
         if (this.idempotencyKeyValue !== undefined) {
             emailOptions.idempotencyKey = this.idempotencyKeyValue;
         }
 
-        if (this.icalEventBuilder) {
-            const ical = await loadIcal();
-            const calendar = ical();
-
-            this.icalEventBuilder.build(calendar);
-
-            this.icalEventData = { content: calendar.toString(), ...this.icalEventBuilder.options };
-        }
-
         if (this.icalEventData) {
             emailOptions.icalEvent = this.icalEventData;
-
-            if (this.logger) {
-                this.logger.debug("Email includes calendar event");
-            }
         }
 
         // Add date header if set
@@ -897,24 +869,58 @@ class MailMessage {
             };
         }
 
-        if (this.signer) {
+        if (html && !textContent && autoTextEnabled) {
+            try {
+                emailOptions.text = generatedText ?? await generateText(html);
+
+                // Only kept for the HTML it belongs to.
+                if (this.htmlContent === html) {
+                    this.generatedText = emailOptions.text;
+                }
+
+                if (this.logger) {
+                    this.logger.debug("Auto-generated text content from HTML");
+                }
+            } catch {
+                if (this.logger) {
+                    this.logger.debug("Failed to convert HTML to text; proceeding without text content.");
+                }
+            }
+        }
+
+        if (icalEventBuilder) {
+            const ical = await loadIcal();
+            const calendar = ical();
+
+            icalEventBuilder.build(calendar);
+
+            emailOptions.icalEvent = { content: calendar.toString(), ...icalEventBuilder.options };
+        }
+
+        if (this.logger && emailOptions.icalEvent) {
+            this.logger.debug("Email includes calendar event");
+        }
+
+        const summary = { bcc: bcc.length, cc: cc.length, hasHtml: !!html, hasText: !!emailOptions.text, to: to.length };
+
+        if (signer) {
             if (this.logger) {
                 this.logger.debug("Signing email message");
             }
 
-            emailOptions = await this.signer.sign(emailOptions);
+            emailOptions = await signer.sign(emailOptions);
 
             if (this.logger) {
                 this.logger.debug("Email message signed successfully");
             }
         }
 
-        if (this.encrypter) {
+        if (encrypter) {
             if (this.logger) {
                 this.logger.debug("Encrypting email message");
             }
 
-            emailOptions = await this.encrypter.encrypt(emailOptions);
+            emailOptions = await encrypter.encrypt(emailOptions);
 
             if (this.logger) {
                 this.logger.debug("Email message encrypted successfully");
@@ -922,13 +928,7 @@ class MailMessage {
         }
 
         if (this.logger) {
-            this.logger.debug("Email message built successfully", {
-                bcc: this.bccAddresses.length,
-                cc: this.ccAddresses.length,
-                hasHtml: !!this.htmlContent,
-                hasText: !!this.textContent,
-                to: this.toAddresses.length,
-            });
+            this.logger.debug("Email message built successfully", summary);
         }
 
         return emailOptions;
@@ -1017,11 +1017,19 @@ class MailMessage {
     }
 
     /**
-     * Gets the plain text content.
-     * @returns The text content or undefined if not set.
+     * Gets the plain text content: the one that was set, or the one generated from the HTML.
+     * @returns The text content or undefined if there is none.
      */
     public getTextBody(): string | undefined {
-        return this.textContent;
+        return this.hasGeneratedText() ? this.generatedText : this.textContent;
+    }
+
+    /**
+     * Whether the plain text content is generated from the HTML, and not set by the caller.
+     * @returns `true` after `view()` or `build()` generated it.
+     */
+    public hasGeneratedText(): boolean {
+        return !this.textContent && this.generatedText !== undefined;
     }
 
     /**
@@ -1063,11 +1071,12 @@ class MailMessage {
      */
     private async tryAutoGenerateText(html: string): Promise<void> {
         try {
-            const htmlToText = await loadHtmlToText();
-            const text = htmlToText(html);
+            if (!this.textContent) {
+                const text = await generateText(html);
 
-            if (text && !this.textContent) {
-                this.text(text);
+                if (this.htmlContent === html) {
+                    this.generatedText = text || undefined;
+                }
             }
 
             if (this.logger) {

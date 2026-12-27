@@ -8,6 +8,7 @@ import type { EmailAddress, EmailHeaders, EmailOptions, EmailResult, MaybePromis
 import buildMimeMessage from "./utils/build-mime-message";
 import type { Logger } from "./utils/create-logger";
 import { createLogger } from "./utils/create-logger";
+import generateText from "./utils/generate-text";
 import headersToRecord from "./utils/headers-to-record";
 import checkFeatureSupport from "./utils/validation/check-feature-support";
 
@@ -38,9 +39,16 @@ const logSendResult = (logger: Logger | undefined, result: Result<EmailResult>, 
  * @param base The resolved base options.
  * @param personalization The per-recipient overrides.
  * @param render Optional renderer for templated subject/html/text.
+ * @param hasGeneratedText Whether the text of the base is generated from its HTML. It is no template then: the text is
+ * generated again from the rendered HTML.
  * @returns The merged email options.
  */
-const buildPersonalized = async (base: EmailOptions, personalization: Personalization, render?: BatchRenderer): Promise<EmailOptions> => {
+const buildPersonalized = async (
+    base: EmailOptions,
+    personalization: Personalization,
+    render: BatchRenderer | undefined,
+    hasGeneratedText: boolean,
+): Promise<EmailOptions> => {
     const merged: EmailOptions = { ...base, to: personalization.to };
 
     // One batch-level key would make every recipient look like a repeat of the first, so each
@@ -72,7 +80,9 @@ const buildPersonalized = async (base: EmailOptions, personalization: Personaliz
             merged.html = await render(base.html, personalization.data);
         }
 
-        if (base.text !== undefined) {
+        if (hasGeneratedText && merged.html !== undefined) {
+            merged.text = await generateText(merged.html).catch(() => undefined);
+        } else if (base.text !== undefined) {
             merged.text = await render(base.text, personalization.data);
         }
     }
@@ -572,11 +582,14 @@ export class Mail {
     public sendBatch(base: BatchBase, personalizations: Personalization[], options?: SendBatchOptions): AsyncIterable<Receipt> {
         const build = async function* (): AsyncIterable<SendableMessage> {
             // `to` is always overridden per personalization, so a missing base `to` is fine.
+            // Read before the build, during which the message can change.
+            const ownText = base instanceof MailMessage && !base.hasGeneratedText() ? base.getTextBody() : undefined;
             const baseOptions = (base instanceof MailMessage ? await base.build() : base) as EmailOptions;
+            const hasGeneratedText = base instanceof MailMessage && !ownText && baseOptions.text !== ownText;
 
             for (const personalization of personalizations) {
                 // eslint-disable-next-line no-await-in-loop
-                yield await buildPersonalized(baseOptions, personalization, options?.render);
+                yield await buildPersonalized(baseOptions, personalization, options?.render, hasGeneratedText);
             }
         };
 
