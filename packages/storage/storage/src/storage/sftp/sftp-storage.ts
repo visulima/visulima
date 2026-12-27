@@ -1,6 +1,7 @@
 import { etag } from "etag";
 import SftpClient from "ssh2-sftp-client";
 
+import { toCopyableRecord } from "../../utils/chunked-upload";
 import { ERRORS, throwErrorCode } from "../../utils/errors";
 import type MetaStorage from "../meta-storage";
 import { BaseStorage } from "../storage";
@@ -274,7 +275,7 @@ class SftpStorage extends BaseStorage<SftpFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<SftpFile> {
         return this.instrumentOperation("copy", async () => {
-            const sourceFile = await this.getMeta(name);
+            const sourceFile = toCopyableRecord(await this.getMeta(name), this.sequentialWrites);
             const sourcePath = sourceFile.path ?? this.keyToPath(sourceFile.name || name);
             const targetPath = this.keyToPath(destination);
 
@@ -307,7 +308,7 @@ class SftpStorage extends BaseStorage<SftpFile> {
                 return unmoved;
             }
 
-            const sourceFile = await this.getMeta(name);
+            const sourceFile = toCopyableRecord(await this.getMeta(name), this.sequentialWrites);
             const sourcePath = sourceFile.path ?? this.keyToPath(sourceFile.name || name);
             const targetPath = this.keyToPath(destination);
 

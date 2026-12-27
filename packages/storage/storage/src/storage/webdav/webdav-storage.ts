@@ -3,6 +3,7 @@ import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 
 import { etag } from "etag";
 
+import { toCopyableRecord } from "../../utils/chunked-upload";
 import { ERRORS, throwErrorCode } from "../../utils/errors";
 import { toHttpDate } from "../../utils/headers";
 import type MetaStorage from "../meta-storage";
@@ -417,7 +418,7 @@ class WebdavStorage extends BaseStorage<WebdavFile> {
             BaseStorage.assertSafeId(destination);
             this.assertConditionSupported("copy", { ifMatch: options?.sourceIfMatch ?? options?.ifMatch, ifNoneMatch: options?.ifNoneMatch });
 
-            const sourceFile = await this.getMeta(name);
+            const sourceFile = toCopyableRecord(await this.getMeta(name), this.sequentialWrites);
             const sourcePath = sourceFile.path ?? this.keyToPath(sourceFile.name || name);
             const targetPath = this.keyToPath(destination);
             const { ifMatch, ifNoneMatch, sourceIfMatch } = options ?? {};
@@ -454,7 +455,7 @@ class WebdavStorage extends BaseStorage<WebdavFile> {
                 return unmoved;
             }
 
-            const sourceFile = await this.getMeta(name);
+            const sourceFile = toCopyableRecord(await this.getMeta(name), this.sequentialWrites);
             const sourcePath = sourceFile.path ?? this.keyToPath(sourceFile.name || name);
             const targetPath = this.keyToPath(destination);
 

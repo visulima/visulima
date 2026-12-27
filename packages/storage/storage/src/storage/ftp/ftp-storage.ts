@@ -3,6 +3,7 @@ import { Readable, Writable } from "node:stream";
 import { Client } from "basic-ftp";
 import { etag } from "etag";
 
+import { toCopyableRecord } from "../../utils/chunked-upload";
 import { ERRORS, throwErrorCode } from "../../utils/errors";
 import type MetaStorage from "../meta-storage";
 import { BaseStorage } from "../storage";
@@ -284,7 +285,7 @@ class FtpStorage extends BaseStorage<FtpFile> {
 
     public async copy(name: string, destination: string, options?: OperationOptions & { storageClass?: string }): Promise<FtpFile> {
         return this.instrumentOperation("copy", async () => {
-            const sourceFile = await this.getMeta(name);
+            const sourceFile = toCopyableRecord(await this.getMeta(name), this.sequentialWrites);
             const sourcePath = sourceFile.path ?? this.keyToPath(sourceFile.name || name);
             const targetPath = this.keyToPath(destination);
 
@@ -313,7 +314,7 @@ class FtpStorage extends BaseStorage<FtpFile> {
                 return unmoved;
             }
 
-            const sourceFile = await this.getMeta(name);
+            const sourceFile = toCopyableRecord(await this.getMeta(name), this.sequentialWrites);
             const sourcePath = sourceFile.path ?? this.keyToPath(sourceFile.name || name);
             const targetPath = this.keyToPath(destination);
 

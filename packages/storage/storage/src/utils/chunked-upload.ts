@@ -1,4 +1,5 @@
 import type { File, UploadFile } from "../storage/utils/file";
+import { ERRORS, throwErrorCode } from "./errors";
 
 /**
  * A byte range of a chunked upload that the storage holds.
@@ -201,6 +202,30 @@ export const isChunkedUpload = <TFile extends UploadFile>(file: TFile): boolean 
     const metadata = file.metadata || {};
 
     return metadata._chunkedUpload === true;
+};
+
+/**
+ * The record to copy or move an upload with. A finished chunked upload is an ordinary file from then on:
+ * its list of chunks belongs to the record it was sent to, and a save merges it with that one.
+ * One without any chunk is copied as it is, and its chunks can be sent to the copy.
+ * @param file The upload to copy
+ * @param sequentialWrites Whether the adapter only appends ({@link isChunkedUploadComplete})
+ * @returns The record without the state of the chunked upload
+ * @throws {UploadError} FILE_CONFLICT when chunks are missing
+ */
+export const toCopyableRecord = <TFile extends UploadFile>(file: TFile, sequentialWrites: boolean): TFile => {
+    if (!isChunkedUpload(file)) {
+        return file;
+    }
+
+    const { _chunkedUpload, _chunks, _totalSize, ...metadata } = file.metadata as Record<string, unknown>;
+    const totalSize = typeof _totalSize === "number" ? _totalSize : (file.size ?? 0);
+
+    if (!isChunkedUploadComplete(getChunks(file), totalSize, file.bytesWritten, sequentialWrites)) {
+        return isFreshChunkedRecord(file) ? file : throwErrorCode(ERRORS.FILE_CONFLICT, "Chunks of this upload are missing, so it cannot be copied or moved");
+    }
+
+    return { ...file, metadata };
 };
 
 /**

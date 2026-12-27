@@ -9,6 +9,7 @@ import { dirname, isAbsolute, join } from "@visulima/path";
 import { etag } from "etag";
 
 import canBeSameName from "../../utils/can-be-same-name";
+import { toCopyableRecord } from "../../utils/chunked-upload";
 import { detectFileTypeFromStream } from "../../utils/detect-file-type";
 // @ts-expect-error - UploadError is used for type checking in error handling
 import type { UploadError } from "../../utils/errors";
@@ -733,7 +734,7 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
             DiskStorage.assertSafeId(destination);
             this.assertNotMetaKey(destination);
 
-            const sourceFile = await this.getMeta(name);
+            const sourceFile = toCopyableRecord(await this.getMeta(name), this.sequentialWrites);
             const destinationPath = await this.getStoredFilePath(destination);
 
             await ensureDir(dirname(destinationPath));
@@ -769,6 +770,7 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
 
             this.assertNotMetaKey(destination);
 
+            const copyable = toCopyableRecord(sourceFile, this.sequentialWrites);
             const source = await this.getStoredFilePath(sourceFile.name);
             const destinationPath = await this.getStoredFilePath(destination);
 
@@ -790,7 +792,7 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
                 }
             }
 
-            const moved = await this.saveMeta({ ...sourceFile, id: destination, name: destination });
+            const moved = await this.saveMeta({ ...copyable, id: destination, name: destination });
 
             await this.deleteMeta(name);
 
@@ -987,7 +989,7 @@ class DiskStorage<TFile extends File = File> extends BaseStorage<TFile> {
                     // A failing body is reported as itself, however the platform orders the events: the
                     // body's own 'error' listener and this callback both wait for the file to close, and
                     // this one's close listener is registered first.
-                    const bodyError = (part.body).errored;
+                    const bodyError = part.body.errored;
 
                     if (bodyError) {
                         settle(() => {

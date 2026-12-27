@@ -164,6 +164,37 @@ export const describeStorageContract = (setup: () => StorageContractSetup, skip:
             await expect(Promise.resolve(backend.hasObject(id))).resolves.toBe(false);
         });
 
+        it.skipIf(skip["copy and move"] !== undefined)("should copy and move an upload that was sent in chunks", async () => {
+            expect.assertions(5);
+
+            const storage = backend.createStorage();
+            const rest = new RestFetch({ storage });
+            const created = await rest.fetch(
+                new Request("https://app.test/files", {
+                    headers: { "content-length": "0", "content-type": "text/plain", "x-chunked-upload": "true", "x-total-size": "5" },
+                    method: "POST",
+                }),
+            );
+            const location = created.headers.get("location") as string;
+            const sent = await rest.fetch(new Request(location, { body: "hello", headers: { "content-length": "5", "x-chunk-offset": "0" }, method: "PATCH" }));
+            const id = new URL(location).pathname.split("/").pop()?.split(".")[0] as string;
+
+            expect(sent.status).toBe(200);
+
+            await storage.copy(id, "copied");
+            await storage.move(id, "moved");
+
+            // Some adapters save no record for a copy. The chunks belong to the upload they were sent to.
+            const record = await metaOf(storage)
+                .get("copied")
+                .catch(() => undefined);
+
+            expect(Object.keys(record?.metadata ?? {})).not.toContain("_chunks");
+            await expect(storage.get({ id: "copied" })).resolves.toHaveProperty("content", Buffer.from("hello"));
+            await expect(storage.get({ id: "moved" })).resolves.toHaveProperty("content", Buffer.from("hello"));
+            await expect(Promise.resolve(backend.hasObject(id))).resolves.toBe(false);
+        });
+
         it.skipIf(skip["expired upload"] !== undefined)("should answer GONE for an expired upload instead of writing or serving it", async () => {
             expect.assertions(1);
 
