@@ -1,4 +1,4 @@
-import type { Censor, NlpMatch, RedactOptions, Rules, StringAnonymize } from "./types";
+import type { Censor, InternalAnonymize, NlpMatch, RedactOptions, Rules, StringAnonymize } from "./types";
 
 // Extends NlpMatch rather than restating it: a scanner's matches are spread straight into this
 // array, so the compiler — not a comment — is what keeps the two shapes compatible.
@@ -130,6 +130,20 @@ const createUniqueAndSortedTerms = (processedTerms: IDocumentTerm[]): IDocumentT
     });
 };
 
+/**
+ * Only an explicit, user-supplied replacement counts; default (`&lt;KEY>`-filled) rules
+ * keep the numbered-mask behaviour produced by maskText. When `userReplacement`
+ * was never stamped (rules passed straight to the exported `stringAnonymize`),
+ * fall back to the mere presence of an explicit `replacement`.
+ */
+const explicitReplacement = (modifier: { replacement?: unknown; userReplacement?: boolean }): Censor | string | undefined => {
+    if (modifier.userReplacement ?? modifier.replacement !== undefined) {
+        return modifier.replacement as Censor | string;
+    }
+
+    return undefined;
+};
+
 const processWithRegex = (stringAnonymizeModifiers: StringAnonymize[], input: string): IDocumentTerm[] => {
     const processedTerms: IDocumentTerm[] = [];
 
@@ -144,14 +158,8 @@ const processWithRegex = (stringAnonymizeModifiers: StringAnonymize[], input: st
 
         // eslint-disable-next-line no-cond-assign
         while ((match = rx.exec(input)) !== null) {
-            const internal = modifier as { replacement?: Censor | string; userReplacement?: boolean };
-
             processedTerms.push({
-                // Only honour an explicit, user-supplied replacement; default (`<KEY>`-filled) rules
-                // keep the numbered-mask behaviour produced by maskText. When `userReplacement`
-                // was never stamped (rules passed straight to the exported `stringAnonymize`),
-                // fall back to the mere presence of an explicit `replacement`.
-                replacement: internal.userReplacement ?? internal.replacement !== undefined ? internal.replacement : undefined,
+                replacement: explicitReplacement(modifier),
                 start: match.index,
                 tag: key,
                 text: match[0],
@@ -237,8 +245,19 @@ const stringAnonymize = (input: string, modifiers: Rules, options?: RedactOption
     return replaceWithMasks(createUniqueAndSortedTerms(processDocument(input, typesToAnonymize, patternModifiers, options)), input, 0);
 };
 
-export type { TextPiece };
+/** A match at a known place, and the rule that masks it. */
+type LocatedMatch = { rule: InternalAnonymize; start: number; text: string };
 
-export { stringAnonymizePieces };
+const maskMatches = (input: string, matches: LocatedMatch[]): string => {
+    const terms = matches.map(({ rule, start, text }) => {
+        return { replacement: explicitReplacement(rule), start, tag: rule.key, text };
+    });
+
+    return replaceWithMasks(createUniqueAndSortedTerms(terms), input, 0);
+};
+
+export type { LocatedMatch, TextPiece };
+
+export { maskMatches, stringAnonymizePieces };
 
 export default stringAnonymize;

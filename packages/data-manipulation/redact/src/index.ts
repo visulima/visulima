@@ -4,6 +4,7 @@ import { deleteProperty, getProperty, hasProperty, setProperty } from "dot-prop"
 import type { TextPiece } from "./string-anonymizer";
 import stringAnonymize, { stringAnonymizePieces } from "./string-anonymizer";
 import type { Censor, InternalAnonymize, RedactOptions, Rules } from "./types";
+import filterLocation from "./utils/filter-location";
 import filterStack from "./utils/filter-stack";
 import parseUrlParameters from "./utils/parse-url-parameters";
 import wildcard from "./utils/wildcard";
@@ -307,6 +308,7 @@ const rebuildStack = (copy: Error, hasMessageRule: boolean, options?: RedactOpti
         source.message,
         message,
         (text) => filterText(text, source.rules, options),
+        (line) => filterLocation(line, options?.exclude ? source.rules.filter((rule) => !options.exclude?.includes(rule.key)) : source.rules),
         source.hasMessageRule,
     );
     // eslint-disable-next-line no-param-reassign

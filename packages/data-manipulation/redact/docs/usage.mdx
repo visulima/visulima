@@ -111,8 +111,10 @@ redact("https://api.example.com/v1?access_token=abc&page=2", ["access_token"]);
 // "https://api.example.com/v1?access_token=<ACCESS_TOKEN>&page=2"
 ```
 
-The `message` and the `stack` of an `Error` are filtered like any other string. Lines of a stack that hold only a
-code location, such as `    at login (/app/auth.js:10:5)`, stay as they are:
+The `message` and the `stack` of an `Error` are filtered like any other string. In lines of a stack that hold only a
+code location, such as `    at login (/app/auth.js:10:5)`, only secrets that cannot be mistaken for code are masked: login
+tokens (JWT, Slack), AWS key ids, card numbers with a valid check digit, and email addresses. This needs the built-in rules
+for them; other rules, also your own patterns, do not apply to these lines. The rest of the line stays:
 
 ```typescript
 import { redact, standardRules } from "@visulima/redact";
@@ -346,8 +348,9 @@ Up to 5.0.0, some values that the rules match stayed readable. Logs written befo
 - **Access logs:** a number in a URL and a number right behind it can be masked together as one card number, such as an id and the status code.
 - **JSON strings** with an object or array that cannot be filtered become `<REDACTED>`. Before, the original string came back.
 
-Two limits remain. A secret inside a stack line that has the full shape of a code location stays readable. An object that
-is referenced from several places is filtered once, with the rules that apply at the first place.
+Two limits remain. In a stack line that has the full shape of a code location, only the secrets named under
+[What Gets Traversed](#what-gets-traversed) are masked, others stay readable. An object that is referenced from several places is filtered
+once, with the rules that apply at the first place.
 
 ## Next Steps
 
