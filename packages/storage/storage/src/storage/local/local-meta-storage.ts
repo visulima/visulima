@@ -21,6 +21,25 @@ const LOCK_RETRY_DELAY_MS = 5;
 
 const LOCK_ATTEMPTS = 2000;
 
+const BUSY_ATTEMPTS = 20;
+
+/** Windows refuses to open or replace a file that another handle reads or that is just being deleted. That clears up quickly. */
+const isBusy = (error: unknown): boolean => ["EBUSY", "EPERM"].includes((error as { code?: string }).code ?? "");
+
+const retryWhileBusy = async <T>(function_: () => Promise<T>): Promise<T> => {
+    for (let attempt = 1; ; attempt += 1) {
+        try {
+            return await function_();
+        } catch (error) {
+            if (!isBusy(error) || attempt >= BUSY_ATTEMPTS) {
+                throw error;
+            }
+
+            await sleep(LOCK_RETRY_DELAY_MS * attempt);
+        }
+    }
+};
+
 /** The version of a metafile is the hash of its content. */
 const hashContent = (content: string): string => createHash("sha256").update(content).digest("hex");
 
@@ -40,22 +59,12 @@ const writeMeta = async (path: string, file: File): Promise<void> => {
 
     await writeFile(temporaryPath, content, { recursive: true });
 
-    // Windows refuses to replace a file another handle is reading; that clears up quickly.
-    for (let attempt = 1; ; attempt += 1) {
-        try {
-            await rename(temporaryPath, path);
-            break;
-        } catch (error) {
-            const { code } = error as { code?: string };
+    try {
+        await retryWhileBusy(async () => rename(temporaryPath, path));
+    } catch (error) {
+        await unlink(temporaryPath).catch(() => undefined);
 
-            if ((code !== "EPERM" && code !== "EBUSY") || attempt >= 20) {
-                await unlink(temporaryPath).catch(() => undefined);
-
-                throw error;
-            }
-
-            await sleep(LOCK_RETRY_DELAY_MS * attempt);
-        }
+        throw error;
     }
 
     setMetaVersion(file, hashContent(content));
@@ -87,6 +96,10 @@ const removeStaleLock = async (lockPath: string): Promise<boolean> => {
     } catch (error) {
         if ((error as { code?: string }).code === "ENOENT") {
             return true;
+        }
+
+        if (isBusy(error)) {
+            return false;
         }
 
         throw error;
@@ -194,7 +207,7 @@ class LocalMetaStorage<T extends File = File> extends MetaStorage<T> {
 
         // The lock file makes compare-and-write atomic across processes sharing the directory.
         return this.withFileLock(path, async () => {
-            const current = await readFile(path).catch(() => undefined);
+            const current = await retryWhileBusy(async () => readFile(path)).catch(() => undefined);
 
             if (current === undefined || hashContent(current) !== version) {
                 return undefined;
@@ -216,7 +229,7 @@ class LocalMetaStorage<T extends File = File> extends MetaStorage<T> {
 
     public override async get(id: string): Promise<T> {
         try {
-            const json = await readFile(this.getMetaPath(id));
+            const json = await retryWhileBusy(async () => readFile(this.getMetaPath(id)));
 
             if (json === undefined) {
                 throw throwErrorCode(ERRORS.FILE_NOT_FOUND);
@@ -288,6 +301,8 @@ class LocalMetaStorage<T extends File = File> extends MetaStorage<T> {
         // A nested id (`a/b`) keeps its metafile in a subdirectory.
         await ensureDir(dirname(path));
 
+        let busyAttempts = 0;
+
         for (let attempt = 1; ; attempt += 1) {
             try {
                 const handle = await open(lockPath, "wx");
@@ -300,9 +315,19 @@ class LocalMetaStorage<T extends File = File> extends MetaStorage<T> {
 
                 break;
             } catch (error) {
+                // The lock was released, and its file is still being deleted.
+                if (isBusy(error) && busyAttempts < BUSY_ATTEMPTS) {
+                    busyAttempts += 1;
+                    await sleep(LOCK_RETRY_DELAY_MS * busyAttempts);
+
+                    continue;
+                }
+
                 if ((error as { code?: string }).code !== "EEXIST") {
                     throw error;
                 }
+
+                busyAttempts = 0;
 
                 if (!(await removeStaleLock(lockPath))) {
                     if (attempt >= LOCK_ATTEMPTS) {
