@@ -1,3 +1,4 @@
+import { rmSync, writeFileSync } from "node:fs";
 import { readFile, rm, utimes, writeFile } from "node:fs/promises";
 
 import { temporaryDirectory } from "tempy";
@@ -6,9 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LocalMetaStorage from "../../../src/storage/local/local-meta-storage";
 import { File } from "../../../src/storage/utils/file";
 
-/** Runs before each lock removal or metafile rename the meta storage does, to interleave another process. */
+/** Run before the meta storage opens a lock, removes one or renames a metafile, to interleave another process. */
 const hooks = vi.hoisted(() => {
-    return { beforeRemove: undefined as ((path: string) => Promise<void>) | undefined };
+    return {
+        beforeOpen: undefined as ((path: string, flags: string) => void) | undefined,
+        beforeRemove: undefined as ((path: string) => Promise<void>) | undefined,
+    };
 });
 
 vi.mock(import("node:fs/promises"), async (importOriginal) => {
@@ -16,6 +20,11 @@ vi.mock(import("node:fs/promises"), async (importOriginal) => {
 
     return {
         ...actual,
+        open: async (...arguments_: Parameters<typeof actual.open>) => {
+            hooks.beforeOpen?.(String(arguments_[0]), String(arguments_[1]));
+
+            return actual.open(...arguments_);
+        },
         rename: async (...arguments_: Parameters<typeof actual.rename>) => {
             await hooks.beforeRemove?.(String(arguments_[0]));
 
@@ -37,6 +46,7 @@ describe("localMetaStorage file lock", () => {
     });
 
     afterEach(async () => {
+        hooks.beforeOpen = undefined;
         hooks.beforeRemove = undefined;
         await rm(directory, { force: true, recursive: true });
     });
@@ -60,6 +70,75 @@ describe("localMetaStorage file lock", () => {
         await meta.save("upload", createFile());
 
         await expect(readFile(lockPath, "utf8")).resolves.toBe("other-owner");
+    });
+
+    it.each(["EPERM", "EBUSY"])("should wait while Windows still deletes the lock of another save (%s)", async (code) => {
+        expect.assertions(2);
+
+        const meta = new LocalMetaStorage({ directory });
+        const refuse = (): never => {
+            throw Object.assign(new Error(`${code}: operation not permitted`), { code });
+        };
+        const opened: string[] = [];
+
+        await writeFile(`${meta.getMetaPath("upload")}.lock`, "other-owner");
+
+        hooks.beforeOpen = (path, flags) => {
+            opened.push(flags);
+
+            // Refused at first, then found, refused while it is looked at, and gone in the end.
+            if (opened.length <= 2 || opened.length === 4) {
+                refuse();
+            }
+
+            if (opened.length === 5) {
+                rmSync(path);
+            }
+        };
+
+        await expect(meta.save("upload", createFile())).resolves.toBeDefined();
+        expect(opened).toStrictEqual(["wx", "wx", "wx", "r", "wx"]);
+    });
+
+    it("should keep waiting when the lock is released and taken many times", async () => {
+        expect.assertions(1);
+
+        const meta = new LocalMetaStorage({ directory });
+        const lockPath = `${meta.getMetaPath("upload")}.lock`;
+        let round = 0;
+
+        hooks.beforeOpen = (_path, flags) => {
+            if (flags !== "wx") {
+                return;
+            }
+
+            round += 1;
+
+            // More refusals than one wait allows, but another save has the lock after each of them.
+            if (round % 2 === 1 && round < 60) {
+                writeFileSync(lockPath, "other-owner");
+
+                throw Object.assign(new Error("EPERM: operation not permitted"), { code: "EPERM" });
+            }
+
+            if (round >= 60) {
+                rmSync(lockPath, { force: true });
+            }
+        };
+
+        await expect(meta.save("upload", createFile())).resolves.toBeDefined();
+    });
+
+    it("should report a directory it must not write to", async () => {
+        expect.assertions(1);
+
+        const meta = new LocalMetaStorage({ directory });
+
+        hooks.beforeOpen = () => {
+            throw Object.assign(new Error("EPERM: operation not permitted"), { code: "EPERM" });
+        };
+
+        await expect(meta.save("upload", createFile())).rejects.toHaveProperty("code", "EPERM");
     });
 
     it("should leave the live lock of a waiter that took a stale lock over first", async () => {
