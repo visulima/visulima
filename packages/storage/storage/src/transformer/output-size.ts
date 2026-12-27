@@ -31,8 +31,11 @@ const resize = (source: Size, { fit, height, width, withoutReduction }: ResizeOp
     return withoutReduction ? { height: Math.max(size.height, source.height), width: Math.max(size.width, source.width) } : size;
 };
 
-const rotate = ({ height, width }: Size, { angle }: RotateOptions): Size => {
-    const radians = (angle * Math.PI) / 180;
+/** Without an angle, sharp turns an image by its orientation, which can be 90 degrees. */
+const toAngle = (options: TransformationStep["options"]): number => (options as Partial<RotateOptions>).angle ?? 90;
+
+const rotate = ({ height, width }: Size, options: TransformationStep["options"]): Size => {
+    const radians = (toAngle(options) * Math.PI) / 180;
     const cos = Math.abs(Math.cos(radians));
     const sin = Math.abs(Math.sin(radians));
 
@@ -55,9 +58,7 @@ const beforeCut = (source: Size, options: ResizeOptions, isTurned: boolean): Siz
 
 const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean): number => {
     // Sharp turns an image by 90 degrees before the other steps, wherever that step is. So both directions count.
-    const isTurned = steps.some(
-        ({ options, type }) => type === "autoOrient" || (type === "rotate" && Math.abs((options as RotateOptions).angle ?? 0) % 180 === 90),
-    );
+    const isTurned = steps.some(({ options, type }) => type === "autoOrient" || (type === "rotate" && Math.abs(toAngle(options)) % 180 === 90));
     const inBothDirections = (candidates: Size[]): Size[] => (isTurned ? candidates.flatMap((size) => [size, swap(size)]) : candidates);
     const area = ({ height, width }: Size): number => Math.round(width) * Math.round(height);
     const { height: h, width: w } = source;
@@ -70,6 +71,7 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
     // Of several resizes, sharp applies the last one to the image before the first, with some options of the others.
     // One behind a rotation can apply to the rotated image, or to the image without the rotation.
     let resizeInputs = sizes;
+    let isCropped = false;
     let isResized = false;
     let merged: ResizeOptions = {};
     let pixels = 0;
@@ -83,12 +85,18 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
             }
             case "crop": {
                 sizes = inBothDirections([options as CropOptions]);
-                resizeInputs = isResized ? resizeInputs : sizes;
+
+                // Of several crops in front of a resize, sharp applies the later ones after it.
+                if (!isResized) {
+                    resizeInputs = isCropped ? [...resizeInputs, ...sizes] : sizes;
+                }
+
+                isCropped = true;
                 break;
             }
             case "resize": {
                 const own: ResizeOptions = Object.fromEntries(
-                    Object.entries({ ...options, fit: (options as ResizeOptions).fit ?? "cover" }).filter(([, value]) => value !== undefined),
+                    Object.entries({ ...options, fit: (options as ResizeOptions).fit ?? "cover" }).filter(([, value]) => value !== undefined && value !== null),
                 );
 
                 merged = { ...merged, ...own };
@@ -108,9 +116,9 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
                 break;
             }
             case "rotate": {
-                resizeInputs = [...resizeInputs, ...resizeInputs.map((size) => rotate(size, options as RotateOptions))];
+                resizeInputs = [...resizeInputs, ...resizeInputs.map((size) => rotate(size, options))];
                 // Sharp can crop after the rotation, so the image without it counts on.
-                sizes = [...sizes, ...sizes.map((size) => rotate(size, options as RotateOptions))];
+                sizes = [...sizes, ...sizes.map((size) => rotate(size, options))];
                 break;
             }
             default: {

@@ -42,6 +42,9 @@ import type {
 import { getFormatFromContentType, isSupportedFormat, isValidMediaType } from "./utils";
 import ValidationError from "./validation-error";
 
+/** The steps that can change the size of an image. */
+const SIZE_STEPS = new Set<TransformationStep["type"]>(["affine", "crop", "resize", "rotate"]);
+
 // sharp ships as a CommonJS `export =` namespace; reference `Sharp` through an
 // import-type query so it resolves in type position under `verbatimModuleSyntax`
 // (a default value import cannot be used as a type namespace).
@@ -558,11 +561,12 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
         // Encoder options (quality, lossless, …) without a `format` keep the input's format: sharp
         // can't set encoder options without choosing an output format. Sharp can't write SVG.
         const { format: inputFormat, height, width } = await sharpInstance.metadata();
-        const { maxOutputPixels } = this.config ?? {};
+        // Steps that keep the size of the original are not limited.
+        const isLimited = this.config?.maxOutputPixels !== undefined && steps.some(({ type }) => SIZE_STEPS.has(type));
 
-        const outputPixels = maxOutputPixels === undefined ? 0 : getMaxOutputPixels({ height, width }, steps, inputFormat === "svg");
-
-        this.assertOutputPixels(outputPixels);
+        if (isLimited) {
+            this.assertOutputPixels(getMaxOutputPixels({ height, width }, steps, inputFormat === "svg"));
+        }
 
         const keepFormat = (inputFormat === "svg" ? "png" : inputFormat) as ImageFormat;
 
@@ -721,9 +725,8 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
 
         const { data, info } = await sharpInstance.toBuffer({ resolveWithObject: true });
 
-        // Sharp decides about the order of the steps. Whatever it is, no larger image is given out. Steps that keep the
-        // size of the original are not limited.
-        if (outputPixels > 0) {
+        // Sharp decides about the order of the steps. Whatever it is, no larger image is given out.
+        if (isLimited) {
             this.assertOutputPixels(info.width * info.height);
         }
 
@@ -733,7 +736,7 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
     private assertOutputPixels(pixels: number): void {
         const { maxOutputPixels } = this.config ?? {};
 
-        if (maxOutputPixels !== undefined && pixels > maxOutputPixels) {
+        if (maxOutputPixels !== undefined && (Number.isNaN(pixels) || pixels > maxOutputPixels)) {
             throw new ValidationError(
                 `The transformed image would have more than ${String(maxOutputPixels)} pixels`,
                 "OUTPUT_TOO_LARGE",

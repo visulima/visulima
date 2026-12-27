@@ -205,6 +205,35 @@ describe("size of transformed images", () => {
         await expect(transformer.resize(ID, { width: 900 })).resolves.toMatchObject({ width: 900 });
     });
 
+    it.each([
+        [[{ options: { fit: "contain", height: null, width: 50 }, type: "resize" }]],
+        [[{ options: { fit: "fill", height: null, width: 500 }, type: "resize" }]],
+        [
+            [
+                { options: {}, type: "rotate" },
+                { options: { width: 50 }, type: "resize" },
+            ],
+        ],
+        [[{ options: { angle: Number.NaN }, type: "rotate" }]],
+    ])("refuses steps with values that sharp ignores: %j", async (steps) => {
+        expect.assertions(1);
+
+        const transformer = new ImageTransformer(await setup(), { maxOutputPixels: 1000 });
+
+        await expect(transformer.transform(ID, steps as unknown as TransformationStep[])).rejects.toThrow("more than 1000 pixels");
+    });
+
+    it("counts the resize of the first of two crops", () => {
+        expect.assertions(1);
+
+        const crop = (width: number, height: number): TransformationStep => {
+            return { options: { height, left: 0, top: 0, width }, type: "crop" };
+        };
+
+        // Sharp resizes 10 x 40 to 100 x 400, and cuts 5 x 5 out of that.
+        expect(getMaxOutputPixels(SOURCE, [crop(10, 40), crop(5, 5), { options: { width: 100 }, type: "resize" }])).toBe(40_000);
+    });
+
     it("has no limit by default", async () => {
         expect.assertions(1);
 

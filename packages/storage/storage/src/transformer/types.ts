@@ -823,9 +823,9 @@ export interface ImageTransformerConfig extends BaseTransformerConfig {
 
     /**
      * Largest result of a transformation, in pixels (width * height). A resize, crop, rotation or affine step above it
-     * throws a `ValidationError` before it runs, which the handlers answer with 400. Sizes are counted as asked for,
-     * also with `withoutEnlargement`. Steps that keep the size of the original, such as another format, are not limited.
-     * No limit by default.
+     * throws a `ValidationError`, which the handlers answer with 400. The size is calculated before the steps run, and the
+     * finished image is checked too. Sizes are counted as asked for, also with `withoutEnlargement`. Steps that keep the
+     * size of the original, such as another format, are not limited. No limit by default.
      */
     maxOutputPixels?: number;
 }
