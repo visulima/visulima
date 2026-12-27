@@ -250,8 +250,9 @@ await createTusAdapter({ endpoint: "/api/upload/tus", control: restored }).uploa
 ```
 
 A token is used only if its upload URL lies below the `endpoint` of the adapter, because it may have passed through places
-you do not control. Otherwise the upload starts from the beginning. If your TUS server places uploads on another host or path,
-resume them with `urlStorage`, in the same browser or with a shared storage of your own.
+you do not control. Otherwise the upload starts from the beginning. If your TUS server places uploads outside of the `endpoint`,
+resume them with `urlStorage`. `defaultUrlStorage()` finds them only in the same browser and on the same origin, so use a
+shared storage of your own for anything else.
 
 Both pieces are independent. Use `urlStorage` alone for transparent same-machine resume.
 Use `UploadControl` alone (or together with `urlStorage`) when you need to drive pause/abort/serialize

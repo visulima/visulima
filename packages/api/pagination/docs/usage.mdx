@@ -78,14 +78,14 @@ const result = CursorPaginator.fromArray(perPage, rows.slice(0, perPage), {
 result.toJSON(); // { data, meta: { nextCursor: "20", nextPageUrl: "/users?cursor=20", previousCursor: null, … } }
 ```
 
-The cursor of a row is its `id`. Set `getCursor` to use another column, one that is unique and that your query sorts by:
+The cursor of a row is its `id`. Set `getCursor` to use another one. If your query sorts by a single column, that column has to be unique:
 
 ```typescript
 // ORDER BY slug, and WHERE slug > $1
 CursorPaginator.fromArray(perPage, rows, { getCursor: (row) => row.slug, hasMore: true });
 ```
 
-Several rows can have the same date, so a date alone skips rows. Sort by the date and the `id`, and put both into the cursor.
+If your query sorts by several columns, put all of them into the cursor, and compare all of them in the same order. Otherwise, rows are skipped. The same goes for a column that is not unique, such as a date: sort by the date and the `id`, and use both.
 
 `previousCursor` is the cursor of the first row. To go back, read the rows in front of it, in reverse order. The link in `previousPageUrl` uses the same parameter, `cursor`, so your handler cannot tell the direction from it. Add a parameter of your own if you need both.
 
