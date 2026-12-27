@@ -1,3 +1,10 @@
+## @visulima/cerebro [4.0.7](https://github.com/visulima/visulima/compare/@visulima/cerebro@4.0.6...@visulima/cerebro@4.0.7) (2026-12-27)
+
+
+### Dependencies
+
+* **@visulima/pail:** upgraded to 6.0.5
+
 ## @visulima/cerebro [4.0.6](https://github.com/visulima/visulima/compare/@visulima/cerebro@4.0.5...@visulima/cerebro@4.0.6) (2026-12-27)
 
 
