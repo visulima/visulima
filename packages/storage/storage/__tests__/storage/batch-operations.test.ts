@@ -2,7 +2,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 
 import { temporaryDirectory } from "tempy";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import DiskStorage from "../../src/storage/local/disk-storage";
 import type { BatchOperationResponse } from "../../src/storage/types";
@@ -144,14 +144,25 @@ describe("batch Operations", () => {
                 await storage.write({ ...file, body: stream, start: 0 });
             }
 
-            const startTime = Date.now();
+            const deleteFile = storage.delete.bind(storage);
+            let running = 0;
+            let most = 0;
+
+            const spy = vi.spyOn(storage, "delete").mockImplementation(async (query) => {
+                running += 1;
+                most = Math.max(most, running);
+
+                try {
+                    return await deleteFile(query);
+                } finally {
+                    running -= 1;
+                }
+            });
 
             await storage.deleteBatch(files);
-            const endTime = Date.now();
+            spy.mockRestore();
 
-            // Parallel execution should be faster than sequential (allowing some margin)
-            // Sequential would take at least 10ms per file, parallel should be much faster
-            expect(endTime - startTime).toBeLessThan(1000);
+            expect(most).toBe(10);
         });
     });
 

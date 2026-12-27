@@ -167,7 +167,8 @@ describe(FtpStorage, () => {
     });
 
     afterEach(async () => {
-        await rm(metaDirectory, { force: true, recursive: true });
+        // Windows can keep the directory busy for a moment.
+        await rm(metaDirectory, { force: true, maxRetries: 20, recursive: true, retryDelay: 50 });
     });
 
     it("creates, writes and reads a file round-trip", async () => {
