@@ -7,25 +7,26 @@ interface IDocumentTerm extends NlpMatch {
     replacement?: Censor | string;
 }
 
-const maskText = (maskMaps: Record<string, Map<string, string>>, text: string, tag: string): string => {
-    const lowerCaseTag = tag.toLowerCase();
+/** The masks given out so far: by tag, then by text. A tag can have any name, also `constructor`. */
+type MaskMaps = Map<string, Map<string, string>>;
 
-    // eslint-disable-next-line no-param-reassign
-    maskMaps[lowerCaseTag] ??= new Map<string, string>();
+const maskText = (maskMaps: MaskMaps, text: string, tag: string): string => {
+    const lowerCaseTag = tag.toLowerCase();
+    const masks = maskMaps.get(lowerCaseTag) ?? new Map<string, string>();
+
+    maskMaps.set(lowerCaseTag, masks);
 
     // Reuse the mask already assigned to this value so repeated occurrences of the same
     // entity share one label and later distinct values do not collide with it.
-    const existing = maskMaps[lowerCaseTag].get(text);
+    const existing = masks.get(text);
 
     if (existing !== undefined) {
         return existing;
     }
 
-    const { size } = maskMaps[lowerCaseTag];
+    const maskedValue = `<${tag.toUpperCase()}${masks.size > 0 ? String(masks.size) : ""}>`;
 
-    const maskedValue = `<${tag.toUpperCase()}${size > 0 ? String(size) : ""}>`;
-
-    maskMaps[lowerCaseTag].set(text, maskedValue);
+    masks.set(text, maskedValue);
 
     return maskedValue;
 };
@@ -35,7 +36,7 @@ const maskText = (maskMaps: Record<string, Map<string, string>>, text: string, t
  * otherwise the numbered `&lt;TAG>` mask. Resolved lazily by the caller, because allocating a
  * numbered mask for a term that is then dropped would burn a number and shift every later one.
  */
-const resolveMask = (maskMaps: Record<string, Map<string, string>>, documentTerm: IDocumentTerm): string => {
+const resolveMask = (maskMaps: MaskMaps, documentTerm: IDocumentTerm): string => {
     const { replacement, tag, text } = documentTerm;
 
     if (typeof replacement === "function") {
@@ -50,7 +51,7 @@ const resolveMask = (maskMaps: Record<string, Map<string, string>>, documentTerm
 };
 
 const replaceWithMasks = (documentTerms: IDocumentTerm[], output: string, from: number): string => {
-    const maskMaps: Record<string, Map<string, string>> = {};
+    const maskMaps: MaskMaps = new Map();
 
     let result = "";
     let cursor = from;

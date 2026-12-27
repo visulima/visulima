@@ -6,39 +6,63 @@ import type { InternalAnonymize } from "../types";
 /** Finds the secrets of one kind in a line that holds a code location. */
 type Finder = (line: string) => { start: number; text: string }[];
 
+/** Whether `text`, which starts at `start` of `line`, is a secret. */
+type Check = (text: string, start: number, line: string) => boolean;
+
 const createFinder
-    = (regex: RegExp, isSecret: (text: string, next: string | undefined) => boolean = () => true): Finder =>
+    = (regex: RegExp, isSecret: Check = () => true): Finder =>
         (line) =>
             [...line.matchAll(regex)]
             // An expression with a group finds overlapping candidates: it matches in front of them.
                 .map((match) => {
                     return { start: match.index, text: match[1] ?? match[0] };
                 })
-                .filter(({ start, text }) => isSecret(text, line[start + text.length]));
+                .filter(({ start, text }) => isSecret(text, start, line));
 
-// What can follow the "@" in the name of a file, as in `icons@2x.min.js`. None is a top-level domain.
+// How the name of a file ends, as in `icons@2x.min.js`. None is a top-level domain.
 const FILE_SUFFIXES = new Set(
     (
-        "astro bundle chunk cjs css cts d ejs gts hbs html js jsbundle json jsx less map mdx min mjs module mts node png "
+        "astro bundle chunk cjs css cts d ejs gts hbs html js jsbundle json jsx less mdx min mjs module mts node png "
         + "pug scss spec stories svelte svg test ts tsx vue wasm"
+    ).split(" "),
+);
+// What can be in front of that, as in `Button@mobile.native.tsx`. No top-level domains either, except for `.page`.
+const NAME_PARTS = new Set(
+    (
+        "action actions async client common component config controller debug development e2e entry esm fixture helper helpers "
+        + "hook hooks iife index integration ios layout lazy legacy macos main middleware mock mocks model modern native page "
+        + "polyfill production route routes runtime schema server service setup shared snap stub styles type types umd unit util "
+        + "utils vendor worker"
     ).split(" "),
 );
 const DIGIT_REGEX = /\d/;
 const VERSION_REGEX = /^v?\d+\.\d+[.-]/;
+/** The end of `name@1.0.0_`, behind which pnpm writes the packages that a version was installed with. */
+const PEER_REGEX = /^\d+\.\d+\.\d.*_$/;
+/** In a folder of pnpm, also `a@file+packages+a_` and `a@1.0.0_patch_hash=0abc_`. */
+const PNPM_FOLDER_REGEX = /[/\\]\.pnpm[/\\][^/\\]*$/;
+/** No name of a folder is longer. */
+const MAX_FOLDER_LENGTH = 255;
 
 /** Also with a hash, as in `page@home.svelte-DwpK2x.js` and `icons@2x.3f2a1b.js`. */
 const isFileSuffix = (suffix: string, index: number, suffixes: string[]): boolean => {
     const name = suffix.split("-", 1)[0] as string;
 
-    // `.page` is a top-level domain, and in `shop@modal.page.tsx` part of a file name.
-    return DIGIT_REGEX.test(name) || FILE_SUFFIXES.has(name) || (suffix === "page" && index < suffixes.length - 1);
+    return (
+        DIGIT_REGEX.test(name)
+        || FILE_SUFFIXES.has(name)
+        || (index < suffixes.length - 1 && NAME_PARTS.has(suffix))
+        // The source map of a file. `.map` alone is a top-level domain.
+        || (index > 0 && suffix === "map")
+    );
 };
 
 /** Paths also hold `name@1.0.0-rc.next`, `icons@2x.js`, and pnpm writes a slash as "+", in front of it `git@` or `1.0.0_@`. */
-const isEmailAddress = (text: string, next: string | undefined): boolean => {
+const isEmailAddress: Check = (text, start, line) => {
     const [name = "", domain = ""] = text.split("@");
     const [, ...suffixes] = domain.toLowerCase().split(".");
-    const isPackage = next === "+" && (name === "git" || name.endsWith("+git") || name.endsWith("_"));
+    const isPeer = (): boolean => PEER_REGEX.test(name) || PNPM_FOLDER_REGEX.test(line.slice(Math.max(0, start - MAX_FOLDER_LENGTH - 7), start));
+    const isPackage = line[start + text.length] === "+" && (name === "git" || name.endsWith("+git") || (name.endsWith("_") && isPeer()));
 
     return !isPackage && !VERSION_REGEX.test(domain) && !suffixes.every((suffix, index) => isFileSuffix(suffix, index, suffixes));
 };
@@ -74,13 +98,38 @@ const isCardNumber = (text: string): boolean => {
     return sum % 10 === 0;
 };
 
-const CARD_FINDERS = [
-    /(?<!\d)\d{13,19}(?!\d)/g,
-    // In the groups people write: 4-4-4-4, 4-4-4-4-3, 4-6-5 and 4-6-4.
-    /(?<!\d)(?=(\d{4}([ -])\d{4}\2\d{4}\2\d{4}(?!\d)))/g,
-    /(?<!\d)(?=(\d{4}([ -])\d{4}\2\d{4}\2\d{4}\2\d{3}(?!\d)))/g,
-    /(?<!\d)(?=(\d{4}([ -])\d{6}\2\d{4,5}(?!\d)))/g,
-].map((regex) => createFinder(regex, isCardNumber));
+const DIGITS_REGEX = /\d+/g;
+const GROUP_SEPARATOR_REGEX = /^[ -]\d/;
+const MAX_CARD_LENGTH = 19;
+
+/** Finds card numbers in one piece and in groups, as in `4111 1111 1111 1111`, `3782-822463-10005` or `4222 2222 2222 2`. */
+const findCards: Finder = (line) => {
+    const cards: { start: number; text: string }[] = [];
+    const groups = [...line.matchAll(DIGITS_REGEX)];
+
+    for (const [index, { index: start }] of groups.entries()) {
+        let length = 0;
+
+        for (let last = index; last < groups.length; last += 1) {
+            const { 0: digits, index: position } = groups[last] as RegExpExecArray;
+
+            length += digits.length;
+
+            const text = line.slice(start, position + digits.length);
+
+            if (length <= MAX_CARD_LENGTH && isCardNumber(text)) {
+                cards.push({ start, text });
+            }
+
+            // Only the last group is shorter than four digits, and one space or hyphen is between them.
+            if (length >= MAX_CARD_LENGTH || digits.length < 4 || !GROUP_SEPARATOR_REGEX.test(line.slice(position + digits.length, position + digits.length + 2))) {
+                break;
+            }
+        }
+    }
+
+    return cards;
+};
 
 /**
  * The built-in patterns that are clear enough for a code location. The others also match paths and hashes: 32 letters
@@ -88,10 +137,11 @@ const CARD_FINDERS = [
  */
 const FINDERS = new Map<string, Finder>([
     [AWS_ID_PATTERN, createFinder(new RegExp(AWS_ID_PATTERN, "g"))],
-    [CREDIT_CARD_PATTERN, (line) => CARD_FINDERS.flatMap((find) => find(line))],
+    [CREDIT_CARD_PATTERN, findCards],
     [EMAIL_PATTERN, createFinder(new RegExp(EMAIL_PATTERN.replaceAll(/\((?!\?)/g, "(?:"), "g"), isEmailAddress)],
     [JWT_PATTERN, createFinder(new RegExp(JWT_PATTERN, "g"))],
-    [SLACK_TOKEN_PATTERN, createFinder(new RegExp(SLACK_TOKEN_PATTERN, "g"))],
+    // Here a slash is one of the path.
+    [SLACK_TOKEN_PATTERN, createFinder(new RegExp(SLACK_TOKEN_PATTERN.replaceAll("%+/=", "%+="), "g"))],
 ]);
 
 const patternSource = (pattern: InternalAnonymize["pattern"]): string => {
