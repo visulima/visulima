@@ -1,3 +1,9 @@
+## @visulima/redact [5.0.3](https://github.com/visulima/visulima/compare/@visulima/redact@5.0.2...@visulima/redact@5.0.3) (2026-12-27)
+
+### Bug Fixes
+
+* **redact:** mask Slack tokens up to their end ([#1073](https://github.com/visulima/visulima/issues/1073)) ([9fcf8c0](https://github.com/visulima/visulima/commit/9fcf8c0dcae584298e86a1846f3015cb4d8d09b9))
+
 ## @visulima/redact [5.0.2](https://github.com/visulima/visulima/compare/@visulima/redact@5.0.1...@visulima/redact@5.0.2) (2026-12-27)
 
 ### Bug Fixes
