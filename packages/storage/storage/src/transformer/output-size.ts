@@ -68,7 +68,9 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
             : [source],
     );
     // Of several resizes, sharp applies the last one to the image before the first, with some options of the others.
-    let beforeResize: Size[] | undefined;
+    // One behind a rotation can apply to the rotated image, or to the image without the rotation.
+    let resizeInputs = sizes;
+    let isResized = false;
     let merged: ResizeOptions = {};
     let pixels = 0;
 
@@ -76,10 +78,12 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
         switch (type) {
             case "affine": {
                 sizes = sizes.map((size) => affine(size, options as AffineOptions));
+                resizeInputs = isResized ? resizeInputs : sizes;
                 break;
             }
             case "crop": {
                 sizes = inBothDirections([options as CropOptions]);
+                resizeInputs = isResized ? resizeInputs : sizes;
                 break;
             }
             case "resize": {
@@ -88,8 +92,9 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
                 );
 
                 merged = { ...merged, ...own };
-                beforeResize ??= inBothDirections(sizes);
+                isResized = true;
 
+                const inputs = inBothDirections(resizeInputs);
                 const variants = [own, merged];
 
                 // Sharp draws an SVG with the same scale for both sides. `fill` does not always correct that, and
@@ -98,11 +103,12 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
                     variants.push({ ...own, fit: "outside" }, { ...merged, fit: "outside" });
                 }
 
-                pixels = Math.max(pixels, ...beforeResize.flatMap((size) => variants.map((variant) => area(beforeCut(size, variant, isTurned)))));
-                sizes = beforeResize.flatMap((size) => variants.map((variant) => resize(size, variant, isTurned)));
+                pixels = Math.max(pixels, ...inputs.flatMap((size) => variants.map((variant) => area(beforeCut(size, variant, isTurned)))));
+                sizes = inputs.flatMap((size) => variants.map((variant) => resize(size, variant, isTurned)));
                 break;
             }
             case "rotate": {
+                resizeInputs = [...resizeInputs, ...resizeInputs.map((size) => rotate(size, options as RotateOptions))];
                 sizes = sizes.map((size) => rotate(size, options as RotateOptions));
                 break;
             }
@@ -127,13 +133,19 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
  * @returns Width times height
  */
 const getMaxOutputPixels = (source: Size, steps: TransformationStep[], isSvg = false): number => {
-    const others = steps.filter(({ type }) => type !== "affine");
-    // Of several affine steps, sharp applies the last one, and after a resize, wherever it is.
-    const pipelines = steps
-        .filter(({ type }) => type === "affine")
-        .flatMap((step) => [[...others, step], steps.filter((other) => other.type !== "affine" || other === step)]);
+    // Of several rotations and of several affine steps, sharp only applies the last one.
+    const lastRotation = steps.findLast(({ type }) => type === "rotate");
+    const lastAffine = steps.findLast(({ type }) => type === "affine");
+    const applied = steps.filter((step) => (step.type !== "rotate" || step === lastRotation) && (step.type !== "affine" || step === lastAffine));
 
-    return Math.max(...[steps, ...pipelines].map((pipeline) => countPixels(source, pipeline, isSvg)));
+    if (lastAffine === undefined) {
+        return countPixels(source, applied, isSvg);
+    }
+
+    // It applies an affine step after a resize, wherever it is.
+    const affineLast = [...applied.filter((step) => step !== lastAffine), lastAffine];
+
+    return Math.max(countPixels(source, applied, isSvg), countPixels(source, affineLast, isSvg));
 };
 
 export default getMaxOutputPixels;

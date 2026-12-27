@@ -73,6 +73,32 @@ describe("size of transformed images", () => {
         ).toBe(3600);
     });
 
+    it.each([
+        ["400x400", [["crop", 200, 300], ["rotate", 5], ["resize", 400]]],
+        ["400x400", [["crop", 40, 400], ["rotate", 5], ["resize", 400]]],
+        ["200x200", [["crop", 20, 200], ["rotate", 45], ["resize", 200]]],
+        ["20x200", [["rotate", 45], ["resize", 200], ["rotate", 360]]],
+        ["200x20", [["resize", 200], ["rotate", 45], ["resize", 200]]],
+    ] as [string, [string, number, number?][]][])("is never smaller than the result of a rotation and a resize: %s %j", async (size, list) => {
+        expect.assertions(1);
+
+        const [width, height] = size.split("x").map(Number) as [number, number];
+        const steps = list.map(([type, first, second]) => {
+            if (type === "crop") {
+                return { options: { height: second, left: 0, top: 0, width: first }, type };
+            }
+
+            return { options: type === "rotate" ? { angle: first } : { width: first }, type };
+        }) as TransformationStep[];
+        const storage = new MemoryStorage();
+
+        await seedFile(storage, ID, await makeImage(width, height), "image/png");
+
+        const result = await new ImageTransformer(storage).transform(ID, steps);
+
+        expect((result.width - 2) * (result.height - 2)).toBeLessThanOrEqual(getMaxOutputPixels({ height, width }, steps));
+    });
+
     it("counts both directions of an image that is turned without a resize", async () => {
         expect.assertions(6);
 
