@@ -45,7 +45,7 @@
 - Partial masking via censor functions (e.g. keep the last 4 digits of a card)
 - Remove keys entirely with `remove: true`
 - Compile rules once with `createRedactor()` for hot paths (loggers)
-- Handles circular references
+- Handles circular references, and masks an object that is referenced several times at all of its places
 - Filters valid JSON strings
 - Filters valid and malformed URL query params
 - Filters Errors, Arrays, Maps, Sets, and simple objects
@@ -54,7 +54,7 @@
     - awsid
     - awskey
     - bankacc
-    - basic_auth
+    - basic_auth (the password in a URL or connection string, such as `postgres://user:password@host`)
     - token
     - crypto
     - id
@@ -214,6 +214,9 @@ URL query-string matches.
 
 The same works for `pattern`-based string rules (the matched substring is passed as `value`).
 
+If an object is referenced from several places, and a rule with a wildcard (`*user.card`) matches only at some
+of them, the value gets a constant such as `<*USER.CARD>` and not the result of the function.
+
 ### Removing keys
 
 Set `remove: true` to delete a matching key instead of replacing it. Works on objects and `Map`s,
@@ -240,8 +243,9 @@ logger.info(scrub(anotherPayload));
 ```
 
 > [!NOTE]
-> The traversal is a single pass: every object node and nested string is visited exactly once
-> and evaluated against all rules together, rather than re-walking the tree once per rule. An
+> The traversal evaluates every object node and nested string against all rules together, rather
+> than re-walking the tree once per rule. Only an input with an object that is referenced several
+> times takes more than one pass, if a rule depends on the place of a value. An
 > injected NLP scanner is invoked at most once per string; it is handed the rule keys in play and
 > returns early when none of them are its own, so `compromiseScanner` charges nothing for a
 > rule set of pure key/pattern rules.
