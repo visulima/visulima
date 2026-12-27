@@ -1,3 +1,5 @@
+import { inspect } from "node:util";
+
 import { describe, expect, it } from "vitest";
 
 import type { Rules } from "../../src";
@@ -1078,5 +1080,214 @@ describe("tokens", () => {
         error.stack = "Error: x\n    at f (/srv/bob@corp.com/a.js:1:2)";
 
         expect(redact(error, [{ deep: true, key, pattern: email.pattern }]).stack).toBe(`Error: x\n    at f (/srv/<${key.toUpperCase()}>/a.js:1:2)`);
+    });
+});
+
+describe("objects at several places", () => {
+    const boss = () => {
+        return { name: "boss", password: "hunter2" };
+    };
+
+    it.each([
+        ["first behind an object with the same key", (x: object) => [{ manager: x, password: "a" }, x], ["password"]],
+        ["first at a place without a match", (x: object) => { return { audit: x, req: { staff: x } }; }, ["*staff.password"]],
+        ["in arrays", (x: object) => { return { list: [x], owner: [{ password: "a", sub: [x] }, x] }; }, ["password"]],
+        ["in a Map", (x: object) => new Map([["a", { password: "a", x }], ["b", x]]), ["password"]],
+        ["as the key of a Map", (x: object) => [{ password: "a", x }, new Map([[x, 1]])], ["password"]],
+        ["in a Set", (x: object) => [{ password: "a", x }, new Set([x])], ["password"]],
+        ["on an error", (x: object) => [{ password: "a", x }, Object.assign(new Error("e"), { details: x })], ["password"]],
+        ["with a dotted key in another case", (x: object) => { return { audit: x, Staff: x }; }, ["staff.password"]],
+        ["with a rule that removes", (x: object) => [{ password: "a", x }, x], [{ key: "password", remove: true }]],
+        ["with a censor", (x: object) => [{ password: "a", x }, x], [{ key: "password", replacement: () => "***" }]],
+    ] as [string, (x: object) => object, Rules][])("masks them at every place: %s", (_name, create, rules) => {
+        expect.assertions(1);
+
+        const shared = { name: "boss", password: "hunter2" };
+
+        expect(inspect(redact(create(shared), rules), { depth: 9 })).not.toContain("hunter2");
+    });
+
+    it("masks a JSON string in them with the rules of every place", () => {
+        expect.assertions(1);
+
+        const shared = { body: JSON.stringify({ pin: "hunter2" }) };
+
+        expect(redact({ audit: shared, user: shared }, ["*user.body.pin"])).toStrictEqual({
+            audit: { body: "{\"pin\":\"<*USER.BODY.PIN>\"}" },
+            user: { body: "{\"pin\":\"<*USER.BODY.PIN>\"}" },
+        });
+    });
+
+    it("keeps one copy for one object, also in a circle", () => {
+        expect.assertions(4);
+
+        const shared: Record<string, unknown> = boss();
+
+        shared.self = shared;
+
+        const [first, second] = redact([{ password: "a", x: shared }, shared], ["password", "*self.name"]) as [{ x: typeof shared }, typeof shared];
+
+        expect(first.x).toBe(second);
+        expect(second.self).toBe(second);
+        expect(second).toMatchObject({ name: "<*SELF.NAME>", password: "<PASSWORD>" });
+        expect(shared.password).toBe("hunter2");
+    });
+
+    it("does not mask more than at one of the places", () => {
+        expect.assertions(1);
+
+        const shared = boss();
+
+        // Behind an object with the same key, the rule is used up, as for an object with one place.
+        expect(redact([{ a: shared, password: "a" }, { b: shared, password: "a" }], ["password"])).toStrictEqual([
+            { a: boss(), password: "<PASSWORD>" },
+            { b: boss(), password: "<PASSWORD>" },
+        ]);
+    });
+
+    // Shows more than the mask of another place.
+    const last4 = (value: unknown): unknown => {
+        if (typeof value !== "string") {
+            return value;
+        }
+
+        return `****${value.slice(-4)}`;
+    };
+
+    it.each([
+        ["a mask of another rule", (x: object) => [{ user: x }, { receipt: x }], [{ deep: true, key: "password" }, { key: "*receipt.password", replacement: last4 }]],
+        ["a rule that is used up", (x: object) => [x, { a: x, password: "a" }], [{ deep: true, key: "name", replacement: "-" }, "0.zip", { key: "password", replacement: last4 }, "*a.password"]],
+        ["an object that a censor returns", (x: object) => { return { account: x, owner: x }; }, [{ key: "account", replacement: last4 }, "*account.password"]],
+        ["a dotted key that is also a path", (x: object) => [{ x: { y: 1 }, "x.y": x }, { password: "a", x }], ["x.y", "password"]],
+        ["a pattern", (x: object) => [{ user: x }, { audit: x }], [{ deep: true, key: "secret", pattern: "hunter2" }, { key: "*audit.password", replacement: last4 }]],
+    ] as [string, (x: object) => object, Rules][])("does not show through a censor what is masked at another place: %s", (_name, create, rules) => {
+        expect.assertions(1);
+
+        expect(inspect(redact(create(boss()), rules), { depth: 9 })).not.toContain("ter2");
+    });
+
+    const maskKnown = (value: unknown): unknown => {
+        if (String(value).startsWith("sk_")) {
+            return "sk_***";
+        }
+
+        return value;
+    };
+
+    it.each([
+        ["a URL", (x: object) => { return { session: { token: "t", x }, x }; }, { url: "https://a.test/?token=hunter2" }, [{ key: "token", replacement: last4 }, "*token*"]],
+        ["a pattern", (x: object) => { return { a: { email: "e", x }, x }; }, { note: "call hunter2" }, [{ key: "email", pattern: "hunter2", replacement: last4 }, { deep: true, key: "contact", pattern: "hunter2" }]],
+        ["a censor that does not know the value", (x: object) => [x, { password: "p", vault: x }], { password: "sk_hunter2" }, [{ key: "password", replacement: maskKnown }, { key: "*vault.password", replacement: (value: unknown) => String(value).slice(3) }]],
+    ] as [string, (x: object) => object, object, Rules][])("does not show a secret in a text or through two censors: %s", (_name, create, shared, rules) => {
+        expect.assertions(1);
+
+        expect(inspect(redact(create(shared), rules), { depth: 9 })).not.toContain("ter2");
+    });
+
+    it("masks the stack of a shared error with the rules of every place", () => {
+        expect.assertions(2);
+
+        const error = new Error("call bob@corp.com");
+        const wrapper = Object.assign(new Error("failed"), { original: error });
+        const shorten = (value: unknown): unknown => String(value).slice(0, 60);
+        const [first, last] = [["*original.stack"], piiRules].map((rules) => inspect(redact({ err: wrapper, last: error }, [...rules, { key: "stack", replacement: shorten }]), { depth: 9 }));
+
+        expect(first).not.toContain("bob@corp.com\n");
+        expect(last).not.toContain("bob@corp.com");
+    });
+
+    it.each([[["self.stack", "*x*"]], [["error.message", "self.stack", "*x*"]], [["*self.stack", "stack"]], [["self.message", "*x*"]]] as Rules[][])(
+        "masks the stack of an error that refers to itself: %j",
+        (rules) => {
+            expect.assertions(1);
+
+            const error: Error & { self?: Error } = new Error("hunter2");
+
+            error.self = error;
+
+            const output = redact({ error, x: { y: error } }, rules);
+
+            expect(output.error.stack ?? "").not.toContain("hunter2");
+        },
+    );
+
+    it("does not show the stack of an error in a circle through a censor", () => {
+        expect.assertions(2);
+
+        const error: Error & { self?: Error } = new Error("bob@corp.com");
+        const censor = { key: "self.stack", replacement: (value: unknown): unknown => `${String(value)}!` };
+
+        error.self = error;
+
+        expect(redact([error, { stack: "a", x: error }], [censor, "stack"])[0]?.stack).toBe("<STACK>");
+        expect(redact([error, { email: "a", x: error }], [censor, ...piiRules, "email"])[0]?.stack).not.toContain("bob@corp.com");
+    });
+
+    it("applies a dotted rule in a circle to the copies only", () => {
+        expect.assertions(2);
+
+        const first: Record<string, unknown> = {};
+        const second: Record<string, unknown> = { pin: "hunter2" };
+
+        first.a = second;
+        second.b = first;
+
+        expect(inspect(redact({ first }, ["b.a.pin"]), { depth: 9 })).not.toContain("hunter2");
+        expect(second.pin).toBe("hunter2");
+    });
+
+    it("keeps the mask of a dotted rule for an object that is still being filtered", () => {
+        expect.assertions(1);
+
+        const owner: Record<string, unknown> = {};
+
+        owner.pin = { owner, value: "hunter2" };
+
+        expect(inspect(redact({ owner }, ["owner.pin.value", "x"]), { depth: 9 })).not.toContain("hunter2");
+    });
+
+    it("reads a getter twice at most", () => {
+        expect.assertions(1);
+
+        let count = 0;
+        const error = Object.defineProperty(new Error("x"), "details", {
+            enumerable: true,
+            get() {
+                count += 1;
+
+                return "a";
+            },
+        });
+
+        redact([{ a: error, password: "a" }, error], ["password"]);
+
+        expect(count).toBe(2);
+    });
+
+    it("keeps the censor for an object that is only at its place", () => {
+        expect.assertions(1);
+
+        const shared = { password: "a" };
+
+        expect(redact([{ receipt: boss() }, { shared }, { password: "b", shared }], [{ deep: true, key: "password" }, { key: "*receipt.password", replacement: last4 }, "*x"])).toMatchObject([
+            { receipt: { password: "****ter2" } },
+            { shared: { password: "<PASSWORD>" } },
+            { password: "<PASSWORD>", shared: { password: "<PASSWORD>" } },
+        ]);
+    });
+
+    it("takes limited time for many links", () => {
+        expect.assertions(1);
+
+        const nodes: Record<string, unknown>[] = Array.from({ length: 300 }, (_, id) => {
+            return { id, password: "hunter2" };
+        });
+
+        for (const [index, node] of nodes.entries()) {
+            node.left = nodes[(index * 7) % 300];
+            node.right = nodes[(index * 11 + 1) % 300];
+        }
+
+        expect(inspect(redact([{ nodes, password: "a" }, nodes], ["password", "*left.right.id", "a.*.b"]), { depth: 4 })).not.toContain("hunter2");
     });
 });

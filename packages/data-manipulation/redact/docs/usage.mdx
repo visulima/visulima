@@ -357,11 +357,20 @@ Parts of some tokens, or whole ones, stayed readable. Replace the ones that can 
 - **AWS secret keys** that start or end with `/` or `+` are masked. A path of exactly 40 characters can look like one.
 - **Code locations:** card numbers in other groups, such as `4222 2222 2222 2`, are masked. File names such as `Button@mobile.native.tsx` are no email addresses any more.
 
+### Changed After 5.0.3
+
+- **An object that is referenced from several places** is masked at all of them, when a rule applies to it at one of them. Before, it was filtered with the rules of the first place only, so a value could stay readable, depending on the order of the properties. The output still has one copy for one object.
+- **Circular objects:** the mask of a rule for a path, such as `user.pin`, could get lost, or be written to the input. It is only in the output now.
+- **A censor function** only applies to a value in such an object if it is the rule at all of its places, because it can show what is hidden at another one. Otherwise, the value gets a constant: the replacement of another rule that applies, or `<KEY>` with the key of the rule. The same goes for URL parameters and patterns in its texts. A plain rule for a key or path that is found in an object itself still uses its censor, and the censors of two such rules are applied one after the other.
+- If several constant rules apply to a key, the last one in the list of rules is used. For a URL parameter, it is the first one, as before.
+- An object with more than eight different places can be masked more than any of them asks for, and censors always become constants there.
+- For such an input, censor functions and getters can be called twice, and a censor gets the path of the first place. Filtering it takes more time and memory.
+- **The order of censor calls** is another one, for all inputs: those of plain rules for a key or path that is found in the object itself are called at the end. The output only changes if a censor counts or remembers its calls.
+
 ### Limits
 
-Two limits remain. In a stack line that has the full shape of a code location, only the secrets named under
-[What Gets Traversed](#what-gets-traversed) are masked, others stay readable. An object that is referenced from several places is filtered
-once, with the rules that apply at the first place.
+In a stack line that has the full shape of a code location, only the secrets named under
+[What Gets Traversed](#what-gets-traversed) are masked, others stay readable.
 
 ## Next Steps
 

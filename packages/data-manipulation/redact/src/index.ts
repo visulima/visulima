@@ -1,15 +1,36 @@
 // eslint-disable-next-line import/no-extraneous-dependencies,e18e/ban-dependencies
-import { deleteProperty, getProperty, hasProperty, setProperty } from "dot-prop";
+import { deleteProperty, getProperty, setProperty } from "dot-prop";
 
 import type { TextPiece } from "./string-anonymizer";
 import stringAnonymize, { stringAnonymizePieces } from "./string-anonymizer";
 import type { Censor, InternalAnonymize, RedactOptions, Rules } from "./types";
+import { isConstant, toConstant } from "./utils/constant-rule";
+import copyError, { coerceMessage } from "./utils/copy-error";
 import filterLocation from "./utils/filter-location";
 import filterStack from "./utils/filter-stack";
+import findPlaces from "./utils/find-places";
+import hasPath, { appliesDirectly } from "./utils/has-path";
 import parseUrlParameters from "./utils/parse-url-parameters";
+import type { Place, Places } from "./utils/places";
+import { isPathRule, isSamePlace } from "./utils/places";
 import wildcard from "./utils/wildcard";
 
-type SaveCopy = (original: object, copy: unknown) => void;
+/** The copy of an object, and the place at which it was filtered. */
+type Visit = { copy: unknown; identifier: string | undefined; rules: InternalAnonymize[] };
+
+type Walk = {
+    /** Whether an object was found again at a place where other rules apply. Its copy lacks their masks then. */
+    hasOtherPlace: boolean;
+    /** The places of all objects. Only known in a second walk, which filters an object for all of them. */
+    known?: ReturnType<typeof findPlaces>;
+
+    /**
+     * What is done once all copies are complete, in this order. A rule for a path can lead back to an object that is still
+     * being filtered: its mask would be overwritten, or written to the input.
+     */
+    later: (() => void)[];
+    visits: WeakMap<object, Visit>;
+};
 
 const urlProtocolRegex = /(?:http|https):\/\/?/;
 
@@ -48,22 +69,160 @@ const applyMatch = (copy: Record<string, unknown>, key: string, modifier: Intern
     }
 };
 
-// A key such as `user[password]`, which names a URL parameter, is not a path. It resolves nowhere.
-const hasPath = (value: Record<string, unknown>, path: string): boolean => {
-    try {
-        return hasProperty(value, path);
-    } catch {
-        return false;
+const toDifferent = (places: Place[]): Place[] => places.filter((place, index) => places.findIndex((other) => isSamePlace(place, other)) === index);
+
+const advanceAll = (all: Places, places: Place[], key: string): Place[] => {
+    const [first, ...others] = places as [Place, ...Place[]];
+
+    return others.length === 0 ? [all.advance(first, key)] : toDifferent(places.map((place) => all.advance(place, key)));
+};
+
+type Kind = "index" | "key" | "stack";
+
+const pick = (matching: InternalAnonymize[], kind: Kind): InternalAnonymize | undefined => {
+    if (kind === "index") {
+        return matching[0];
+    }
+
+    if (kind === "key") {
+        return matching.at(-1);
+    }
+
+    const direct = matching.findLast((modifier) => !modifier.deep && !modifier.wildcard && modifier.key === "stack");
+
+    // A censor can return the stack as it is.
+    if (direct && !isConstant(direct)) {
+        return matching.findLast((modifier) => isConstant(modifier)) ?? direct;
+    }
+
+    return direct ?? matching.at(-1);
+};
+
+/**
+ * Decides about a value whose object has several places. It is masked if a rule applies at one of them. A censor can show
+ * what is hidden at another place, so it is only applied if it is the rule at all of them. Otherwise, a constant is put in.
+ * @param all All places.
+ * @param parents Places of the object, without the rules that are not passed on.
+ * @param key Key of the value, in lower case.
+ * @param kind Whether the key is an index of an array, where the first rule that matches at a place is applied and not the last
+ * one, or the stack of an error, where a rule that applies to the error directly comes first.
+ * @returns The rule to apply, and the places of the value.
+ */
+const decide = (all: Places, parents: Place[], key: string, kind: Kind = "key"): { modifier?: InternalAnonymize; places: Place[] } => {
+    const places = advanceAll(all, parents, key);
+    const candidates = new Set<InternalAnonymize>();
+    let isEverywhere = true;
+
+    for (const place of places) {
+        const matching = all.matching(place, key, kind === "index");
+        const picked = pick(matching, kind);
+
+        for (const modifier of place.isUnion ? matching : [picked]) {
+            if (modifier) {
+                candidates.add(modifier);
+            }
+        }
+
+        isEverywhere &&= picked !== undefined && !place.isUnion;
+    }
+
+    const sorted = all.sort([...candidates]);
+    const [first] = sorted;
+
+    if (first === undefined || (sorted.length === 1 && isEverywhere)) {
+        return { modifier: first, places };
+    }
+
+    return { modifier: sorted.findLast((modifier) => isConstant(modifier)) ?? toConstant(first), places };
+};
+
+const hasSeveral = (places: Place[] | undefined): places is Place[] => {
+    const [first, ...others] = places ?? [];
+
+    return others.length > 0 || Boolean(first?.isUnion);
+};
+
+const filterAtPlaces = (
+    copy: Record<string, unknown>,
+    key: string,
+    walk: Walk,
+    all: Places,
+    places: Place[],
+    options: RedactOptions | undefined,
+    identifier: string,
+): void => {
+    const { modifier, places: childPlaces } = decide(all, places, key.toLowerCase());
+
+    if (modifier) {
+        applyMatch(copy, key, modifier, identifier);
+    } else {
+        // eslint-disable-next-line @typescript-eslint/no-use-before-define,no-param-reassign
+        copy[key] = recursiveFilter(copy[key], walk, all.rulesAt(childPlaces).rules, options, identifier, childPlaces);
+    }
+};
+
+// The error that a path with this last part leads to.
+const findError = (copy: Record<string, unknown>, path: string, last: string): Error | undefined => {
+    const error: unknown = path.endsWith(last) ? getProperty(copy, path.slice(0, -last.length)) : undefined;
+
+    return error instanceof Error ? error : undefined;
+};
+
+// Apply direct (top-level or dotted) path rules after the per-key/recursion pass so a more
+// specific dotted rule (e.g. "user.password") still wins over a broad rule applied while
+// recursing — preserving the original "more specific dotted rule wins" behaviour.
+const applyDirectly = (
+    copy: Record<string, unknown>,
+    modifiers: InternalAnonymize[],
+    options: RedactOptions | undefined,
+    identifier: string | undefined,
+    places: Place[] | undefined,
+): void => {
+    for (const modifier of modifiers) {
+        // `filterError` decides about the stack of an error with several places, once that is filtered.
+        const isDecidedLater = modifier.key === "stack" && copy instanceof Error && hasSeveral(places);
+
+        if (isDecidedLater || !hasPath(copy, modifier.key)) {
+            continue;
+        }
+
+        // For `error.message`: the error, whose stack repeats the message.
+        const parent = findError(copy, modifier.key, ".message");
+        // In a circle, the stack is not filtered yet, and a censor must not get the raw one.
+        const stackParent = findError(copy, modifier.key, ".stack");
+
+        if (stackParent) {
+            // eslint-disable-next-line @typescript-eslint/no-use-before-define
+            rebuildStack(stackParent, false, options);
+        }
+
+        if (modifier.remove) {
+            deleteProperty(copy, modifier.key);
+        } else {
+            // The censor receives the WALKED dot-path, not the bare rule key: a rule keyed
+            // "card" that resolves on the `user` node must report "user.card". `identifier`
+            // is the (already lowercased) path of this node and `modifier.key` is the
+            // lowercased key/dotted sub-path it resolved at, so joining them yields the same
+            // path shape the per-key and wildcard branches pass via `currentIdentifier`.
+            const modifierIdentifier = identifier ? `${identifier}.${modifier.key}` : modifier.key;
+
+            setProperty(copy, modifier.key, resolveReplacement(modifier, getProperty(copy, modifier.key), modifierIdentifier));
+        }
+
+        if (parent) {
+            // eslint-disable-next-line @typescript-eslint/no-use-before-define
+            rebuildStack(parent, true, options);
+        }
     }
 };
 
 const recursivelyFilterAttributes = (
     copy: Record<string, unknown>,
-    examinedObjects: WeakMap<object, unknown>,
-    saveCopy: SaveCopy,
+    walk: Walk,
     rules: InternalAnonymize[],
     options?: RedactOptions,
     identifier?: string,
+    places?: Place[],
     // eslint-disable-next-line sonarjs/cognitive-complexity
 ): void => {
     // Single traversal: every node and every nested string is visited exactly once and is
@@ -79,7 +238,7 @@ const recursivelyFilterAttributes = (
     const directPathModifiers: InternalAnonymize[] = [];
 
     for (const modifier of rules) {
-        if (!modifier.wildcard && !modifier.deep && hasPath(copy, modifier.key)) {
+        if (appliesDirectly(modifier, copy)) {
             // Resolves on this node (a top-level key or a dotted path) — apply here, do not recurse.
             directPathModifiers.push(modifier);
         } else {
@@ -88,6 +247,8 @@ const recursivelyFilterAttributes = (
     }
 
     const keys = Object.keys(copy);
+    const directRules = places && new Set(directPathModifiers);
+    const passingPlaces = directRules && places.map((place) => walk.known?.all.without(place, directRules) as Place);
 
     for (const key of keys) {
         if (!Object.hasOwn(copy, key)) {
@@ -96,6 +257,12 @@ const recursivelyFilterAttributes = (
 
         const lowerKey = key.toLowerCase();
         const currentIdentifier = identifier ? `${identifier}.${lowerKey}` : lowerKey;
+
+        if (passingPlaces && walk.known) {
+            filterAtPlaces(copy, key, walk, walk.known.all, passingPlaces, options, currentIdentifier);
+
+            continue;
+        }
 
         // Last matching child rule (in array order) wins for this immediate key.
         let matched: InternalAnonymize | undefined;
@@ -112,38 +279,14 @@ const recursivelyFilterAttributes = (
             // Recurse ONCE with the forwarded rule set, so each nested string hits the
             // string-anonymizer a single time evaluating all deep/pattern rules together.
             // eslint-disable-next-line @typescript-eslint/no-use-before-define,no-param-reassign
-            copy[key] = recursiveFilter(copy[key], examinedObjects, saveCopy, childRules, options, currentIdentifier);
+            copy[key] = recursiveFilter(copy[key], walk, childRules, options, currentIdentifier);
         }
     }
 
-    // Apply direct (top-level or dotted) path rules after the per-key/recursion pass so a more
-    // specific dotted rule (e.g. "user.password") still wins over a broad rule applied while
-    // recursing — preserving the original "more specific dotted rule wins" behaviour.
-    for (const modifier of directPathModifiers) {
-        if (!hasPath(copy, modifier.key)) {
-            continue;
-        }
-
-        // For `error.message`: the error, whose stack repeats the message.
-        const parent: unknown = modifier.key.endsWith(".message") ? getProperty(copy, modifier.key.slice(0, -".message".length)) : undefined;
-
-        if (modifier.remove) {
-            deleteProperty(copy, modifier.key);
-        } else {
-            // The censor receives the WALKED dot-path, not the bare rule key: a rule keyed
-            // "card" that resolves on the `user` node must report "user.card". `identifier`
-            // is the (already lowercased) path of this node and `modifier.key` is the
-            // lowercased key/dotted sub-path it resolved at, so joining them yields the same
-            // path shape the per-key and wildcard branches pass via `currentIdentifier`.
-            const modifierIdentifier = identifier ? `${identifier}.${modifier.key}` : modifier.key;
-
-            setProperty(copy, modifier.key, resolveReplacement(modifier, getProperty(copy, modifier.key), modifierIdentifier));
-        }
-
-        if (parent instanceof Error) {
-            // eslint-disable-next-line @typescript-eslint/no-use-before-define
-            rebuildStack(parent, true, options);
-        }
+    if (directPathModifiers.length > 0) {
+        walk.later.push(() => {
+            applyDirectly(copy, directPathModifiers, options, identifier, places);
+        });
     }
 };
 
@@ -267,18 +410,6 @@ const filterText = (input: string, rules: InternalAnonymize[], options?: RedactO
     return stringAnonymize(input, rules, options);
 };
 
-const isPlainObjectOrArray = (value: unknown): boolean => Array.isArray(value) || (value as { constructor?: unknown } | undefined)?.constructor === Object;
-
-// What `new Error(message)` makes of it.
-const coerceMessage = (message: unknown): string => {
-    if (message === undefined) {
-        return "";
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string -- same conversion as the Error constructor
-    return String(message);
-};
-
 // What each copied error had before filtering, the rules of the place it was found at first, and the stack
 // last built from it.
 const errorSources = new WeakMap<
@@ -315,13 +446,165 @@ const rebuildStack = (copy: Error, hasMessageRule: boolean, options?: RedactOpti
     copy.stack = source.builtStack;
 };
 
-const recursiveFilter = (
-    input: unknown,
-    examinedObjects: WeakMap<object, unknown>,
-    saveCopy: SaveCopy,
+// Can the object get other masks here than at the place where it was filtered? Either by a rule that did not apply there, or
+// because one that did is a censor, which can show what another rule masks here.
+const isOtherPlace = (visit: Visit, rules: InternalAnonymize[], identifier: string | undefined): boolean =>
+    rules.some((rule) => !visit.rules.includes(rule) || (isPathRule(rule) && identifier !== visit.identifier))
+    || visit.rules.some((rule) => !isConstant(rule) && !rules.includes(rule));
+
+const finish = (later: Walk["later"]): void => {
+    for (const task of later) {
+        task();
+    }
+};
+
+const filterError = (
+    input: Error,
+    walk: Walk,
     rules: InternalAnonymize[],
     options?: RedactOptions,
     identifier?: string,
+    places?: Place[],
+): Error => {
+    const { copy, message: rawMessage } = copyError((walk.known?.contents.get(input) as Error | undefined) ?? input);
+    const rawStack: unknown = copy.stack;
+
+    walk.visits.set(input, { copy, identifier, rules });
+
+    const messagePath = identifier ? `${identifier}.message` : "message";
+    const stackPath = identifier ? `${identifier}.stack` : "stack";
+    const stackPlaces = places && walk.known && advanceAll(walk.known.all, places, "stack");
+
+    if (typeof rawStack === "string") {
+        errorSources.set(copy, { builtStack: rawStack, hasMessageRule: false, message: rawMessage, rules: places && walk.known ? walk.known.all.rulesAt(places).textRules : rules, stack: rawStack });
+    } else {
+        // eslint-disable-next-line @typescript-eslint/no-use-before-define
+        copy.stack = recursiveFilter(rawStack, walk, rules, options, stackPath, stackPlaces) as undefined;
+    }
+
+    const unruledStack = copy.stack;
+
+    recursivelyFilterAttributes(copy as unknown as Record<string, unknown>, walk, rules, options, identifier, places);
+
+    walk.later.push(() => {
+        Object.defineProperty(copy, "message", { configurable: true, enumerable: false, value: copy.message, writable: true });
+
+        // The walk applies a plain rule for `stack`. A wildcard or deep rule only reaches enumerable properties there.
+        const isUntouched = copy.stack === (errorSources.get(copy)?.builtStack ?? unruledStack);
+        let stackRule: InternalAnonymize | undefined;
+
+        if (copy.stack === undefined) {
+            stackRule = undefined;
+        } else if (walk.known && hasSeveral(places)) {
+            const { modifier } = decide(walk.known.all, places, "stack", "stack");
+
+            // A censor of another rule can have changed the stack already, in a circle.
+            stackRule = modifier && !isUntouched && !isConstant(modifier) ? toConstant(modifier) : modifier;
+        } else if (isUntouched) {
+            stackRule
+                = places && walk.known
+                    ? decide(walk.known.all, places, "stack").modifier
+                    : rules.findLast((modifier) => modifierMatchesKey(modifier, "stack", stackPath));
+        }
+
+        rebuildStack(
+            copy,
+            places && walk.known
+                ? decide(walk.known.all, places, "message").modifier !== undefined
+                : rules.some((modifier) => modifierMatchesKey(modifier, "message", messagePath)),
+            options,
+        );
+
+        if (stackRule) {
+            applyMatch(copy as unknown as Record<string, unknown>, "stack", stackRule, stackPath);
+        }
+    });
+
+    return copy;
+};
+
+const filterMap = (
+    input: Map<unknown, unknown>,
+    walk: Walk,
+    rules: InternalAnonymize[],
+    options?: RedactOptions,
+    identifier?: string,
+    places?: Place[],
+    // eslint-disable-next-line sonarjs/cognitive-complexity
+): Map<unknown, unknown> => {
+    const copy = new Map();
+
+    walk.visits.set(input, { copy, identifier, rules });
+
+    const iterator = input.entries();
+
+    let result = iterator.next();
+
+    while (!result.done) {
+        const [key, value] = result.value;
+
+        if (typeof key === "string" || (typeof key === "object" && key !== null && key.constructor === String)) {
+            const lowerCaseKey = key.toLowerCase();
+            const currentIdentifier = identifier ? `${identifier}.${lowerCaseKey}` : lowerCaseKey;
+
+            if (places && walk.known) {
+                const { all } = walk.known;
+                const { modifier, places: childPlaces } = decide(all, places, lowerCaseKey);
+
+                if (modifier === undefined) {
+                    // eslint-disable-next-line @typescript-eslint/no-use-before-define
+                    copy.set(key, recursiveFilter(value, walk, all.rulesAt(childPlaces).rules, options, currentIdentifier, childPlaces));
+                } else if (!modifier.remove) {
+                    copy.set(key, resolveReplacement(modifier, value, currentIdentifier));
+                }
+
+                result = iterator.next();
+
+                continue;
+            }
+
+            // Last matching rule (in array order) wins, mirroring the object branch, so
+            // appending a more specific rule overrides an earlier one for Map entries too.
+            let matchedModifier: InternalAnonymize | undefined;
+
+            for (const modifier of rules) {
+                if (modifierMatchesKey(modifier, lowerCaseKey, currentIdentifier)) {
+                    matchedModifier = modifier;
+                }
+            }
+
+            if (matchedModifier) {
+                if (!matchedModifier.remove) {
+                    copy.set(key, resolveReplacement(matchedModifier, value, currentIdentifier));
+                }
+            } else {
+                // eslint-disable-next-line @typescript-eslint/no-use-before-define
+                copy.set(key, recursiveFilter(value, walk, rules, options, currentIdentifier));
+            }
+        } else {
+            const withoutPath = places && toDifferent(places.map((place) => walk.known?.all.reset(place) as Place));
+
+            copy.set(
+                // eslint-disable-next-line @typescript-eslint/no-use-before-define
+                recursiveFilter(key, walk, rules, options, undefined, withoutPath),
+                // eslint-disable-next-line @typescript-eslint/no-use-before-define
+                recursiveFilter(value, walk, rules, options, undefined, withoutPath),
+            );
+        }
+
+        result = iterator.next();
+    }
+
+    return copy;
+};
+
+const recursiveFilter = (
+    input: unknown,
+    walk: Walk,
+    givenRules: InternalAnonymize[],
+    options?: RedactOptions,
+    identifier?: string,
+    givenPlaces?: Place[],
     // eslint-disable-next-line sonarjs/cognitive-complexity
 ): unknown => {
     if (input === undefined || input === null) {
@@ -332,150 +615,44 @@ const recursiveFilter = (
     // anonymized as a string (regex/JSON/URL) rather than shallow-copied into an
     // index-keyed character object by the generic object branch below.
     if (typeof input === "object" && input.constructor === String) {
-        return recursiveFilter(String(input), examinedObjects, saveCopy, rules, options, identifier);
+        return recursiveFilter(String(input), walk, givenRules, options, identifier, givenPlaces);
     }
 
     // Circular-reference tracking via a WeakMap keyed on the original object — this never
     // mutates caller inputs (so frozen/sealed objects are safe and nothing leaks on throw).
-    if (typeof input === "object" && examinedObjects.has(input)) {
-        return examinedObjects.get(input);
+    const visit = typeof input === "object" ? walk.visits.get(input) : undefined;
+
+    if (visit) {
+        // eslint-disable-next-line no-param-reassign
+        walk.hasOtherPlace ||= !walk.known && isOtherPlace(visit, givenRules, identifier);
+
+        return visit.copy;
     }
+
+    const allPlaces = typeof input === "object" ? walk.known?.placesOf.get(input) : undefined;
+    const places = allPlaces ?? givenPlaces;
+    const rules = allPlaces && walk.known ? walk.known.all.rulesAt(allPlaces).rules : givenRules;
 
     if (typeof input === "object" && !Array.isArray(input)) {
         if (input instanceof Error) {
-            const { message: inputMessage } = input as { message?: unknown };
-            const rawMessage = coerceMessage(inputMessage);
-            const copy = new Error(rawMessage);
-
-            Object.defineProperties(copy, {
-                // Enumerable for the walk below, so that it is filtered like any other property.
-                message: {
-                    configurable: true,
-                    enumerable: true,
-                    value: Object.prototype.propertyIsEnumerable.call(input, "message") && isPlainObjectOrArray(inputMessage) ? inputMessage : rawMessage,
-                    writable: true,
-                },
-                name: {
-                    configurable: true,
-                    enumerable: false,
-                    value: input.name,
-                    writable: true,
-                },
-                stack: {
-                    configurable: true,
-                    enumerable: false,
-                    value: input.stack,
-                    writable: true,
-                },
-            });
-
-            // @ts-expect-error we handle specific errors that have codes
-
-            if (input.code !== undefined) {
-                // @ts-expect-error we handle specific errors that have codes
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-                copy.code = input.code;
-            }
-
-            // `message` and `stack` are on the copy already.
-            const errorKeys = Object.keys(input).filter((key) => key !== "message" && key !== "stack");
-
-            for (const key of errorKeys) {
-                // @ts-expect-error we're literally iterating through attributes, these will exist
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-                copy[key] = input[key];
-            }
-
-            saveCopy(input, copy);
-
-            const messagePath = identifier ? `${identifier}.message` : "message";
-            const stackPath = identifier ? `${identifier}.stack` : "stack";
-
-            if (typeof input.stack === "string") {
-                errorSources.set(copy, { builtStack: input.stack, hasMessageRule: false, message: rawMessage, rules, stack: input.stack });
-            } else {
-                copy.stack = recursiveFilter(input.stack, examinedObjects, saveCopy, rules, options, stackPath) as undefined;
-            }
-
-            const unruledStack = copy.stack;
-
-            recursivelyFilterAttributes(copy as unknown as Record<string, unknown>, examinedObjects, saveCopy, rules, options, identifier);
-
-            Object.defineProperty(copy, "message", { configurable: true, enumerable: false, value: copy.message, writable: true });
-
-            // The walk applies a plain rule for `stack`. A wildcard or deep rule only reaches enumerable properties there.
-            const stackRule = copy.stack !== undefined && copy.stack === unruledStack ? rules.findLast((modifier) => modifierMatchesKey(modifier, "stack", stackPath)) : undefined;
-
-            rebuildStack(
-                copy,
-                rules.some((modifier) => modifierMatchesKey(modifier, "message", messagePath)),
-                options,
-            );
-
-            if (stackRule) {
-                applyMatch(copy as unknown as Record<string, unknown>, "stack", stackRule, stackPath);
-            }
-
-            return copy;
+            return filterError(input, walk, rules, options, identifier, places);
         }
 
         if (input instanceof Map) {
-            const copy = new Map();
-
-            saveCopy(input, copy);
-
-            const iterator = input.entries();
-
-            let result = iterator.next();
-
-            while (!result.done) {
-                const [key, value] = result.value as [unknown, unknown];
-
-                if (typeof key === "string" || (typeof key === "object" && key !== null && key.constructor === String)) {
-                    const lowerCaseKey = key.toLowerCase();
-                    const currentIdentifier = identifier ? `${identifier}.${lowerCaseKey}` : lowerCaseKey;
-
-                    // Last matching rule (in array order) wins, mirroring the object branch, so
-                    // appending a more specific rule overrides an earlier one for Map entries too.
-                    let matchedModifier: InternalAnonymize | undefined;
-
-                    for (const modifier of rules) {
-                        if (modifierMatchesKey(modifier, lowerCaseKey, currentIdentifier)) {
-                            matchedModifier = modifier;
-                        }
-                    }
-
-                    if (matchedModifier) {
-                        if (!matchedModifier.remove) {
-                            copy.set(key, resolveReplacement(matchedModifier, value, currentIdentifier));
-                        }
-                    } else {
-                        copy.set(key, recursiveFilter(value, examinedObjects, saveCopy, rules, options, currentIdentifier));
-                    }
-                } else {
-                    copy.set(
-                        recursiveFilter(key, examinedObjects, saveCopy, rules, options),
-                        recursiveFilter(value, examinedObjects, saveCopy, rules, options),
-                    );
-                }
-
-                result = iterator.next();
-            }
-
-            return copy;
+            return filterMap(input, walk, rules, options, identifier, places);
         }
 
         if (input instanceof Set) {
             const copy = new Set();
 
-            saveCopy(input, copy);
+            walk.visits.set(input, { copy, identifier, rules });
 
             const iterator = input.values();
 
             let result = iterator.next();
 
             while (!result.done) {
-                copy.add(recursiveFilter(result.value, examinedObjects, saveCopy, rules, options, identifier));
+                copy.add(recursiveFilter(result.value, walk, rules, options, identifier, places));
 
                 result = iterator.next();
             }
@@ -483,10 +660,10 @@ const recursiveFilter = (
             return copy;
         }
 
-        const copy = { ...input };
+        const copy = { ...walk.known?.contents.get(input) ?? input };
 
-        saveCopy(input, copy);
-        recursivelyFilterAttributes(copy, examinedObjects, saveCopy, rules, options, identifier);
+        walk.visits.set(input, { copy, identifier, rules });
+        recursivelyFilterAttributes(copy, walk, rules, options, identifier, places);
 
         return copy;
     }
@@ -508,30 +685,49 @@ const recursiveFilter = (
             // An error while filtering must not hand back the raw string. A logger must not crash on such a
             // payload either, for example when it is nested too deeply or a censor cannot handle a value.
             try {
-                return JSON.stringify(recursiveFilter(parsed, examinedObjects, saveCopy, rules, options, identifier));
+                const later: Walk["later"] = [];
+                const filtered = recursiveFilter(parsed, { ...walk, later }, rules, options, identifier, places);
+
+                finish(later);
+
+                return JSON.stringify(filtered);
             } catch {
                 return "<REDACTED>";
             }
         }
         // non-object JSON scalars (number/boolean/null/string) fall through to URL/stringAnonymize below
 
-        return filterText(stringInput, rules, options);
+        return filterText(stringInput, places && walk.known ? walk.known.all.rulesAt(places).textRules : rules, options);
     }
 
     if (Array.isArray(input)) {
         const copy: unknown[] = [];
 
-        saveCopy(input, copy);
+        walk.visits.set(input, { copy, identifier, rules });
 
         for (const [index, item] of input.entries()) {
             const indexString = index.toString().toLowerCase();
             const currentIdentifier = identifier ? `${identifier}.${indexString}`.toLowerCase() : indexString;
+
+            if (places && walk.known) {
+                const { all } = walk.known;
+                const { modifier, places: childPlaces } = decide(all, places, indexString, "index");
+
+                copy.push(
+                    modifier
+                        ? resolveReplacement(modifier, item, currentIdentifier)
+                        : recursiveFilter(item, walk, all.rulesAt(childPlaces).rules, options, currentIdentifier, childPlaces),
+                );
+
+                continue;
+            }
+
             const foundModifier = rules.find((modifier) => modifier.key === indexString || modifier.key === currentIdentifier);
 
             if (foundModifier) {
                 copy.push(resolveReplacement(foundModifier, item, currentIdentifier));
             } else {
-                copy.push(recursiveFilter(item, examinedObjects, saveCopy, rules, options, currentIdentifier));
+                copy.push(recursiveFilter(item, walk, rules, options, currentIdentifier));
             }
         }
 
@@ -613,16 +809,26 @@ const runRedact = <V>(input: V, preparedModifiers: InternalAnonymize[], options?
         return input;
     }
 
-    // WeakMap maps each visited original object to its copy. It never mutates the input and
+    // The visits map each original object to its copy. A WeakMap never mutates the input and
     // is garbage-collected automatically, so no cleanup pass is required and nothing leaks if
     // a rule throws mid-walk.
-    const examinedObjects = new WeakMap<object, unknown>();
+    const walk: Walk = { hasOtherPlace: false, later: [], visits: new WeakMap() };
+    const output = recursiveFilter(input, walk, preparedModifiers, options) as V;
 
-    const saveCopy: SaveCopy = (original, copy) => {
-        examinedObjects.set(original, copy);
-    };
+    if (!walk.hasOtherPlace) {
+        finish(walk.later);
 
-    return recursiveFilter(input, examinedObjects, saveCopy, preparedModifiers, options) as V;
+        return output;
+    }
+
+    // An object has one copy, so what is masked at one of its places is masked at all of them.
+    const known = findPlaces(input, preparedModifiers);
+    const secondWalk: Walk = { hasOtherPlace: false, known, later: [], visits: new WeakMap() };
+    const secondOutput = recursiveFilter(input, secondWalk, preparedModifiers, options, undefined, [known.all.start()]) as V;
+
+    finish(secondWalk.later);
+
+    return secondOutput;
 };
 
 /**
