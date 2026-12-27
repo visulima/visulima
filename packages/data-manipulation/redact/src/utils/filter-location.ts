@@ -45,17 +45,17 @@ const PNPM_FOLDER_REGEX = /[/\\]\.pnpm[/\\][^/\\]*$/;
 const MAX_FOLDER_LENGTH = 255;
 
 /** Also with a hash, as in `page@home.svelte-DwpK2x.js` and `icons@2x.3f2a1b.js`. */
-const isFileSuffix = (suffix: string, index: number, suffixes: string[]): boolean => {
+const isFileType = (suffix: string): boolean => {
     const name = suffix.split("-", 1)[0] as string;
 
-    return (
-        DIGIT_REGEX.test(name)
-        || FILE_SUFFIXES.has(name)
-        || (index < suffixes.length - 1 && NAME_PARTS.has(suffix))
-        // The source map of a file. `.map` alone is a top-level domain.
-        || (index > 0 && suffix === "map")
-    );
+    return DIGIT_REGEX.test(name) || FILE_SUFFIXES.has(name);
 };
+
+const isFileSuffix = (suffix: string, index: number, suffixes: string[]): boolean =>
+    isFileType(suffix)
+    || (index < suffixes.length - 1 && NAME_PARTS.has(suffix))
+    // The source map of a file. Otherwise, `.map` is a top-level domain.
+    || (suffix === "map" && index > 0 && isFileType(suffixes[index - 1] as string));
 
 /** Paths also hold `name@1.0.0-rc.next`, `icons@2x.js`, and pnpm writes a slash as "+", in front of it `git@` or `1.0.0_@`. */
 const isEmailAddress: Check = (text, start, line) => {

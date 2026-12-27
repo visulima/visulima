@@ -727,6 +727,7 @@ describe("stack locations", () => {
         ["    at f (/srv/bob@corp.native/a.js:1:2)", "    at f (/srv/<EMAIL>/a.js:1:2)"],
         ["    at f (/srv/bob@brand.style.json:1:2)", "    at f (/srv/<EMAIL>:1:2)"],
         ["    at f (/srv/bob@corp.windows.ts:1:2)", "    at f (/srv/<EMAIL>:1:2)"],
+        ["    at f (/srv/bob@corp.service.map:1:2)", "    at f (/srv/<EMAIL>:1:2)"],
         [`    at f (/srv/${SLACK_TOKEN}/a.js:1:2)`, "    at f (/srv/<TOKEN>/a.js:1:2)"],
     ])("masks only the secret in the location %s", (line, expected) => {
         expect.assertions(1);
