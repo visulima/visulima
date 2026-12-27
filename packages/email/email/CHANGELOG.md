@@ -1,3 +1,9 @@
+## @visulima/email [4.2.9](https://github.com/visulima/visulima/compare/@visulima/email@4.2.8...@visulima/email@4.2.9) (2026-12-27)
+
+### Bug Fixes
+
+* **email:** keep generated text with its HTML ([#1074](https://github.com/visulima/visulima/issues/1074)) ([02e21d1](https://github.com/visulima/visulima/commit/02e21d12c5e6caef988a837fc88a6f9b2743aad7))
+
 ## @visulima/email [4.2.8](https://github.com/visulima/visulima/compare/@visulima/email@4.2.7...@visulima/email@4.2.8) (2026-12-26)
 
 ### Bug Fixes
