@@ -1031,7 +1031,20 @@ describe("tokens", () => {
         expect(redact(text, credentialRules)).toBe(text);
     });
 
-    it.each(["xoxb-", "xoxd-"])("masks a very long token: %s", (start) => {
+    it.each([`Bearer 12|${SECRET}`, `Bearer  ${SECRET}`, `Bearer abc:${SECRET}`, `Bearer abc%2F${SECRET}`, `Bearer a|b=Bearer ${SECRET}`])("masks a bearer token in full: %s", (text) => {
+        expect.assertions(2);
+
+        expect(redact(`login with ${text} failed`, credentialRules)).toBe("login with <TOKEN> failed");
+        expect(redact(JSON.stringify({ header: text }), credentialRules)).toBe("{\"header\":\"<TOKEN>\"}");
+    });
+
+    it.each(["WWW-Authenticate: Bearer\r\nSet-Cookie: a=b", "missing Bearer\n    at handler (/srv/a.js:1:2)"])("keeps the line behind a bare Bearer: %j", (text) => {
+        expect.assertions(1);
+
+        expect(redact(text, credentialRules)).toBe(text);
+    });
+
+    it.each(["xoxb-", "xoxd-", "Bearer "])("masks a very long token: %s", (start) => {
         expect.assertions(2);
 
         const token = start + "a".repeat(9 * 2 ** 20);
@@ -1041,6 +1054,15 @@ describe("tokens", () => {
 
         expect(redact(token, credentialRules)).toBe("<TOKEN>");
         expect(() => redact(error, credentialRules)).not.toThrow();
+    });
+
+    it.each(["/", "+"])("masks an AWS secret key with a %s at its start or end", (character) => {
+        expect.assertions(2);
+
+        const key = "FAKEfake123".repeat(4).slice(0, 39);
+
+        expect(redact(`key ${character}${key} used`, credentialRules)).toBe("key <AWSKEY> used");
+        expect(redact(`key ${key}${character} used`, credentialRules)).toBe("key <AWSKEY> used");
     });
 
     it.each(["constructor", "__proto__"])("masks matches of a rule with the key %s", (key) => {

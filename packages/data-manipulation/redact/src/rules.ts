@@ -29,8 +29,13 @@ const credentialRules: Rules = [
     { deep: true, key: "apikey", pattern: String.raw`\b[a-zA-Z0-9]{32}\b` },
     { deep: true, key: "awsid", pattern: AWS_ID_PATTERN },
     { deep: true, key: "awskey", pattern: String.raw`\b[0-9a-zA-Z/+]{40}\b` },
+    // One that starts or ends with "/" or "+", where there is no word boundary.
+    { deep: true, key: "awskey", pattern: String.raw`(?<![0-9a-zA-Z/+])[0-9a-zA-Z/+]{40}(?![0-9a-zA-Z/+])` },
     { deep: true, key: "basic_auth", pattern: String.raw`:\w+@\w+` },
     { deep: true, key: "token", pattern: String.raw`Bearer\s[0-9a-zA-Z\-_.~+/]+` },
+    // Some servers give out tokens with other characters, such as `12|abc`. A rule of its own, because this one can end
+    // at the next "Bearer", which the rule above still finds.
+    { deep: true, key: "token", pattern: String.raw`Bearer[^\S\r\n]+[^\s"'<>\\,;&(){}\[\]]+` },
     { deep: true, key: "crypto", pattern: String.raw`\b[13][a-km-zA-HJ-NP-Z1-9]{25,34}\b` },
     { deep: true, key: "crypto", pattern: String.raw`\b0x[a-fA-F0-9]{40}\b` },
     // In a run of token characters only the first "eyJ" can start a match: a later one is followed by the

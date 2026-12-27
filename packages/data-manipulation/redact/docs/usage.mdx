@@ -350,9 +350,11 @@ Up to 5.0.0, some values that the rules match stayed readable. Logs written befo
 
 ### Changed After 5.0.2
 
-Parts of Slack tokens stayed readable. Replace the ones that can be in your logs.
+Parts of some tokens, or whole ones, stayed readable. Replace the ones that can be in your logs.
 
 - **Slack tokens** are masked up to their end, and in all current forms: `xoxb-`, `xoxp-`, `xoxa-`, `xoxr-`, `xoxs-`, `xoxc-`, `xoxd-`, `xoxe-`, `xoxe.xoxp-`, `xapp-` and `xwfp-`. Before, `xoxb-` and `xoxp-` were only masked up to the second hyphen, in front of the secret part, and most others not at all. Text that follows with a hyphen (`xoxb-...-failed`) becomes part of the mask, and so do names in the same form, such as `xapp-2-column-layout`.
+- **Bearer tokens** with other characters, such as `Bearer 12|abc`, are masked up to the next space, quote, bracket, `,`, `;`, `&` or `\`, also behind several spaces. So is a placeholder such as `Bearer %s`.
+- **AWS secret keys** that start or end with `/` or `+` are masked. A path of exactly 40 characters can look like one.
 - **Code locations:** card numbers in other groups, such as `4222 2222 2222 2`, are masked. File names such as `Button@mobile.native.tsx` are no email addresses any more.
 
 ### Limits

@@ -13,9 +13,8 @@ const createFinder
     = (regex: RegExp, isSecret: Check = () => true): Finder =>
         (line) =>
             [...line.matchAll(regex)]
-            // An expression with a group finds overlapping candidates: it matches in front of them.
                 .map((match) => {
-                    return { start: match.index, text: match[1] ?? match[0] };
+                    return { start: match.index, text: match[0] };
                 })
                 .filter(({ start, text }) => isSecret(text, start, line));
 
@@ -138,7 +137,7 @@ const findCards: Finder = (line) => {
 const FINDERS = new Map<string, Finder>([
     [AWS_ID_PATTERN, createFinder(new RegExp(AWS_ID_PATTERN, "g"))],
     [CREDIT_CARD_PATTERN, findCards],
-    [EMAIL_PATTERN, createFinder(new RegExp(EMAIL_PATTERN.replaceAll(/\((?!\?)/g, "(?:"), "g"), isEmailAddress)],
+    [EMAIL_PATTERN, createFinder(new RegExp(EMAIL_PATTERN, "g"), isEmailAddress)],
     [JWT_PATTERN, createFinder(new RegExp(JWT_PATTERN, "g"))],
     // Here a slash is one of the path.
     [SLACK_TOKEN_PATTERN, createFinder(new RegExp(SLACK_TOKEN_PATTERN.replaceAll("%+/=", "%+="), "g"))],
