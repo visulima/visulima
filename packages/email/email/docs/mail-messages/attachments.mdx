@@ -29,6 +29,8 @@ interface Attachment {
 }
 ```
 
+Attachments add up, and cannot be removed from a message. If each recipient gets files of their own, create a new `MailMessage` for each of them.
+
 ## Attaching Files from Path
 
 Use `attachFromPath()` to attach a file from the filesystem. The file is read and its MIME type is automatically detected.
