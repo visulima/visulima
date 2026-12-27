@@ -6,7 +6,7 @@
 
 `DiskStorage` stores uploads as plain files under a directory on the local filesystem, with a JSON metadata file next to each upload. It writes at any offset (`createWriteStream` with `start`), so it supports full resumable and chunked uploads: TUS (including `creation-defer-length` and `concatenation`), chunked REST and multipart. It is the right choice for development, single-server deployments, and servers that share a network volume.
 
-`DiskStorageWithChecksum` extends it. It keeps a running MD5 or SHA-1 hash of each upload and saves it in the upload record (`file.hash`).
+`DiskStorageWithChecksum` extends it. It keeps a running MD5 or SHA-1 hash of each upload and saves it in the upload record (`file.hash`). A chunked upload gets its hash when all chunks are there.
 
 ## Installation
 

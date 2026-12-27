@@ -7,6 +7,7 @@ import mimeTypes from "mime";
 import { nanoid } from "nanoid";
 import { DEFAULT_LOOKUP, TypeIs } from "type-is";
 
+import { runConcurrent } from "../files/internal";
 import NoOpMetrics from "../metrics/no-op-metrics";
 import type { Cache } from "../utils/cache";
 import { NoOpCache } from "../utils/cache";
@@ -45,29 +46,67 @@ import type { FileInit, FilePart, FileQuery } from "./utils/file";
 import { File, isExpired, updateMetadata } from "./utils/file";
 import type { FileReturn } from "./utils/file/types";
 
-const SECRET_KEY_PATTERN = /(secret|password|passwd|pwd|token|api[_-]?key|credential|authorization|sas|signature|sessiontoken|connectionstring)/i;
+const SECRET_KEY_PATTERN = /secret|passw|passphrase|pwd|token|credential|authorization|cookie|sas|signature|connectionstring|configjson/i;
+// `key` and `pfx` are options of a TLS connection. `accessKeyId` is no secret.
+const SECRET_KEY_NAME_PATTERN = /(?:^|access|account|api|app|application|encryption|private|service|shared|signing)[_-]?keys?$|^pfx$/i;
+const PRIVATE_KEY_PATTERN = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
 
-/**
- * Returns a shallow copy of `config` with any credential-bearing fields
- * replaced by `"[REDACTED]"`. Used for the constructor debug log so adapter
- * configs (S3 keys, Vercel tokens, Azure SAS, Netlify tokens, etc.) never
- * end up in plaintext log output.
- */
-const redactSecrets = (config: Record<string, unknown>): Record<string, unknown> => {
-    const out: Record<string, unknown> = {};
+// Credentials in the value of a harmless option, such as `url: "https://user:password@host"` or a signed Azure URL.
+const URL_CREDENTIALS_PATTERN = /(:\/\/)[^/?#\s]+@/g;
+const URL_PARAMETER_PATTERN = /([?&])([^=&?#\s]+)=([^&#\s]+)/g;
+const URL_SECRET_NAME_PATTERN = /sig$|signature$|token$|secret$|key$/i;
 
-    for (const [key, value] of Object.entries(config)) {
-        if (typeof value === "string" && SECRET_KEY_PATTERN.test(key)) {
-            out[key] = "[REDACTED]";
-        } else if (value && typeof value === "object" && !Array.isArray(value) && value.constructor === Object) {
-            out[key] = redactSecrets(value as Record<string, unknown>);
-        } else {
-            out[key] = value;
+/** `inspect` shows three levels. Ends a cycle too. */
+const MAX_LOG_DEPTH = 4;
+
+const redactSecret = (key: string, value: unknown, depth: number): unknown => {
+    if (typeof value === "string" || value instanceof Uint8Array) {
+        if (SECRET_KEY_PATTERN.test(key) || SECRET_KEY_NAME_PATTERN.test(key) || PRIVATE_KEY_PATTERN.test(String(value))) {
+            return "[REDACTED]";
         }
+
+        return typeof value === "string"
+            ? value
+                  .replaceAll(URL_CREDENTIALS_PATTERN, "$1[REDACTED]@")
+                  .replaceAll(URL_PARAMETER_PATTERN, (match: string, separator: string, name: string) =>
+                      URL_SECRET_NAME_PATTERN.test(name) ? `${separator}${name}=[REDACTED]` : match,
+                  )
+            : "[Bytes]";
     }
 
-    return out;
+    // Functions, switches such as `useUserDelegationSas`, numbers
+    if (typeof value !== "object" || value === null) {
+        return value;
+    }
+
+    if (Array.isArray(value)) {
+        return depth > MAX_LOG_DEPTH ? "[Array]" : value.map((item) => redactSecret(key, item, depth + 1));
+    }
+
+    const prototype = Object.getPrototypeOf(value) as { constructor?: { name?: string } } | null;
+
+    if (depth > MAX_LOG_DEPTH || (prototype !== null && prototype !== Object.prototype)) {
+        // The client of an SDK holds its credentials in fields of any name.
+        return `[${prototype?.constructor?.name ?? "Object"}]`;
+    }
+
+    return Object.fromEntries(Object.entries(value).map(([name, item]) => [name, redactSecret(name, item, depth + 1)]));
 };
+
+/**
+ * Text of `config` for the constructor debug log, without credentials (S3 keys, Vercel tokens,
+ * Azure SAS, Netlify tokens, etc.). Never throws: a log line must not stop the storage.
+ */
+const describeConfig = (config: Record<string, unknown>): string => {
+    try {
+        return inspect(redactSecret("", config, 0));
+    } catch {
+        return "[not readable]";
+    }
+};
+
+/** How many files of a batch are looked up or deleted at the same time. The client decides how many there are. */
+export const BATCH_CONCURRENCY = 50;
 
 /** Longest a lock is renewed for; after that it expires LOCK_TTL_MS later like an abandoned one. */
 const LOCK_MAX_HOLD_MS = 15 * 60 * 1000;
@@ -406,7 +445,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
 
         this.logger = options.logger;
         this.metrics = options.metrics ?? new NoOpMetrics();
-        this.logger?.debug(`${this.constructor.name} config: ${inspect(redactSecrets({ ...config, logger: this.logger.constructor }))}`);
+        this.logger?.debug(`${this.constructor.name} config: ${describeConfig({ ...config, logger: this.logger.constructor })}`);
 
         const purgeInterval = toMilliseconds(options.expiration?.purgeInterval);
 
@@ -687,7 +726,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
             .catch(() => undefined)
             .then(async () => {
                 // A record that can't be read fails the save rather than overwriting its progress.
-                mergeChunkedProgress(file, await this.meta.get(file.id), this.sequentialWrites);
+                this.mergeProgress(file, await this.meta.get(file.id));
 
                 return this.persistMeta(file);
             });
@@ -701,6 +740,24 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
                 this.chunkedMetaSaves.delete(file.id);
             }
         }
+    }
+
+    /**
+     * Saves the metadata of an upload that {@link BaseStorage.update} changed.
+     * @param file File object containing metadata to save.
+     * @returns Promise resolving to the saved file object.
+     */
+    protected async saveUpdate(file: TFile): Promise<TFile> {
+        return this.saveMeta(file);
+    }
+
+    /**
+     * Merges the stored progress of a chunked upload into the record that is about to be saved.
+     * @param file The record about to be saved; updated in place
+     * @param stored The record currently stored
+     */
+    protected mergeProgress(file: TFile, stored: TFile): void {
+        mergeChunkedProgress(file, stored, this.sequentialWrites);
     }
 
     private async persistMeta(file: TFile): Promise<TFile> {
@@ -729,7 +786,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
                 const stored = await this.meta.get(file.id);
                 const storedVersion = getMetaVersion(stored);
 
-                mergeChunkedProgress(file, stored, this.sequentialWrites);
+                this.mergeProgress(file, stored);
 
                 // The store gave no version to compare against (e.g. a service without ETags).
                 if (storedVersion === undefined) {
@@ -1264,7 +1321,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
 
             updateMetadata(file as File, processedMetadata);
 
-            await this.saveMeta(file);
+            await this.saveUpdate(file);
 
             const updatedFile = { ...file, status: "updated" } as TFile;
 
@@ -1325,10 +1382,17 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
      * @returns The deleted files and the failures, untracked IDs first.
      */
     public async deleteUploads(ids: string[], options?: OperationOptions): Promise<BatchOperationResponse<TFile>> {
-        const metas = await Promise.all(ids.map(async (id) => this.findMeta(id)));
-        const known = ids.filter((_, index) => metas[index] !== undefined);
+        const metas = await runConcurrent(ids, async (id) => this.findMeta(id), { concurrency: BATCH_CONCURRENCY, stopOnError: true });
+        const failure = metas.find((result) => result?.status === "rejected");
+
+        if (failure?.status === "rejected") {
+            throw failure.reason;
+        }
+
+        const isKnown = (index: number): boolean => (metas[index] as PromiseFulfilledResult<TFile | undefined>).value !== undefined;
+        const known = ids.filter((_, index) => isKnown(index));
         const untracked = ids
-            .filter((_, index) => metas[index] === undefined)
+            .filter((_, index) => !isKnown(index))
             .map((id) => {
                 return { error: "File not found", id };
             });
@@ -1447,7 +1511,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
      * @param ids Array of file IDs to delete.
      * @returns Promise resolving to batch operation response with successful and failed deletions.
      * @remarks
-     * Processes all deletions in parallel using Promise.allSettled.
+     * Processes up to 50 deletions at the same time.
      * Individual failures do not stop the batch operation.
      * Each deletion is wrapped in error handling to capture failures.
      * Metrics are recorded for the batch operation and individual failures.
@@ -1465,8 +1529,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
         const successful: TFile[] = [];
         const failed: { error: string; id: string }[] = [];
 
-        // Process all deletions in parallel using Promise.allSettled
-        const deletePromises = ids.map(async (id) => {
+        const deleteOne = async (id: string): Promise<{ error: string; id: string; success: false } | { file: TFile; id: string; success: true }> => {
             try {
                 const file = await this.delete({ id }, options);
 
@@ -1481,11 +1544,16 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
 
                 return { error: errorMessage, id, success: false as const };
             }
-        });
+        };
 
-        const results = await Promise.allSettled(deletePromises);
+        // A repeated id is deleted once and reported each time.
+        const uniqueIds = [...new Set(ids)];
+        const settled = await runConcurrent(uniqueIds, deleteOne, { concurrency: BATCH_CONCURRENCY, stopOnError: false });
+        const results = new Map(uniqueIds.map((id, index) => [id, settled[index] as (typeof settled)[number]]));
 
-        for (const result of results) {
+        for (const id of ids) {
+            const result = results.get(id) as (typeof settled)[number];
+
             if (result.status === "fulfilled") {
                 if (result.value.success) {
                     successful.push(result.value.file);
@@ -1494,7 +1562,7 @@ export abstract class BaseStorage<TFile extends File = File, TFileReturn extends
                 }
             } else {
                 // Promise rejected - shouldn't happen but handle it
-                failed.push({ error: result.reason?.message || "Delete failed", id: "" });
+                failed.push({ error: result.reason?.message || "Delete failed", id });
             }
         }
 

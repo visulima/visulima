@@ -5,6 +5,15 @@ description: "Upgrade notes for @visulima/storage, including the security fix th
 
 # Migration Guide
 
+## Upgrading past 3.3.0: provider errors, chunk checksums and logs (security fix)
+
+- **Clients no longer see the message of a provider error with a 4xx status.** The status and the code stay, the message is `"Something went wrong"`, as for a 5xx status. This includes a message that `normalizeError()` of your own adapter sets, and an `onError` that only sets a 4xx status. To send a text of your own, set `message` or `body` in `onError`, which still gets the original message.
+- **`X-Delete-Errors` no longer contains the message of the provider.** It says `"File not found"`, one of the standard messages such as `"File locked"`, or `"Delete failed"`. The result of `deleteBatch` still has the original message.
+- **`DiskStorageWithChecksum` hashes a chunked upload when its last chunk is there**, not with each chunk. Until then the record, `HEAD` and the answers have no `hash` and no `X-Range-SHA1` or `X-Range-MD5` header. The last chunk of a large file takes longer to answer, because the file is read once. A chunk that is sent again during that time gets `423`, and so does the last chunk while another one is still being received. Send it again, as with every `423`.
+- **An update of the metadata keeps the hash** instead of reading the file again. If you change a stored file yourself, upload it again to get a new hash.
+- **A batch deletes at most 50 files at the same time**, so a large batch can take longer. An id that is in the list twice is deleted once, and `onDelete` runs once. On Azure, the files are still deleted in batches of 256.
+- **The debug log hides more credentials**: `accessKey`, `accountKey`, `applicationKey`, `privateKey`, `key`, `pfx`, `passphrase`, cookies and similar options, also in lists, and credentials and signatures in URLs. An instance of a class, such as the client of an SDK, is shown by its name only. If you logged at debug level with such an option, replace the credential.
+
 ## Let scripts run in served files
 
 Since 3.2.2, the HTTP handlers send HTML, SVG, XML and multipart files with `Content-Security-Policy: sandbox`, so their scripts do not run. The new handler option `allowScripts` switches this off:

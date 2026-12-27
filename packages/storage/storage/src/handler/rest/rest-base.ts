@@ -15,13 +15,16 @@ import {
     trackChunk,
     validateChunk,
 } from "../../utils/chunked-upload";
-import { ERRORS, isUploadError } from "../../utils/errors";
+import { ErrorMap, ERRORS, isUploadError } from "../../utils/errors";
 import { toLatin1Safe } from "../../utils/headers";
 import { retry } from "../../utils/retry";
 import type { LocationSource } from "../base/base-handler-core";
 import type { ResponseFile, ResponseList } from "../types";
 import { verifyChunk } from "../utils/checksum";
 import { buildChunkedUploadHeaders, buildFileHeaders, buildFileMetadataHeaders, buildResponseFile } from "../utils/response-builder";
+
+/** Reasons a failed delete is reported with. Any other text can come from the provider, and name buckets and accounts. */
+const DELETE_ERRORS = new Set<unknown>(["File not found", ...Object.values(ErrorMap).map(({ message }) => message)]);
 
 /**
  * Maximum size of a JSON batch-delete body. 1 MiB comfortably holds thousands of ids.
@@ -444,10 +447,11 @@ class RestBase<TFile extends UploadFile> {
 
         let bytesWritten: number | undefined;
         let chunks: ChunkInfo[];
+        let hash: UploadFile["hash"];
         let status: UploadFile["status"];
 
         try {
-            ({ bytesWritten, chunks, status } = await retry(
+            ({ bytesWritten, chunks, hash, status } = await retry(
                 async () =>
                     this.storage.withLock(`chunks:${id}`, async () => {
                         const current = await this.storage.getMeta(id);
@@ -466,6 +470,7 @@ class RestBase<TFile extends UploadFile> {
                         return {
                             bytesWritten: saved.bytesWritten,
                             chunks: savedChunks,
+                            hash: saved.hash,
                             status: reconcileChunkedStatus(savedChunks, totalSize, { ...saved, status: current.status }, sequentialWrites),
                         };
                     }),
@@ -486,7 +491,7 @@ class RestBase<TFile extends UploadFile> {
         }
 
         const isComplete = status === "completed";
-        const updatedFile: TFile = { ...written, metadata: { ...written.metadata, _chunks: chunks }, status };
+        const updatedFile: TFile = { ...written, hash, metadata: { ...written.metadata, _chunks: chunks }, status };
 
         // For completed uploads, ensure bytesWritten equals totalSize
         const finalFile = isComplete && updatedFile.bytesWritten !== totalSize ? { ...updatedFile, bytesWritten: totalSize } : updatedFile;
@@ -590,7 +595,11 @@ class RestBase<TFile extends UploadFile> {
                     "Content-Type": "application/json; charset=utf-8",
                     // Header values must be Latin-1: escape the rest, the value stays valid JSON.
                     "X-Delete-Errors": toLatin1Safe(
-                        JSON.stringify(result.failed),
+                        JSON.stringify(
+                            result.failed.map(({ error, id }) => {
+                                return { error: DELETE_ERRORS.has(error) ? error : "Delete failed", id };
+                            }),
+                        ),
                         (unit) => String.raw`\u${(unit.codePointAt(0) ?? 0).toString(16).padStart(4, "0")}`,
                     ),
                     "X-Delete-Failed": String(result.failedCount),

@@ -400,6 +400,8 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
             };
         }
 
+        const internalMessage = httpError.message;
+
         // Call onError hook - user can modify the error object in place. A throwing hook must not
         // leave the request unanswered, so the error is still sent.
         try {
@@ -408,8 +410,9 @@ abstract class BaseHandlerCore<TFile extends UploadFile> extends EventEmitter {
             this.logger?.error("onError hook failed: %O", hookError);
         }
 
-        // An unexpected error's message carries internals (paths, SDK text); onError has seen it, the client doesn't.
-        if (unexpected && (httpError.statusCode ?? 500) >= 500 && httpError.body === undefined) {
+        // An unexpected error's message carries internals (paths, SDK text, the answer of the provider); onError has seen
+        // it, the client doesn't. For a client error, onError can set another message.
+        if (unexpected && httpError.body === undefined && ((httpError.statusCode ?? 500) >= 500 || httpError.message === internalMessage)) {
             httpError = { ...httpError, message: ErrorMap.UnknownError.message };
         }
 

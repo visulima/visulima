@@ -120,7 +120,7 @@ The REST handler calls the adapter's `deleteBatch` and answers with:
 | Some ids deleted | `207 Multi-Status` | `X-Delete-Successful`, `X-Delete-Failed`, `X-Delete-Errors` | JSON array of the deleted file records |
 | No id deleted    | `404 Not Found`    | —                                                           | error JSON naming the failed ids       |
 
-`X-Delete-Errors` is a JSON array of `{ "id": string, "error": string }`. The Node and Fetch handlers send the same body.
+`X-Delete-Errors` is a JSON array of `{ "id": string, "error": string }`, where `error` is `"File not found"`, a standard message such as `"File locked"`, or `"Delete failed"`. The message of the provider is only in the result of `deleteBatch`. The Node and Fetch handlers send the same body.
 
 ## Error Handling
 

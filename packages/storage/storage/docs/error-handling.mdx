@@ -65,7 +65,7 @@ The HTTP handlers turn every error into an `HttpError` (`{ code, message, status
 { "error": { "code": "FileNotFound", "message": "Not found", "name": "Error" } }
 ```
 
-Errors the handler does not recognise (anything that is not an `UploadError`, `ValidationError` or `http-errors` error) go through `storage.normalizeError()`; when that yields a 5xx status (the usual case), the client gets the generic message `"Something went wrong"`, so paths and SDK messages never reach it. `onError` still receives the original message and details, so log them there. If `onError` sets `body`, that body is sent as-is, so keep internals out of it.
+Errors the handler does not recognise (anything that is not an `UploadError`, `ValidationError` or `http-errors` error) go through `storage.normalizeError()`; the client gets the status and the code of the result with the generic message `"Something went wrong"`, so paths and SDK messages never reach it. `onError` still receives the original message and details, so log them there. For a 4xx status, a `message` that `onError` sets is sent instead. If `onError` sets `body`, that body is sent as-is, so keep internals out of it.
 
 ## Handling Common Errors
 

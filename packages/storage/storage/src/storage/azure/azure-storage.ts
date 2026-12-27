@@ -10,6 +10,7 @@ import type {
 } from "@azure/storage-blob";
 import { normalize } from "@visulima/path";
 
+import { runConcurrent } from "../../files/internal";
 import { detectFileTypeFromStream } from "../../utils/detect-file-type";
 // @ts-expect-error - UploadError is used for type checking in error handling
 import type { UploadError } from "../../utils/errors";
@@ -19,7 +20,7 @@ import type { RetryConfig } from "../../utils/retry";
 import LocalMetaStorage from "../local/local-meta-storage";
 import type MetaStorage from "../meta-storage";
 import { WRITE_CLAIM_KEY } from "../meta-storage";
-import { BaseStorage } from "../storage";
+import { BaseStorage, BATCH_CONCURRENCY } from "../storage";
 import type { BatchOperationResponse, ConditionalOptions, ConditionalSupport, CopyConditionalOptions, OperationOptions, StoredObject } from "../types";
 import { quoteETag } from "../utils/etag";
 import type { FileInit, FilePart, FileQuery, FileReturn } from "../utils/file";
@@ -359,15 +360,13 @@ class AzureStorage extends BaseStorage {
 
             // Metadata sidecars are cleaned up independently of the blob batch. Failures here are
             // non-fatal — the blob is already gone — so they never demote a successful delete.
-            await Promise.all(
-                successful.map(async (file) => {
-                    try {
-                        await this.deleteMeta(file.id);
-                        await this.onDelete(file);
-                    } catch {
-                        // best-effort sidecar cleanup
-                    }
-                }),
+            await runConcurrent(
+                successful,
+                async (file) => {
+                    await this.deleteMeta(file.id);
+                    await this.onDelete(file);
+                },
+                { concurrency: BATCH_CONCURRENCY, stopOnError: false },
             );
 
             return { failed, failedCount: failed.length, successful, successfulCount: successful.length };
