@@ -109,7 +109,8 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
             }
             case "rotate": {
                 resizeInputs = [...resizeInputs, ...resizeInputs.map((size) => rotate(size, options as RotateOptions))];
-                sizes = sizes.map((size) => rotate(size, options as RotateOptions));
+                // Sharp can crop after the rotation, so the image without it counts on.
+                sizes = [...sizes, ...sizes.map((size) => rotate(size, options as RotateOptions))];
                 break;
             }
             default: {
@@ -133,19 +134,19 @@ const countPixels = (source: Size, steps: TransformationStep[], isSvg: boolean):
  * @returns Width times height
  */
 const getMaxOutputPixels = (source: Size, steps: TransformationStep[], isSvg = false): number => {
-    // Of several rotations and of several affine steps, sharp only applies the last one.
+    // Of several rotations and of several affine steps, sharp only applies the last one. It does so where the first
+    // rotation is, when a resize or a crop follows that, and applies an affine step after a resize, wherever it is.
+    const firstRotation = steps.find(({ type }) => type === "rotate");
     const lastRotation = steps.findLast(({ type }) => type === "rotate");
     const lastAffine = steps.findLast(({ type }) => type === "affine");
-    const applied = steps.filter((step) => (step.type !== "rotate" || step === lastRotation) && (step.type !== "affine" || step === lastAffine));
+    const withRotationAt = (place: TransformationStep | undefined): TransformationStep[] =>
+        steps
+            .filter((step) => (step.type !== "rotate" || step === place) && (step.type !== "affine" || step === lastAffine))
+            .map((step) => (step === place && lastRotation ? lastRotation : step));
+    const orders = [...new Set([firstRotation, lastRotation])].map((place) => withRotationAt(place));
+    const affineLast = lastAffine ? orders.map((order) => [...order.filter((step) => step !== lastAffine), lastAffine]) : [];
 
-    if (lastAffine === undefined) {
-        return countPixels(source, applied, isSvg);
-    }
-
-    // It applies an affine step after a resize, wherever it is.
-    const affineLast = [...applied.filter((step) => step !== lastAffine), lastAffine];
-
-    return Math.max(countPixels(source, applied, isSvg), countPixels(source, affineLast, isSvg));
+    return Math.max(...[...orders, ...affineLast].map((order) => countPixels(source, order, isSvg)));
 };
 
 export default getMaxOutputPixels;

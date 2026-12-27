@@ -20,6 +20,14 @@ const setup = async (): Promise<MemoryStorage> => {
     return storage;
 };
 
+const setupSvg = async (width: string, height: string): Promise<MemoryStorage> => {
+    const storage = new MemoryStorage();
+
+    await seedFile(storage, ID, Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"/>`), "image/svg+xml");
+
+    return storage;
+};
+
 describe("size of transformed images", () => {
     it.each(["cover", "contain", "fill", "inside", "outside"] as const)("is never larger than calculated with fit=%s", async (fit) => {
         expect.hasAssertions();
@@ -79,6 +87,9 @@ describe("size of transformed images", () => {
         ["200x200", [["crop", 20, 200], ["rotate", 45], ["resize", 200]]],
         ["20x200", [["rotate", 45], ["resize", 200], ["rotate", 360]]],
         ["200x20", [["resize", 200], ["rotate", 45], ["resize", 200]]],
+        ["200x20", [["rotate", 5], ["resize", 200], ["rotate", 80]]],
+        ["400x100", [["rotate", 90], ["resize", 400], ["rotate", 45]]],
+        ["400x300", [["rotate", 5], ["resize", 400], ["rotate", 80]]],
     ] as [string, [string, number, number?][]][])("is never smaller than the result of a rotation and a resize: %s %j", async (size, list) => {
         expect.assertions(1);
 
@@ -154,10 +165,7 @@ describe("size of transformed images", () => {
     ])("answers %s of an SVG with %i when 1000 pixels are allowed", async (query, status) => {
         expect.assertions(1);
 
-        const storage = new MemoryStorage();
-
-        await seedFile(storage, ID, Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'), "image/svg+xml");
-
+        const storage = await setupSvg("10", "10");
         const handler = new RestFetch({ mediaTransformer: new MediaTransformer(storage, { ImageTransformer, maxOutputPixels: 1000 }), storage });
         const response = await handler.fetch(new Request(`http://localhost/files/${ID}?${query}`));
 
@@ -184,6 +192,17 @@ describe("size of transformed images", () => {
         const storage = await setup();
 
         expect(() => new MediaTransformer(storage, { ImageTransformer, maxOutputPixels })).toThrow("`maxOutputPixels` must be a number above 0");
+    });
+
+    it("gives out no larger image, even if the calculation is too low", async () => {
+        expect.assertions(3);
+
+        const transformer = new ImageTransformer(await setupSvg("19.6", "50.4"), { maxOutputPixels: 2_500_000 });
+
+        // Reported as 20 x 50, and drawn with 1000 x 2571 pixels.
+        expect(getMaxOutputPixels({ height: 50, width: 20 }, [{ options: { width: 1000 }, type: "resize" }], true)).toBe(2_500_000);
+        await expect(transformer.resize(ID, { width: 1000 })).rejects.toThrow("more than 2500000 pixels");
+        await expect(transformer.resize(ID, { width: 900 })).resolves.toMatchObject({ width: 900 });
     });
 
     it("has no limit by default", async () => {

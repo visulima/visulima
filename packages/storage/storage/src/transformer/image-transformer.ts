@@ -560,15 +560,9 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
         const { format: inputFormat, height, width } = await sharpInstance.metadata();
         const { maxOutputPixels } = this.config ?? {};
 
-        if (maxOutputPixels !== undefined && getMaxOutputPixels({ height, width }, steps, inputFormat === "svg") > maxOutputPixels) {
-            throw new ValidationError(
-                `The transformed image would have more than ${String(maxOutputPixels)} pixels`,
-                "OUTPUT_TOO_LARGE",
-                "image",
-                ["width", "height", "angle"],
-                [],
-            );
-        }
+        const outputPixels = maxOutputPixels === undefined ? 0 : getMaxOutputPixels({ height, width }, steps, inputFormat === "svg");
+
+        this.assertOutputPixels(outputPixels);
 
         const keepFormat = (inputFormat === "svg" ? "png" : inputFormat) as ImageFormat;
 
@@ -725,7 +719,29 @@ class ImageTransformer<TFile extends File = File, TFileReturn extends FileReturn
             }
         }
 
-        return sharpInstance.toBuffer();
+        const { data, info } = await sharpInstance.toBuffer({ resolveWithObject: true });
+
+        // Sharp decides about the order of the steps. Whatever it is, no larger image is given out. Steps that keep the
+        // size of the original are not limited.
+        if (outputPixels > 0) {
+            this.assertOutputPixels(info.width * info.height);
+        }
+
+        return data;
+    }
+
+    private assertOutputPixels(pixels: number): void {
+        const { maxOutputPixels } = this.config ?? {};
+
+        if (maxOutputPixels !== undefined && pixels > maxOutputPixels) {
+            throw new ValidationError(
+                `The transformed image would have more than ${String(maxOutputPixels)} pixels`,
+                "OUTPUT_TOO_LARGE",
+                "image",
+                ["width", "height", "angle"],
+                [],
+            );
+        }
     }
 
     /**
