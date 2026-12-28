@@ -286,7 +286,7 @@ catalogs:
     '@mdx-js/react': ^3.1.1
     '@radix-ui/react-presence': ^1.1.15
     '@radix-ui/react-slot': ^1.5.4
-    '@react-email/render': ^2.2.0
+    '@react-email/render': ^2.3.2
     '@react-three/fiber': 9.8.2
     '@solidjs/meta': ^0.29.8
     '@solidjs/router': 1.0.1
