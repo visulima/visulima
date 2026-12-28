@@ -40,7 +40,7 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/checkout-with-retry@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
               with:
                   fetch-depth: 0
 
@@ -93,7 +93,7 @@ jobs:
               uses: "nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c" # v5.1.0
 
             - name: "Setup resources and environment"
-              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/node@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
               with:
                   node-version: "24.24.0"
                   install-node-gyp: "true"
@@ -148,10 +148,10 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/checkout-with-retry@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
 
             - name: "Setup resources and environment"
-              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/node@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
               with:
                   node-version: "24.24.0"
                   install-node-gyp: "true"
