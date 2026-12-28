@@ -1,3 +1,10 @@
+## @visulima/email [4.2.10](https://github.com/visulima/visulima/compare/@visulima/email@4.2.9...@visulima/email@4.2.10) (2026-12-28)
+
+
+### Dependencies
+
+* **@react-email/render:** ^2.2.0 → ^2.3.2
+
 ## @visulima/email [4.2.9](https://github.com/visulima/visulima/compare/@visulima/email@4.2.8...@visulima/email@4.2.9) (2026-12-27)
 
 ### Bug Fixes
