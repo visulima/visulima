@@ -112,7 +112,7 @@ catalogs:
     '@babel/types': ^8.1.8
     '@bomb.sh/tab': '~0.0.24'
     '@cloudflare/workers-types': 5.20261217.1
-    '@hapi/hapi': ^21.4.14
+    '@hapi/hapi': ^21.4.15
     '@inquirer/core': 14.0.1
     '@inquirer/type': 5.1.0
     '@jridgewell/trace-mapping': ^0.3.31
@@ -394,7 +394,7 @@ catalogs:
     '@ai-sdk/mistral': '>=4.0.28'
     '@ai-sdk/openai': '>=4.0.37'
     '@bomb.sh/tab': '>=0.0.22'
-    '@hapi/hapi': '>=21.4.10'
+    '@hapi/hapi': '>=21.4.15'
     '@opentelemetry/api': ^1.9.1
     '@visulima/boxen': '>=4.0.0'
     '@visulima/find-cache-dir': '>=3.0.1'
