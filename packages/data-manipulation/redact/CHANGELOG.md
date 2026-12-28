@@ -1,3 +1,9 @@
+## @visulima/redact [5.0.4](https://github.com/visulima/visulima/compare/@visulima/redact@5.0.3...@visulima/redact@5.0.4) (2026-12-28)
+
+### Bug Fixes
+
+* **redact:** mask URL passwords, shared objects ([#1079](https://github.com/visulima/visulima/issues/1079)) ([ef203e2](https://github.com/visulima/visulima/commit/ef203e2bba04cb8b9ae1faaccd88089e5b496214))
+
 ## @visulima/redact [5.0.3](https://github.com/visulima/visulima/compare/@visulima/redact@5.0.2...@visulima/redact@5.0.3) (2026-12-27)
 
 ### Bug Fixes
