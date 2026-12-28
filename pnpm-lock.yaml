@@ -4924,7 +4924,7 @@ importers:
         specifier: catalog:dev
         version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/redact':
-        specifier: 5.0.3
+        specifier: 5.0.4
         version: link:../../data-manipulation/redact
       '@visulima/string':
         specifier: 3.1.4
@@ -6127,7 +6127,7 @@ importers:
         specifier: catalog:types
         version: 26.6.12
       '@visulima/email':
-        specifier: 4.2.9
+        specifier: 4.2.10
         version: link:../../email/email
       '@visulima/error':
         specifier: 6.1.1
@@ -7647,7 +7647,7 @@ importers:
         specifier: catalog:dev
         version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/pail':
-        specifier: 6.0.5
+        specifier: 6.0.6
         version: link:../../error-debugging/pail
       '@visulima/path':
         specifier: 5.0.1
