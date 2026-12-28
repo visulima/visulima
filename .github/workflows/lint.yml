@@ -45,7 +45,7 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/checkout-with-retry@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
 
             - name: "Check for file changes"
               uses: "dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d" # v4.0.3
@@ -85,7 +85,7 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/checkout-with-retry@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
               with:
                   fetch-depth: 0
 
@@ -95,7 +95,7 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
-              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/node@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
               with:
                   node-version: "24.24.0"
                   install-node-gyp: "true"
@@ -157,7 +157,7 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/checkout-with-retry@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
               with:
                   fetch-depth: 0
 
@@ -167,7 +167,7 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
-              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/node@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
               with:
                   node-version: "24.24.0"
                   install-node-gyp: "true"
@@ -192,7 +192,7 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/checkout-with-retry@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
               with:
                   fetch-depth: 0
 
@@ -202,7 +202,7 @@ jobs:
 
             - name: "Setup resources and environment"
               id: "setup"
-              uses: "anolilab/workflows/step/node@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/node@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
               with:
                   node-version: "24.24.0"
                   install-node-gyp: "true"
@@ -215,7 +215,7 @@ jobs:
             # Fails when a published package starts or stops using a catalog entry at runtime.
             # Regenerate with: node <(curl -fsSL https://raw.githubusercontent.com/anolilab/workflows/main/step/renovate-runtime-catalogs/sync.mjs) --mode write
             - name: "Check the runtime catalog Renovate preset"
-              uses: "anolilab/workflows/step/renovate-runtime-catalogs@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/renovate-runtime-catalogs@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
 
             # Nx task cache: restores this branch's latest entry, falling back to
             # main's. Saved at the end even when tasks fail (Nx only caches successes).
@@ -254,7 +254,7 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/checkout-with-retry@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
 
             - name: "Lint YAML files"
               uses: "ibiqlik/action-yamllint@2576378a8e339169678f9939646ee3ee325e845c" # v3.1.1
@@ -275,7 +275,7 @@ jobs:
                   egress-policy: "audit"
 
             - name: "Git checkout"
-              uses: "anolilab/workflows/step/checkout-with-retry@24c7a0fcf8d2b5c679592b083229f6abf2fda0e0" # v26.1.0
+              uses: "anolilab/workflows/step/checkout-with-retry@253eede9bf0602a89f9ad137fcaacf24c3853419" # v26.1.1
 
             - name: "Lint github workflows"
               # Download the jactionlint release tarball directly and verify it
