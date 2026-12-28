@@ -496,7 +496,7 @@ Up to 7.0.5, a rewritten file got the default permissions, usually `0644`. A pri
 Up to 7.0.4, the helpers read a backslash in a path as a separator on Linux and macOS too. A file named `..\..\victim` could make `emptyDir` or `walk` reach a path outside of the directory.
 
 - **On Linux and macOS**, a path that is written with backslashes, such as `src\\index.ts`, names one file now and is not found. Use `/` or `join`. Nothing changes on Windows.
-- **`sanitize`** replaces a backslash on every platform. If you look up files by their sanitized name, a name with a backslash gives another result than before.
+- **`sanitize`** replaces a backslash on every platform. If you look up files by their sanitized name, a name with a backslash gives another result than before: `a\b` becomes `a∖b`, with the character U+2216. Rename such files, and check first that no file has the new name.
 
 ## Next Steps
 

@@ -167,7 +167,7 @@ Up to 1.0.9, a file id such as `//other.example/x` or `../users/42` could send a
 
 - **A file id that leads out of the endpoint** makes the hooks, the adapters and `buildUrl` fail with an `UploadError` with the code `InvalidPath`. This includes an id with a slash in front (`/photo.jpg`), if the endpoint has a path.
 - **`?` and `#` in a file id** are encoded now. If you added a query to the id, as in `photo.jpg?w=100`, pass it to `buildUrl` as `params` instead.
-- **A resume token** (`UploadControl.from()`) is only used if its upload lies below the `endpoint` of the adapter. Otherwise, the upload starts from the beginning. If your server places uploads on another host or path, resume them with `urlStorage`, which works as before. See [Cross-process resume](/docs/packages/storage-client/api#cross-process-resume).
+- **A resume token** (`UploadControl.from()`) is only used if its upload lies below the `endpoint` of the adapter. Otherwise, the upload starts from the beginning. If your TUS server places uploads outside of the `endpoint`, a token cannot resume them any more. `urlStorage` still does, but `defaultUrlStorage()` finds them only in the same browser and on the same origin. Use a shared `UrlStorage` of your own for anything else. See [Cross-process resume](/docs/packages/storage-client/api#cross-process-resume).
 - **Relative endpoints**, such as `/api/files`, work in `buildUrl` now.
 
 ## Next Steps
