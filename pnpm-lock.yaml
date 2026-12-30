@@ -3591,7 +3591,7 @@ importers:
   packages/email/email-verifier:
     dependencies:
       '@visulima/disposable-email-domains':
-        specifier: 2.0.68
+        specifier: 2.0.69
         version: link:../disposable-email-domains
       '@visulima/email-provider-mx':
         specifier: 1.0.1
@@ -17975,19 +17975,8 @@ packages:
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
 
-  '@volar/language-core@2.4.34':
-    resolution: {integrity: sha512-Em1hlNRBcOVei+aVKP0YA6XFDxdLItzhfPnGsGKVSqH1ReGzWxhRYbSHkwyFY9fXwU5YVGquVxclkaRnG+Z5Uw==}
-
   '@volar/language-core@2.4.35':
     resolution: {integrity: sha512-mhwxnhBiDawIGKqb6jV2fuE51LdkzqKzfztXKhjpN8KmE1foHa7zi5yRGK/lpFXiXXKgIcUdKC/Jp8ze1g9qZw==}
-
-  '@volar/language-service@2.4.34':
-    resolution: {integrity: sha512-Stgf8/XK1LAlb8L/3F3PiSjPGMQDPhazAPK2Wf76NzsKqJYTLd95zLs4c/T22gRgtKEQTe6xCS+FBldMOMaDhw==}
-    peerDependencies:
-      typescript: <7
-    peerDependenciesMeta:
-      typescript:
-        optional: true
 
   '@volar/language-service@2.4.35':
     resolution: {integrity: sha512-1fX84XlyaS0FJIf38/Q8MLnaFk3Xcn2EYjwRJvTHpEtRsfY51zJRbmMLbcZARaY3ggsrkBeOJthuOvdylJspwQ==}
@@ -17997,19 +17986,8 @@ packages:
       typescript:
         optional: true
 
-  '@volar/source-map@2.4.34':
-    resolution: {integrity: sha512-UA2cdY/GcxSBxSHNKKKRRTxnMbjuLUdn0L5PIYEptWX+kJasHxxirnZa61UMuKINH4dWMP7JbdvrBaHehO0ZRw==}
-
   '@volar/source-map@2.4.35':
     resolution: {integrity: sha512-nu5HHN/pgQQfYAi7pKanGHva9Tp/k/uKSsHF5iMM1Z2NZLd6jUrZvqbYqoph7EHn4Tp/IENDDB++gGicyPxXiA==}
-
-  '@volar/typescript@2.4.34':
-    resolution: {integrity: sha512-Hl+iIEZERRbDT0ijHujUj8Q0D8puGTFACD7zNvcRkMGtLB/Qdm7I9gCUEUsjbQmu8lskHAV20ok9LpLV0Qt9vQ==}
-    peerDependencies:
-      typescript: <7
-    peerDependenciesMeta:
-      typescript:
-        optional: true
 
   '@volar/typescript@2.4.35':
     resolution: {integrity: sha512-vwGTiK/ZEh72+VryIUj7MWJKFmktfsscRGJmLAT9OgymS3v5GSmsv8EkKwypRENed1KVY6VblhiQhSixm2sV1Q==}
@@ -38193,8 +38171,8 @@ snapshots:
 
   '@ts-macro/language-plugin@0.3.7(rollup@4.70.1)(typescript@6.0.3)':
     dependencies:
-      '@volar/language-core': 2.4.34
-      '@volar/typescript': 2.4.34(typescript@6.0.3)
+      '@volar/language-core': 2.4.35
+      '@volar/typescript': 2.4.35(typescript@6.0.3)
       jiti: 2.7.0
       rollup-utils: 0.0.5(rollup@4.70.1)
       ts-macro: 0.3.7
@@ -38205,8 +38183,8 @@ snapshots:
 
   '@ts-macro/language-plugin@0.3.7(rollup@5.1.0)(typescript@6.0.3)':
     dependencies:
-      '@volar/language-core': 2.4.34
-      '@volar/typescript': 2.4.34(typescript@6.0.3)
+      '@volar/language-core': 2.4.35
+      '@volar/typescript': 2.4.35(typescript@6.0.3)
       jiti: 2.7.0
       rollup-utils: 0.0.5(rollup@5.1.0)
       ts-macro: 0.3.7
@@ -38218,7 +38196,7 @@ snapshots:
   '@ts-macro/tsc@0.3.7(rollup@4.70.1)(typescript@6.0.3)':
     dependencies:
       '@ts-macro/language-plugin': 0.3.7(rollup@4.70.1)(typescript@6.0.3)
-      '@volar/typescript': 2.4.34(typescript@6.0.3)
+      '@volar/typescript': 2.4.35(typescript@6.0.3)
     transitivePeerDependencies:
       - rollup
       - typescript
@@ -38226,7 +38204,7 @@ snapshots:
   '@ts-macro/tsc@0.3.7(rollup@5.1.0)(typescript@6.0.3)':
     dependencies:
       '@ts-macro/language-plugin': 0.3.7(rollup@5.1.0)(typescript@6.0.3)
-      '@volar/typescript': 2.4.34(typescript@6.0.3)
+      '@volar/typescript': 2.4.35(typescript@6.0.3)
     transitivePeerDependencies:
       - rollup
       - typescript
@@ -40877,22 +40855,9 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.1
 
-  '@volar/language-core@2.4.34':
-    dependencies:
-      '@volar/source-map': 2.4.34
-
   '@volar/language-core@2.4.35':
     dependencies:
       '@volar/source-map': 2.4.35
-
-  '@volar/language-service@2.4.34(typescript@6.0.3)':
-    dependencies:
-      '@volar/language-core': 2.4.34
-      vscode-languageserver-protocol: 3.18.7
-      vscode-languageserver-textdocument: 1.0.16
-      vscode-uri: 3.2.0
-    optionalDependencies:
-      typescript: 6.0.3
 
   '@volar/language-service@2.4.35(typescript@6.0.3)':
     dependencies:
@@ -40903,18 +40868,7 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  '@volar/source-map@2.4.34': {}
-
   '@volar/source-map@2.4.35': {}
-
-  '@volar/typescript@2.4.34(typescript@6.0.3)':
-    dependencies:
-      '@volar/language-core': 2.4.34
-      '@volar/language-service': 2.4.34(typescript@6.0.3)
-      path-browserify: 1.0.1
-      vscode-uri: 3.2.0
-    optionalDependencies:
-      typescript: 6.0.3
 
   '@volar/typescript@2.4.35(typescript@6.0.3)':
     dependencies:
