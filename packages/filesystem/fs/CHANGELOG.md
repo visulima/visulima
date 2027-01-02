@@ -1,3 +1,15 @@
+## @visulima/fs [7.0.7](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.6...@visulima/fs@7.0.7) (2027-01-02)
+
+### Documentation
+
+* add upgrade notes and fix pagination docs ([#1077](https://github.com/visulima/visulima/issues/1077)) ([756b810](https://github.com/visulima/visulima/commit/756b8108b92694369b0e7b5d77b0c79a701c2daa))
+* complete the upgrade and pagination notes ([#1078](https://github.com/visulima/visulima/issues/1078)) ([9b9e1e4](https://github.com/visulima/visulima/commit/9b9e1e4758b8020de214ebc8db4938d929bc992e))
+
+
+### Dependencies
+
+* **@visulima/yaml:** upgraded to 2.0.2
+
 ## @visulima/fs [7.0.6](https://github.com/visulima/visulima/compare/@visulima/fs@7.0.5...@visulima/fs@7.0.6) (2026-12-26)
 
 ### Bug Fixes
