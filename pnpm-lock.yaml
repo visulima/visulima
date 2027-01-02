@@ -6528,7 +6528,7 @@ importers:
         specifier: catalog:test
         version: 5.1.2(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vitest@5.1.2)
       '@vue/server-renderer':
-        specifier: '>=3.5.45'
+        specifier: '>=3.5.48'
         version: 3.5.48
       conventional-changelog-conventionalcommits:
         specifier: catalog:dev
@@ -6615,7 +6615,7 @@ importers:
         specifier: catalog:test
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.3.0(@noble/hashes@2.5.1))(msw@3.0.12(@types/node@26.6.12)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       vue:
-        specifier: '>=3.5.45'
+        specifier: '>=3.5.48'
         version: 3.5.48(typescript@6.0.3)
       vue-eslint-parser:
         specifier: catalog:lint
