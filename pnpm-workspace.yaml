@@ -395,7 +395,7 @@ catalogs:
     '@ai-sdk/openai': '>=4.0.37'
     '@bomb.sh/tab': '>=0.0.22'
     '@hapi/hapi': '>=21.4.15'
-    '@opentelemetry/api': ^1.9.1
+    '@opentelemetry/api': ^1.10.0
     '@visulima/boxen': '>=4.0.0'
     '@visulima/find-cache-dir': '>=3.0.1'
     '@visulima/redact': '>=4.0.0'
