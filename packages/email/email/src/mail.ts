@@ -100,8 +100,8 @@ export type SendableMessage = MailMessage | EmailOptions;
  *
  * Unlike {@link SendableMessage}, the `to` field is optional here: every outgoing message gets its
  * recipients from its {@link Personalization}, so the base never needs a (always-ignored) `to`. A
- * {@link MailMessage} is also accepted, and its `to` may be unset too. Only a signed or encrypted one needs it, because it
- * is signed and encrypted before the personalization.
+ * {@link MailMessage} is also accepted, and its `to` may be unset too. One with a signer or an encrypter does not fit here:
+ * it is signed and encrypted once, for its own `to`, before the personalization. Without a `to` it throws.
  */
 export type BatchBase = MailMessage | (Omit<EmailOptions, "to"> & { to?: EmailAddress | EmailAddress[] });
 
@@ -564,8 +564,8 @@ export class Mail {
      * rendered against each personalization's `data`. Results stream back as {@link Receipt}s, exactly
      * like {@link Mail.sendMany}.
      * @param base The shared base message (MailMessage or a {@link BatchBase}). Its `to` is optional
-     * and ignored — each personalization supplies its own recipients. Only a signed or encrypted
-     * MailMessage needs one.
+     * and ignored — each personalization supplies its own recipients. A MailMessage with a
+     * signer or an encrypter does not fit here, see {@link BatchBase}.
      * @param personalizations One entry per outgoing message.
      * @param options Optional renderer, abort signal and concurrency. See {@link SendBatchOptions}.
      * @returns An async iterable of receipts, one per personalization.
