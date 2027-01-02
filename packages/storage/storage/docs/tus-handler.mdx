@@ -183,7 +183,8 @@ mismatch is answered with `460 Checksum Mismatch` and the chunk is discarded; an
 
 Upload parts in parallel as partial uploads and join them with a final upload. Partial uploads are referenced
 by their URLs (absolute or relative); bare upload IDs are accepted too. A finished partial upload is not
-processed on its own: `onComplete` and the `completed` event fire for the final upload only.
+processed on its own: `onComplete` and the `completed` event fire for the final upload only. A final upload can
+name each partial upload once; a repeated one gets `400`.
 
 ```typescript
 // POST /upload/tus            Upload-Concat: partial          → Location: /upload/tus/a

@@ -298,8 +298,28 @@ describe("tus 1.0 spec compliance (fetch handler)", () => {
             await expect(statusOf(send("POST", BASE, { "Upload-Concat": "partial" }))).resolves.toBe(400);
         });
 
+        it("should refuse a partial upload that is named under two spellings", async () => {
+            expect.assertions(3);
+
+            // As on a file system that ignores case: another spelling finds the same upload.
+            const { getMeta } = MemoryStorage.prototype;
+            const spy = vi.spyOn(MemoryStorage.prototype, "getMeta").mockImplementation(async function findUpload(this: MemoryStorage, id: string) {
+                return getMeta.call(this, id.replace("other-", ""));
+            });
+            const { patch, send } = setup();
+            const response = await send("POST", BASE, { "Upload-Concat": "partial", "Upload-Length": "5" });
+            const url = new URL(response.headers.get("location") as string, BASE).toString();
+            const id = new URL(url).pathname.split("/").pop() as string;
+
+            await expect(statusOf(patch(url, 0, "hello"))).resolves.toBe(204);
+            await expect(statusOf(send("POST", BASE, { "Upload-Concat": `final;${url.replace(id, `other-${id}`)}` }))).resolves.toBe(201);
+            await expect(statusOf(send("POST", BASE, { "Upload-Concat": `final;${url} ${url.replace(id, `other-${id}`)}` }))).resolves.toBe(400);
+
+            spy.mockRestore();
+        });
+
         it("should concatenate partial uploads referenced by absolute and relative URL", async () => {
-            expect.assertions(7);
+            expect.assertions(8);
 
             const onComplete = vi.fn();
             const { patch, send } = setup({ onComplete });
@@ -318,6 +338,11 @@ describe("tus 1.0 spec compliance (fetch handler)", () => {
 
             // Finishing a partial upload must not be processed as a completed upload.
             expect(onComplete).not.toHaveBeenCalled();
+
+            // Each mention would be copied in full, also when it is written as a path.
+            const repeated = await send("POST", BASE, { "Upload-Concat": `final;${first} ${second} ${new URL(first).pathname}` });
+
+            expect(repeated.status).toBe(400);
 
             const final = await send("POST", BASE, { "Upload-Concat": `final;${first} ${new URL(second).pathname}` });
 

@@ -420,9 +420,19 @@ export class TusBase<TFile extends UploadFile> {
     private async createFinalUpload(request: TusRequest, metadata: Record<string, unknown>, uploadConcat: string): Promise<ResponseFile<TFile>> {
         const partialIds = parseFinalConcatIds(uploadConcat);
         const partialFiles: TFile[] = [];
+        const usedIds = new Set<string>();
 
         for (const partialId of partialIds) {
-            partialFiles.push(await this.getCompletedPartial(partialId));
+            const partialFile = await this.getCompletedPartial(partialId);
+
+            // Every mention is copied in full: one short request could write a part hundreds of times.
+            // Compare the stored id: a file system that ignores case finds one upload under several spellings.
+            if (usedIds.has(partialFile.id)) {
+                throw createHttpError(400, "A partial upload can be used only once in a final upload");
+            }
+
+            usedIds.add(partialFile.id);
+            partialFiles.push(partialFile);
         }
 
         const file = await this.storage.create({
