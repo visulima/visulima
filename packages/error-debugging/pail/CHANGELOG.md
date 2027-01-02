@@ -1,3 +1,10 @@
+## @visulima/pail [6.0.7](https://github.com/visulima/visulima/compare/@visulima/pail@6.0.6...@visulima/pail@6.0.7) (2027-01-02)
+
+
+### Dependencies
+
+* **@visulima/colorize:** upgraded to 3.0.2
+
 ## @visulima/pail [6.0.6](https://github.com/visulima/visulima/compare/@visulima/pail@6.0.5...@visulima/pail@6.0.6) (2026-12-28)
 
 
