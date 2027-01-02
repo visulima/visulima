@@ -764,11 +764,14 @@ class MailMessage {
 
     /**
      * Builds the email options.
+     * @param options Options for the build.
+     * @param options.recipientOptional Whether `to` can be missing, because it is set on the built options later. A signed
+     * or encrypted message always needs it: both read the recipients here. Defaults to `false`.
      * @returns The built email options ready for sending.
      * @throws {Error} When required fields (from, to, subject, content) are missing.
      */
     // eslint-disable-next-line sonarjs/cognitive-complexity
-    public async build(): Promise<EmailOptions> {
+    public async build(options?: { recipientOptional?: boolean }): Promise<EmailOptions> {
         if (this.logger) {
             this.logger.debug("Building email message");
         }
@@ -777,7 +780,7 @@ class MailMessage {
             this.throwAndLogError("From address is required", "Build failed: from address is required");
         }
 
-        if (this.toAddresses.length === 0) {
+        if (this.toAddresses.length === 0 && (!options?.recipientOptional || this.signer || this.encrypter)) {
             this.throwAndLogError("At least one recipient is required", "Build failed: at least one recipient is required");
         }
 
