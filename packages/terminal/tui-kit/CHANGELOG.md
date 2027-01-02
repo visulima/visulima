@@ -1,3 +1,10 @@
+## @visulima/tui-kit [1.0.37](https://github.com/visulima/visulima/compare/@visulima/tui-kit@1.0.36...@visulima/tui-kit@1.0.37) (2027-01-02)
+
+
+### Dependencies
+
+* **@visulima/colorize:** upgraded to 3.0.2
+
 ## @visulima/tui-kit [1.0.36](https://github.com/visulima/visulima/compare/@visulima/tui-kit@1.0.35...@visulima/tui-kit@1.0.36) (2026-12-26)
 
 ### Miscellaneous Chores
