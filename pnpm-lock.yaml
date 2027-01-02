@@ -1982,10 +1982,10 @@ importers:
         specifier: catalog:prod
         version: 12.1.0(openapi-types@13.1.1)
       '@visulima/fs':
-        specifier: 7.0.6
+        specifier: 7.0.7
         version: link:../../filesystem/fs
       '@visulima/yaml':
-        specifier: 2.0.1
+        specifier: 2.0.2
         version: link:../../data-manipulation/yaml
       comment-parser:
         specifier: catalog:prod
@@ -3422,7 +3422,7 @@ importers:
         version: link:../../error-debugging/error
       '@visulima/fs':
         specifier: 7.0.6
-        version: link:../../filesystem/fs
+        version: 7.0.6(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)
       '@visulima/packem':
         specifier: catalog:dev
         version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
@@ -4861,7 +4861,7 @@ importers:
         specifier: '>=2.0.8'
         version: 3.5.3(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.62.0(@typescript-eslint/types@8.76.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(svelte@5.62.0(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       '@visulima/colorize':
-        specifier: 3.0.1
+        specifier: 3.0.2
         version: link:../../terminal/colorize
       '@visulima/interactive-manager':
         specifier: 1.0.1
@@ -5851,7 +5851,7 @@ importers:
         specifier: catalog:dev
         version: 4.0.8(82fc84f485674df3ccbb900c7c0cea5a)
       '@visulima/yaml':
-        specifier: 2.0.1
+        specifier: 2.0.2
         version: link:../../data-manipulation/yaml
       '@vitest/coverage-v8':
         specifier: catalog:test
@@ -6327,7 +6327,7 @@ importers:
         specifier: catalog:dev
         version: 3.0.0
       '@visulima/fs':
-        specifier: 7.0.6
+        specifier: 7.0.7
         version: link:../../filesystem/fs
       '@visulima/humanizer':
         specifier: 4.0.4
@@ -7602,7 +7602,7 @@ importers:
   packages/terminal/cerebro:
     dependencies:
       '@visulima/colorize':
-        specifier: 3.0.1
+        specifier: 3.0.2
         version: link:../colorize
       '@visulima/tabular':
         specifier: 4.1.0
@@ -7651,7 +7651,7 @@ importers:
         specifier: catalog:dev
         version: 4.0.8(8763f3ab851fc7ca8af466d8e83d281e)
       '@visulima/pail':
-        specifier: 6.0.6
+        specifier: 6.0.7
         version: link:../../error-debugging/pail
       '@visulima/path':
         specifier: 5.0.1
@@ -8735,7 +8735,7 @@ importers:
         specifier: 5.0.0
         version: link:../ansi
       '@visulima/colorize':
-        specifier: 3.0.1
+        specifier: 3.0.2
         version: link:../colorize
       '@visulima/spinner':
         specifier: 1.0.1
@@ -8886,13 +8886,13 @@ importers:
         specifier: catalog:prod
         version: 2.1.0
       '@visulima/fs':
-        specifier: 7.0.6
+        specifier: 7.0.7
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.1
         version: link:../../filesystem/path
       '@visulima/yaml':
-        specifier: 2.0.1
+        specifier: 2.0.2
         version: link:../../data-manipulation/yaml
       json5:
         specifier: catalog:prod
@@ -9007,7 +9007,7 @@ importers:
   packages/tooling/tsconfig:
     dependencies:
       '@visulima/fs':
-        specifier: 7.0.6
+        specifier: 7.0.7
         version: link:../../filesystem/fs
       '@visulima/path':
         specifier: 5.0.1
@@ -17328,6 +17328,28 @@ packages:
     os: [darwin, linux, win32]
     peerDependencies:
       '@visulima/yaml': 2.0.0
+      ini: ^7.0.0
+      json5: ^2.2.3
+      jsonc-parser: ^3.3.1
+      smol-toml: ^1.8.1
+    peerDependenciesMeta:
+      '@visulima/yaml':
+        optional: true
+      ini:
+        optional: true
+      json5:
+        optional: true
+      jsonc-parser:
+        optional: true
+      smol-toml:
+        optional: true
+
+  '@visulima/fs@7.0.6':
+    resolution: {integrity: sha512-5dRjUWNRhfgOW+4FKdrzY6v8mZISunxvOkiZXX+LW55rWh/glyo5bLJC5OPMqMNS6JmTbLRkRwT/opzBhqua7w==}
+    engines: {node: ^22.14.0 || >=24.10.0}
+    os: [darwin, linux, win32]
+    peerDependencies:
+      '@visulima/yaml': 2.0.1
       ini: ^7.0.0
       json5: ^2.2.3
       jsonc-parser: ^3.3.1
@@ -39326,6 +39348,15 @@ snapshots:
       '@visulima/path': 5.0.1
     optionalDependencies:
       '@visulima/yaml': link:packages/data-manipulation/yaml
+      ini: 7.0.0
+      json5: 2.2.3
+      jsonc-parser: 3.3.1
+      smol-toml: 1.9.1
+
+  '@visulima/fs@7.0.6(ini@7.0.0)(json5@2.2.3)(jsonc-parser@3.3.1)(smol-toml@1.9.1)':
+    dependencies:
+      '@visulima/path': 5.0.1
+    optionalDependencies:
       ini: 7.0.0
       json5: 2.2.3
       jsonc-parser: 3.3.1
