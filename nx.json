@@ -41,6 +41,7 @@
         },
         "lint:types": {
             "dependsOn": ["default", "^public"],
+            "inputs": ["default", "^production"],
             "cache": true
         },
         "test": {
