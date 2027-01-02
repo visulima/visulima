@@ -11887,7 +11887,7 @@ packages:
       zod: ^4.0.0
 
   '@jsr/std__html@1.0.5':
-    resolution: {integrity: sha512-8ypLaw6ORY7jisEvsXOS/D631/pMCX78mV7fyromfzJXxqb35OUNCBC2E4Ca0goKQJW8I2XhEgoFu0ZXaIiGvA==, tarball: https://npm.jsr.io/~/11/@jsr/std__html/1.0.5.tgz}
+    resolution: {integrity: sha512-N4Rs1+3Hli2LTOkG+WzWbEhf7G6gn8d0N5dx0FQhMToBqv9TYmbPkf12v+EtVM1wYDaZwmTkMkPCN3V8jTjtpA==, tarball: https://npm.jsr.io/@jsr/std__html/-/std__html-1.0.5.tgz}
 
   '@jsx-email/plugin-inline@2.0.0':
     resolution: {integrity: sha512-UYwzHxQ+GMCz+5Pa03ANIdvbH6CHrq+z63oAl+nlp1meevHeWFDUXCziOT7MNx88kMUJdgrX0+Wr2JomhL/Jwg==}
