@@ -269,6 +269,16 @@ describe("document › comment-preserving edits", () => {
         expect(document.toString()).toContain("\nplain: text\n");
     });
 
+    it.each(["", "# only a comment\n"])("quotes it in a new document as well, from %j", (source) => {
+        expect.assertions(1);
+
+        const document = parseDocument(source, { version: "1.1" });
+
+        document.set("yes", "no");
+
+        expect(parse(document.toString(), { version: "1.1" })).toStrictEqual({ yes: "no" });
+    });
+
     it("keeps such text plain in YAML 1.2", () => {
         expect.assertions(1);
 

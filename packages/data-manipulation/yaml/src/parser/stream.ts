@@ -355,7 +355,7 @@ const checkDocument = (state: State, contents: unknown): Pick<DocumentResult, "c
  * Recovery is per document — within one document the first error still ends it,
  * because the parser has no resync points inside a document.
  */
-const loadDocuments = (input: string, options: LoaderOptions = {}): { documents: DocumentResult[]; ranges: MappingRanges } => {
+const loadDocuments = (input: string, options: LoaderOptions = {}): { documents: DocumentResult[]; ranges: MappingRanges; resolveScalar: ScalarResolver } => {
     const warnings: YAMLWarning[] = [];
     const state = prepareState(input, {
         ...options,
@@ -400,7 +400,7 @@ const loadDocuments = (input: string, options: LoaderOptions = {}): { documents:
         }
     }
 
-    return { documents, ranges: state.mappingRanges };
+    return { documents, ranges: state.mappingRanges, resolveScalar: state.resolveScalar };
 };
 
 /** Parse the first document in a YAML stream. */
