@@ -50,6 +50,8 @@ const PLAIN_LEADING_INDICATORS = new Set("!\u0022#%&'*,-:>?@[\\]\u0060{|}");
 const LEADING_TRAILING_WS = /^\s|\s$/;
 const NEWLINE_OR_TAB = /[\n\t]/;
 const MAPPING_OR_COMMENT = /:[ \t]|:$|[ \t]#/;
+// At the start of a line, `...` ends the document.
+const DOCUMENT_END = /^\.{3}(?: |$)/;
 const FLOW_INDICATORS = /[,[\]{}]/;
 const LEADING_WS = /^\s/;
 const TRAILING_INLINE_WS = /[ \t]$/;
@@ -279,6 +281,14 @@ const shouldFold = (value: string, level: number, context: DumpContext): boolean
     return value.includes(" ") && FOLDABLE_RE.test(value);
 };
 
+const writeQuoted = (value: string, context: DumpContext): string => {
+    if (context.singleQuote) {
+        return writeSingleQuoted(value);
+    }
+
+    return writeDoubleQuoted(value, false);
+};
+
 const writeScalar = (value: string, level: number, context: DumpContext, inFlow: boolean): string => {
     if (value === "") {
         return "\u0022\u0022";
@@ -324,7 +334,16 @@ const writeScalar = (value: string, level: number, context: DumpContext, inFlow:
         return writeDoubleQuoted(value, false);
     }
 
-    return context.singleQuote ? writeSingleQuoted(value) : writeDoubleQuoted(value, false);
+    return writeQuoted(value, context);
+};
+
+/** Quote plain text at the start of a line that would be read as the end of the document. */
+const escapeDocumentEnd = (text: string, context: DumpContext): string => {
+    if (DOCUMENT_END.test(text)) {
+        return writeQuoted(text, context);
+    }
+
+    return text;
 };
 
 const representNumber = (value: number): string => {
@@ -593,7 +612,8 @@ const writeBlockMapping = (value: Record<string, unknown>, level: number, contex
             continue;
         }
 
-        const keyString = writeScalar(key, level, context, true);
+        const keyText = writeScalar(key, level, context, true);
+        const keyString = level === 0 ? escapeDocumentEnd(keyText, context) : keyText;
         const { block, text } = writeChild(item, level, context);
 
         lines.push(block ? `${indent + keyString}:\n${text}` : `${indent + keyString}: ${text}`);
@@ -645,7 +665,8 @@ export const dump = (value: unknown, options: StringifyOptions = {}): string => 
         return options.directives ? "---\n" : "\n";
     }
 
-    const body = writeNode(root, 0, context);
+    const node = writeNode(root, 0, context);
+    const body = typeof root === "string" ? escapeDocumentEnd(node, context) : node;
     const prefix = options.directives ? "---\n" : "";
 
     return `${prefix}${body}\n`;

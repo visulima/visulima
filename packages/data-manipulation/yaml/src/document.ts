@@ -12,18 +12,11 @@
 
 import type { YAMLParseError, YAMLWarning } from "./errors";
 import { YAMLStringifyError } from "./errors";
-import { createNode, isMap, toJS as nodeToJS, YAMLMap } from "./nodes/nodes";
+import { createNode, isAlias, isMap, isPair, isScalar, isSeq, keyToString, Pair, toJS as nodeToJS, YAMLMap } from "./nodes/nodes";
 import { dump } from "./parser/dumper";
 import type { MappingEntryRange, MappingRanges } from "./parser/ranges";
-import { applyReviver } from "./parser/stream";
+import { applyReviver, loadOne } from "./parser/stream";
 import type { StringifyOptions } from "./types";
-
-/** A pending source edit, applied by `toString`. */
-interface Edit {
-    end: number;
-    start: number;
-    text: string;
-}
 
 /**
  * Walk `end` back over trailing whitespace.
@@ -45,7 +38,76 @@ const trimTrailingSpace = (source: string, end: number): number => {
     return index;
 };
 
+/** A comment behind a value, up to the end of its line. */
+const TRAILING_COMMENT = /[ \t]+#[^\r\n]*/y;
+
+const skipTrailingComment = (source: string, at: number): number => {
+    TRAILING_COMMENT.lastIndex = at;
+
+    return TRAILING_COMMENT.test(source) ? TRAILING_COMMENT.lastIndex : at;
+};
+
+const NEXT_COMMENT = /\s*#/y;
+
+/** Whether a block scalar that ends at `at` would take in the comment behind it: one on its line, or one below that is indented. */
+const isCommentInReach = (source: string, at: number, indent: number): boolean => {
+    NEXT_COMMENT.lastIndex = at;
+
+    if (!NEXT_COMMENT.test(source)) {
+        return false;
+    }
+
+    const lineStart = source.lastIndexOf("\n", NEXT_COMMENT.lastIndex - 1) + 1;
+
+    return lineStart <= at || NEXT_COMMENT.lastIndex - 1 - lineStart > indent;
+};
+
+/** Line breaks at the end of a text that only a block scalar with a `+` has without quotes. */
+const KEPT_LINE_BREAKS = /^\n+$|\n\n$/;
+
+/** Whether the blank lines behind a node belong to its last scalar. */
+const keepsLineBreaks = (node: unknown): boolean => {
+    let last = node;
+
+    while (isMap(last) || isSeq(last)) {
+        const item: unknown = last.items.at(-1);
+
+        last = isPair(item) ? item.value : item;
+    }
+
+    return isScalar(last) && typeof last.value === "string" && Boolean(last.type?.startsWith("BLOCK_")) && KEPT_LINE_BREAKS.test(last.value);
+};
+
+const findPair = (container: YAMLMap, key: string): Pair | undefined => container.items.find((pair) => keyToString(pair.key) === key);
+
+const throwNotEditable = (path: ReadonlyArray<number | string>): never => {
+    throw new YAMLStringifyError(`cannot edit ${JSON.stringify(path)}: the target is not a block mapping`);
+};
+
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Render a key as the left-hand side of a `key:` entry.
+ *
+ * A key that reads back as itself is written as it is, so `123` and `true` stay
+ * unquoted. Every other key is quoted: a line break or `: ` in it would add
+ * entries of its own.
+ */
+const renderKey = (key: string, options: StringifyOptions): string => {
+    try {
+        const parsed = loadOne(`${key}: 0\n`);
+
+        if (isRecord(parsed) && Object.keys(parsed).length === 1 && Object.keys(parsed)[0] === key && parsed[key] === 0) {
+            return key;
+        }
+    } catch {
+        // Not valid as a plain key, so it needs the quotes below.
+    }
+
+    return dump({ [key]: 0 }, { lineWidth: 0, singleQuote: options.singleQuote }).slice(0, -": 0\n".length);
+};
+
+const WITHOUT_BLOCK_SCALARS: StringifyOptions = { blockQuote: false, lineWidth: 0 };
 
 /**
  * Render a value as the right-hand side of a `key:` entry.
@@ -54,7 +116,14 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
  * indented under the key, which is the shape a block mapping expects.
  */
 const renderValue = (value: unknown, indent: number, options: StringifyOptions): string => {
-    const serialized = dump(value, options).trimEnd();
+    let serialized = dump(value, options);
+
+    // A text that ends with blank lines would take in the ones behind it as well.
+    if (serialized.endsWith("\n\n")) {
+        serialized = dump(value, { ...options, ...WITHOUT_BLOCK_SCALARS });
+    }
+
+    serialized = serialized.slice(0, -1);
 
     if (!serialized.includes("\n") && !isRecord(value) && !Array.isArray(value)) {
         return ` ${serialized}`;
@@ -71,6 +140,57 @@ const renderValue = (value: unknown, indent: number, options: StringifyOptions):
     });
 
     return `\n${indented.join("\n")}`;
+};
+
+/** An object without a class. Any other one can have a text of its own, as a `Date` or a node has. */
+const isPlainRecord = (value: unknown): value is Record<string, unknown> => {
+    if (!isRecord(value)) {
+        return false;
+    }
+
+    const prototype: unknown = Object.getPrototypeOf(value);
+
+    return prototype === Object.prototype || prototype === null;
+};
+
+/** A copy of a value that `dump` accepts, so that the caller can change the original. */
+const copyValue = (value: unknown): unknown => {
+    if (Array.isArray(value)) {
+        return value.map((item) => copyValue(item));
+    }
+
+    if (isPlainRecord(value)) {
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, copyValue(item)]));
+    }
+
+    return value;
+};
+
+/** `current` with `value` at a path in it. A scalar on the way is replaced by a mapping. */
+const withValueAt = (current: unknown, keys: string[], value: unknown): unknown => {
+    const [key, ...rest] = keys;
+
+    if (key === undefined) {
+        return value;
+    }
+
+    const record = isRecord(current) ? current : {};
+
+    return Object.fromEntries([...Object.entries(record), [key, withValueAt(Object.hasOwn(record, key) ? record[key] : undefined, rest, value)]]);
+};
+
+/** Writes `text` in place of a part of the source. */
+type Splice = (start: number, end: number, text: string) => void;
+
+/** Whether a path can run through a value that an edit has set. */
+const isPassable = (current: unknown, keys: string[]): boolean => {
+    const [key, ...rest] = keys;
+
+    if (key === undefined || typeof current !== "object" || current === null) {
+        return true;
+    }
+
+    return isPlainRecord(current) && (!Object.hasOwn(current, key) || isPassable(current[key], rest));
 };
 
 /**
@@ -93,7 +213,23 @@ class YAMLDocument {
 
     readonly #ranges: MappingRanges;
 
-    readonly #edits: Edit[] = [];
+    /** The mapping that the source holds. The positions belong to its nodes, so it stays when `contents` is replaced. */
+    readonly #root: unknown;
+
+    /** The source had no contents, so there is no entry next to which a key can be added. */
+    readonly #isEmpty: boolean;
+
+    /** New values of entries in the source. */
+    readonly #replacements = new Map<MappingEntryRange, unknown>();
+
+    /** New keys of mappings in the source, in their order. */
+    readonly #additions = new Map<YAMLMap, Map<string, unknown>>();
+
+    /** The mappings with edits in them, by the entry that holds each one. */
+    readonly #edited = new Map<MappingEntryRange, YAMLMap>();
+
+    /** The source with all edits, until the next one. */
+    #output: string | undefined;
 
     readonly #stringifyOptions: StringifyOptions;
 
@@ -104,7 +240,10 @@ class YAMLDocument {
      */
     #converted: { value: unknown } | undefined;
 
-    #source: string;
+    readonly #source: string;
+
+    /** Where the positions of the parser start in the source: it does not count a byte order mark. */
+    readonly #offset: number;
 
     public constructor(
         source: string,
@@ -113,9 +252,12 @@ class YAMLDocument {
         stringifyOptions: StringifyOptions = {},
     ) {
         this.#source = source;
+        this.#offset = source.startsWith("\uFEFF") ? 1 : 0;
         this.#ranges = ranges;
         this.#stringifyOptions = stringifyOptions;
         this.contents = result.contents;
+        this.#isEmpty = result.contents === null || result.contents === undefined;
+        this.#root = this.#isEmpty ? new YAMLMap() : result.contents;
         this.errors = result.errors;
         this.warnings = result.warnings;
     }
@@ -195,52 +337,12 @@ class YAMLDocument {
 
         const keys = path.map(String);
 
-        // Walk as far down the existing structure as the path allows.
-        let container: YAMLMap = this.#rootMapping();
-        let depth = 0;
+        // Throws now for a value that cannot be written, and not in each `toString`.
+        dump(value, this.#stringifyOptions);
 
-        while (depth < keys.length - 1) {
-            const next = container.get(keys[depth]!, true);
-
-            if (!isMap(next)) {
-                break;
-            }
-
-            container = next;
-            depth += 1;
-        }
-
-        const entries = this.#ranges.get(container) ?? [];
-        const remaining = keys.slice(depth);
-
-        // An empty or comment-only document has a root mapping with no entries
-        // and therefore nothing to anchor an insert to; append at the end of the
-        // source instead so a config file can be created from nothing.
-        if (entries.length === 0 && container !== this.contents) {
-            throw new YAMLStringifyError(`cannot edit ${JSON.stringify(path)}: the target is not a block mapping`);
-        }
-
-        const existing = remaining.length === 1 ? entries.find((entry) => entry.key === remaining[0]) : undefined;
-
-        if (existing) {
-            this.#replaceValue(existing, value);
-        } else {
-            this.#insertEntry(entries, remaining, value);
-        }
-
-        // Keep the parsed tree consistent with the text we just edited.
-        let cursor: YAMLMap = container;
-
-        for (const key of remaining.slice(0, -1)) {
-            const created = new YAMLMap();
-
-            cursor.set(createNode(key), created);
-            cursor = created;
-        }
-
-        cursor.set(createNode(remaining.at(-1)!), createNode(value));
-
-        this.#converted = undefined;
+        this.#recordEdit(path, keys, copyValue(value));
+        this.#updateContents(keys, value);
+        this.#output = undefined;
     }
 
     /** Set a top-level key. */
@@ -248,94 +350,176 @@ class YAMLDocument {
         this.setIn([key], value);
     }
 
-    /** The document source with every pending edit applied. */
+    /** The document source with every edit applied. */
     public toString(): string {
-        if (this.#edits.length === 0) {
-            return this.#source;
-        }
+        this.#output ??= this.#applyEdits();
 
-        // Apply back-to-front so earlier offsets stay valid.
-        const ordered = this.#edits.toSorted((a, b) => b.start - a.start);
-
-        let output = this.#source;
-
-        for (const edit of ordered) {
-            output = output.slice(0, edit.start) + edit.text + output.slice(edit.end);
-        }
-
-        this.#source = output;
-        this.#edits.length = 0;
-
-        return output;
+        return this.#output;
     }
 
-    #rootMapping(): YAMLMap {
-        // An empty or comment-only document has no contents yet; treat it as an
-        // empty mapping so the first `setIn` can create one.
-        if (this.contents === null || this.contents === undefined) {
-            const root = new YAMLMap();
-
-            this.contents = root;
-            this.#converted = undefined;
-
-            return root;
-        }
-
-        if (!isMap(this.contents)) {
+    /**
+     * Keep an edit as data next to the source. Positions in the source stay valid
+     * this way, whatever was edited before.
+     */
+    #recordEdit(path: ReadonlyArray<number | string>, keys: string[], value: unknown): void {
+        if (!isMap(this.#root)) {
             throw new YAMLStringifyError("cannot edit a document whose root is not a mapping");
         }
 
-        return this.contents;
+        let container = this.#root;
+
+        for (const [index, key] of keys.entries()) {
+            const rest = keys.slice(index + 1);
+            const entry = this.#ranges.get(container)?.find((candidate) => candidate.key === key);
+
+            if (entry === undefined) {
+                this.#addKey(container, key, rest, value, path);
+
+                return;
+            }
+
+            const node = this.#replacements.has(entry) ? undefined : findPair(container, key)?.value;
+
+            if (rest.length === 0 || !isMap(node)) {
+                const current = this.#replacements.get(entry);
+
+                if (rest.length > 0 && (isSeq(node) || isAlias(node) || !isPassable(current, rest))) {
+                    throwNotEditable(path);
+                }
+
+                this.#replacements.set(entry, withValueAt(current, rest, value));
+
+                return;
+            }
+
+            this.#edited.set(entry, node);
+            container = node;
+        }
     }
 
-    #replaceValue(entry: MappingEntryRange, value: unknown): void {
-        const rendered = renderValue(value, entry.column, this.#stringifyOptions);
+    /** Record a key that has no entry in the source, or an edit of one that was added before. */
+    #addKey(container: YAMLMap, key: string, rest: string[], value: unknown, path: ReadonlyArray<number | string>): void {
+        const additions = this.#additions.get(container) ?? new Map<string, unknown>();
+        const current = additions.get(key);
+        const isBlockMapping = this.#ranges.has(container) || this.#isEmpty;
+
+        // A key that has no position is in a flow mapping or has the form `? key`.
+        if (!isBlockMapping || (!additions.has(key) && findPair(container, key)) || !isPassable(current, rest)) {
+            throwNotEditable(path);
+        }
+
+        this.#additions.set(container, additions.set(key, withValueAt(current, rest, value)));
+    }
+
+    /** Keep the parsed tree consistent with the edited text. */
+    #updateContents(keys: string[], value: unknown): void {
+        let cursor = isMap(this.contents) ? this.contents : new YAMLMap();
+
+        this.contents = cursor;
+
+        for (const [index, key] of keys.entries()) {
+            const isLast = index === keys.length - 1;
+            let pair = findPair(cursor, key);
+
+            if (pair === undefined) {
+                pair = new Pair(createNode(key), undefined);
+                cursor.items.push(pair);
+            }
+
+            if (isLast) {
+                pair.value = createNode(value);
+            } else {
+                const next = isMap(pair.value) ? pair.value : new YAMLMap();
+
+                pair.value = next;
+                cursor = next;
+            }
+        }
+
+        this.#converted = undefined;
+    }
+
+    /** Write the source with all edits, from front to back. */
+    #applyEdits(): string {
+        let output = "";
+        let position = 0;
+
+        const splice: Splice = (start, end, text) => {
+            output += this.#source.slice(position, start) + text;
+            position = end;
+        };
+
+        const visit = (container: YAMLMap): void => {
+            for (const entry of this.#ranges.get(container) ?? []) {
+                const child = this.#edited.get(entry);
+
+                if (this.#replacements.has(entry)) {
+                    this.#writeReplacement(entry, splice);
+                } else if (child) {
+                    visit(child);
+                }
+            }
+
+            const additions = this.#additions.get(container);
+
+            if (additions) {
+                this.#writeAdditions(container, additions, splice);
+            }
+        };
+
+        visit(this.#root as YAMLMap);
+
+        return output + this.#source.slice(position);
+    }
+
+    #writeReplacement(entry: MappingEntryRange, splice: Splice): void {
         // `valueStart - 1` is the colon; replacing from there covers the
         // separating space, so an inline value and a block value both land
         // correctly.
-        const start = entry.valueStart > 0 ? entry.valueStart - 1 : entry.end;
-        const end = Math.max(start, trimTrailingSpace(this.#source, entry.end));
+        const start = (entry.valueStart > 0 ? entry.valueStart - 1 : entry.end) + this.#offset;
+        const end = Math.max(start, trimTrailingSpace(this.#source, entry.end + this.#offset));
 
-        this.#edits.push({ end, start, text: rendered });
+        splice(start, end, renderValue(this.#replacements.get(entry), entry.column, this.#optionsAt(end, entry.column)));
     }
 
-    #insertEntry(entries: MappingEntryRange[], keys: string[], value: unknown): void {
+    #writeAdditions(container: YAMLMap, additions: Map<string, unknown>, splice: Splice): void {
         let anchor: MappingEntryRange | undefined;
 
-        for (const entry of entries) {
+        for (const entry of this.#ranges.get(container) ?? []) {
             if (anchor === undefined || entry.end > anchor.end) {
                 anchor = entry;
             }
         }
 
         const indent = anchor?.column ?? 0;
+        const sourceEnd = anchor ? anchor.end + this.#offset : this.#source.length;
+        const isKept = anchor !== undefined && !this.#replacements.has(anchor) && keepsLineBreaks(findPair(container, anchor.key)?.value);
+        // The position behind such a value can be past the indentation of the next line.
+        const at = isKept ? this.#source.lastIndexOf("\n", sourceEnd - 1) + 1 : skipTrailingComment(this.#source, trimTrailingSpace(this.#source, sourceEnd));
+        const options = this.#optionsAt(at, indent);
 
-        // Nest the remaining path segments under one another.
         let text = "";
 
-        for (const [index, key] of keys.entries()) {
-            const pad = " ".repeat(indent + index * (this.#stringifyOptions.indent ?? 2));
-
-            text += `\n${pad}${key}:`;
-
-            if (index === keys.length - 1) {
-                text += renderValue(value, indent + index * (this.#stringifyOptions.indent ?? 2), this.#stringifyOptions);
-            }
+        for (const [key, value] of additions) {
+            text += `\n${" ".repeat(indent)}${renderKey(key, this.#stringifyOptions)}:${renderValue(value, indent, options)}`;
         }
 
-        const at = trimTrailingSpace(this.#source, anchor?.end ?? this.#source.length);
-
-        // With no anchor there is no preceding entry, so the leading newline the
-        // loop added would open the file with a blank line.
-        let body = at === 0 ? text.slice(1) : text;
+        // At the start of a line, the leading newline would add a blank one.
+        if (at === 0 || isKept) {
+            text = text.slice(1);
+        }
 
         // Nothing follows the insert point in a file that never ended in a
         // newline, so add the one a YAML file is expected to end with.
-        if (!this.#source.slice(at).includes("\n")) {
-            body += "\n";
+        if (isKept || !this.#source.slice(at).includes("\n")) {
+            text += "\n";
         }
 
-        this.#edits.push({ end: at, start: at, text: body });
+        splice(at, at, text);
+    }
+
+    #optionsAt(at: number, indent: number): StringifyOptions {
+        return isCommentInReach(this.#source, at, indent) ? { ...this.#stringifyOptions, ...WITHOUT_BLOCK_SCALARS } : this.#stringifyOptions;
     }
 }
 

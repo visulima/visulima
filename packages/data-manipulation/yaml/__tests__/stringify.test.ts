@@ -81,6 +81,17 @@ describe("stringify › scalars", () => {
 });
 
 describe("stringify › collections", () => {
+    it("quotes text that would end the document", () => {
+        expect.assertions(5);
+
+        for (const value of ["... a", "...", { "... a": 1 }]) {
+            expect(parse(stringify(value))).toStrictEqual(value);
+        }
+
+        expect(stringify({ a: "... b" })).toBe("a: ... b\n");
+        expect(stringify({ a: { "... b": 1 } })).toBe("a:\n  ... b: 1\n");
+    });
+
     it("emits a block mapping", () => {
         expect.assertions(1);
 
