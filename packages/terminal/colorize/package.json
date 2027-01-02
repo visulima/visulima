@@ -1,6 +1,6 @@
 {
     "name": "@visulima/colorize",
-    "version": "3.0.1",
+    "version": "3.0.2",
     "description": "Terminal and Console string styling done right.",
     "keywords": [
         "256",

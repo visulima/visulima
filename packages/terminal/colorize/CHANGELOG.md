@@ -1,3 +1,9 @@
+## @visulima/colorize [3.0.2](https://github.com/visulima/visulima/compare/@visulima/colorize@3.0.1...@visulima/colorize@3.0.2) (2027-01-02)
+
+### Bug Fixes
+
+* limit yaml aliases, TUS parts, style time ([#1101](https://github.com/visulima/visulima/issues/1101)) ([99abbb2](https://github.com/visulima/visulima/commit/99abbb26bb45ddc004772f2b1d43c874ac07b81a))
+
 ## @visulima/colorize [3.0.1](https://github.com/visulima/visulima/compare/@visulima/colorize@3.0.0...@visulima/colorize@3.0.1) (2026-12-26)
 
 ### Bug Fixes
