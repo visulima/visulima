@@ -7,7 +7,23 @@
             // The shared config raises every range to the newest version. For a peer dependency, that is
             // the minimum that users have to install, so it only changes when a new major is added.
             matchManagers: ["npm"],
-            matchDepTypes: ["peerDependencies"],
+            matchDepTypes: ["peerDependencies", "pnpm.catalog.peer"],
+            rangeStrategy: "widen",
+        },
+        {
+            // The same for peer dependencies that share an entry of another catalog with other dependencies.
+            matchManagers: ["npm"],
+            matchDepTypes: ["pnpm.catalog.dev", "pnpm.catalog.frontend", "pnpm.catalog.prod", "pnpm.catalog.syntax"],
+            matchPackageNames: [
+                "@react-email/render",
+                "@shikijs/langs",
+                "@shikijs/themes",
+                "@vue-email/render",
+                "cfonts",
+                "diff",
+                "marked",
+                "shiki",
+            ],
             rangeStrategy: "widen",
         },
         {
