@@ -245,6 +245,21 @@ try {
 }
 ```
 
+## Upgrading past 2.0.1 (security fix)
+
+Up to 2.0.1, `maxAliasCount` only counted the aliases in the text. A few hundred
+bytes of aliases nested in each other could become gigabytes in a mapping key, in
+a `reviver` and in `stringify()`.
+
+- **A document whose nested aliases expand too far** fails now with the error
+  `alias expansion limit exceeded`: if its data, with every alias written out, has
+  more than 1,000,000 characters and more than 100 times the length of the input.
+  Raise `maxAliasCount` for documents that you trust. Aliases of values without
+  aliases do not reach this limit.
+- **Keys that are collections** have the same limit for their text.
+- **Data of a custom tag** counts as well if the document has an alias. If a tag
+  such as `!include` returns more than that, raise `maxAliasCount`.
+
 ## Upgrading past 2.0.0 (security fix)
 
 Up to 2.0.0, a few hundred bytes of nested nodes could keep `parse()` busy for

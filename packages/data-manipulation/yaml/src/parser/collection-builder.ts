@@ -26,6 +26,7 @@
 /* eslint-disable @typescript-eslint/no-use-before-define */
 
 import { Alias, keyToString, Scalar, YAMLMap, YAMLSeq } from "../nodes/nodes";
+import { countKeyText } from "./expansion";
 import type { State } from "./state";
 
 /** A mapping under construction. */
@@ -74,6 +75,17 @@ interface CollectionBuilder {
  */
 const isNativeMergeKey = (keyTag: string | null, keyNode: unknown): boolean => keyTag === MERGE_TAG || (keyTag === "?" && keyNode === "<<");
 
+/** The text of a mapping key. That of a collection is counted part by part, before it is put together. */
+const flattenKey = (state: State, keyNode: unknown): string => {
+    if (typeof keyNode !== "object" || keyNode === null) {
+        return keyToString(keyNode);
+    }
+
+    return keyToString(keyNode, (length) => {
+        countKeyText(state, length);
+    });
+};
+
 /**
  * Plain objects — the default, and the shape `parse` returns.
  *
@@ -93,7 +105,7 @@ const plainBuilder: CollectionBuilder = {
 
     isMergeKey: isNativeMergeKey,
 
-    key: (_state, keyNode) => keyToString(keyNode),
+    key: (state, keyNode) => flattenKey(state, keyNode),
 
     map: () => {
         return {};
@@ -145,7 +157,7 @@ const mapBuilder: CollectionBuilder = {
     isMergeKey: isNativeMergeKey,
 
     // `stringKeys` asks for the flattened form even where native keys would work.
-    key: (state, keyNode) => state.options.stringKeys ? keyToString(keyNode) : keyNode,
+    key: (state, keyNode) => state.options.stringKeys ? flattenKey(state, keyNode) : keyNode,
 
     map: () => new Map<unknown, unknown>(),
 
@@ -185,7 +197,7 @@ const nodeBuilder: CollectionBuilder = {
 
     // Wrap a flattened key so the tree stays uniform — a bare string here would
     // be a `Pair.key` that `visit` skips and `isScalar` rejects.
-    key: (state, keyNode) => state.options.stringKeys ? new Scalar(keyToString(keyNode)) : keyNode,
+    key: (state, keyNode) => state.options.stringKeys ? new Scalar(flattenKey(state, keyNode)) : keyNode,
 
     map: () => new YAMLMap(),
 

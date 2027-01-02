@@ -156,10 +156,12 @@ Parse the first document of a YAML string into a native JavaScript value.
 | `intAsBigInt`           | `boolean`                                      | `false`   | Resolve integers as `BigInt`.                                                                                                    |
 | `stringKeys`            | `boolean`                                      | `false`   | Keep every mapping key a string.                                                                                                 |
 | `maxDepth`              | `number`                                       | `1000`    | Maximum collection nesting depth (guards against stack exhaustion).                                                              |
-| `maxAliasCount`         | `number`                                       | `100`     | Upper bound on resolved alias nodes, and on `<<` merge keys, of which 100 are always allowed (guards against expansion attacks). |
+| `maxAliasCount`         | `number`                                       | `100`     | Upper bound on resolved alias nodes, on `<<` merge keys (100 are always allowed), and on the content they stand for (see below). |
 | `preventProtoPollution` | `boolean`                                      | `true`    | Make a `__proto__` key an own property instead of touching the prototype.                                                        |
 | `strict`                | `boolean`                                      | `true`\*  | Full YAML 1.2 strictness (see below). Set `false` for js-yaml-style leniency.                                                    |
 | `onWarning`             | `(warning: YAMLWarning) => void`               | —         | Callback for non-fatal notices.                                                                                                  |
+
+`maxAliasCount` also limits what aliases expand to: a document is refused if its data, with every alias written out, has more than 1,000,000 characters and more than `maxAliasCount` times the length of the input (at least 100 times). Aliases of values without aliases do not reach this limit.
 
 #### Custom tags
 

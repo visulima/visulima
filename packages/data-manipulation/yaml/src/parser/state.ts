@@ -75,6 +75,12 @@ class State {
 
     public aliasCount = 0;
 
+    /** How many characters the documents with aliases have so far, with every alias written out. */
+    public expandedSize = 0;
+
+    /** How many characters the keys of this document have that are made from a collection. */
+    public keyTextSize = 0;
+
     /** Merge keys read in this document; bounded by `options.maxAliasCount` like the aliases they usually name. */
     public mergeCount = 0;
 

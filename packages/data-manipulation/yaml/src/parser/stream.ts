@@ -22,6 +22,7 @@ import type { YAMLWarning } from "../errors";
 import { YAMLParseError } from "../errors";
 import type { LoaderOptions, ParseOptions } from "../types";
 import { isPlainObject } from "./collections";
+import { checkExpansion } from "./expansion";
 import { composeNode, CONTEXT_BLOCK_OUT } from "./loader";
 import type { MappingRanges } from "./ranges";
 import { isEol, isWhiteSpace, isWsOrEol, readLineBreak, skipSeparationSpace, testDocumentSeparator } from "./scanner";
@@ -36,6 +37,7 @@ const readDocument = (state: State): void => {
     state.tagMap = new Map<string, string>();
     state.resetAnchors();
     state.aliasCount = 0;
+    state.keyTextSize = 0;
     state.mergeCount = 0;
     // Directives bind to the document that declares them, so a `%YAML` in an
     // earlier document of the stream must not leak into this one.
@@ -279,6 +281,7 @@ const loadAll = (input: string, options: ParseOptions = {}): unknown[] => {
 
     while (state.position < state.length - 1) {
         readDocument(state);
+        checkExpansion(state, state.documents.at(-1));
     }
 
     const { reviver } = options;
@@ -326,6 +329,21 @@ interface DocumentResult {
     warnings: YAMLWarning[];
 }
 
+/** The document, or the error if its aliases expand too far. It was read to its end, so the next one can be read. */
+const checkDocument = (state: State, contents: unknown): Pick<DocumentResult, "contents" | "errors"> => {
+    try {
+        checkExpansion(state, contents);
+
+        return { contents, errors: [] };
+    } catch (error) {
+        if (error instanceof YAMLParseError) {
+            return { contents: null, errors: [error] };
+        }
+
+        throw error;
+    }
+};
+
 /**
  * Parse a stream without throwing: each document's diagnostics are collected
  * and a malformed document does not prevent the following ones from parsing.
@@ -369,7 +387,7 @@ const loadDocuments = (input: string, options: LoaderOptions = {}): { documents:
         }
 
         for (const contents of state.documents.slice(producedBefore)) {
-            documents.push({ contents, errors: [], warnings: warnings.slice(warningsBefore) });
+            documents.push({ ...checkDocument(state, contents), warnings: warnings.slice(warningsBefore) });
         }
 
         // A document that consumed nothing would loop forever.

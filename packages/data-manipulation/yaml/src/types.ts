@@ -53,6 +53,9 @@ export interface ParseOptions {
      * "billion laughs" style alias-expansion attacks. The number of `&lt;&lt;` merge
      * keys is held to the same limit, but never to less than 100, since each one
      * copies its whole source.
+     *
+     * With every alias written out, a document may have 1,000,000 characters, or
+     * this many times the length of the input (at least 100 times) if that is more.
      * @default 100
      */
     maxAliasCount?: number;

@@ -434,29 +434,37 @@ const assignConverted = (target: Record<string, unknown>, key: string, value: un
  * to `[object Object]`, so `? [a, b]` collided with the plain key `"a,b"` and
  * the two entries silently merged. The loader flattens native keys with this
  * same function, so both paths agree on the spelling.
+ * @param node A scalar, a collection or a native value.
+ * @param onText Called with the length of each part, before the parts are put together.
  */
-const keyToString = (node: unknown): string => {
+const keyToString = (node: unknown, onText?: (length: number) => void): string => {
     // The loader calls this for every key of every plain-object mapping, so the
     // overwhelmingly common cases answer before any of the node checks run.
     if (typeof node === "string") {
+        // One more for the separator behind it.
+        onText?.(node.length + 1);
+
         return node;
     }
 
     if (node === null || typeof node !== "object") {
-        return String(node);
+        return keyToString(String(node), onText);
     }
 
+    // For the brackets, so that empty collections count as well.
+    onText?.(2);
+
     if (isScalar(node)) {
-        return keyToString(node.value);
+        return keyToString(node.value, onText);
     }
 
     if (isSeq(node)) {
-        return `[${node.items.map((part) => keyToString(part)).join(",")}]`;
+        return `[${node.items.map((part) => keyToString(part, onText)).join(",")}]`;
     }
 
     if (isMap(node)) {
         return `{${node.items
-            .map((pair) => `${keyToString(pair.key)}: ${keyToString(pair.value)}`)
+            .map((pair) => `${keyToString(pair.key, onText)}: ${keyToString(pair.value, onText)}`)
             .toSorted((a, b) => a.localeCompare(b))
             .join(", ")}}`;
     }
@@ -466,12 +474,12 @@ const keyToString = (node: unknown): string => {
     }
 
     if (Array.isArray(node)) {
-        return `[${node.map((part) => keyToString(part)).join(",")}]`;
+        return `[${node.map((part) => keyToString(part, onText)).join(",")}]`;
     }
 
     if (Object.prototype.toString.call(node) === "[object Object]") {
         return `{${Object.entries(node as Record<string, unknown>)
-            .map(([key, item]) => `${key}: ${keyToString(item)}`)
+            .map(([key, item]) => `${keyToString(key, onText)}: ${keyToString(item, onText)}`)
             .toSorted((a, b) => a.localeCompare(b))
             .join(", ")}}`;
     }
