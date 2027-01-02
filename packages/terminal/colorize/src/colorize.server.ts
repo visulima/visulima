@@ -66,8 +66,10 @@ const wrapText = (
     }
 
     if (string.includes("\n")) {
-        // eslint-disable-next-line unicorn/prefer-string-replace-all,sonarjs/slow-regex
-        string = string.replace(/(\r*\n)/g, `${properties.closeStack}$1${properties.openStack}`);
+        // The lookbehind lets a match start only at the first "\r" of a run. Without it a long run
+        // that does not end in "\n" is scanned again from every position, which is quadratic.
+        // eslint-disable-next-line unicorn/prefer-string-replace-all
+        string = string.replace(/((?<!\r)\r*\n)/g, `${properties.closeStack}$1${properties.openStack}`);
     }
 
     return properties.openStack + string + properties.closeStack;

@@ -4,6 +4,12 @@ import ansiRegex from "ansi-regex";
 import { baseColors, baseStyles, styleMethods } from "./css-code";
 import type { ColorizeType } from "./types";
 
+// The collected styles of a line run from its first "," to its last ";". Both patterns are tied to
+// the first "," of the line: starting at every "," scans a line without a ";" again each time,
+// which is quadratic.
+const COLLECTED_STYLES_REGEX = /(?<=^[^,\n\r\u2028\u2029]*,).*;/gm;
+const STRIP_COLLECTED_STYLES_REGEX = /^([^,\n\r\u2028\u2029]*),.*;/gm;
+
 const styles: Record<string, object> = {};
 
 // eslint-disable-next-line unicorn/no-null -- Object.setPrototypeOf requires null, not undefined
@@ -57,11 +63,8 @@ const createStyle = (
         }
 
         if (typeof input === "string" && input.includes("%c")) {
-            // eslint-disable-next-line sonarjs/slow-regex
-            const collectedStyles = input.match(/(?<=,).*;/g);
-
-            // eslint-disable-next-line unicorn/prefer-string-replace-all,sonarjs/slow-regex
-            const inputWithoutStyles = input.replace(/,.*;/g, "");
+            const collectedStyles = input.match(COLLECTED_STYLES_REGEX);
+            const inputWithoutStyles = input.replaceAll(STRIP_COLLECTED_STYLES_REGEX, "$1");
 
             return [`%c${inputWithoutStyles}`, style.css, ...collectedStyles ?? []];
         }
@@ -73,10 +76,8 @@ const createStyle = (
         if ((input as { raw?: ArrayLike<string> | ReadonlyArray<string> }).raw !== undefined && Array.isArray(values) && values.length > 0) {
             const rawString = String.raw(input as { raw: ArrayLike<string> | ReadonlyArray<string> }, ...values);
 
-            // eslint-disable-next-line sonarjs/slow-regex
-            const collectedStyles = rawString.match(/(?<=,).*;/g);
-            // eslint-disable-next-line unicorn/prefer-string-replace-all,sonarjs/slow-regex
-            const inputWithoutStyles = rawString.replace(/,.*;/g, "");
+            const collectedStyles = rawString.match(COLLECTED_STYLES_REGEX);
+            const inputWithoutStyles = rawString.replaceAll(STRIP_COLLECTED_STYLES_REGEX, "$1");
 
             return [`%c${inputWithoutStyles}`, style.css, ...(collectedStyles ?? []).join("").split(",").filter(Boolean)];
         }

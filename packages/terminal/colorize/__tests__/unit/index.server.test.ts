@@ -144,6 +144,26 @@ describe("style tests", () => {
 
         expect(esc(received)).toStrictEqual(esc(expected));
     });
+
+    it.each([
+        ["\r\n", "\u001B[32ma\u001B[39m\r\n\u001B[32mb\u001B[39m"],
+        ["\r\r\n", "\u001B[32ma\u001B[39m\r\r\n\u001B[32mb\u001B[39m"],
+        ["\n\r\n", "\u001B[32ma\u001B[39m\n\u001B[32m\u001B[39m\r\n\u001B[32mb\u001B[39m"],
+        ["\r", "\u001B[32ma\rb\u001B[39m"],
+    ])("should keep the line break %j together", (lineBreak, expected) => {
+        expect.assertions(1);
+
+        expect(esc(colorize.green(`a${lineBreak}b`))).toStrictEqual(esc(expected));
+    });
+
+    // A quadratic scan of this run takes well over the 5 seconds this test may use.
+    it("should run in linear time on a long run of carriage returns", () => {
+        expect.assertions(1);
+
+        const run = "\r".repeat(50_000);
+
+        expect(colorize.green(`\n${run}x`)).toBe(`\u001B[32m\u001B[39m\n\u001B[32m${run}x\u001B[39m`);
+    }, 5000);
 });
 
 describe("functional tests", () => {

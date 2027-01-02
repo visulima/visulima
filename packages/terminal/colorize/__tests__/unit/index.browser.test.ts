@@ -370,6 +370,32 @@ describe("colorize class tests", () => {
 
         expect(received).toStrictEqual(expected);
     });
+
+    it("should collect the styles of every line up to the last semicolon", () => {
+        expect.assertions(1);
+
+        const received = colorize.red("%cfoo,color: blue;top: 0; bar\n%cbaz,color: green;\nqux, no style");
+        const expected = ["%c%cfoo bar\n%cbaz\nqux, no style", "color: red;", "color: blue;top: 0;", "color: green;"];
+
+        expect(received).toStrictEqual(expected);
+    });
+
+    // A quadratic scan of these runs takes well over the 5 seconds each test may use.
+    it("should run in linear time on a long run of commas in a %c string", () => {
+        expect.assertions(1);
+
+        const text = `%c${",".repeat(50_000)}x`;
+
+        expect(colorize.red(text)[0]).toBe(`%c${text}`);
+    }, 5000);
+
+    it("should run in linear time on a long run of commas in a template value", () => {
+        expect.assertions(1);
+
+        const text = `${",".repeat(50_000)}x`;
+
+        expect(colorize.red`foo${text}`[0]).toBe(`%cfoo${text}`);
+    }, 5000);
 });
 
 describe("colorize ansi-styles", () => {
