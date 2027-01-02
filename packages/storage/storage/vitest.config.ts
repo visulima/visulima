@@ -19,6 +19,9 @@ export default defineConfig({
     test: {
         environment: "node",
         exclude,
+        // As in tools/get-vitest-config.ts. The disks of the Windows runners are ten times slower at times.
+        hookTimeout: 30_000,
+        testTimeout: 30_000,
         coverage: {
             exclude,
         },

@@ -48,7 +48,7 @@ describe("localMetaStorage file lock", () => {
     afterEach(async () => {
         hooks.beforeOpen = undefined;
         hooks.beforeRemove = undefined;
-        await rm(directory, { force: true, recursive: true });
+        await rm(directory, { force: true, maxRetries: 20, recursive: true, retryDelay: 50 });
     });
 
     const createFile = (): File => new File({ contentType: "text/plain", id: "upload", metadata: {}, originalName: "a.txt", size: 1 });
@@ -148,6 +148,7 @@ describe("localMetaStorage file lock", () => {
         const lockPath = `${meta.getMetaPath("upload")}.lock`;
         const past = new Date(Date.now() - 60_000);
         let replaced = false;
+        let triedAgain = false;
 
         await meta.save("upload", createFile());
         await writeFile(lockPath, "stale");
@@ -160,17 +161,23 @@ describe("localMetaStorage file lock", () => {
                 await writeFile(lockPath, "live");
             }
         };
+        // This waiter is done with the stale lock when it tries to create its own again.
+        hooks.beforeOpen = (path, flags) => {
+            if (path === lockPath && flags === "wx" && replaced) {
+                triedAgain = true;
+            }
+        };
 
         const saved = meta.save("upload", createFile());
 
-        await vi.waitFor(() => {
-            if (!replaced) {
-                throw new Error("not taken over yet");
-            }
-        });
-        await new Promise((resolve) => {
-            setTimeout(resolve, 50);
-        });
+        await vi.waitFor(
+            () => {
+                if (!triedAgain) {
+                    throw new Error("not done with the stale lock yet");
+                }
+            },
+            { timeout: 10_000 },
+        );
 
         await expect(readFile(lockPath, "utf8")).resolves.toBe("live");
 

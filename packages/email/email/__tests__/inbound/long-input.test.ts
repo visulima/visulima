@@ -6,7 +6,7 @@ import { normalizeSubject, stitchThreads } from "../../src/inbound/thread";
 import type { InboundEmail } from "../../src/inbound/types";
 import parseEml from "../../src/utils/parse-eml";
 
-const LENGTH = 200_000;
+const LENGTH = 400_000;
 const HEADERS = "From: a@example.com\nTo: b@example.com\n";
 
 const repeat = (text: string): string => text.repeat(Math.ceil(LENGTH / text.length));
@@ -19,13 +19,24 @@ const nested = (depth: number, padding = ""): string => {
     return `${HEADERS}${levels.join("")}Content-Type: text/plain\n\ninner${padding}`;
 };
 
+/** The time in ms of the fastest of three runs, which a pause of the machine does not change. */
+const fastest = (read: () => unknown): number =>
+    Math.min(
+        ...Array.from({ length: 3 }, () => {
+            const start = performance.now();
+
+            read();
+
+            return performance.now() - start;
+        }),
+    );
+
 describe("long inbound mails", () => {
     it.each<[string, () => unknown]>([
         ["a line that repeats a word of the German quote header", () => extractReply(`Am ${repeat("schrieb")}`)],
         ["a line that repeats the Turkish quote header", () => extractReply(`x ${repeat("tarihinde yazdı:")}x`)],
         ["a subject of reply prefixes", () => normalizeSubject(repeat("Re: "))],
         ["a run of line breaks in a part", () => parseEml(multipart(`${repeat("\n")}x`))],
-        ["deeply nested parts", () => parseEml(nested(LENGTH / 20))],
         [
             "a part behind a very long boundary",
             () => {
@@ -52,6 +63,17 @@ describe("long inbound mails", () => {
         read();
 
         expect(performance.now() - start).toBeLessThan(3000);
+    });
+
+    // Compared with a mail of the same length and 50 levels, not with a fixed time: coverage and a busy machine slow both
+    // down. A parser that reads every level takes many times as long.
+    it("reads deeply nested parts as fast as other mails of that length", () => {
+        expect.assertions(1);
+
+        const deep = nested(2000);
+        const flat = nested(50, "x".repeat(deep.length - nested(50).length));
+
+        expect(fastest(() => parseEml(deep))).toBeLessThan(5 * fastest(() => parseEml(flat)) + 20);
     });
 
     it("still finds the quote headers and prefixes", () => {

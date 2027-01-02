@@ -905,9 +905,16 @@ overrides:
   '@tailwindcss/typography>postcss-selector-parser': '>=7.1.6 <8'
   semver@>=7.0.0 <7.8.6: '>=7.8.6 <8'
   # jest and babel-plugin-istanbul still range glob 10/11/13 and minimatch 9/10; the fixes are
-  # only in glob 14 and minimatch 11.
-  glob@>=9.0.0 <14.0.6: '>=14.0.6 <15'
-  minimatch@>=7.4.0 <11.0.10: '>=11.0.10 <12'
+  # only in glob 15 and minimatch 11.
+  glob@>=9.0.0 <15.0.14: '>=15.0.14 <16'
+  minimatch@>=7.4.0 <11.0.25: '>=11.0.25 <12'
+  '@isaacs/nonrecursive-glob-match@<1.1.11': '>=1.1.11 <2'
+  # miniflare and @cloudflare/vite-plugin pin ws 8.23.1, @openai/agents-core pins tar 8.1.
+  ws@>=8.0.0 <8.23.4: '>=8.23.4 <9'
+  tar@>=8.0.0 <8.2.1: '>=8.2.1 <9'
+  # Renamed: html-minifier 5 continues html-minifier-next 9 with the same options and output, and only it
+  # gets fixes. packem and packem-rollup still pin the old name. Drop this when they do not.
+  html-minifier-next: npm:html-minifier@>=5.6.4 <6
   # 4.17 imports makeRe, which the minimatch 11 floor above no longer provides.
   eslint-plugin-import-x@<4.20.4: '>=4.20.4 <5'
   # @bunny.net/storage-sdk ranges zod ^3, whose fix is only in 4.x. It uses the basic
