@@ -98,7 +98,7 @@
     },
     "dependencies": {
         "@standard-schema/spec": "^1.1.0",
-        "croner": "^11.2.0",
+        "croner": "^11.2.1",
         "xstate": "^5.33.5"
     },
     "devDependencies": {
@@ -107,7 +107,7 @@
         "@anolilab/semantic-release-pnpm": "catalog:dev",
         "@anolilab/semantic-release-preset": "catalog:dev",
         "@arethetypeswrong/cli": "catalog:dev",
-        "@electric-sql/pglite": "0.6.3",
+        "@electric-sql/pglite": "0.6.4",
         "@secretlint/secretlint-rule-preset-recommend": "catalog:lint",
         "@total-typescript/ts-reset": "catalog:dev",
         "@types/node": "catalog:types",
