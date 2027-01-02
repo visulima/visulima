@@ -582,7 +582,7 @@ catalogs:
     nodemailer: 10.6.8
     normalize-package-data: ^9.0.0
     nuxt: ^4.7.1
-    nx: 24.1.1
+    nx: 24.2.1
     object-inspect: ^1.14.0
     openapi-types: ^13.1.1
     patch-console: ^2.0.0
