@@ -251,6 +251,34 @@ describe("document › comment-preserving edits", () => {
         expect(document.toString()).toBe(text);
     });
 
+    it.each([
+        ["a directive", "%YAML 1.1\n---\na: 1\n", {}],
+        ["the version", "a: 1\n", { version: "1.1" as const }],
+        ["the schema", "a: 1\n", { schema: "yaml-1.1" as const }],
+    ])("quotes text that YAML 1.1 reads as another value, chosen by %s", (_, source, options) => {
+        expect.assertions(2);
+
+        const document = parseDocument(source, options);
+        const values = { "1_000": "1:30", list: ["off", { on: "010" }], plain: "text", yes: "no" };
+
+        for (const [key, value] of Object.entries(values)) {
+            document.set(key, value);
+        }
+
+        expect(parseDocument(document.toString(), options).toJS()).toStrictEqual({ a: 1, ...values });
+        expect(document.toString()).toContain("\nplain: text\n");
+    });
+
+    it("keeps such text plain in YAML 1.2", () => {
+        expect.assertions(1);
+
+        const document = parseDocument("a: 1\n");
+
+        document.set("on", "no");
+
+        expect(document.toString()).toBe("a: 1\non: no\n");
+    });
+
     it("keeps a comment out of the values next to it", () => {
         expect.assertions(3);
 

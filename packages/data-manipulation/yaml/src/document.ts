@@ -16,6 +16,7 @@ import { createNode, isAlias, isMap, isPair, isScalar, isSeq, keyToString, Pair,
 import { dump } from "./parser/dumper";
 import type { MappingEntryRange, MappingRanges } from "./parser/ranges";
 import { applyReviver, loadOne } from "./parser/stream";
+import type { ScalarResolver } from "./schema/schemas";
 import type { StringifyOptions } from "./types";
 
 /**
@@ -93,18 +94,19 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
  * unquoted. Every other key is quoted: a line break or `: ` in it would add
  * entries of its own.
  */
-const renderKey = (key: string, options: StringifyOptions): string => {
+const renderKey = (key: string, options: StringifyOptions, resolveScalar?: ScalarResolver): string => {
     try {
         const parsed = loadOne(`${key}: 0\n`);
+        const isSameInDocument = resolveScalar === undefined || String(resolveScalar(key)) === key;
 
-        if (isRecord(parsed) && Object.keys(parsed).length === 1 && Object.keys(parsed)[0] === key && parsed[key] === 0) {
+        if (isSameInDocument && isRecord(parsed) && Object.keys(parsed).length === 1 && Object.keys(parsed)[0] === key && parsed[key] === 0) {
             return key;
         }
     } catch {
         // Not valid as a plain key, so it needs the quotes below.
     }
 
-    return dump({ [key]: 0 }, { lineWidth: 0, singleQuote: options.singleQuote }).slice(0, -": 0\n".length);
+    return dump({ [key]: 0 }, { lineWidth: 0, singleQuote: options.singleQuote }, resolveScalar).slice(0, -": 0\n".length);
 };
 
 const WITHOUT_BLOCK_SCALARS: StringifyOptions = { blockQuote: false, lineWidth: 0 };
@@ -115,12 +117,12 @@ const WITHOUT_BLOCK_SCALARS: StringifyOptions = { blockQuote: false, lineWidth: 
  * A scalar stays inline (`key: value`); a collection moves onto following lines
  * indented under the key, which is the shape a block mapping expects.
  */
-const renderValue = (value: unknown, indent: number, options: StringifyOptions): string => {
-    let serialized = dump(value, options);
+const renderValue = (value: unknown, indent: number, options: StringifyOptions, resolveScalar?: ScalarResolver): string => {
+    let serialized = dump(value, options, resolveScalar);
 
     // A text that ends with blank lines would take in the ones behind it as well.
     if (serialized.endsWith("\n\n")) {
-        serialized = dump(value, { ...options, ...WITHOUT_BLOCK_SCALARS });
+        serialized = dump(value, { ...options, ...WITHOUT_BLOCK_SCALARS }, resolveScalar);
     }
 
     serialized = serialized.slice(0, -1);
@@ -233,6 +235,8 @@ class YAMLDocument {
 
     readonly #stringifyOptions: StringifyOptions;
 
+    readonly #resolveScalar: ScalarResolver | undefined;
+
     /**
      * Memoised `toJS` result backing the read accessors, boxed so that a
      * legitimately `undefined` document is still a cache hit. Cleared by every
@@ -247,7 +251,7 @@ class YAMLDocument {
 
     public constructor(
         source: string,
-        result: { contents: unknown; errors: YAMLParseError[]; warnings: YAMLWarning[] },
+        result: { contents: unknown; errors: YAMLParseError[]; resolveScalar?: ScalarResolver; warnings: YAMLWarning[] },
         ranges: MappingRanges,
         stringifyOptions: StringifyOptions = {},
     ) {
@@ -255,6 +259,7 @@ class YAMLDocument {
         this.#offset = source.startsWith("\uFEFF") ? 1 : 0;
         this.#ranges = ranges;
         this.#stringifyOptions = stringifyOptions;
+        this.#resolveScalar = result.resolveScalar;
         this.contents = result.contents;
         this.#isEmpty = result.contents === null || result.contents === undefined;
         this.#root = this.#isEmpty ? new YAMLMap() : result.contents;
@@ -479,7 +484,7 @@ class YAMLDocument {
         const start = (entry.valueStart > 0 ? entry.valueStart - 1 : entry.end) + this.#offset;
         const end = Math.max(start, trimTrailingSpace(this.#source, entry.end + this.#offset));
 
-        splice(start, end, renderValue(this.#replacements.get(entry), entry.column, this.#optionsAt(end, entry.column)));
+        splice(start, end, renderValue(this.#replacements.get(entry), entry.column, this.#optionsAt(end, entry.column), this.#resolveScalar));
     }
 
     #writeAdditions(container: YAMLMap, additions: Map<string, unknown>, splice: Splice): void {
@@ -501,7 +506,7 @@ class YAMLDocument {
         let text = "";
 
         for (const [key, value] of additions) {
-            text += `\n${" ".repeat(indent)}${renderKey(key, this.#stringifyOptions)}:${renderValue(value, indent, options)}`;
+            text += `\n${" ".repeat(indent)}${renderKey(key, this.#stringifyOptions, this.#resolveScalar)}:${renderValue(value, indent, options, this.#resolveScalar)}`;
         }
 
         // At the start of a line, the leading newline would add a blank one.

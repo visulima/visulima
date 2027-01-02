@@ -265,7 +265,8 @@ line break added entries of its own. After several edits, a part of a value coul
 become an entry as well.
 
 - **A new key is quoted if it needs to be**, such as `@scope/name` or `a: b`. If
-  you passed a key with its quotes, pass it without them now.
+  you passed a key with its quotes, pass it without them now. In a YAML 1.1
+  document, this includes keys and values such as `yes` and `no`.
 - **Several edits can be made in any order**, also of the same key, and inside a
   value that was set before. New keys stand in the order in which they were set.
 - **A comment stays with its value.** Before, a new key could take it over, and a
