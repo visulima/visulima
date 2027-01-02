@@ -13,6 +13,7 @@
 
 import { YAMLStringifyError } from "../errors";
 import { resolvesToNonString } from "../schema/resolve-scalar";
+import type { ScalarResolver } from "../schema/schemas";
 import type { ScalarTag } from "../schema/tags";
 import { stringifyCustomTag } from "../schema/tags";
 import type { StringifyOptions } from "../types";
@@ -31,6 +32,7 @@ interface DumpContext {
     lineWidth: number;
     nullStr: string;
     replacer?: (key: string, value: unknown) => unknown;
+    resolveScalar?: ScalarResolver;
     singleQuote: boolean;
     skipInvalid: boolean;
     sortKeys: boolean | ((a: string, b: string) => number);
@@ -321,7 +323,9 @@ const writeScalar = (value: string, level: number, context: DumpContext, inFlow:
 
     // `singleQuote` only chooses *how* to quote, never *whether* to — a plain
     // key must stay plain, as it does in `yaml`.
-    if (isPlainSafe(value, inFlow) && !resolvesToNonString(value)) {
+    const isText = !resolvesToNonString(value) && (context.resolveScalar === undefined || context.resolveScalar(value) === value);
+
+    if (isPlainSafe(value, inFlow) && isText) {
         if (!inFlow && shouldFold(value, level, context)) {
             return writeFolded(value, level, context);
         }
@@ -628,9 +632,14 @@ const writeBlockMapping = (value: Record<string, unknown>, level: number, contex
     return lines.join("\n");
 };
 
-/** Serialize a JavaScript value to a YAML document string. */
+/**
+ * Serialize a JavaScript value to a YAML document string.
+ * @param value Any data, or a node tree.
+ * @param options How to write it.
+ * @param resolveScalar The rules of the document that the text goes into, if they are not the ones of the core schema.
+ */
 // eslint-disable-next-line import/prefer-default-export
-export const dump = (value: unknown, options: StringifyOptions = {}): string => {
+export const dump = (value: unknown, options: StringifyOptions = {}, resolveScalar?: ScalarResolver): string => {
     const context: DumpContext = {
         blockQuote: options.blockQuote ?? true,
         collectionStyle: options.collectionStyle ?? "any",
@@ -645,6 +654,7 @@ export const dump = (value: unknown, options: StringifyOptions = {}): string => 
         lineWidth: options.lineWidth ?? 80,
         nullStr: options.nullStr ?? "null",
         replacer: options.replacer,
+        resolveScalar,
         singleQuote: options.singleQuote ?? false,
         skipInvalid: options.skipInvalid ?? false,
         sortKeys: options.sortKeys ?? false,

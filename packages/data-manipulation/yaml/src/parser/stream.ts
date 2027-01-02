@@ -20,6 +20,7 @@
 
 import type { YAMLWarning } from "../errors";
 import { YAMLParseError } from "../errors";
+import type { ScalarResolver } from "../schema/schemas";
 import type { LoaderOptions, ParseOptions } from "../types";
 import { isPlainObject } from "./collections";
 import { checkExpansion } from "./expansion";
@@ -326,6 +327,9 @@ const skipToNextDocument = (state: State): boolean => {
 interface DocumentResult {
     contents: unknown;
     errors: YAMLParseError[];
+
+    /** How the document reads plain text. Its `%YAML` directive can change that. */
+    resolveScalar?: ScalarResolver;
     warnings: YAMLWarning[];
 }
 
@@ -351,7 +355,7 @@ const checkDocument = (state: State, contents: unknown): Pick<DocumentResult, "c
  * Recovery is per document — within one document the first error still ends it,
  * because the parser has no resync points inside a document.
  */
-const loadDocuments = (input: string, options: LoaderOptions = {}): { documents: DocumentResult[]; ranges: MappingRanges } => {
+const loadDocuments = (input: string, options: LoaderOptions = {}): { documents: DocumentResult[]; ranges: MappingRanges; resolveScalar: ScalarResolver } => {
     const warnings: YAMLWarning[] = [];
     const state = prepareState(input, {
         ...options,
@@ -387,7 +391,7 @@ const loadDocuments = (input: string, options: LoaderOptions = {}): { documents:
         }
 
         for (const contents of state.documents.slice(producedBefore)) {
-            documents.push({ ...checkDocument(state, contents), warnings: warnings.slice(warningsBefore) });
+            documents.push({ ...checkDocument(state, contents), resolveScalar: state.resolveScalar, warnings: warnings.slice(warningsBefore) });
         }
 
         // A document that consumed nothing would loop forever.
@@ -396,7 +400,7 @@ const loadDocuments = (input: string, options: LoaderOptions = {}): { documents:
         }
     }
 
-    return { documents, ranges: state.mappingRanges };
+    return { documents, ranges: state.mappingRanges, resolveScalar: state.resolveScalar };
 };
 
 /** Parse the first document in a YAML stream. */

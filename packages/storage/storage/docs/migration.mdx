@@ -5,6 +5,13 @@ description: "Upgrade notes for @visulima/storage, including the security fix th
 
 # Migration Guide
 
+## Upgrading past 3.4.0: repeated parts in TUS uploads (security fix)
+
+Up to 3.4.0, a final TUS upload (`Upload-Concat: final;...`) could name the same partial upload hundreds of times, and each mention was copied in full. A request of a few kilobytes could fill a disk.
+
+- **A final upload can name each partial upload once.** A repeated one gets `400`, also under another spelling of its URL. Clients that upload parts in parallel do not repeat them.
+- **Several final uploads can still use the same part**, and each one is a copy. Limit who can upload, and how much, if strangers can reach the endpoint.
+
 ## Upgrading past 3.3.0: provider errors, chunk checksums and logs (security fix)
 
 - **Clients no longer see the message of a provider error with a 4xx status.** The status and the code stay, the message is `"Something went wrong"`, as for a 5xx status. This includes a message that `normalizeError()` of your own adapter sets, and an `onError` that only sets a 4xx status. To send a text of your own, set `message` or `body` in `onError`, which still gets the original message.

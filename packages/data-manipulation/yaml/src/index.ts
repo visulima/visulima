@@ -223,9 +223,9 @@ export const parseAllNodes = (source: string, options?: ParseOptions): unknown[]
  * ```
  */
 export const parseDocument = (source: string, options?: ParseOptions): YAMLDocument => {
-    const { documents, ranges } = loadDocuments(source, { ...options, nodes: true });
+    const { documents, ranges, resolveScalar } = loadDocuments(source, { ...options, nodes: true });
 
-    return new YAMLDocument(source, documents[0] ?? EMPTY_DOCUMENT, ranges);
+    return new YAMLDocument(source, documents[0] ?? { ...EMPTY_DOCUMENT, resolveScalar }, ranges);
 };
 
 /**

@@ -578,7 +578,7 @@ console.error(colorizeStderr.red("something went wrong"));
 
 ## New lines
 
-Supports correct style break at the `end of line`.
+Supports correct style break at the `end of line`. The time to style a text grows with its length only, also for long runs of `\r` or `,`. Up to 3.0.1, such a run of 100,000 characters took seconds.
 
 ```typescript
 import { bgGreen } from "@visulima/colorize";
