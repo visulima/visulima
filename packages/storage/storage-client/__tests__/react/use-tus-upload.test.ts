@@ -96,71 +96,37 @@ describe(useTusUpload, () => {
         expect.hasAssertions();
 
         const file = new File(["test content"], "test.txt", { type: "text/plain" });
+        const location = "https://api.example.com/upload/file-123";
+        const patches: string[] = [];
+        let finishFirstPatch: (() => void) | undefined;
 
-        // Mock POST (create upload)
-        mockFetch.mockResolvedValueOnce({
-            headers: new Headers({
-                Location: "https://api.example.com/upload/file-123",
-                "Upload-Offset": "0",
-            }),
-            ok: true,
-            status: 201,
-        });
+        mockFetch.mockImplementation(async (_url: string, options?: RequestInit) => {
+            if (options?.method === "POST") {
+                return { headers: new Headers({ Location: location, "Upload-Offset": "0" }), ok: true, status: 201 };
+            }
 
-        // Mock PATCH and HEAD requests
-        let patchCallCount = 0;
-        let headCallCount = 0;
-
-        mockFetch.mockImplementation((_url: string, options?: RequestInit) => {
             if (options?.method === "PATCH") {
-                patchCallCount += 1;
+                const start = (options.headers as Record<string, string>)["Upload-Offset"] as string;
 
-                if (patchCallCount === 1) {
-                    // First PATCH - delay it so we can pause
-                    return new Promise((resolve) => {
-                        setTimeout(() => {
-                            resolve({
-                                headers: new Headers({
-                                    "Upload-Offset": String(file.size),
-                                }),
-                                ok: true,
-                                status: 204,
-                            });
-                        }, 200);
+                patches.push(start);
+
+                // The first chunk stays in flight until the upload is paused.
+                if (start === "0") {
+                    await new Promise<void>((resolve) => {
+                        finishFirstPatch = resolve;
                     });
                 }
 
-                // Subsequent PATCH calls (when resuming)
-                return Promise.resolve({
-                    headers: new Headers({
-                        "Upload-Offset": String(file.size),
-                    }),
-                    ok: true,
-                    status: 204,
-                });
+                return { headers: new Headers({ "Upload-Offset": start === "0" ? "6" : "12" }), ok: true, status: 204 };
             }
 
-            if (options?.method === "HEAD") {
-                headCallCount += 1;
-
-                // HEAD request to get upload offset (when resuming) or final file info
-                return Promise.resolve({
-                    headers: new Headers({
-                        Location: "https://api.example.com/upload/file-123",
-                        "Upload-Metadata": "filename dGVzdC50eHQ=",
-                        "Upload-Offset": headCallCount === 1 ? "0" : String(file.size),
-                    }),
-                    ok: true,
-                    status: 200,
-                });
-            }
-
-            return Promise.reject(new Error(`Unexpected method: ${options?.method}`));
+            return { headers: new Headers({ "Upload-Metadata": "filename dGVzdC50eHQ=", "Upload-Offset": "12" }), ok: true, status: 200 };
         });
 
         const { result } = renderHookWithQueryClient(
             () =>
                 useTusUpload({
+                    chunkSize: 6,
                     endpoint: "https://api.example.com/upload",
                 }),
             { queryClient },
@@ -168,29 +134,29 @@ describe(useTusUpload, () => {
 
         const uploadPromise = result.current.upload(file);
 
-        // Wait a bit for upload to start, then pause
-        await new Promise<void>((resolve) => {
-            setTimeout(() => {
-                resolve();
-            }, 50);
+        await vi.waitFor(() => {
+            expect(finishFirstPatch).toBeDefined();
         });
+
         result.current.pause();
+        finishFirstPatch?.();
+
+        // The chunk in flight still counts, and the next one waits.
+        await waitFor(() => {
+            expect(result.current.offset).toBe(6);
+        });
+
+        expect(result.current.isPaused).toBe(true);
+        expect(patches).toStrictEqual(["0"]);
+
+        await result.current.resume();
+        await uploadPromise;
+
+        expect(patches).toStrictEqual(["0", "6"]);
 
         await waitFor(() => {
-            expect(result.current.isPaused).toBe(true);
+            expect(result.current.isPaused).toBe(false);
         });
-
-        // Resume the upload
-        await result.current.resume();
-
-        await waitFor(
-            () => {
-                expect(result.current.isPaused).toBe(false);
-            },
-            { timeout: 3000 },
-        );
-
-        await uploadPromise;
     });
 
     it("should call callbacks correctly", async () => {

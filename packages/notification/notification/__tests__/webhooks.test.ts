@@ -119,11 +119,28 @@ describe("twilioWebhook", () => {
     it("stays linear for a body of many parameters", async () => {
         expect.assertions(2);
 
-        const body = Array.from({ length: 100_000 }, (_, index) => `p${String(index)}=`).join("&");
-        const start = performance.now();
+        const body = Array.from({ length: 20_000 }, (_, index) => `p${String(index)}=`).join("&");
+        const verify = async () => twilioWebhook.verify(body, { "X-Twilio-Signature": "x", "x-twilio-signature-url": "https://example.com" }, "secret");
+        const fastest = async (run: () => unknown): Promise<number> => {
+            const times: number[] = [];
 
-        await expect(twilioWebhook.verify(body, { "X-Twilio-Signature": "x", "x-twilio-signature-url": "https://example.com" }, "secret")).resolves.toBe(false);
-        expect(performance.now() - start).toBeLessThan(2000);
+            for (let round = 0; round < 3; round += 1) {
+                const start = performance.now();
+
+                // eslint-disable-next-line no-await-in-loop -- measured one after the other
+                await run();
+                times.push(performance.now() - start);
+            }
+
+            return Math.min(...times);
+        };
+
+        // Compared with reading the body once, not with a fixed time, which a busy machine exceeds. Reading it
+        // again for each parameter (`getAll`) takes hundreds of times as long.
+        const readOnce = await fastest(() => [...new URLSearchParams(body)]);
+
+        await expect(verify()).resolves.toBe(false);
+        await expect(fastest(verify)).resolves.toBeLessThan(30 * readOnce + 50);
     });
 });
 
