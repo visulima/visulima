@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import emojis from "../../__fixtures__/emojis/emojis.json" with { type: "json" };
 import type { StringTruncatedWidthOptions } from "../../src";
 import { getStringTruncatedWidth } from "../../src";
 
@@ -236,16 +237,12 @@ describe(getStringTruncatedWidth, () => {
             expect(result.index).toBeLessThan(input.indexOf("Example"));
         });
 
-        it("supports all basic emojis", async () => {
-            expect.assertions(1);
-
-            const response = await fetch("https://raw.githubusercontent.com/muan/unicode-emoji-json/main/data-by-group.json");
-            const data = (await response.json()) as { emojis: { emoji: string }[] }[];
-            // eslint-disable-next-line @typescript-eslint/no-shadow
-            const emojis: string[] = data.flatMap(({ emojis }) => emojis.map(({ emoji }) => emoji));
+        it("supports all basic emojis", () => {
+            expect.assertions(2);
 
             const failures = emojis.filter((emoji: string) => getWidth(emoji) !== 2);
 
+            expect(emojis).toHaveLength(1914);
             expect(failures).toStrictEqual([]);
         });
 
