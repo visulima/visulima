@@ -1,3 +1,18 @@
+## @visulima/storage [3.4.1](https://github.com/visulima/visulima/compare/@visulima/storage@3.4.0...@visulima/storage@3.4.1) (2027-01-02)
+
+### Bug Fixes
+
+* limit yaml aliases, TUS parts, style time ([#1101](https://github.com/visulima/visulima/issues/1101)) ([99abbb2](https://github.com/visulima/visulima/commit/99abbb26bb45ddc004772f2b1d43c874ac07b81a))
+
+### Continuous Integration
+
+* repair the lockfile, the audit and slow tests ([#1099](https://github.com/visulima/visulima/issues/1099)) ([8adce47](https://github.com/visulima/visulima/commit/8adce47967bb73199f6bf119106a5411916ec79b))
+
+
+### Dependencies
+
+* **@visulima/fs:** upgraded to 7.0.7
+
 ## @visulima/storage [3.4.0](https://github.com/visulima/visulima/compare/@visulima/storage@3.3.1...@visulima/storage@3.4.0) (2026-12-27)
 
 ### Features
