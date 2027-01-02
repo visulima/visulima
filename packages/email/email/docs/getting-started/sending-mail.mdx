@@ -492,6 +492,10 @@ const userEmail = normalizeEmailAliases("user.name+tag@gmail.com");
 
 `mail.sendBatch(base, personalizations, options?)` sends one message per personalization, built from a shared base message. Each personalization overrides the recipients (and optionally `subject`, `cc`, `bcc`, `replyTo`, and `headers`) on top of the base. Results stream back as receipts, exactly like `sendMany`.
 
+The base is a plain object or a `MailMessage`. It needs no `to`, because each personalization has its own.
+
+Do not use a `MailMessage` with a signer or an encrypter as the base. It is signed and encrypted once, for its own `to`, before the personalization, so the result does not fit the other recipients. Without a `to` it throws. Build and send one message per recipient instead.
+
 ```typescript
 import { createMail } from "@visulima/email";
 

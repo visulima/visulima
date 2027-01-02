@@ -100,7 +100,8 @@ export type SendableMessage = MailMessage | EmailOptions;
  *
  * Unlike {@link SendableMessage}, the `to` field is optional here: every outgoing message gets its
  * recipients from its {@link Personalization}, so the base never needs a (always-ignored) `to`. A
- * {@link MailMessage} is also accepted — its `to` is built lazily and may legitimately be unset.
+ * {@link MailMessage} is also accepted, and its `to` may be unset too. One with a signer or an encrypter does not fit here:
+ * it is signed and encrypted once, for its own `to`, before the personalization. Without a `to` it throws.
  */
 export type BatchBase = MailMessage | (Omit<EmailOptions, "to"> & { to?: EmailAddress | EmailAddress[] });
 
@@ -563,7 +564,8 @@ export class Mail {
      * rendered against each personalization's `data`. Results stream back as {@link Receipt}s, exactly
      * like {@link Mail.sendMany}.
      * @param base The shared base message (MailMessage or a {@link BatchBase}). Its `to` is optional
-     * and ignored — each personalization supplies its own recipients.
+     * and ignored — each personalization supplies its own recipients. A MailMessage with a
+     * signer or an encrypter does not fit here, see {@link BatchBase}.
      * @param personalizations One entry per outgoing message.
      * @param options Optional renderer, abort signal and concurrency. See {@link SendBatchOptions}.
      * @returns An async iterable of receipts, one per personalization.
@@ -584,7 +586,7 @@ export class Mail {
             // `to` is always overridden per personalization, so a missing base `to` is fine.
             // Read before the build, during which the message can change.
             const ownText = base instanceof MailMessage && !base.hasGeneratedText() ? base.getTextBody() : undefined;
-            const baseOptions = (base instanceof MailMessage ? await base.build() : base) as EmailOptions;
+            const baseOptions = (base instanceof MailMessage ? await base.build({ recipientOptional: true }) : base) as EmailOptions;
             const hasGeneratedText = base instanceof MailMessage && !ownText && baseOptions.text !== ownText;
 
             for (const personalization of personalizations) {

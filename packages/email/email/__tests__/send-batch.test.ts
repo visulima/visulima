@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import type { EmailEncrypter, EmailSigner } from "../src/crypto";
 import { createMail } from "../src/mail";
+import MailMessage from "../src/mail-message";
 import mockProvider from "../src/providers/mock/provider";
 import type { MockEmailEntry } from "../src/providers/mock/types";
 import type { Receipt } from "../src/types";
@@ -81,5 +83,49 @@ describe("mail.sendBatch", () => {
         );
 
         expect(receipts[0]?.successful).toBe(false);
+    });
+
+    it.each([1, 2])("accepts a MailMessage without a recipient as the base (concurrency %i)", async (concurrency) => {
+        expect.assertions(3);
+
+        const provider = mockProvider();
+        const inbox = provider.getInstance?.() as MockEmailEntry[];
+        const base = new MailMessage().from("a@x.com").subject("Hello").text("hi");
+
+        const receipts = await collect(createMail(provider).sendBatch(base, [{ to: { email: "b@x.com" } }, { to: { email: "c@x.com" } }], { concurrency }));
+
+        expect(receipts.map((receipt) => receipt.successful)).toStrictEqual([true, true]);
+        expect(inbox.map((entry) => entry.options.to)).toStrictEqual([{ email: "b@x.com" }, { email: "c@x.com" }]);
+        expect(base.getTo()).toStrictEqual([]);
+    });
+
+    it("sends the same for a MailMessage with and without a recipient", async () => {
+        expect.assertions(1);
+
+        const send = async (base: MailMessage): Promise<unknown[]> => {
+            const provider = mockProvider();
+
+            await collect(createMail(provider).sendBatch(base, [{ to: { email: "b@x.com" } }]));
+
+            return (provider.getInstance?.() as MockEmailEntry[]).map((entry) => entry.options);
+        };
+        const createBase = (): MailMessage => new MailMessage().from("a@x.com").cc("d@x.com").subject("Hello").html("<p>hi</p>");
+
+        await expect(send(createBase())).resolves.toStrictEqual(await send(createBase().to("ignored@x.com")));
+    });
+
+    it("still needs a recipient when the base is signed or encrypted, which happens before the personalization", async () => {
+        expect.assertions(3);
+
+        const provider = mockProvider();
+        const inbox = provider.getInstance?.() as MockEmailEntry[];
+        const signer: EmailSigner = { sign: (email) => Promise.resolve(email) };
+        const encrypter: EmailEncrypter = { encrypt: (email) => Promise.resolve(email) };
+        const createBase = (): MailMessage => new MailMessage().from("a@x.com").subject("Hello").text("hi");
+        const send = async (base: MailMessage): Promise<Receipt[]> => collect(createMail(provider).sendBatch(base, [{ to: { email: "b@x.com" } }]));
+
+        await expect(send(createBase().sign(signer))).rejects.toThrow("At least one recipient is required");
+        await expect(send(createBase().encrypt(encrypter))).rejects.toThrow("At least one recipient is required");
+        expect(inbox).toStrictEqual([]);
     });
 });
