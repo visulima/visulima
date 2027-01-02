@@ -278,7 +278,7 @@
         "eslint": "catalog:lint",
         "fallow": "catalog:lint",
         "handlebars": "catalog:dev",
-        "intl-messageformat": "^13.0.0",
+        "intl-messageformat": "^13.1.0",
         "liquidjs": "^10.31.0",
         "pg-boss": "^12.42.0",
         "prettier": "catalog:lint",
@@ -298,7 +298,7 @@
         "bullmq": "^5.0.0 || ^6.0.0",
         "croner": "^10.0.1 || ^11.0.0",
         "handlebars": "catalog:peer",
-        "intl-messageformat": "^11.0.0",
+        "intl-messageformat": "^11.2.15",
         "liquidjs": "^10.0.0",
         "pg-boss": "^10.0.0 || ^11.0.0 || ^12.0.0",
         "unstorage": "^1.13.0"
