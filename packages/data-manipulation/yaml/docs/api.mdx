@@ -166,7 +166,7 @@ function parseAllDocuments(source: string, options?: ParseOptions): YAMLDocument
 | `get(key)` / `getIn(path)`               | Read a value by key or path.                            |
 | `has(key)` / `hasIn(path)`               | Whether a key or path is present.                       |
 | `set(key, value)` / `setIn(path, value)` | Edit, creating missing intermediate mappings.           |
-| `toString()`                             | The source with every pending edit applied.             |
+| `toString()`                             | The source with every edit applied.                     |
 
 **Comment-preserving edits.** `setIn` splices the original source instead of
 re-serializing it, so comments, blank lines and key order elsewhere in the file

@@ -260,6 +260,20 @@ a `reviver` and in `stringify()`.
 - **Data of a custom tag** counts as well if the document has an alias. If a tag
   such as `!include` returns more than that, raise `maxAliasCount`.
 
+`set()` and `setIn()` of a document wrote a new key without quotes, so a key with a
+line break added entries of its own. After several edits, a part of a value could
+become an entry as well.
+
+- **A new key is quoted if it needs to be**, such as `@scope/name` or `a: b`. If
+  you passed a key with its quotes, pass it without them now.
+- **Several edits can be made in any order**, also of the same key, and inside a
+  value that was set before. New keys stand in the order in which they were set.
+- **A comment stays with its value.** Before, a new key could take it over, and a
+  text of several lines could take it in.
+- **A scalar on the path is replaced by a mapping.** Before, its key was written
+  twice. A path through a sequence, an alias, a flow mapping or an entry of the
+  form `? key` throws.
+
 ## Upgrading past 2.0.0 (security fix)
 
 Up to 2.0.0, a few hundred bytes of nested nodes could keep `parse()` busy for

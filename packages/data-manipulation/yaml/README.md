@@ -266,11 +266,11 @@ document.toString();
 | `get(key)` / `getIn(path)`       | Read a value by key or path.                  |
 | `has(key)` / `hasIn(path)`       | Whether a key or path is present.             |
 | `set(key, v)` / `setIn(path, v)` | Edit, creating missing intermediate mappings. |
-| `toString()`                     | The source with every pending edit applied.   |
+| `toString()`                     | The source with every edit applied.           |
 
 Error recovery is per document — within one document the first error ends it.
-`setIn` edits block mappings only; a path through a flow collection or a
-sequence throws.
+`setIn` edits block mappings only; a path through a flow collection, an alias or
+a sequence throws. Pass keys without quotes: a key that needs them gets them.
 
 ### `parseAll(source, options?)` / `loadAll(source, iterator?, options?)`
 
