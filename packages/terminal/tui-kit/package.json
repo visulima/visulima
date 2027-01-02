@@ -547,7 +547,7 @@
         "diff": "catalog:prod",
         "marked": "catalog:dev",
         "qrcode": "^1.5.4",
-        "react": "^19.2.6",
+        "react": "^19.3.1",
         "shiki": "catalog:syntax"
     },
     "peerDependenciesMeta": {
